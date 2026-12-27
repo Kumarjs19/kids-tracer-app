@@ -36,7 +36,7 @@ class SpeechRecognizerManager(private val context: Context) {
         onResult: (Heard) -> Unit,
     ) {
         val tags = listOf(lang.tag) + lang.fallbackTags
-        fun attempt(i: Int) = listenOnce(tags[i], preferOffline, onListening) { heard ->
+        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, onListening) { heard ->
             val instantNoMatch = heard.errorCode == SpeechRecognizer.ERROR_NO_MATCH &&
                 heard.alternatives.isEmpty() && heard.latencyMs in -1L..INSTANT_MS
             if (instantNoMatch && i + 1 < tags.size && i < MAX_RETRIES) attempt(i + 1) else onResult(heard)
