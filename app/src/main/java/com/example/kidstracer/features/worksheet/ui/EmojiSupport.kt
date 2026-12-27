@@ -9,6 +9,8 @@ object EmojiSupport {
     private val cache = HashMap<String, Boolean>()
 
     fun canDraw(emoji: String): Boolean = cache.getOrPut(emoji) {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && paint.hasGlyph(emoji)
+        // Every phone from Android 8 has a colour emoji font; hasGlyph can wrongly say no for emoji.
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && paint.hasGlyph(emoji))
     }
 }

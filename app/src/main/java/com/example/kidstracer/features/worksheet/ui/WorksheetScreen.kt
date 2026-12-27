@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -159,7 +160,11 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             Text("Page ${page + 1} / ${plan.pages.size}")
             TextButton(enabled = page < plan.pages.size - 1, onClick = { page++ }) { Text("›") }
         }
-        SheetPreview(plan = plan, page = page, library = library)
+        Text(
+            "👆 This is the printed page. Tap it to trace these on the screen.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        SheetPreview(plan = plan, page = page, library = library, onTap = { if (plan.items.isNotEmpty()) tracing = true })
 
         Spacer(Modifier.height(12.dp))
         if (onAssign != null) {
@@ -205,14 +210,15 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
 }
 
 @Composable
-private fun SheetPreview(plan: com.example.kidstracer.features.worksheet.engine.SheetPlan, page: Int, library: GlyphLibrary) {
+private fun SheetPreview(plan: com.example.kidstracer.features.worksheet.engine.SheetPlan, page: Int, library: GlyphLibrary, onTap: () -> Unit) {
     val renderer = remember(library) { SheetRenderer(library) }
     Canvas(
         Modifier
             .fillMaxWidth()
             .aspectRatio(plan.pageWidth / plan.pageHeight)
             .background(Color.White)
-            .clipToBounds(),
+            .clipToBounds()
+            .clickable { onTap() },
     ) {
         drawIntoCanvas { c ->
             val k = size.width / plan.pageWidth
