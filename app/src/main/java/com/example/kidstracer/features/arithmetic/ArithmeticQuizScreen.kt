@@ -125,6 +125,11 @@ private fun Done(s: ArithmeticUi, vm: ArithmeticQuizViewModel, onBack: () -> Uni
         Text("${it.op.symbol} ${it.op.label}: ${it.correct} of ${it.total} right first time", style = MaterialTheme.typography.bodyLarge)
     }
     Text("Saved to the progress dashboard.", style = MaterialTheme.typography.bodySmall)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    OutlinedButton(
+        onClick = { shareVoiceLog(ctx, vm.voiceLogCsv()) },
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+    ) { Text("📤  Share voice log (${vm.voiceLogCount()} answers)") }
     Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Play again") }
     OutlinedButton(onClick = vm::backToSetup, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Change settings") }
     TextButton(onClick = onBack) { Text("Home") }

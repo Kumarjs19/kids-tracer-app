@@ -1,6 +1,7 @@
 package com.example.kidstracer.features.arithmetic
 
 import android.app.Application
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.Activity
@@ -42,6 +43,8 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
     private val tts = TtsManager(app)
     private val stt = SpeechRecognizerManager(app)
     private val progress = ProgressRepository(SharedPrefsStore(app))
+    private val voiceLog = VoiceAttemptLog(SharedPrefsStore(app))
+    private val device = "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
     private var session: QuizSession? = null
 
     private val _ui = MutableStateFlow(ArithmeticUi(studentName = progress.current().name))
@@ -50,6 +53,11 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
     init { tts.init { } }
 
     val recognizerAvailable: Boolean get() = stt.isAvailable()
+
+    /** CSV of every spoken answer ever heard, for analysis. Empty list gives header only. */
+    fun voiceLogCsv(): String = voiceLog.toCsv()
+    fun voiceLogCount(): Int = voiceLog.count()
+    fun clearVoiceLog() = voiceLog.clear()
 
     fun setLanguage(l: PilotLanguage) = _ui.update { it.copy(language = l) }
     fun setLevel(l: Level) = _ui.update { it.copy(level = l) }
@@ -98,7 +106,21 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
                 val q = session?.current
                 val parsed = heard.alternatives.map { NumberParser.parse(it) }
                 val top = heard.alternatives.firstOrNull().orEmpty()
-                _ui.update { it.copy(heard = top) }
+                if (q != null) {
+                    // Log every spoken answer, matched or not, so mis-hearings can be analysed later.
+                    voiceLog.add(
+                        VoiceAttempt(
+                            timestampMs = System.currentTimeMillis(), device = device, language = l.tag,
+                            question = "${q.a} ${q.op.symbol} ${q.b}", expected = q.answer,
+                            heardTop = top, heardAll = heard.alternatives.joinToString(" | "),
+                            parsedTop = parsed.firstOrNull(),
+                            status = VoiceAttemptClassifier.classify(heard.alternatives, parsed, q.answer),
+                            latencyMs = heard.latencyMs, errorCode = heard.errorCode,
+                        )
+                    )
+                }
+                val understood = parsed.firstOrNull { it != null }
+                _ui.update { it.copy(heard = if (top.isEmpty()) "" else if (understood != null) "$top  →  $understood" else "$top  →  (not a number)") }
                 when {
                     q == null -> Unit
                     heard.alternatives.isEmpty() -> say(if (l == PilotLanguage.KANNADA) "ಕೇಳಿಸಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ" else "I didn't hear that. Tap the mic again, or type the answer.", false)

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
+import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import java.text.DateFormat
@@ -175,6 +177,18 @@ fun DashboardScreen(onBack: () -> Unit) {
             }, modifier = Modifier.fillMaxWidth()) { Text("📤  Share report") }
         }
 
+        val voiceLog = remember { VoiceAttemptLog(SharedPrefsStore(ctx)) }
+        var voiceCount by remember { mutableStateOf(voiceLog.count()) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { shareVoiceLog(ctx, voiceLog.toCsv()) },
+                enabled = voiceCount > 0,
+            ) { Text("📤 Voice log ($voiceCount)") }
+            OutlinedButton(
+                onClick = { voiceLog.clear(); voiceCount = 0 },
+                enabled = voiceCount > 0,
+            ) { Text("Clear voice log") }
+        }
         Text("Data stays on this phone.", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { confirmClear = true }) { Text("Clear history") }
