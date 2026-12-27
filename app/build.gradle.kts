@@ -22,7 +22,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Emulator -> host machine. For a real phone, set the server address in the app's
+            // parent settings (e.g. http://192.168.x.x:8000) or use an https URL.
+            buildConfigField("String", "MATH_API_BASE_URL", "\"http://10.0.2.2:8000\"")
+        }
         release {
+            // TODO: replace with your deployed https backend before any release build.
+            buildConfigField("String", "MATH_API_BASE_URL", "\"https://math-api.example.invalid\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -42,6 +49,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -87,6 +95,7 @@ dependencies {
 
     // Testing
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013") // android.jar org.json is stubbed in JVM tests
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
     androidTestImplementation(platform("androidx.compose:compose-bom:2023.10.00"))

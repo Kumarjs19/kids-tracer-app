@@ -1,0 +1,85 @@
+package com.example.kidstracer.features.mathteacher
+
+import com.example.kidstracer.features.mathteacher.data.KeyValueStore
+import com.example.kidstracer.features.mathteacher.data.ParentPin
+import com.example.kidstracer.features.mathteacher.data.UsageLimiter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FakeStore : KeyValueStore {
+    val m = mutableMapOf<String, Any>()
+    override fun getString(key: String) = m[key] as String?
+    override fun putString(key: String, value: String) { m[key] = value }
+    override fun getInt(key: String, default: Int) = (m[key] as Int?) ?: default
+    override fun putInt(key: String, value: Int) { m[key] = value }
+    override fun getLong(key: String, default: Long) = (m[key] as Long?) ?: default
+    override fun putLong(key: String, value: Long) { m[key] = value }
+}
+
+class UsageLimiterTest {
+    @Test fun countsAndBlocksAtLimit() {
+        val l = UsageLimiter(FakeStore()) { "2026-12-27" }
+        l.dailyLimit = 3
+        repeat(3) { assertTrue(l.canAsk()); l.record() }
+        assertFalse(l.canAsk()); assertEquals(0, l.remaining)
+    }
+
+    @Test fun resetsOnNewDay() {
+        var day = "2026-12-27"
+        val l = UsageLimiter(FakeStore()) { day }
+        l.dailyLimit = 2
+        l.record(); l.record(); assertFalse(l.canAsk())
+        day = "2026-12-28"
+        assertTrue(l.canAsk()); assertEquals(2, l.remaining)
+    }
+
+    @Test fun zeroLimitSwitchesOff() {
+        val l = UsageLimiter(FakeStore()) { "d" }
+        l.dailyLimit = 0
+        assertFalse(l.canAsk())
+    }
+
+    @Test fun limitIsClamped() {
+        val l = UsageLimiter(FakeStore()) { "d" }
+        l.dailyLimit = 9999; assertEquals(UsageLimiter.MAX_LIMIT, l.dailyLimit)
+        l.dailyLimit = -4; assertEquals(0, l.dailyLimit)
+    }
+
+    @Test fun resetToday() {
+        val l = UsageLimiter(FakeStore()) { "d" }
+        l.record(); l.record(); l.resetToday(); assertEquals(0, l.used)
+    }
+}
+
+class ParentPinTest {
+    @Test fun setAndVerify() {
+        val p = ParentPin(FakeStore(), { 0L })
+        assertFalse(p.isSet())
+        assertTrue(p.set("4821")); assertTrue(p.isSet())
+        assertTrue(p.verify("4821")); assertFalse(p.verify("1234"))
+    }
+
+    @Test fun rejectsInvalidPins() {
+        val p = ParentPin(FakeStore(), { 0L })
+        assertFalse(p.set("123")); assertFalse(p.set("12345")); assertFalse(p.set("12a4")); assertFalse(p.isSet())
+    }
+
+    @Test fun pinIsNotStoredInPlainText() {
+        val s = FakeStore(); val p = ParentPin(s, { 0L })
+        p.set("4821")
+        assertTrue(s.m.values.none { it == "4821" || (it is String && it.contains("4821")) })
+    }
+
+    @Test fun locksAfterFiveWrongTriesThenRecovers() {
+        var t = 0L
+        val p = ParentPin(FakeStore(), { t })
+        p.set("4821")
+        repeat(5) { assertFalse(p.verify("0000")) }
+        assertTrue(p.lockedForMs() > 0)
+        assertFalse(p.verify("4821"))            // correct PIN refused while locked
+        t += ParentPin.LOCK_MS + 1
+        assertTrue(p.verify("4821"))
+    }
+}
