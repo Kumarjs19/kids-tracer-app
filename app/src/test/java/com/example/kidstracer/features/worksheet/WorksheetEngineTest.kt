@@ -226,4 +226,36 @@ class WorksheetEngineTest {
             assertTrue("could not complete '$c'", p.isComplete)
         }
     }
+
+    /** A fast swipe: events only every [step] units along the stroke, with a little wobble. */
+    private fun swipe(p: StrokeProgress, g: com.example.kidstracer.features.worksheet.data.Glyph, i: Int, step: Float, wobble: Float, viaDrag: Boolean) {
+        val rnd = java.util.Random(i.toLong() * 31 + g.ch.code)
+        p.beginDrag()
+        StrokePath.resample(g.strokes[i].polyline, step).forEach {
+            val x = it.x + (rnd.nextFloat() - .5f) * 2 * wobble
+            val y = it.y + (rnd.nextFloat() - .5f) * 2 * wobble
+            if (viaDrag) p.drag(x, y) else p.touch(x, y)
+        }
+    }
+
+    @Test fun fastSparseSwipesCompleteEveryGlyph() {
+        for (c in library.chars) {
+            val g = library.glyph(c)!!
+            val p = StrokeProgress(g)
+            for (i in g.strokes.indices) swipe(p, g, i, step = 30f, wobble = 4f, viaDrag = true)
+            assertTrue("fast swipe could not complete '$c' (stroke ${p.strokeIndex}/${p.strokeCount})", p.isComplete)
+        }
+    }
+
+    @Test fun withoutInterpolationFastSwipesGetStuck() {
+        // Single-point touches 30 units apart skip the guide points.
+        var stuck = 0
+        for (c in library.chars) {
+            val g = library.glyph(c)!!
+            val p = StrokeProgress(g)
+            for (i in g.strokes.indices) swipe(p, g, i, step = 30f, wobble = 4f, viaDrag = false)
+            if (!p.isComplete) stuck++
+        }
+        assertTrue("expected the old behaviour to get stuck on some glyphs", stuck > 0)
+    }
 }

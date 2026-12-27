@@ -22,6 +22,8 @@ data class AssignmentSpec(
     val traceRows: Int = 2,
     /** Empty ruled rows to write on without help. */
     val blankRows: Int = 1,
+    /** How many times a child traces each item on screen (set by parent/teacher). */
+    val repeats: Int = 3,
     val showWordCue: Boolean = true,
     val showNameLine: Boolean = true,
 )

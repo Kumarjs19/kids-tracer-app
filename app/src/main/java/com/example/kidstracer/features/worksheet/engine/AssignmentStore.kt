@@ -33,6 +33,7 @@ class AssignmentStore(context: Context) {
                     put("ruling", s.ruling.name)
                     put("trace", s.traceRows)
                     put("blank", s.blankRows)
+                    put("repeats", s.repeats)
                     put("cue", s.showWordCue)
                     put("name", s.showNameLine)
                 })
@@ -52,6 +53,7 @@ class AssignmentStore(context: Context) {
                         ruling = runCatching { Ruling.valueOf(o.getString("ruling")) }.getOrDefault(Ruling.FOUR_LINE),
                         traceRows = o.optInt("trace", 2),
                         blankRows = o.optInt("blank", 1),
+                        repeats = o.optInt("repeats", 3).coerceIn(1, 10),
                         showWordCue = o.optBoolean("cue", true),
                         showNameLine = o.optBoolean("name", true),
                     )

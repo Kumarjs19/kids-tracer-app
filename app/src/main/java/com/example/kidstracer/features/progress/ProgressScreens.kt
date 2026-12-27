@@ -1,0 +1,216 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.kidstracer.features.progress
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.mathteacher.data.ParentPin
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import java.text.DateFormat
+import java.util.Date
+import java.util.TimeZone
+
+@Composable
+fun rememberProgressRepository(): ProgressRepository {
+    val ctx = LocalContext.current
+    return remember { ProgressRepository(SharedPrefsStore(ctx)) }
+}
+
+/** "Student: Name ▾" button with a dialog to switch or add children. */
+@Composable
+fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
+    var open by remember { mutableStateOf(false) }
+    var current by remember { mutableStateOf(repo.current()) }
+    OutlinedButton(onClick = { open = true }) { Text("👤  ${current.name}  ▾") }
+    if (open) {
+        var students by remember { mutableStateOf(repo.students()) }
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+            title = { Text("Who is practising?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    students.forEach { s ->
+                        TextButton(onClick = {
+                            repo.select(s.id); current = repo.current(); open = false; onChanged()
+                        }) { Text(if (s.id == current.id) "✓  ${s.name}" else s.name) }
+                    }
+                    OutlinedTextField(
+                        value = name, onValueChange = { name = it.take(24) },
+                        label = { Text("Add a child") }, singleLine = true,
+                    )
+                    TextButton(enabled = name.isNotBlank(), onClick = {
+                        if (repo.addStudent(name) != null) {
+                            current = repo.current(); students = repo.students(); name = ""; onChanged()
+                        }
+                    }) { Text("＋ Add") }
+                }
+            },
+        )
+    }
+}
+
+/** 4-digit PIN gate shared with the maths-teacher parent controls. */
+@Composable
+fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val pin = remember { ParentPin(SharedPrefsStore(ctx), now = { System.currentTimeMillis() }) }
+    val setting = remember { !pin.isSet() }
+    var entry by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("🔒 Teacher / parent area", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text(if (setting) "Choose a 4-digit PIN. You will need it to see progress." else "Enter your PIN.")
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = entry, onValueChange = { if (it.length <= 4) entry = it.filter(Char::isDigit) },
+            label = { Text("PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        )
+        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = {
+            val wait = pin.lockedForMs()
+            when {
+                setting -> if (pin.set(entry)) onUnlocked() else error = "Use exactly 4 digits."
+                wait > 0 -> error = "Too many tries. Wait ${wait / 60000 + 1} min."
+                pin.verify(entry) -> onUnlocked()
+                else -> error = if (pin.lockedForMs() > 0) "Too many tries. Locked for 5 minutes." else "Wrong PIN."
+            }
+            entry = ""
+        }) { Text(if (setting) "Set PIN" else "Unlock") }
+        TextButton(onClick = onBack) { Text("‹ Back") }
+    }
+}
+
+@Composable
+fun DashboardScreen(onBack: () -> Unit) {
+    var unlocked by rememberSaveable { mutableStateOf(false) }
+    if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
+
+    val ctx = LocalContext.current
+    val repo = rememberProgressRepository()
+    var version by remember { mutableIntStateOf(0) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val student = remember(version) { repo.current() }
+    val summary = remember(version) {
+        ProgressSummarizer.summarize(repo.records(student.id), System.currentTimeMillis()) { TimeZone.getDefault().getOffset(it) }
+    }
+    val opNames = mapOf("ADD" to "Addition  +", "SUB" to "Subtraction  −", "MUL" to "Multiplication  ×", "DIV" to "Division  ÷")
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Spacer(Modifier.weight(1f))
+            StudentChip(repo, onChanged = { version++ })
+        }
+        Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+
+        if (summary.totalSessions == 0) {
+            Text("Nothing recorded yet. Finish a tracing, quiz or abacus round and it appears here.")
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Stat("Sessions", summary.totalSessions.toString(), Modifier.weight(1f))
+                Stat("Day streak", summary.streakDays.toString(), Modifier.weight(1f))
+                Stat("Last active", summary.lastActiveMs?.let { DateFormat.getDateInstance(DateFormat.SHORT).format(Date(it)) } ?: "–", Modifier.weight(1f))
+            }
+
+            Section("Last 7 days")
+            val peak = (summary.last7Days.maxOrNull() ?: 1).coerceAtLeast(1)
+            Row(Modifier.fillMaxWidth().height(70.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                summary.last7Days.forEach { n ->
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight(if (n == 0) 0.06f else 0.2f + 0.8f * n / peak)
+                            .clip(RoundedCornerShape(4.dp)).background(if (n == 0) Color(0xFFE0E0E0) else Color(0xFF1E88E5)),
+                    )
+                }
+            }
+
+            if (summary.traced.isNotEmpty()) {
+                Section("Tracing practised")
+                Text(summary.traced.take(20).joinToString("   ") { "${it.first} ×${it.second}" })
+            }
+            if (summary.quizOverall.total > 0) {
+                Section("Maths quiz – right first time")
+                Bar("All quizzes", summary.quizOverall)
+                summary.quizByOp.toSortedMap().forEach { (op, sc) -> Bar(opNames[op] ?: op, sc) }
+            }
+            if (summary.abacus.total > 0) {
+                Section("Abacus")
+                Bar("Make / read numbers", summary.abacus)
+            }
+            if (summary.needsPractice.isNotEmpty()) {
+                Section("Needs more practice")
+                Text(summary.needsPractice.joinToString(", ") { opNames[it] ?: it })
+                Text("Suggestion: do a short quiz with only these sums at an easier level.", style = MaterialTheme.typography.bodySmall)
+            }
+
+            Button(onClick = {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, ProgressReport.text(student.name, summary))
+                }
+                ctx.startActivity(Intent.createChooser(send, "Share progress"))
+            }, modifier = Modifier.fillMaxWidth()) { Text("📤  Share report") }
+        }
+
+        Text("Data stays on this phone.", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { confirmClear = true }) { Text("Clear history") }
+            if (repo.students().size > 1) OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
+        }
+    }
+    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "All practice records for this child will be deleted.",
+        onYes = { repo.clearRecords(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
+    if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child and all their records will be deleted.",
+        onYes = { repo.deleteStudent(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+}
+
+@Composable
+private fun ConfirmDialog(title: String, text: String, onYes: () -> Unit, onNo: () -> Unit) = AlertDialog(
+    onDismissRequest = onNo, title = { Text(title) }, text = { Text(text) },
+    confirmButton = { TextButton(onClick = onYes) { Text("Delete") } },
+    dismissButton = { TextButton(onClick = onNo) { Text("Cancel") } },
+)
+
+@Composable
+private fun Section(t: String) = Text(t, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun Bar(label: String, s: Score) {
+    Column {
+        Text("$label: ${s.percent}%  (${s.correct}/${s.total})", style = MaterialTheme.typography.bodyMedium)
+        LinearProgressIndicator(progress = s.percent / 100f, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
+    }
+}

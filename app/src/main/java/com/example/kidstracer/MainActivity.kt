@@ -7,14 +7,22 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.kidstracer.features.mathteacher.ui.MathTeacherScreen
 import com.example.kidstracer.features.voice.ui.VoiceQuizScreen
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
+import com.example.kidstracer.features.abacus.AbacusScreen
+import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
+import com.example.kidstracer.features.progress.DashboardScreen
+import com.example.kidstracer.features.progress.StudentChip
+import com.example.kidstracer.features.progress.rememberProgressRepository
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -26,17 +34,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    var screen by remember { mutableStateOf(Screen.HOME) }
+                    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
                     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                     when (screen) {
                         Screen.HOME -> Home(
                             onQuiz = { screen = Screen.VOICE_QUIZ },
                             onTeacher = { screen = Screen.MATH_TEACHER },
                             onWorksheets = { screen = Screen.WORKSHEETS },
+                            onArithmetic = { screen = Screen.ARITHMETIC },
+                            onAbacus = { screen = Screen.ABACUS },
+                            onDashboard = { screen = Screen.DASHBOARD },
                         )
                         Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.MATH_TEACHER -> MathTeacherScreen(onBack = { screen = Screen.HOME })
                         Screen.WORKSHEETS -> WorksheetScreen(onBack = { screen = Screen.HOME })
+                        Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = { screen = Screen.HOME })
+                        Screen.ABACUS -> AbacusScreen(onBack = { screen = Screen.HOME })
+                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME })
                     }
                 }
             }
@@ -45,18 +59,27 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Home(onQuiz: () -> Unit, onTeacher: () -> Unit, onWorksheets: () -> Unit) {
+private fun Home(
+    onQuiz: () -> Unit,
+    onTeacher: () -> Unit,
+    onWorksheets: () -> Unit,
+    onArithmetic: () -> Unit,
+    onAbacus: () -> Unit,
+    onDashboard: () -> Unit,
+) {
+    val repo = rememberProgressRepository()
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
-        Spacer(Modifier.height(32.dp))
-        Button(onClick = onTeacher, Modifier.fillMaxWidth().height(72.dp)) { Text("🧮  Maths Teacher") }
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(72.dp)) { Text("✍  Worksheets & tracing") }
-        Spacer(Modifier.height(16.dp))
-        OutlinedButton(onClick = onQuiz, Modifier.fillMaxWidth().height(72.dp)) { Text("🎤  Voice quiz pilot") }
+        StudentChip(repo)
+        Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(68.dp)) { Text("✍  Worksheets & tracing") }
+        Button(onClick = onArithmetic, Modifier.fillMaxWidth().height(68.dp)) { Text("➕  Maths quiz (voice)") }
+        Button(onClick = onAbacus, Modifier.fillMaxWidth().height(68.dp)) { Text("🧮  Abacus") }
+        OutlinedButton(onClick = onTeacher, Modifier.fillMaxWidth().height(60.dp)) { Text("🎓  Ask the Maths Teacher (AI)") }
+        OutlinedButton(onClick = onDashboard, Modifier.fillMaxWidth().height(60.dp)) { Text("📊  Teacher / parent dashboard") }
+        TextButton(onClick = onQuiz) { Text("🎤  Voice test (pilot)") }
     }
 }

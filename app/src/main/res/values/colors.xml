@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kt_blue">#1E88E5</color>
+    <color name="kt_blue_dark">#1565C0</color>
+    <color name="kt_orange">#FB8C00</color>
+    <color name="kt_background">#FFFFFF</color>
+</resources>

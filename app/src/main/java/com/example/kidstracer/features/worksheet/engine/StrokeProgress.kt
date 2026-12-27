@@ -13,7 +13,7 @@ import kotlin.math.hypot
  * the wrong way does not complete the stroke. A stroke is done when [DONE_FRACTION] of
  * its points are covered and the last point has been reached.
  */
-class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 9f) {
+class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10f) {
 
     private val guides: List<List<Pt>> = glyph.strokes.map { StrokePath.resample(it.polyline, SPACING) }
     private val covered: List<BooleanArray> = guides.map { BooleanArray(it.size) }
@@ -28,7 +28,33 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 9f
     val currentFraction: Float
         get() = if (isComplete) 1f else covered[strokeIndex].count { it }.toFloat() / covered[strokeIndex].size
 
-    /** Feed a finger position. Returns true when this touch finished a stroke. */
+    private var lastX = Float.NaN
+    private var lastY = Float.NaN
+
+    /** Call when the finger goes down (or lifts) so the next drag does not join to an old point. */
+    fun beginDrag() { lastX = Float.NaN; lastY = Float.NaN }
+
+    /**
+     * Feed a finger position from a drag. Touch events arrive sparsely when a child swipes
+     * quickly, so the straight line from the previous event is walked in small steps.
+     * Returns true when this movement finished a stroke.
+     */
+    fun drag(x: Float, y: Float): Boolean {
+        var finished = false
+        if (!lastX.isNaN()) {
+            val dist = hypot(x - lastX, y - lastY)
+            val steps = (dist / STEP).toInt()
+            for (i in 1..steps) {
+                val t = i * STEP / dist
+                if (touch(lastX + (x - lastX) * t, lastY + (y - lastY) * t)) finished = true
+            }
+        }
+        if (touch(x, y)) finished = true
+        lastX = x; lastY = y
+        return finished
+    }
+
+    /** Feed a single finger position. Returns true when this touch finished a stroke. */
     fun touch(x: Float, y: Float): Boolean {
         if (isComplete) return false
         val g = guides[strokeIndex]
@@ -59,7 +85,8 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 9f
 
     private companion object {
         const val SPACING = 3f
-        const val LOOKAHEAD = 5
+        const val LOOKAHEAD = 8
+        const val STEP = 3f
         const val DONE_FRACTION = 0.9f
     }
 }

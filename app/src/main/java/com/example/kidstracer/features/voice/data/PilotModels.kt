@@ -1,8 +1,10 @@
 package com.example.kidstracer.features.voice.data
 
 /** Languages under test in the voice feasibility pilot. */
-enum class PilotLanguage(val tag: String, val label: String) {
-    ENGLISH("en-IN", "English"),
+enum class PilotLanguage(val tag: String, val label: String, val fallbackTags: List<String> = emptyList()) {
+    // The pilot log showed en-IN returning "no match" instantly on a Galaxy S24 Ultra, so
+    // English retries once with other English variants before giving up.
+    ENGLISH("en-IN", "English", listOf("en-US", "en-GB")),
     KANNADA("kn-IN", "ಕನ್ನಡ"),
 }
 

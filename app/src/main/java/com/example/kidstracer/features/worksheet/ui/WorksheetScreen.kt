@@ -11,6 +11,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -35,6 +37,20 @@ private val PRESETS = listOf(
     "1 to 20" to "1-20",
 )
 
+/** Keeps the typed assignment across screen rotation and process death. */
+private val SpecSaver = listSaver<AssignmentSpec, Any>(
+    save = { listOf(it.title, it.input, it.caseMode.name, it.ruling.name, it.traceRows, it.blankRows, it.showWordCue, it.showNameLine, it.repeats) },
+    restore = {
+        AssignmentSpec(
+            title = it[0] as String, input = it[1] as String,
+            caseMode = CaseMode.valueOf(it[2] as String), ruling = Ruling.valueOf(it[3] as String),
+            traceRows = it[4] as Int, blankRows = it[5] as Int,
+            showWordCue = it[6] as Boolean, showNameLine = it[7] as Boolean,
+            repeats = it[8] as Int,
+        )
+    },
+)
+
 @Composable
 fun rememberStrokeLibrary(): StrokeLibrary? {
     val context = LocalContext.current
@@ -53,8 +69,10 @@ fun WorksheetScreen(onBack: () -> Unit) {
     val library = rememberStrokeLibrary()
     val store = remember { AssignmentStore(context) }
     var saved by remember { mutableStateOf(store.all()) }
-    var spec by remember { mutableStateOf(AssignmentSpec(title = "Alphabet practice", input = "A-Z")) }
-    var tracing by remember { mutableStateOf(false) }
+    var spec by rememberSaveable(stateSaver = SpecSaver) {
+        mutableStateOf(AssignmentSpec(title = "Alphabet practice", input = "A-Z"))
+    }
+    var tracing by rememberSaveable { mutableStateOf(false) }
 
     if (library == null) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
@@ -121,8 +139,11 @@ fun WorksheetScreen(onBack: () -> Unit) {
                 FilterChip(selected = spec.ruling == r, onClick = { spec = spec.copy(ruling = r) }, label = { Text(r.label) })
             }
         }
-        Stepper("Trace rows", spec.traceRows, 0, 6) { spec = spec.copy(traceRows = it) }
-        Stepper("Blank rows", spec.blankRows, 0, 6) { spec = spec.copy(blankRows = it) }
+        Text("On paper (worksheet)", style = MaterialTheme.typography.labelLarge)
+        Stepper("Grey trace rows per item", spec.traceRows, 0, 6) { spec = spec.copy(traceRows = it) }
+        Stepper("Blank writing rows per item", spec.blankRows, 0, 6) { spec = spec.copy(blankRows = it) }
+        Text("On screen", style = MaterialTheme.typography.labelLarge)
+        Stepper("Times to trace each item", spec.repeats, 1, 10) { spec = spec.copy(repeats = it) }
         SwitchRow("Show picture word (A for Apple)", spec.showWordCue) { spec = spec.copy(showWordCue = it) }
         SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
 

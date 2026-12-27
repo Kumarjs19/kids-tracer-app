@@ -6,6 +6,13 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalContext
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.Activity
+import com.example.kidstracer.features.progress.ProgressRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,13 +37,20 @@ private class ComposePathSink(private val p: Path) : PathSink {
     override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) = p.cubicTo(x1, y1, x2, y2, x3, y3)
 }
 
-/** Child traces each letter of each item with a finger; strokes must go in the right order. */
+/**
+ * Child traces each item the number of times the parent/teacher chose ([AssignmentSpec.repeats]).
+ * Strokes must be drawn in order and direction. A "Skip" button means a child is never stuck.
+ */
 @Composable
 fun TracingScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
     val items = remember(spec, library) { SheetPlanner(library).plan(spec).items }
-    var itemIdx by remember { mutableIntStateOf(0) }
-    var charIdx by remember { mutableIntStateOf(0) }
-    var finished by remember { mutableStateOf(false) }
+    val rounds = spec.repeats.coerceIn(1, 10)
+    var itemIdx by rememberSaveable { mutableIntStateOf(0) }
+    var round by rememberSaveable { mutableIntStateOf(1) }
+    var charIdx by rememberSaveable { mutableIntStateOf(0) }
+    var finished by rememberSaveable { mutableStateOf(false) }
 
     if (items.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
@@ -45,46 +59,65 @@ fun TracingScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Uni
         }
         return
     }
-    val item = items[itemIdx]
-    val glyph = library.glyph(item[charIdx])!!
+    val item = items[itemIdx.coerceIn(0, items.lastIndex)]
+    val glyph = library.glyph(item[charIdx.coerceIn(0, item.lastIndex)])!!
+    val lastChar = charIdx >= item.length - 1
+    val lastRound = round >= rounds
+    val lastItem = itemIdx >= items.lastIndex
 
-    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    fun advance(skipped: Boolean) {
+        if (!lastChar) { charIdx++; return }
+        // One full round of this item finished (or skipped to the end of it).
+        if (!skipped) progressRepo.record(Activity.TRACE, item, 1, 1)
+        charIdx = 0
+        if (!lastRound) { round++; return }
+        round = 1
+        if (!lastItem) itemIdx++ else finished = true
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Spacer(Modifier.weight(1f))
-            Text("${itemIdx + 1} / ${items.size}")
+            Text("Item ${itemIdx + 1} of ${items.size}")
         }
         Text(
             buildString { item.forEachIndexed { i, c -> append(if (i == charIdx) "[$c]" else "$c"); append(' ') } },
             style = MaterialTheme.typography.headlineMedium,
         )
+        Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
         library.cueFor(item[0]).takeIf { item.length <= 2 }?.let {
             Text("${item[0].uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.height(8.dp))
 
-        // A new progress tracker per glyph; `key` resets it when the glyph changes.
-        key(itemIdx, charIdx) {
+        // `key` gives every letter/round a fresh tracker.
+        key(itemIdx, round, charIdx) {
             var done by remember { mutableStateOf(false) }
             GlyphTraceBox(glyph, library, onComplete = { done = true })
             Spacer(Modifier.height(12.dp))
             if (done) {
                 Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
-                Button(onClick = {
-                    if (charIdx < item.length - 1) charIdx++
-                    else if (itemIdx < items.size - 1) { itemIdx++; charIdx = 0 }
-                    else finished = true
-                }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text(if (charIdx == item.length - 1 && itemIdx == items.size - 1) "Finish" else "Next")
-                }
+                Button(
+                    onClick = { advance(skipped = false) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
+            } else {
+                TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
             }
         }
         if (finished) {
             AlertDialog(
                 onDismissRequest = onBack,
                 confirmButton = { TextButton(onClick = onBack) { Text("Done") } },
+                dismissButton = {
+                    TextButton(onClick = { SheetPrintAdapter.print(context, spec, library) }) { Text("Print worksheet") }
+                },
                 title = { Text("All finished! 🎉") },
-                text = { Text("You traced ${items.size} item(s).") },
+                text = { Text("You traced ${items.size} item(s), $rounds time(s) each. Print the worksheet to practise on paper.") },
             )
         }
     }
@@ -105,13 +138,15 @@ private fun GlyphTraceBox(glyph: Glyph, library: GlyphLibrary, onComplete: () ->
             .pointerInput(glyph) {
                 // Stroke units -> pixels: the 100x100 box fills the canvas.
                 detectDragGestures(
-                    onDragStart = { finger = emptyList() },
+                    onDragStart = { finger = emptyList(); progress.beginDrag() },
+                    onDragEnd = { progress.beginDrag() },
+                    onDragCancel = { progress.beginDrag() },
                     onDrag = { change, _ ->
                         val k = size.width / 100f
                         val ux = change.position.x / k - glyphOffsetX(glyph)
                         val uy = change.position.y / k
                         finger = finger + change.position
-                        if (progress.touch(ux, uy)) tick++
+                        if (progress.drag(ux, uy)) tick++
                         if (progress.isComplete) onComplete()
                     },
                 )

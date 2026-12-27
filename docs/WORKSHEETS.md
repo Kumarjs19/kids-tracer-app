@@ -14,7 +14,7 @@ Type into "Letters, words or numbers" (separate with spaces, commas or new lines
 | `b d p q`            | any letters in any order (look-alikes)   |
 | `Aman 5 Riya 7`      | names and numbers mixed                  |
 
-Options: letter style (as typed / ABC / abc / Abc / Aa pairs), 4-line or 3-line ruling,
+Options: how many times each item is traced on screen (parent/teacher sets 1-10), letter style (as typed / ABC / abc / Abc / Aa pairs), 4-line or 3-line ruling,
 trace rows, blank rows, picture word ("A for Apple"), name and date line.
 **Save this assignment** keeps it under its title in *My assignments*.
 
