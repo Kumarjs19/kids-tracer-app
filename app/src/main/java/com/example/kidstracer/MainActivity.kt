@@ -12,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.kidstracer.features.mathteacher.ui.MathTeacherScreen
 import com.example.kidstracer.features.voice.ui.VoiceQuizScreen
+import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -31,9 +32,11 @@ class MainActivity : ComponentActivity() {
                         Screen.HOME -> Home(
                             onQuiz = { screen = Screen.VOICE_QUIZ },
                             onTeacher = { screen = Screen.MATH_TEACHER },
+                            onWorksheets = { screen = Screen.WORKSHEETS },
                         )
                         Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.MATH_TEACHER -> MathTeacherScreen(onBack = { screen = Screen.HOME })
+                        Screen.WORKSHEETS -> WorksheetScreen(onBack = { screen = Screen.HOME })
                     }
                 }
             }
@@ -42,7 +45,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Home(onQuiz: () -> Unit, onTeacher: () -> Unit) {
+private fun Home(onQuiz: () -> Unit, onTeacher: () -> Unit, onWorksheets: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -51,6 +54,8 @@ private fun Home(onQuiz: () -> Unit, onTeacher: () -> Unit) {
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(32.dp))
         Button(onClick = onTeacher, Modifier.fillMaxWidth().height(72.dp)) { Text("🧮  Maths Teacher") }
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(72.dp)) { Text("✍  Worksheets & tracing") }
         Spacer(Modifier.height(16.dp))
         OutlinedButton(onClick = onQuiz, Modifier.fillMaxWidth().height(72.dp)) { Text("🎤  Voice quiz pilot") }
     }

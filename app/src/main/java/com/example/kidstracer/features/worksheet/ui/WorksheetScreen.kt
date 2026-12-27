@@ -1,0 +1,209 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.kidstracer.features.worksheet.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.StrokeLibrary
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.AssignmentStore
+import com.example.kidstracer.features.worksheet.engine.CaseMode
+import com.example.kidstracer.features.worksheet.engine.Ruling
+import com.example.kidstracer.features.worksheet.engine.SheetPlanner
+
+private val PRESETS = listOf(
+    "Capitals A–Z" to "A-Z",
+    "Small a–z" to "a-z",
+    "Aa pairs" to "A-Z",
+    "Numbers 0–9" to "0-9",
+    "1 to 20" to "1-20",
+)
+
+@Composable
+fun rememberStrokeLibrary(): StrokeLibrary? {
+    val context = LocalContext.current
+    return remember {
+        runCatching {
+            val json = context.assets.open("kidstracer_stroke_data.json").bufferedReader().use { it.readText() }
+            StrokeLibrary.parse(json)
+        }.getOrNull()
+    }
+}
+
+/** Build any practice sheet: pick a preset or type your own letters/words/numbers. */
+@Composable
+fun WorksheetScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val library = rememberStrokeLibrary()
+    val store = remember { AssignmentStore(context) }
+    var saved by remember { mutableStateOf(store.all()) }
+    var spec by remember { mutableStateOf(AssignmentSpec(title = "Alphabet practice", input = "A-Z")) }
+    var tracing by remember { mutableStateOf(false) }
+
+    if (library == null) {
+        Column(Modifier.fillMaxSize().padding(24.dp)) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Text("The stroke data could not be loaded.")
+        }
+        return
+    }
+    if (tracing) {
+        TracingScreen(spec = spec, library = library, onBack = { tracing = false })
+        return
+    }
+
+    val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
+    var page by remember(plan) { mutableIntStateOf(0) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Text("Worksheets", style = MaterialTheme.typography.titleLarge)
+        }
+        Spacer(Modifier.height(8.dp))
+
+        Text("Quick start", style = MaterialTheme.typography.labelLarge)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(PRESETS) { (label, input) ->
+                AssistChip(onClick = {
+                    val mode = if (label == "Aa pairs") CaseMode.PAIR else CaseMode.AS_TYPED
+                    spec = spec.copy(title = label.replace("–", "-"), input = input, caseMode = mode)
+                }, label = { Text(label) })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = spec.title,
+            onValueChange = { spec = spec.copy(title = it.take(40)) },
+            label = { Text("Sheet title") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = spec.input,
+            onValueChange = { spec = spec.copy(input = it.take(400)) },
+            label = { Text("Letters, words or numbers") },
+            supportingText = { Text("Try: A-Z   or   CAT, dog, sun   or   1-10   or   b d p q") },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (plan.warnings.isNotEmpty()) {
+            plan.warnings.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
+        Spacer(Modifier.height(8.dp))
+
+        Text("Letter style", style = MaterialTheme.typography.labelLarge)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(CaseMode.values().toList()) { m ->
+                FilterChip(selected = spec.caseMode == m, onClick = { spec = spec.copy(caseMode = m) }, label = { Text(m.label) })
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Ruling.values().forEach { r ->
+                FilterChip(selected = spec.ruling == r, onClick = { spec = spec.copy(ruling = r) }, label = { Text(r.label) })
+            }
+        }
+        Stepper("Trace rows", spec.traceRows, 0, 6) { spec = spec.copy(traceRows = it) }
+        Stepper("Blank rows", spec.blankRows, 0, 6) { spec = spec.copy(blankRows = it) }
+        SwitchRow("Show picture word (A for Apple)", spec.showWordCue) { spec = spec.copy(showWordCue = it) }
+        SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
+
+        Spacer(Modifier.height(8.dp))
+        Text("${plan.items.size} items · ${plan.pages.size} page(s)", style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = page > 0, onClick = { page-- }) { Text("‹") }
+            Text("Page ${page + 1} / ${plan.pages.size}")
+            TextButton(enabled = page < plan.pages.size - 1, onClick = { page++ }) { Text("›") }
+        }
+        SheetPreview(plan = plan, page = page, library = library)
+
+        Spacer(Modifier.height(12.dp))
+        Button(
+            enabled = plan.items.isNotEmpty(),
+            onClick = { SheetPrintAdapter.print(context, spec, library) },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) { Text("🖨  Print or save as PDF") }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            enabled = plan.items.isNotEmpty(),
+            onClick = { tracing = true },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) { Text("✍  Trace on screen") }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            enabled = spec.title.isNotBlank() && spec.input.isNotBlank(),
+            onClick = { store.save(spec); saved = store.all() },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+        ) { Text("💾  Save this assignment") }
+
+        if (saved.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            Text("My assignments", style = MaterialTheme.typography.titleMedium)
+            saved.forEach { s ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { spec = s }, modifier = Modifier.weight(1f)) {
+                        Text("${s.title}  —  ${s.input.take(24)}")
+                    }
+                    TextButton(onClick = { store.delete(s.title); saved = store.all() }) { Text("Delete") }
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun SheetPreview(plan: com.example.kidstracer.features.worksheet.engine.SheetPlan, page: Int, library: GlyphLibrary) {
+    val renderer = remember(library) { SheetRenderer(library) }
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(plan.pageWidth / plan.pageHeight)
+            .background(Color.White)
+            .clipToBounds(),
+    ) {
+        drawIntoCanvas { c ->
+            val k = size.width / plan.pageWidth
+            c.nativeCanvas.save()
+            c.nativeCanvas.scale(k, k)
+            renderer.draw(c.nativeCanvas, plan, page.coerceIn(0, plan.pages.size - 1))
+            c.nativeCanvas.restore()
+        }
+    }
+}
+
+@Composable
+private fun Stepper(label: String, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        OutlinedButton(enabled = value > min, onClick = { onChange(value - 1) }) { Text("−") }
+        Text("  $value  ")
+        OutlinedButton(enabled = value < max, onClick = { onChange(value + 1) }) { Text("+") }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
