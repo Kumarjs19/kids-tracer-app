@@ -1,0 +1,514 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.kidstracer.features.accounts
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.feedback.StrokeAnalyzer
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.PinGate
+import com.example.kidstracer.features.progress.Student
+import com.example.kidstracer.features.progress.StudentChip
+import com.example.kidstracer.features.progress.rememberProgressRepository
+import com.example.kidstracer.features.worksheet.data.Glyph
+import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.Pt
+import com.example.kidstracer.features.worksheet.data.StrokePath
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.ui.ComposePathSink
+import com.example.kidstracer.features.worksheet.ui.TracingScreen
+import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
+import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
+import com.example.kidstracer.features.worksheet.ui.rememberStrokeLibrary
+import java.text.DateFormat
+import java.util.Date
+
+@Composable
+fun rememberClassRepository(): ClassRepository {
+    val ctx = LocalContext.current
+    return remember { ClassRepository(SharedPrefsStore(ctx)) }
+}
+
+private fun stars(n: Int) = "⭐".repeat(n.coerceIn(0, 3))
+private fun dayText(ms: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
+private const val DAY_MS = 24L * 60 * 60 * 1000
+private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
+
+/** The grey guide letter with the child's own strokes drawn over it. */
+@Composable
+fun HandwritingView(glyph: Glyph?, strokes: List<List<Pt>>, modifier: Modifier = Modifier) {
+    Canvas(modifier.background(Color.White)) {
+        val k = size.width / 100f
+        val ox = if (glyph != null) glyphOffsetX(glyph) else 0f
+        drawLine(Color(0xFF1E88E5), Offset(0f, 66.67f * k), Offset(size.width, 66.67f * k), 2f)
+        glyph?.strokes?.forEach { st ->
+            val p = Path()
+            StrokePath.emit(st.segments, ComposePathSink(p), k, k, ox * k, 0f)
+            drawPath(p, Color(0xFFD0D0D0), style = Stroke(width = 9f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        strokes.forEach { s ->
+            if (s.size > 1) {
+                val p = Path().apply {
+                    moveTo((s[0].x + ox) * k, s[0].y * k)
+                    s.drop(1).forEach { lineTo((it.x + ox) * k, it.y * k) }
+                }
+                drawPath(p, Color(0xFF1565C0), style = Stroke(width = 3f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+    }
+}
+
+// ───────────────────────────── Student: "My assignments" ─────────────────────────────
+
+@Composable
+fun MyAssignmentsScreen(onBack: () -> Unit) {
+    val progress = rememberProgressRepository()
+    val classes = rememberClassRepository()
+    val library = rememberStrokeLibrary()
+    var version by remember { mutableIntStateOf(0) }
+    var active by remember { mutableStateOf<ClassAssignment?>(null) }
+    var feedback by remember { mutableStateOf<Pair<Submission, ClassAssignment>?>(null) }
+    val student = remember(version) { progress.current() }
+
+    val a = active
+    if (a != null && library != null) {
+        TracingScreen(
+            spec = a.spec, library = library, onBack = { active = null },
+            onSubmit = { items -> feedback = classes.submit(a.id, student.id, items) to a; active = null; version++ },
+        )
+        return
+    }
+    val mine = remember(version) { classes.forStudent(student) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Spacer(Modifier.weight(1f))
+            StudentChip(progress, onChanged = { version++ })
+        }
+        Text("My assignments", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        if (student.grade.isNotBlank()) Text("Class: ${student.grade}", style = MaterialTheme.typography.bodySmall)
+        if (mine.isEmpty()) {
+            Text("No assignments yet. Your teacher can set work for your class or for you in the Teacher desk.")
+        }
+        mine.forEach { asg ->
+            val status = classes.status(asg.id, student.id)
+            val latest = classes.submissionsFor(asg.id, student.id).lastOrNull()
+            OutlinedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(asg.spec.title, style = MaterialTheme.typography.titleMedium)
+                    Text("Trace: ${asg.spec.input.take(40)}  ·  ${asg.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
+                    if (asg.note.isNotBlank()) Text("Teacher's note: ${asg.note}", style = MaterialTheme.typography.bodySmall)
+                    if (asg.dueMs > 0) {
+                        val overdue = status == ReviewStatus.NOT_STARTED && System.currentTimeMillis() > asg.dueMs
+                        Text("Due ${dayText(asg.dueMs)}" + if (overdue) " — overdue" else "", style = MaterialTheme.typography.bodySmall,
+                            color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
+                    }
+                    val late = latest?.isLate(asg) == true
+                    val shown = latest?.takeIf { it.visibleToStudent(asg) }
+                    when (status) {
+                        ReviewStatus.NOT_STARTED -> Text("Not done yet")
+                        ReviewStatus.SUBMITTED -> Text(
+                            (if (shown != null) "Sent ✓ — your score ${shown.score}/100 ${stars(StrokeAnalyzer.starsFor(shown.score))}. Waiting for your teacher."
+                            else "Sent ✓ — your teacher will share your score after checking it.") + if (late) " (late)" else "",
+                        )
+                        ReviewStatus.REVIEWED -> {
+                            Text("Checked by your teacher ${stars(latest?.teacherStars ?: 0)}  ·  ${latest?.finalScore}/100", fontWeight = FontWeight.Bold)
+                            if (!latest?.comment.isNullOrBlank()) Text("“${latest?.comment}”")
+                        }
+                    }
+                    Button(enabled = library != null, onClick = { active = asg }) {
+                        Text(if (status == ReviewStatus.NOT_STARTED) "Start" else "Do it again")
+                    }
+                }
+            }
+        }
+    }
+    feedback?.let { (sub, asg) ->
+        val visible = sub.visibleToStudent(asg)
+        AlertDialog(
+            onDismissRequest = { feedback = null },
+            confirmButton = { TextButton(onClick = { feedback = null }) { Text("OK") } },
+            title = { Text(if (visible) "Sent! ${stars(StrokeAnalyzer.starsFor(sub.score))}" else "Sent! ✓") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (visible) {
+                        Text("Your tracing score: ${sub.score} out of 100", fontWeight = FontWeight.Bold)
+                        sub.tips().forEach { Text("• $it") }
+                        Text("Your teacher will look at it too.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        Text("Your teacher will check your work and then show you how you did.")
+                    }
+                }
+            },
+        )
+    }
+}
+
+// ───────────────────────────── Teacher desk ─────────────────────────────
+
+@Composable
+fun TeacherDeskScreen(onBack: () -> Unit) {
+    var unlocked by rememberSaveable { mutableStateOf(false) }
+    if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
+
+    val progress = rememberProgressRepository()
+    val classes = rememberClassRepository()
+    val library = rememberStrokeLibrary()
+    var version by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var pendingSpec by remember { mutableStateOf<AssignmentSpec?>(null) }
+    var reviewing by rememberSaveable { mutableStateOf<String?>(null) }
+    var toDelete by remember { mutableStateOf<ClassAssignment?>(null) }
+    val students = remember(version) { progress.students() }
+
+    if (creating) {
+        WorksheetScreen(onBack = { creating = false }, onAssign = { pendingSpec = it })
+        pendingSpec?.let { spec ->
+            AssignDialog(spec, students, onCancel = { pendingSpec = null }, onAssign = { grade, ids, note, due, reveal ->
+                if (classes.assign(spec, grade, ids, note, due, reveal) != null) {
+                    pendingSpec = null; creating = false; tab = 1; version++; true
+                } else false
+            })
+        }
+        return
+    }
+
+    val subs = remember(version) { classes.submissions() }
+    val open = reviewing?.let { id -> subs.firstOrNull { it.id == id } }
+    if (open != null) {
+        ReviewDetail(
+            sub = open, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
+            title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
+            library = library, onBack = { reviewing = null },
+            onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
+        )
+        return
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        }
+        val pending = subs.count { !it.reviewed }
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(if (pending > 0) "Review ($pending)" else "Review") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Assign") })
+            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Students") })
+            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Insights") })
+        }
+        when (tab) {
+            0 -> ReviewList(subs, students, classes.assignments()) { reviewing = it }
+            1 -> {
+                Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("＋  New assignment") }
+                val all = classes.assignments()
+                if (all.isEmpty()) Text("No assignments yet. Make one, then choose a grade or students.")
+                all.forEach { a ->
+                    val targets = students.filter { a.appliesTo(it) }
+                    val done = targets.count { classes.status(a.id, it.id) != ReviewStatus.NOT_STARTED }
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(a.spec.title, style = MaterialTheme.typography.titleMedium)
+                            Text("For: ${a.targetLabel(students)}", style = MaterialTheme.typography.bodySmall)
+                            Text("Trace: ${a.spec.input.take(40)}  ·  ${a.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
+                            Text("$done of ${targets.size} submitted" + if (a.dueMs > 0) "  ·  due ${dayText(a.dueMs)}" else "", style = MaterialTheme.typography.bodySmall)
+                            Text("Score shown to student: ${a.reveal.label.lowercase()}", style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = { toDelete = a }) { Text("Delete") }
+                        }
+                    }
+                }
+            }
+            2 -> StudentsTab(progress, classes, students) { version++ }
+            else -> InsightsTab(students, classes.assignments(), subs)
+        }
+    }
+    toDelete?.let { a ->
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            confirmButton = { TextButton(onClick = { classes.deleteAssignment(a.id); toDelete = null; version++ }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } },
+            title = { Text("Delete “${a.spec.title}”?") },
+            text = { Text("The assignment and all submitted work for it will be removed from this phone.") },
+        )
+    }
+}
+
+@Composable
+private fun AssignDialog(
+    spec: AssignmentSpec,
+    students: List<Student>,
+    onCancel: () -> Unit,
+    onAssign: (grade: String, ids: List<String>, note: String, dueMs: Long, reveal: RevealMode) -> Boolean,
+) {
+    var grade by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    var dueDays by remember { mutableIntStateOf(0) }
+    var reveal by remember { mutableStateOf(RevealMode.INSTANT) }
+    val chosen = remember { mutableStateListOf<String>() }
+    val grades = remember(students) { students.map { it.grade }.filter { it.isNotBlank() }.distinct() }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        confirmButton = {
+            TextButton(onClick = { val due = if (dueDays == 0) 0L else System.currentTimeMillis() + dueDays * DAY_MS
+                if (!onAssign(grade, chosen.toList(), note, due, reveal)) error = "Choose a grade or at least one student." }) { Text("Assign") }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        title = { Text("Assign “${spec.title}”") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(value = grade, onValueChange = { grade = it.take(16) }, singleLine = true,
+                    label = { Text("Whole grade (e.g. Grade 1)") })
+                if (grades.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        grades.take(4).forEach { g -> AssistChip(onClick = { grade = g }, label = { Text(g) }) }
+                    }
+                }
+                Text("…and/or selected students", style = MaterialTheme.typography.labelLarge)
+                students.forEach { s ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = s.id in chosen, onCheckedChange = { if (it) chosen.add(s.id) else chosen.remove(s.id) })
+                        Text(if (s.grade.isBlank()) s.name else "${s.name}  (${s.grade})")
+                    }
+                }
+                OutlinedTextField(value = note, onValueChange = { note = it.take(120) }, label = { Text("Note for students (optional)") })
+                Text("Due", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(0 to "No date", 3 to "3 days", 7 to "1 week", 14 to "2 weeks").forEach { (d, label) ->
+                        FilterChip(selected = dueDays == d, onClick = { dueDays = d }, label = { Text(label) })
+                    }
+                }
+                Text("Student sees score and tips", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RevealMode.values().forEach { m -> FilterChip(selected = reveal == m, onClick = { reveal = m }, label = { Text(m.label) }) }
+                }
+                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+            }
+        },
+    )
+}
+
+@Composable
+private fun ReviewList(subs: List<Submission>, students: List<Student>, assignments: List<ClassAssignment>, onOpen: (String) -> Unit) {
+    if (subs.isEmpty()) {
+        Text("Nothing submitted yet. When a student finishes an assignment it shows up here with automatic feedback.")
+        return
+    }
+    fun name(s: Submission) = students.firstOrNull { it.id == s.studentId }?.name ?: "Removed student"
+    fun title(s: Submission) = assignments.firstOrNull { it.id == s.assignmentId }?.spec?.title ?: "Deleted assignment"
+    val (todo, done) = subs.sortedByDescending { it.submittedMs }.partition { !it.reviewed }
+    if (todo.isNotEmpty()) Text("Waiting for review", style = MaterialTheme.typography.titleMedium)
+    todo.forEach { s ->
+        OutlinedButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
+            Text("${name(s)} · ${title(s)} · ${s.score}/100\n${whenText(s.submittedMs)}")
+        }
+    }
+    if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
+    done.forEach { s ->
+        TextButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
+            Text("${name(s)} · ${title(s)} · ${s.finalScore}/100 ${stars(s.teacherStars)}")
+        }
+    }
+}
+
+@Composable
+private fun ReviewDetail(
+    sub: Submission, name: String, title: String, library: GlyphLibrary?,
+    onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
+) {
+    var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
+    var comment by remember { mutableStateOf(sub.comment) }
+    var starsPicked by remember { mutableIntStateOf(if (sub.teacherStars > 0) sub.teacherStars else StrokeAnalyzer.starsFor(sub.score).coerceAtLeast(1)) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Back") }
+        Text("$name — $title", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("Submitted ${whenText(sub.submittedMs)}  ·  automatic score ${sub.score}/100", style = MaterialTheme.typography.bodySmall)
+        Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
+        sub.tips().forEach { Text("• $it") }
+        sub.items.forEach { item ->
+            Text("${item.item}  —  ${item.score}/100", style = MaterialTheme.typography.titleMedium)
+            item.chars.forEach { c ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HandwritingView(library?.glyph(c.ch), c.strokes, Modifier.size(96.dp))
+                    Column {
+                        if (!c.completed) Text("${c.ch}: skipped") else Text("${c.ch}: ${c.score}/100")
+                        if (c.completed) Text("on the line ${c.onLinePct}% · covered ${c.coveragePct}%", style = MaterialTheme.typography.bodySmall)
+                        c.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        }
+        OutlinedTextField(
+            value = markText, onValueChange = { markText = it.filter(Char::isDigit).take(3) }, singleLine = true,
+            label = { Text("Your mark out of 100 (leave empty to keep ${sub.score})") }, modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(value = comment, onValueChange = { comment = it.take(300) }, label = { Text("Your comment for the student") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Your rating:")
+            (1..3).forEach { n -> FilterChip(selected = starsPicked == n, onClick = { starsPicked = n }, label = { Text(stars(n)) }) }
+        }
+        Button(onClick = { onSave(comment, starsPicked, markText.toIntOrNull()?.coerceIn(0, 100) ?: -1) }, Modifier.fillMaxWidth().height(52.dp)) {
+            Text(if (sub.reviewed) "Update review" else "Mark as reviewed")
+        }
+    }
+}
+
+@Composable
+private fun StudentsTab(progress: com.example.kidstracer.features.progress.ProgressRepository, classes: ClassRepository, students: List<Student>, onChanged: () -> Unit) {
+    var editing by remember { mutableStateOf<Student?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var remove by remember { mutableStateOf<Student?>(null) }
+
+    Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(52.dp)) { Text("＋  New student profile") }
+    Text("${students.size} student(s) on this phone", style = MaterialTheme.typography.bodySmall)
+    students.forEach { s ->
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(s.name, style = MaterialTheme.typography.titleMedium)
+                Text(listOf(s.grade, s.school).filter { it.isNotBlank() }.joinToString("  ·  ").ifEmpty { "No grade or school yet" }, style = MaterialTheme.typography.bodySmall)
+                if (s.email.isNotBlank()) Text(s.email, style = MaterialTheme.typography.bodySmall)
+                Row {
+                    TextButton(onClick = { editing = s }) { Text("Edit") }
+                    if (students.size > 1) TextButton(onClick = { remove = s }) { Text("Remove") }
+                }
+            }
+        }
+    }
+    if (creating || editing != null) {
+        ProfileDialog(
+            initial = editing,
+            onCancel = { creating = false; editing = null },
+            onSave = { name, grade, school, email ->
+                val r = progress.saveProfile(editing?.id, name, grade, school, email)
+                if (r.error == null) { creating = false; editing = null; onChanged() }
+                r.error
+            },
+        )
+    }
+    remove?.let { s ->
+        AlertDialog(
+            onDismissRequest = { remove = null },
+            confirmButton = { TextButton(onClick = { if (progress.deleteStudent(s.id)) classes.removeStudent(s.id); remove = null; onChanged() }) { Text("Remove") } },
+            dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
+            title = { Text("Remove ${s.name}?") },
+            text = { Text("Their practice history and submitted work are deleted from this phone.") },
+        )
+    }
+    Divider()
+    Text("Who can sign in", style = MaterialTheme.typography.titleMedium)
+    Role.values().forEach { r ->
+        Text(
+            (if (r.onThisPhone) "✓ " else "◌ ") + r.label + if (r.onThisPhone) "" else "  — needs the school server (not built yet)",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    Text("Emails are saved with the profile but not checked or used to sign in yet. On this phone, Parent and Teacher share one PIN.", style = MaterialTheme.typography.bodySmall)
+}
+
+/** Create or edit a student: name, grade, school and (optional) email. [onSave] returns an error text or null. */
+@Composable
+private fun ProfileDialog(initial: Student?, onCancel: () -> Unit, onSave: (String, String, String, String) -> String?) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var grade by remember { mutableStateOf(initial?.grade ?: "") }
+    var school by remember { mutableStateOf(initial?.school ?: "") }
+    var email by remember { mutableStateOf(initial?.email ?: "") }
+    var error by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        confirmButton = { TextButton(onClick = { error = onSave(name, grade, school, email) ?: "" }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        title = { Text(if (initial == null) "New student" else "Edit ${initial.name}") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, singleLine = true, label = { Text("Student name") })
+                OutlinedTextField(value = grade, onValueChange = { grade = it.take(16) }, singleLine = true, label = { Text("Grade / class (e.g. Grade 1)") })
+                OutlinedTextField(value = school, onValueChange = { school = it.take(40) }, singleLine = true, label = { Text("School") })
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it.take(60) }, singleLine = true, label = { Text("Parent or student email (optional)") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+                )
+                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+            }
+        },
+    )
+}
+
+/** Class overview and per-student analysis from submitted assignments. */
+@Composable
+private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignment>, subs: List<Submission>) {
+    var grade by remember { mutableStateOf("") }
+    var detail by remember { mutableStateOf<Student?>(null) }
+    val grades = remember(students) { students.map { it.grade }.filter { it.isNotBlank() }.distinct() }
+    if (subs.isEmpty()) {
+        Text("Insights appear after students submit assignments: who is doing well, which letters need practice, and whether scores are improving.")
+        return
+    }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = grade.isEmpty(), onClick = { grade = "" }, label = { Text("Everyone") })
+        grades.forEach { g -> FilterChip(selected = grade == g, onClick = { grade = g }, label = { Text(g) }) }
+    }
+    val rows = remember(students, assignments, subs, grade) { Analytics.classRows(students, assignments, subs, grade) }
+    val scored = rows.map { it.second.avgScore }.filter { it >= 0 }
+    Text(
+        "Class average: ${if (scored.isEmpty()) "–" else (scored.average().toInt().toString() + "/100")}  ·  " +
+            "${rows.count { it.second.waitingForReview > 0 }} student(s) waiting for review",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text("Students who need the most help are first.", style = MaterialTheme.typography.bodySmall)
+    rows.forEach { (s, i) ->
+        OutlinedButton(onClick = { detail = s }, Modifier.fillMaxWidth()) {
+            Text(
+                "${s.name}  ·  " + if (i.avgScore < 0) "nothing submitted" else "avg ${i.avgScore}/100  ${trendArrow(i.trend)}" +
+                    "\n${i.submitted} of ${i.assigned} assignments" + if (i.late > 0) "  ·  ${i.late} late" else "",
+            )
+        }
+    }
+    detail?.let { s ->
+        val i = Analytics.forStudent(s, assignments, subs)
+        AlertDialog(
+            onDismissRequest = { detail = null },
+            confirmButton = { TextButton(onClick = { detail = null }) { Text("Close") } },
+            title = { Text(s.name) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(listOf(s.grade, s.school, s.email).filter { it.isNotBlank() }.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall)
+                    Text("Submitted ${i.submitted} of ${i.assigned}  ·  waiting for review ${i.waitingForReview}  ·  late ${i.late}")
+                    if (i.avgScore >= 0) Text("Average ${i.avgScore}/100, latest ${i.latestScore}/100  ${trendArrow(i.trend)}", fontWeight = FontWeight.Bold)
+                    if (i.lastActiveMs > 0) Text("Last submitted ${whenText(i.lastActiveMs)}", style = MaterialTheme.typography.bodySmall)
+                    if (i.weakLetters.isNotEmpty()) {
+                        Text("Needs practice", style = MaterialTheme.typography.labelLarge)
+                        Text(i.weakLetters.joinToString("   ") { "${it.ch}  ${it.avgScore}" })
+                        Text("Tip: make an assignment with just these letters.", style = MaterialTheme.typography.bodySmall)
+                    } else if (i.submitted > 0) Text("No weak letters — all average ${Analytics.WEAK_BELOW}+.")
+                    if (i.topTips.isNotEmpty()) {
+                        Text("Most common advice", style = MaterialTheme.typography.labelLarge)
+                        i.topTips.forEach { Text("• $it") }
+                    }
+                }
+            },
+        )
+    }
+}
+
+private fun trendArrow(t: Int) = when { t >= 5 -> "▲ improving"; t <= -5 -> "▼ dropping"; else -> "● steady" }

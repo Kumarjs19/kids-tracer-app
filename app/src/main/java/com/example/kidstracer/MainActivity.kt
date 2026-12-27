@@ -17,12 +17,15 @@ import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
 import com.example.kidstracer.features.abacus.AbacusScreen
 import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
+import com.example.kidstracer.features.accounts.MyAssignmentsScreen
+import com.example.kidstracer.features.accounts.TeacherDeskScreen
+import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
 import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -44,6 +47,9 @@ class MainActivity : ComponentActivity() {
                             onArithmetic = { screen = Screen.ARITHMETIC },
                             onAbacus = { screen = Screen.ABACUS },
                             onDashboard = { screen = Screen.DASHBOARD },
+                            onMyWork = { screen = Screen.MY_WORK },
+                            onTeacherDesk = { screen = Screen.TEACHER_DESK },
+                            onFreeTrace = { screen = Screen.FREE_TRACE },
                         )
                         Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.MATH_TEACHER -> MathTeacherScreen(onBack = { screen = Screen.HOME })
@@ -51,6 +57,9 @@ class MainActivity : ComponentActivity() {
                         Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.ABACUS -> AbacusScreen(onBack = { screen = Screen.HOME })
                         Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME })
+                        Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
+                        Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
+                        Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
                     }
                 }
             }
@@ -66,6 +75,9 @@ private fun Home(
     onArithmetic: () -> Unit,
     onAbacus: () -> Unit,
     onDashboard: () -> Unit,
+    onMyWork: () -> Unit,
+    onTeacherDesk: () -> Unit,
+    onFreeTrace: () -> Unit,
 ) {
     val repo = rememberProgressRepository()
     Column(
@@ -75,11 +87,14 @@ private fun Home(
     ) {
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
         StudentChip(repo)
+        Button(onClick = onMyWork, Modifier.fillMaxWidth().height(68.dp)) { Text("📚  My assignments") }
         Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(68.dp)) { Text("✍  Worksheets & tracing") }
+        Button(onClick = onFreeTrace, Modifier.fillMaxWidth().height(68.dp)) { Text("📷  Trace a picture, PDF or photo") }
         Button(onClick = onArithmetic, Modifier.fillMaxWidth().height(68.dp)) { Text("➕  Maths quiz (voice)") }
         Button(onClick = onAbacus, Modifier.fillMaxWidth().height(68.dp)) { Text("🧮  Abacus") }
         OutlinedButton(onClick = onTeacher, Modifier.fillMaxWidth().height(60.dp)) { Text("🎓  Ask the Maths Teacher (AI)") }
-        OutlinedButton(onClick = onDashboard, Modifier.fillMaxWidth().height(60.dp)) { Text("📊  Teacher / parent dashboard") }
+        OutlinedButton(onClick = onTeacherDesk, Modifier.fillMaxWidth().height(60.dp)) { Text("🎓  Teacher desk (assign & review)") }
+        OutlinedButton(onClick = onDashboard, Modifier.fillMaxWidth().height(60.dp)) { Text("📊  Parent dashboard") }
         TextButton(onClick = onQuiz) { Text("🎤  Voice test (pilot)") }
     }
 }

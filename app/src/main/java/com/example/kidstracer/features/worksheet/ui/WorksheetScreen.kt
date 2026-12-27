@@ -64,7 +64,7 @@ fun rememberStrokeLibrary(): StrokeLibrary? {
 
 /** Build any practice sheet: pick a preset or type your own letters/words/numbers. */
 @Composable
-fun WorksheetScreen(onBack: () -> Unit) {
+fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null) {
     val context = LocalContext.current
     val library = rememberStrokeLibrary()
     val store = remember { AssignmentStore(context) }
@@ -157,6 +157,14 @@ fun WorksheetScreen(onBack: () -> Unit) {
         SheetPreview(plan = plan, page = page, library = library)
 
         Spacer(Modifier.height(12.dp))
+        if (onAssign != null) {
+            Button(
+                enabled = plan.items.isNotEmpty(),
+                onClick = { onAssign(spec) },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) { Text("📌  Assign this to students…") }
+            Spacer(Modifier.height(8.dp))
+        }
         Button(
             enabled = plan.items.isNotEmpty(),
             onClick = { SheetPrintAdapter.print(context, spec, library) },

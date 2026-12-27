@@ -78,6 +78,19 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         return false
     }
 
+    /**
+     * Takes back the stroke in progress, or the last finished stroke if nothing is in progress.
+     * Returns false when there is nothing to undo.
+     */
+    fun undo(): Boolean {
+        beginDrag()
+        if (!isComplete && covered[strokeIndex].any { it }) { covered[strokeIndex].fill(false); return true }
+        if (strokeIndex == 0) return false
+        strokeIndex--
+        covered[strokeIndex].fill(false)
+        return true
+    }
+
     fun reset() {
         covered.forEach { it.fill(false) }
         strokeIndex = 0
