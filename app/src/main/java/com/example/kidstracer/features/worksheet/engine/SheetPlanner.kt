@@ -114,10 +114,11 @@ class SheetPlanner(private val library: GlyphLibrary) {
     private fun captionFor(item: String): String? {
         val first = item.firstOrNull() ?: return null
         PatternGlyphs.labelFor(first)?.let { return "Trace: $it" }
+        val letter = library.plain(first)
         val isLetterItem = item.length == 1 || (item.length == 2 && item[0].uppercaseChar() == item[1].uppercaseChar())
-        if (!isLetterItem || !first.isLetter()) return null
+        if (!isLetterItem || !letter.isLetter()) return null
         val cue = library.cueFor(first) ?: return null
-        return "${first.uppercaseChar()} for $cue"
+        return "${letter.uppercaseChar()} for $cue"
     }
 
     fun advanceOf(text: String): Float = text.sumOf { (library.glyph(it)?.advance ?: 0f).toDouble() }.toFloat()

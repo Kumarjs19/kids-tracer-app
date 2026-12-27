@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.worksheet
 
+import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.Segment
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.data.StrokePath
@@ -35,7 +36,7 @@ class WorksheetEngineTest {
     }
 
     @Test(expected = IllegalArgumentException::class) fun rejectsUnknownCommand() {
-        StrokePath.parse("M 0 0 Q 1 1 2 2")
+        StrokePath.parse("M 0 0 A 1 1 0 0 1 2 2")
     }
 
     @Test fun flattenEndsAtLastPoint() {
@@ -257,5 +258,14 @@ class WorksheetEngineTest {
             if (!p.isComplete) stuck++
         }
         assertTrue("expected the old behaviour to get stuck on some glyphs", stuck > 0)
+    }
+}
+
+class QuadraticPathTest {
+    @org.junit.Test fun quadraticBecomesTheSameCurveAsACubic() {
+        val q = StrokePath.flatten(StrokePath.parse("M 0 0 Q 50 100 100 0"))
+        val mid = q[q.size / 2]
+        org.junit.Assert.assertEquals(50f, mid.x, 1f); org.junit.Assert.assertEquals(50f, mid.y, 1f)
+        org.junit.Assert.assertEquals(Pt(100f, 0f), q.last())
     }
 }

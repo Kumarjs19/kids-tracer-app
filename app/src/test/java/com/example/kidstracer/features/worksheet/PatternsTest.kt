@@ -1,6 +1,7 @@
 package com.example.kidstracer.features.worksheet
 
 import com.example.kidstracer.features.worksheet.data.CompositeGlyphLibrary
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.data.PatternGlyphs
 import com.example.kidstracer.features.worksheet.data.PictureCues
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
@@ -90,5 +91,45 @@ class PatternsTest {
         assertTrue(Ruling.SINGLE_LINE.base && !Ruling.SINGLE_LINE.top)
         assertTrue(Ruling.GRID.grid); assertFalse(Ruling.PLAIN.base || Ruling.PLAIN.top || Ruling.PLAIN.grid)
         assertEquals(6, Ruling.values().size)
+    }
+
+    private val cursiveMap by lazy {
+        val f = listOf("src/main/assets/kidstracer_cursive_stroke_data.json", "app/src/main/assets/kidstracer_cursive_stroke_data.json").map(::File).first { it.exists() }
+        CursiveGlyphs.remap(StrokeLibrary.parse(f.readText()))
+    }
+    private val clib by lazy { CompositeGlyphLibrary(letters, cursiveMap) }
+
+    @Test fun allFiftyTwoCursiveLettersLoadAndKeepTheirOwnIdentity() {
+        assertEquals(52, cursiveMap.size)
+        val capA = clib.glyph(CursiveGlyphs.charFor('A')!!)!!
+        assertEquals("cursive_capital_A", capA.id); assertEquals(2, capA.strokes.size)
+        assertEquals("print A is untouched", "A", letters.glyph('A')!!.id.takeLast(1))
+        assertEquals('A', clib.plain(capA.ch)); assertEquals("A (cursive)", clib.label(capA.ch))
+        assertEquals("Apple", clib.cueFor(capA.ch)); assertEquals("Apple", clib.cueFor(CursiveGlyphs.charFor('a')!!))
+    }
+
+    @Test fun everyCursiveLetterCanBeTracedInOrderButNotBackwards() {
+        for (letter in ('A'..'Z') + ('a'..'z')) {
+            val g = clib.glyph(CursiveGlyphs.charFor(letter)!!)!!
+            val p = StrokeProgress(g)
+            for (st in g.strokes) { p.beginDrag(); StrokePath.resample(st.polyline, 2f).forEach { p.drag(it.x, it.y) } }
+            assertTrue("$letter not completed", p.isComplete)
+        }
+        for (letter in listOf('A', 'g', 'M', 'B')) {
+            val g = clib.glyph(CursiveGlyphs.charFor(letter)!!)!!
+            val p = StrokeProgress(g)
+            p.beginDrag(); StrokePath.resample(g.strokes[0].polyline, 2f).reversed().forEach { p.drag(it.x, it.y) }
+            assertFalse("$letter accepted backwards", p.isComplete)
+        }
+    }
+
+    @Test fun cursiveTokensExpandAndPlanWithPictureCaptions() {
+        assertEquals(26, AssignmentParser.parse("#cursive-caps").items.size)
+        assertEquals(26, AssignmentParser.parse("#cursive-small").items.size)
+        assertEquals(52, AssignmentParser.parse("#cursive").items.size)
+        val plan = SheetPlanner(clib).plan(AssignmentSpec(title = "Cursive", input = "#cursive-small"))
+        assertTrue(plan.warnings.isEmpty())
+        val caps = plan.pages.flatMap { it.rows }.mapNotNull { it.caption }
+        assertTrue(caps.contains("A for Apple")); assertTrue(caps.contains("Z for Zebra"))
     }
 }

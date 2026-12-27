@@ -89,15 +89,60 @@ object PatternGlyphs {
     }
 }
 
-/** Letters plus the pattern glyphs, behind the one [GlyphLibrary] the rest of the app uses. */
+/**
+ * Single-line cursive letters. They share letters with the print alphabet, so each one is stored
+ * under a private character (U+E100...): A-Z first, then a-z. Type `#cursive`, `#cursive-caps`
+ * or `#cursive-small` to use them.
+ */
+object CursiveGlyphs {
+    private const val BASE = 0xE100
+
+    private fun index(letter: Char): Int? = when (letter) {
+        in 'A'..'Z' -> letter - 'A'
+        in 'a'..'z' -> 26 + (letter - 'a')
+        else -> null
+    }
+
+    fun charFor(letter: Char): Char? = index(letter)?.let { (BASE + it).toChar() }
+    fun isCursive(ch: Char): Boolean = ch.code - BASE in 0 until 52
+    fun plain(ch: Char): Char = if (!isCursive(ch)) ch else (ch.code - BASE).let { if (it < 26) 'A' + it else 'a' + (it - 26) }
+
+    val tokens = mapOf(
+        "cursive" to ('A'..'Z').toList() + ('a'..'z').toList(),
+        "cursive-caps" to ('A'..'Z').toList(),
+        "cursive-small" to ('a'..'z').toList(),
+    )
+
+    fun expand(name: String): List<Char>? = tokens[name]?.map { charFor(it)!! }
+
+    /** Re-keys the cursive file's glyphs to their private characters. */
+    fun remap(lib: StrokeLibrary): Map<Char, Glyph> {
+        val out = LinkedHashMap<Char, Glyph>()
+        for (letter in ('A'..'Z') + ('a'..'z')) {
+            val g = lib.glyph(letter) ?: continue
+            val ch = charFor(letter)!!
+            out[ch] = Glyph(g.id, ch, g.category, g.heightClass, g.wordCue, g.strokes)
+        }
+        return out
+    }
+}
+
+/** Letters plus the pattern and cursive glyphs, behind the one [GlyphLibrary] the rest of the app uses. */
 class CompositeGlyphLibrary(
     private val base: GlyphLibrary,
-    private val extra: Map<Char, Glyph> = PatternGlyphs.glyphs,
+    cursive: Map<Char, Glyph> = emptyMap(),
+    private val extra: Map<Char, Glyph> = PatternGlyphs.glyphs + cursive,
 ) : GlyphLibrary {
     override val metrics: Metrics get() = base.metrics
     override fun glyph(ch: Char): Glyph? = extra[ch] ?: base.glyph(ch)
-    override fun cueFor(ch: Char): String? = if (ch in extra) null else base.cueFor(ch)
-    override fun label(ch: Char): String = PatternGlyphs.labelFor(ch) ?: base.label(ch)
+    override fun cueFor(ch: Char): String? = when {
+        CursiveGlyphs.isCursive(ch) -> base.cueFor(CursiveGlyphs.plain(ch))
+        ch in extra -> null
+        else -> base.cueFor(ch)
+    }
+    override fun label(ch: Char): String = PatternGlyphs.labelFor(ch)
+        ?: if (CursiveGlyphs.isCursive(ch)) "${CursiveGlyphs.plain(ch)} (cursive)" else base.label(ch)
+    override fun plain(ch: Char): Char = CursiveGlyphs.plain(ch)
 }
 
 /** One picture per letter, as an emoji. Screens only show it when the phone's font can draw it. */

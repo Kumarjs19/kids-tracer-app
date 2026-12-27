@@ -20,11 +20,11 @@ interface PathSink {
 }
 
 /**
- * Parses the tiny SVG subset used by kidstracer_stroke_data.json: absolute M, L and C only.
+ * Parses the tiny SVG subset used by kidstracer_stroke_data.json: absolute M, L, C and Q only (Q is stored as the identical cubic).
  * Anything else throws, so a bad data file is caught in tests rather than drawn wrongly.
  */
 object StrokePath {
-    private val TOKEN = Regex("[MLC]|-?\\d+(?:\\.\\d+)?")
+    private val TOKEN = Regex("[MLCQ]|-?\\d+(?:\\.\\d+)?")
 
     fun parse(d: String): List<Segment> {
         val tokens = TOKEN.findAll(d).map { it.value }.toList()
@@ -37,11 +37,22 @@ object StrokePath {
             return tokens[i++].toFloat()
         }
         fun pt() = Pt(num(), num())
+        var cur = Pt(0f, 0f)
         while (i < tokens.size) {
             when (val cmd = tokens[i++]) {
-                "M" -> out += Segment.MoveTo(pt())
-                "L" -> out += Segment.LineTo(pt())
-                "C" -> out += Segment.CubicTo(pt(), pt(), pt())
+                "M" -> { cur = pt(); out += Segment.MoveTo(cur) }
+                "L" -> { cur = pt(); out += Segment.LineTo(cur) }
+                "C" -> { val a = pt(); val b = pt(); cur = pt(); out += Segment.CubicTo(a, b, cur) }
+                "Q" -> {
+                    // A quadratic curve is exactly a cubic whose control points sit 2/3 of the way to q.
+                    val q = pt(); val e = pt()
+                    out += Segment.CubicTo(
+                        Pt(cur.x + 2f / 3f * (q.x - cur.x), cur.y + 2f / 3f * (q.y - cur.y)),
+                        Pt(e.x + 2f / 3f * (q.x - e.x), e.y + 2f / 3f * (q.y - e.y)),
+                        e,
+                    )
+                    cur = e
+                }
                 else -> error("Expected a command but found '$cmd' in '$d'")
             }
         }

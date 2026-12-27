@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import com.example.kidstracer.features.worksheet.data.CompositeGlyphLibrary
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.engine.AssignmentStore
@@ -41,6 +42,8 @@ private val PRESETS = listOf(
     "Lines" to "#lines",
     "Curves & loops" to "#curves",
     "Shapes" to "#shapes",
+    "Cursive capitals" to "#cursive-caps",
+    "Cursive small" to "#cursive-small",
 )
 
 /** Keeps the typed assignment across screen rotation and process death. */
@@ -63,7 +66,11 @@ fun rememberStrokeLibrary(): GlyphLibrary? {
     return remember {
         runCatching {
             val json = context.assets.open("kidstracer_stroke_data.json").bufferedReader().use { it.readText() }
-            CompositeGlyphLibrary(StrokeLibrary.parse(json))
+            val cursive = runCatching {
+                context.assets.open("kidstracer_cursive_stroke_data.json").bufferedReader().use { it.readText() }
+                    .let { CursiveGlyphs.remap(StrokeLibrary.parse(it)) }
+            }.getOrDefault(emptyMap())
+            CompositeGlyphLibrary(StrokeLibrary.parse(json), cursive)
         }.getOrNull()
     }
 }

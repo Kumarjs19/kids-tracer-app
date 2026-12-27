@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.worksheet.engine
 
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.data.PatternGlyphs
 
 /**
@@ -34,9 +35,9 @@ object AssignmentParser {
             val nr = NUMBER_RANGE.matchEntire(token)
             when {
                 token.startsWith("#") -> {
-                    val chars = PatternGlyphs.expand(token.drop(1).lowercase())
+                    val chars = PatternGlyphs.expand(token.drop(1).lowercase()) ?: CursiveGlyphs.expand(token.drop(1).lowercase())
                     if (chars == null) {
-                        warnings += "'$token' is not a pattern. Try #lines, #curves, #shapes or one of: " +
+                        warnings += "'$token' is not a pattern. Try #lines, #curves, #shapes, #cursive or one of: " +
                             PatternGlyphs.names.joinToString(", ") { "#$it" } + "."
                     } else chars.forEach { add(it.toString()) }
                 }

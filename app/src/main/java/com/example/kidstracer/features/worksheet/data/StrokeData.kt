@@ -51,6 +51,9 @@ interface GlyphLibrary {
 
     /** Name shown to a child for this item, e.g. "A", or "Circle" for a pattern. */
     fun label(ch: Char): String = ch.toString()
+
+    /** The ordinary letter behind a special glyph (a cursive "A" -> 'A'); other characters stay as they are. */
+    fun plain(ch: Char): Char = ch
 }
 
 /** Parses kidstracer_stroke_data.json (schema 1.x). Latin glyphs only for now. */

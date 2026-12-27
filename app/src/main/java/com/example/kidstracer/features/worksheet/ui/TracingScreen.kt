@@ -127,8 +127,8 @@ fun TracingScreen(
         )
         Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
         library.cueFor(item[0]).takeIf { item.length <= 2 }?.let {
-            PictureCues.emoji(item[0])?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
-            Text("${item[0].uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
+            PictureCues.emoji(library.plain(item[0]))?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
+            Text("${library.plain(item[0]).uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.height(8.dp))
 
