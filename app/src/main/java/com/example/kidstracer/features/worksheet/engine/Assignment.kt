@@ -9,7 +9,18 @@ enum class CaseMode(val label: String) {
     PAIR("Aa pairs"),
 }
 
-enum class Ruling(val label: String) { FOUR_LINE("4-line"), THREE_LINE("3-line") }
+/** Which guide lines a sheet shows. [grid] draws squares between the top and base lines. */
+enum class Ruling(
+    val label: String,
+    val top: Boolean, val mid: Boolean, val base: Boolean, val descender: Boolean, val grid: Boolean = false,
+) {
+    FOUR_LINE("4-line", top = true, mid = true, base = true, descender = true),
+    THREE_LINE("3-line", top = true, mid = true, base = true, descender = false),
+    TWO_LINE("2-line", top = true, mid = false, base = true, descender = false),
+    SINGLE_LINE("1-line", top = false, mid = false, base = true, descender = false),
+    GRID("Grid", top = true, mid = false, base = true, descender = false, grid = true),
+    PLAIN("Plain", top = false, mid = false, base = false, descender = false),
+}
 
 /** What the teacher/parent chose. Everything the sheet generator needs, nothing more. */
 data class AssignmentSpec(

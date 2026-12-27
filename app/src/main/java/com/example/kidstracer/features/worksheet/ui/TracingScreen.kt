@@ -23,6 +23,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.worksheet.data.PictureCues
+import com.example.kidstracer.features.worksheet.engine.Ruling
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.example.kidstracer.features.accounts.CharResult
 import com.example.kidstracer.features.accounts.ClassRepository
@@ -119,11 +122,12 @@ fun TracingScreen(
             Text("Item ${itemIdx + 1} of ${items.size}")
         }
         Text(
-            buildString { item.forEachIndexed { i, c -> append(if (i == charIdx) "[$c]" else "$c"); append(' ') } },
+            buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx) "[$t]" else t); append(' ') } },
             style = MaterialTheme.typography.headlineMedium,
         )
         Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
         library.cueFor(item[0]).takeIf { item.length <= 2 }?.let {
+            PictureCues.emoji(item[0])?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
             Text("${item[0].uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.height(8.dp))
@@ -134,7 +138,7 @@ fun TracingScreen(
             val finger = remember { mutableStateListOf<Offset>() }
             var tick by remember { mutableIntStateOf(0) }
             val done = tick >= 0 && progress.isComplete
-            GlyphTraceBox(glyph, library, progress, recorder, finger, tick) { tick++ }
+            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, tick) { tick++ }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = {
@@ -181,6 +185,7 @@ fun TracingScreen(
 private fun GlyphTraceBox(
     glyph: Glyph,
     library: GlyphLibrary,
+    ruling: Ruling,
     progress: StrokeProgress,
     recorder: AttemptRecorder,
     finger: SnapshotStateList<Offset>,
@@ -214,11 +219,17 @@ private fun GlyphTraceBox(
         tick.let { }
         val k = size.width / 100f
         fun y(u: Float) = u * k
-        // Four-line ruling.
-        drawLine(Color(0xFFE57373), Offset(0f, y(m.top)), Offset(size.width, y(m.top)), 1.5f)
-        drawLine(Color(0xFF64B5F6), Offset(0f, y(m.mid)), Offset(size.width, y(m.mid)), 1.5f)
-        drawLine(Color(0xFF1E88E5), Offset(0f, y(m.baseline)), Offset(size.width, y(m.baseline)), 3f)
-        drawLine(Color(0xFFE57373), Offset(0f, y(m.descender)), Offset(size.width, y(m.descender)), 1.5f)
+        // Guide lines for the chosen ruling.
+        if (ruling.grid) {
+            val cell = (m.baseline - m.top) / 4f
+            var gx = 0f
+            while (gx <= 100f) { drawLine(Color(0xFFB3D4F5), Offset(gx * k, y(m.top)), Offset(gx * k, y(m.baseline)), 1f); gx += cell }
+            for (n in 1..3) drawLine(Color(0xFFB3D4F5), Offset(0f, y(m.top + n * cell)), Offset(size.width, y(m.top + n * cell)), 1f)
+        }
+        if (ruling.top) drawLine(Color(0xFFE57373), Offset(0f, y(m.top)), Offset(size.width, y(m.top)), 1.5f)
+        if (ruling.mid) drawLine(Color(0xFF64B5F6), Offset(0f, y(m.mid)), Offset(size.width, y(m.mid)), 1.5f)
+        if (ruling.base) drawLine(Color(0xFF1E88E5), Offset(0f, y(m.baseline)), Offset(size.width, y(m.baseline)), 3f)
+        if (ruling.descender) drawLine(Color(0xFFE57373), Offset(0f, y(m.descender)), Offset(size.width, y(m.descender)), 1.5f)
 
         val ox = glyphOffsetX(glyph) * k
         glyph.strokes.forEachIndexed { i, st ->

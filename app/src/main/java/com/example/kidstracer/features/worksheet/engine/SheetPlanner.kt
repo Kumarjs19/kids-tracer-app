@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.worksheet.engine
 
+import com.example.kidstracer.features.worksheet.data.PatternGlyphs
+
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import kotlin.math.floor
 import kotlin.math.min
@@ -111,6 +113,7 @@ class SheetPlanner(private val library: GlyphLibrary) {
     /** "A for Apple" for a single letter; nothing for words and numbers. */
     private fun captionFor(item: String): String? {
         val first = item.firstOrNull() ?: return null
+        PatternGlyphs.labelFor(first)?.let { return "Trace: $it" }
         val isLetterItem = item.length == 1 || (item.length == 2 && item[0].uppercaseChar() == item[1].uppercaseChar())
         if (!isLetterItem || !first.isLetter()) return null
         val cue = library.cueFor(first) ?: return null

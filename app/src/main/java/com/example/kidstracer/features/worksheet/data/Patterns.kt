@@ -1,0 +1,113 @@
+package com.example.kidstracer.features.worksheet.data
+
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * Pre-writing lines, curves, loops and the five basic shapes, built as stroke glyphs so they
+ * are traced, checked and printed exactly like letters. Each pattern is stored under a private
+ * character (U+E000...) that never appears in normal text; type `#circle` or `#shapes` instead.
+ */
+object PatternGlyphs {
+    private data class Def(val name: String, val label: String, val path: String)
+
+    private val defs: List<Def> by lazy {
+        listOf(
+            Def("horizontal", "Horizontal line", "M 5 40 L 95 40"),
+            Def("vertical", "Vertical line", "M 50 6 L 50 64"),
+            Def("slant", "Slanting line", "M 22 6 L 78 64"),
+            Def("zigzag", "Zig-zag line", "M 5 54 L 20 18 L 35 54 L 50 18 L 65 54 L 80 18 L 95 54"),
+            Def("wave", "Wavy line", "M 5 36 C 18 6, 33 6, 50 36 C 67 66, 82 66, 95 36"),
+            Def("arch", "Arch curve", "M 10 62 C 10 6, 90 6, 90 62"),
+            Def("loops", "Curly loops", loopsPath()),
+            Def("circle", "Circle", "M 50 10 C 35.64 10, 24 21.64, 24 36 C 24 50.36, 35.64 62, 50 62 C 64.36 62, 76 50.36, 76 36 C 76 21.64, 64.36 10, 50 10"),
+            Def("square", "Square", "M 24 10 L 76 10 L 76 62 L 24 62 L 24 10"),
+            Def("rectangle", "Rectangle", "M 10 18 L 90 18 L 90 56 L 10 56 L 10 18"),
+            Def("triangle", "Triangle", "M 50 8 L 80 62 L 20 62 L 50 8"),
+            Def("star", "Star", starPath()),
+        )
+    }
+
+    private const val BASE = 0xE000
+
+    /** Names accepted after `#`, in the order they are stored. */
+    val names: List<String> get() = defs.map { it.name }
+
+    val groups: Map<String, List<String>> = mapOf(
+        "lines" to listOf("horizontal", "vertical", "slant", "zigzag"),
+        "curves" to listOf("wave", "arch", "loops"),
+        "shapes" to listOf("circle", "square", "triangle", "rectangle", "star"),
+    )
+
+    fun charFor(name: String): Char? = defs.indexOfFirst { it.name == name }.takeIf { it >= 0 }?.let { (BASE + it).toChar() }
+
+    /** `circle` -> one item; `shapes` -> five. Null when the name is unknown. */
+    fun expand(name: String): List<Char>? =
+        groups[name]?.map { charFor(it)!! } ?: charFor(name)?.let { listOf(it) }
+
+    fun isPattern(ch: Char): Boolean = ch.code - BASE in defs.indices
+
+    fun labelFor(ch: Char): String? = if (isPattern(ch)) defs[ch.code - BASE].label else null
+
+    val glyphs: Map<Char, Glyph> by lazy {
+        defs.mapIndexed { i, d ->
+            val ch = (BASE + i).toChar()
+            val segs = StrokePath.parse(d.path)
+            val poly = StrokePath.flatten(segs)
+            val start = (segs.first() as Segment.MoveTo).p
+            val end = poly.last()
+            val prev = poly[poly.size - 2]
+            val angle = Math.toDegrees(atan2((end.y - prev.y).toDouble(), (end.x - prev.x).toDouble())).toFloat()
+            ch to Glyph("pattern_${d.name}", ch, "pattern", "pattern", "", listOf(Stroke(1, segs, start, end, angle)))
+        }.toMap()
+    }
+
+    private fun f(v: Double) = String.format(Locale.US, "%.2f", v)
+
+    /** A prolate cycloid: a line that loops three times, left to right. */
+    private fun loopsPath(): String {
+        val n = 150
+        val raw = (0..n).map { i -> val t = i * 6 * PI / n; (t - 1.6 * sin(t)) to (36 - 22 * cos(t)) }
+        val lo = raw.minOf { it.first }; val hi = raw.maxOf { it.first }
+        return raw.mapIndexed { i, p ->
+            (if (i == 0) "M " else "L ") + f(5 + (p.first - lo) / (hi - lo) * 90) + " " + f(p.second)
+        }.joinToString(" ")
+    }
+
+    /** One continuous five-point star: top, then every second corner. */
+    private fun starPath(): String {
+        val corners = (0 until 5).map { k ->
+            val a = Math.toRadians(-90.0 + 72.0 * k)
+            (50 + 30 * cos(a)) to (38 + 30 * sin(a))
+        }
+        return listOf(0, 2, 4, 1, 3, 0).mapIndexed { i, k ->
+            (if (i == 0) "M " else "L ") + f(corners[k].first) + " " + f(corners[k].second)
+        }.joinToString(" ")
+    }
+}
+
+/** Letters plus the pattern glyphs, behind the one [GlyphLibrary] the rest of the app uses. */
+class CompositeGlyphLibrary(
+    private val base: GlyphLibrary,
+    private val extra: Map<Char, Glyph> = PatternGlyphs.glyphs,
+) : GlyphLibrary {
+    override val metrics: Metrics get() = base.metrics
+    override fun glyph(ch: Char): Glyph? = extra[ch] ?: base.glyph(ch)
+    override fun cueFor(ch: Char): String? = if (ch in extra) null else base.cueFor(ch)
+    override fun label(ch: Char): String = PatternGlyphs.labelFor(ch) ?: base.label(ch)
+}
+
+/** One picture per letter, as an emoji. Screens only show it when the phone's font can draw it. */
+object PictureCues {
+    private val byLetter = mapOf(
+        'A' to "🍎", 'B' to "⚽", 'C' to "🐱", 'D' to "🥁", 'E' to "🥚", 'F' to "🌸", 'G' to "🍇",
+        'H' to "🏠", 'I' to "🍚", 'J' to "🏺", 'K' to "🪁", 'L' to "🍃", 'M' to "🥭", 'N' to "🪺",
+        'O' to "🍊", 'P' to "🦚", 'Q' to "👑", 'R' to "🌹", 'S' to "⭐", 'T' to "🌳", 'U' to "☂",
+        'V' to "🚐", 'W' to "💧", 'X' to "🎵", 'Y' to "🐂", 'Z' to "🦓",
+    )
+
+    fun emoji(ch: Char): String? = byLetter[ch.uppercaseChar()]
+}

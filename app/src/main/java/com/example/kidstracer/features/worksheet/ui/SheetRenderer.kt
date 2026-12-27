@@ -11,6 +11,7 @@ import com.example.kidstracer.features.worksheet.data.PathSink
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.RowKind
 import com.example.kidstracer.features.worksheet.engine.RowPlan
+import com.example.kidstracer.features.worksheet.data.PictureCues
 import com.example.kidstracer.features.worksheet.engine.Ruling
 import com.example.kidstracer.features.worksheet.engine.SheetPlan
 import kotlin.math.cos
@@ -53,6 +54,7 @@ class SheetRenderer(private val library: GlyphLibrary) {
         color = 0xFF212121.toInt(); textSize = 18f; typeface = Typeface.DEFAULT_BOLD
     }
     private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF616161.toInt(); textSize = 9f }
+    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f }
     private val fieldPaint = line(0xFF9E9E9E.toInt(), 0.7f)
 
     fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int) {
@@ -83,13 +85,27 @@ class SheetRenderer(private val library: GlyphLibrary) {
         val right = plan.pageWidth - plan.margin
         fun y(u: Float) = row.top + (u - mt.top) * s
 
-        canvas.drawLine(left, y(mt.top), right, y(mt.top), topPaint)
-        canvas.drawLine(left, y(mt.mid), right, y(mt.mid), midPaint)
-        canvas.drawLine(left, y(mt.baseline), right, y(mt.baseline), basePaint)
-        if (plan.spec.ruling == Ruling.FOUR_LINE) {
-            canvas.drawLine(left, y(mt.descender), right, y(mt.descender), tailPaint)
+        val rl = plan.spec.ruling
+        if (rl.grid) {
+            // Squares between the top and base lines.
+            val cell = (mt.baseline - mt.top) / 4f * s
+            var gx = left
+            while (gx <= right + 0.5f) { canvas.drawLine(gx, y(mt.top), gx, y(mt.baseline), midPaint); gx += cell }
+            for (k in 1..3) canvas.drawLine(left, y(mt.top) + k * cell, right, y(mt.top) + k * cell, midPaint)
         }
-        row.caption?.let { canvas.drawText(it, left, row.top - 9f, smallPaint) }
+        if (rl.top) canvas.drawLine(left, y(mt.top), right, y(mt.top), topPaint)
+        if (rl.mid) canvas.drawLine(left, y(mt.mid), right, y(mt.mid), midPaint)
+        if (rl.base) canvas.drawLine(left, y(mt.baseline), right, y(mt.baseline), basePaint)
+        if (rl.descender) canvas.drawLine(left, y(mt.descender), right, y(mt.descender), tailPaint)
+        row.caption?.let { cap ->
+            var cx = left
+            val pic = if (cap.length > 6 && cap.startsWith("${cap[0]} for ")) PictureCues.emoji(cap[0]) else null
+            if (pic != null && EmojiSupport.canDraw(pic)) {
+                canvas.drawText(pic, cx, row.top - 8f, emojiPaint)
+                cx += 20f
+            }
+            canvas.drawText(cap, cx, row.top - 9f, smallPaint)
+        }
 
         for (cell in row.cells) {
             var x = cell.x

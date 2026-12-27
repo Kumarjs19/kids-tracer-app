@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.CompositeGlyphLibrary
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.engine.AssignmentStore
@@ -35,6 +37,9 @@ private val PRESETS = listOf(
     "Aa pairs" to "A-Z",
     "Numbers 0–9" to "0-9",
     "1 to 20" to "1-20",
+    "Lines" to "#lines",
+    "Curves & loops" to "#curves",
+    "Shapes" to "#shapes",
 )
 
 /** Keeps the typed assignment across screen rotation and process death. */
@@ -52,12 +57,12 @@ private val SpecSaver = listSaver<AssignmentSpec, Any>(
 )
 
 @Composable
-fun rememberStrokeLibrary(): StrokeLibrary? {
+fun rememberStrokeLibrary(): GlyphLibrary? {
     val context = LocalContext.current
     return remember {
         runCatching {
             val json = context.assets.open("kidstracer_stroke_data.json").bufferedReader().use { it.readText() }
-            StrokeLibrary.parse(json)
+            CompositeGlyphLibrary(StrokeLibrary.parse(json))
         }.getOrNull()
     }
 }
@@ -134,7 +139,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                 FilterChip(selected = spec.caseMode == m, onClick = { spec = spec.copy(caseMode = m) }, label = { Text(m.label) })
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Ruling.values().forEach { r ->
                 FilterChip(selected = spec.ruling == r, onClick = { spec = spec.copy(ruling = r) }, label = { Text(r.label) })
             }

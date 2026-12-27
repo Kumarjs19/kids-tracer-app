@@ -48,6 +48,9 @@ interface GlyphLibrary {
     val metrics: Metrics
     fun glyph(ch: Char): Glyph?
     fun cueFor(ch: Char): String?
+
+    /** Name shown to a child for this item, e.g. "A", or "Circle" for a pattern. */
+    fun label(ch: Char): String = ch.toString()
 }
 
 /** Parses kidstracer_stroke_data.json (schema 1.x). Latin glyphs only for now. */

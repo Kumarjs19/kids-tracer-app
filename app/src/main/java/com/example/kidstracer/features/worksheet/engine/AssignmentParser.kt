@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.worksheet.engine
 
+import com.example.kidstracer.features.worksheet.data.PatternGlyphs
+
 /**
  * Turns free text into practice items.
  *
@@ -31,6 +33,13 @@ object AssignmentParser {
             val lr = LETTER_RANGE.matchEntire(token)
             val nr = NUMBER_RANGE.matchEntire(token)
             when {
+                token.startsWith("#") -> {
+                    val chars = PatternGlyphs.expand(token.drop(1).lowercase())
+                    if (chars == null) {
+                        warnings += "'$token' is not a pattern. Try #lines, #curves, #shapes or one of: " +
+                            PatternGlyphs.names.joinToString(", ") { "#$it" } + "."
+                    } else chars.forEach { add(it.toString()) }
+                }
                 lr != null -> {
                     val a = lr.groupValues[1][0]
                     val b = lr.groupValues[2][0]
