@@ -230,3 +230,15 @@ def test_verify_explanation_rules():
 def test_valid_parse():
     assert valid_parse({"is_math": True, "expression": "5+3"}) == "5+3"
     assert valid_parse({"is_math": True, "expression": "5+a"}) is None
+
+
+def test_fused_words_from_speech_engine():
+    # Seen on a real phone: the recogniser heard "oneplus one" for "one plus one".
+    from app.intent import parse
+    p = parse("oneplus one", "en")
+    assert p is not None and p.expression == "1+1"
+    p = parse("fiveminus two", "en")
+    assert p is not None and p.expression == "5-2"
+    # real words must not be split
+    from app.words import _split_fused
+    assert _split_fused("sunday") == ["sunday"] and _split_fused("together") == ["together"]

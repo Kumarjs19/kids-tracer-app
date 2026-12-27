@@ -57,13 +57,41 @@ def to_ascii_digits(text: str) -> str:
 TOKEN_RE = re.compile(r"\d+|[+\-*/×÷]|[A-Za-z']+|[\u0C80-\u0CFF]+")
 
 
+_FUSE_WORDS = ("plus", "minus", "times", "hundred")
+
+
+def _split_fused(t: str) -> list[str]:
+    """Speech engines sometimes glue words together ("oneplus" for "one plus").
+
+    Split a token into known number/operator words when that is the only sensible reading;
+    otherwise leave it alone.
+    """
+    vocab = set(EN_UNITS) | set(EN_TENS) | set(_FUSE_WORDS)
+    if not t.isascii() or not t.isalpha() or t in vocab or t in EN_HOMOPHONES or len(t) < 6:
+        return [t]
+
+    def go(rest: str) -> list[str] | None:
+        if not rest:
+            return []
+        for i in range(len(rest), 1, -1):
+            head = rest[:i]
+            if head in vocab:
+                tail = go(rest[i:])
+                if tail is not None:
+                    return [head] + tail
+        return None
+
+    parts = go(t)
+    return parts if parts and len(parts) > 1 else [t]
+
+
 def tokenize(text: str, lang: str) -> list[tuple[str, object]]:
     """Return tokens as ('num', int) | ('word', str) | ('sym', str).
 
     Number words are merged into 'num' tokens; Kannada stems are matched by prefix.
     """
     text = to_ascii_digits(text.lower())
-    raw = TOKEN_RE.findall(text)
+    raw = [piece for tok in TOKEN_RE.findall(text) for piece in _split_fused(tok)]
     out: list[tuple[str, object]] = []
     i = 0
     while i < len(raw):
