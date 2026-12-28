@@ -168,6 +168,25 @@ class LessonFlowTest {
         assertEquals(listOf(StepKind.CHANGE to true), saved().answers.map { it.kind to it.correct })
     }
 
+    @Test fun newWordsAreReadAloneAndThenTakenApart() {
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("new_words_alone")!!.items[0]
+        openLesson("Read new words", item.symbol)
+        waitFor("These words are new."); tap("Next", exact = true)
+        item.fresh.forEachIndexed { n, w ->
+            waitFor("Word ${n + 1} of ${item.fresh.size}")
+            tap(w.emoji, exact = true); waitFor("You read ${w.symbol} on your own!")
+            if (n < item.fresh.lastIndex) tap("Next word") else tap("Next", exact = true)
+        }
+        waitFor("of this word?")
+        assertEquals(listOf(Triple(StepKind.DECODE, Skill.NEW_WORDS, true)), saved().answers.map { Triple(it.kind, it.skill, it.correct) })
+    }
+
+    @Test fun shapesOpenFromTheHomeScreen() {
+        tap("Shapes, size, weight & time"); tap("Shapes and measuring"); tap("How many corners?")
+        waitFor("It is round all the way."); tap("Next", exact = true)
+        assertEquals(StepKind.SORT, saved().kind)
+    }
+
     @Test fun aLittleWordGoesBackIntoItsSentence() {
         openLesson("🔑  Little words", "the")
         waitFor("You will see this little word"); tap("Next", exact = true)

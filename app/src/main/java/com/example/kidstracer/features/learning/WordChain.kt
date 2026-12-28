@@ -6,7 +6,7 @@ import kotlin.random.Random
 data class WordChange(val from: LearningItem, val to: LearningItem, val place: Int, val tiles: List<Char>) {
     val answer: Char get() = to.symbol[place]
     /** For the hint. Which part of the word to listen to. */
-    val part: String get() = when (place) { 0 -> "start"; to.symbol.lastIndex -> "end"; else -> "middle" }
+    val part: String get() = WordChain.part(to.symbol, place)
 }
 
 /** Words that differ in one letter each time: cat, hat, bat, bag. Hearing which sound changed is harder than sounding out one word. */
@@ -21,9 +21,17 @@ object WordChain {
     fun changes(words: List<LearningItem>, letters: Set<Char>, rnd: Random): List<WordChange> = words.zipWithNext { a, b ->
         val at = requireNotNull(place(a.symbol, b.symbol)) { "${a.symbol} and ${b.symbol} differ in more than one letter" }
         val right = b.symbol[at]
-        val wrong = letters.filter { c -> c != right && c != a.symbol[at] && (c in VOWELS) == (right in VOWELS) && alike.none { c in it && right in it } }
-        WordChange(a, b, at, (wrong.shuffled(rnd).take(2) + right).shuffled(rnd))
+        WordChange(a, b, at, tiles(right, letters - a.symbol[at], rnd))
     }
+
+    /** [right] and two letters that cannot be right too. */
+    fun tiles(right: Char, letters: Set<Char>, rnd: Random): List<Char> {
+        val wrong = letters.filter { c -> c != right && (c in VOWELS) == (right in VOWELS) && alike.none { c in it && right in it } }
+        return (wrong.shuffled(rnd).take(2) + right).shuffled(rnd)
+    }
+
+    /** Which part of a word to listen to. */
+    fun part(word: String, place: Int): String = when (place) { 0 -> "start"; word.lastIndex -> "end"; else -> "middle" }
 
     const val VOWELS = "aeiou"
 }

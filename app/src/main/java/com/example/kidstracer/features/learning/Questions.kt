@@ -201,6 +201,24 @@ object QuestionFactory {
         )
     }
 
+    /** DECODE: one question for each new word, with the pictures of the other new words beside it. */
+    fun decode(item: LearningItem, rnd: Random): List<Question> = item.fresh.mapNotNull { read(it, item.fresh, rnd) }
+
+    /** SPLIT: the word is only heard, never written, so the child has to take it apart by ear. */
+    fun split(item: LearningItem, letters: Set<Char>, rnd: Random): Question? {
+        if (item.fresh.isEmpty()) return null
+        val w = item.fresh.random(rnd); val at = rnd.nextInt(w.symbol.length)
+        val tiles = WordChain.tiles(w.symbol[at], letters, rnd); val part = WordChain.part(w.symbol, at)
+        return Question(
+            StepKind.SPLIT, "Which letter do you hear at the $part of this word?".replace("at the middle", "in the middle"), w.emoji, tiles.map { "$it" }, tiles.indexOf(w.symbol[at]),
+            hint = "Say the word very slowly. Stop at the $part.",
+            explanation = "The word is ${w.symbol}: ${w.symbol.toList().joinToString(" · ")}.",
+            praise = "Yes! ${w.symbol.toList().joinToString(" · ")} makes ${w.symbol}.",
+            speak = "${w.symbol}. Which letter do you hear ${if (part == "middle") "in" else "at"} the $part of ${w.symbol}?",
+            canSay = false,
+        )
+    }
+
     /** GAP: the voice never reads the sentence before the answer, because the missing word would be in it. */
     fun gap(item: LearningItem, rnd: Random): Question? {
         val g = item.gap ?: return null
@@ -401,6 +419,7 @@ object QuestionFactory {
         StepKind.READ -> if (item.chain.isNotEmpty()) read(item.chain.dropLast(1).random(rnd), item.chain, rnd) else read(item, pool, rnd)
         StepKind.HEAR -> hearLittle(item, pool, rnd) ?: hear(item, pool, rnd)
         StepKind.GAP -> gap(item, rnd)
+        StepKind.SPLIT -> split(item, pool.flatMap { it.fresh }.flatMap { it.symbol.toList() }.toSet(), rnd)
         StepKind.SENTENCE -> sentence(item, pool, rnd)
         StepKind.ANSWER -> item.story?.let { about(kind, it, it.first, shown = true, rnd) } ?: answer(item, pool, rnd)
         StepKind.COUNT -> count(item, pool, rnd)
@@ -420,6 +439,7 @@ object QuestionFactory {
                 StepKind.HEAR -> item.blend.isNotEmpty() || item.gap != null
                 StepKind.CHANGE -> item.chain.isNotEmpty()
                 StepKind.GAP -> item.gap != null
+                StepKind.DECODE, StepKind.SPLIT -> item.fresh.isNotEmpty()
                 StepKind.SENTENCE -> item.sentence != null
                 StepKind.STORY -> item.story != null
                 StepKind.ANSWER -> item.isText

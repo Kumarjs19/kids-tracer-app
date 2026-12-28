@@ -122,7 +122,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             Text(journey?.title ?: content.paths.firstOrNull { it.id == path }?.title ?: "Learn", style = MaterialTheme.typography.titleLarge)
         }
         if (journey == null) {
-            val scene = when (path) { "reading" -> Scenery.Place.READING; "maths" -> Scenery.Place.MATHS; "science" -> Scenery.Place.SCIENCE; else -> null }
+            val scene = when (path) { "reading" -> Scenery.Place.READING; "maths", "shapes" -> Scenery.Place.MATHS; "science" -> Scenery.Place.SCIENCE; else -> null }
             if (scene != null) SceneBox(scene, 170.dp) { TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(96.dp)) }
             Text("Hello, ${student.name}! 👋", style = MaterialTheme.typography.headlineSmall)
             Text("What would you like to learn today?")
@@ -280,6 +280,7 @@ private fun LessonScreen(
             else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() }
             else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() }
             else if (item.chain.isNotEmpty()) MeetChain(item.chain, voice) { next() }
+            else if (item.fresh.isNotEmpty()) MeetSoundingOut(voice, sounds["cat"].orEmpty()) { next() }
             else if (item.gap != null) MeetLittleWord(item.symbol, item.gap, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, sounds, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
@@ -297,6 +298,15 @@ private fun LessonScreen(
                 item, voice,
                 onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, Skill.of(kind, item, false), firstTry)) }, onNext = { next() },
             )
+            StepKind.DECODE -> {
+                val tasks = remember(attempt.id) { QuestionFactory.decode(item, rnd) }
+                // Words from an earlier lesson are not new any more.
+                val skill = remember(attempt.id) { if ((tracker.record(learner, item.id)?.attempts ?: 0) == 0) Skill.of(kind, item, false) else Skill.READING }
+                DecodeCard(
+                    id = attempt.id, tasks = tasks, words = item.fresh, voice = voice,
+                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, skill, firstTry)) }, onNext = { next() },
+                )
+            }
             StepKind.CHANGE -> {
                 val changes = remember(attempt.id) { WordChain.changes(item.chain, sounds.keys.flatMap { it.toList() }.toSet(), rnd) }
                 ChangeCard(

@@ -14,6 +14,7 @@ import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.CheckQuestion
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Question
 import com.example.kidstracer.features.learning.Skill
@@ -56,6 +57,7 @@ class ChildDataTest {
         MasteryTracker(store).apply(id, LessonOutcome("letter:A", listOf(true, true, false), 1, true))
         RewardBook(store).lessonFinished(id, "letter:A", "attempt-1")
         Placement(store).save(id, "maths", "number_bonds")
+        HomeBook(store).tick(id, Skill.LETTERS, true)
         DayPlans(store).today(Content.parse(listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }.readText()), id)
         CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))

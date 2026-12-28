@@ -29,8 +29,10 @@ data class Sorting(/** Asked about one thing: "Where does the {it} live?" */ val
     val listen: Boolean = false,
     /** For clapping games: every word in its beats, one for each clap. */
     val beats: Map<String, Beats> = emptyMap(),
+    /** About shapes, size, weight or time, which is maths and not science. */
+    val measures: Boolean = false,
 ) {
-    val skill: Skill get() = if (listen) Skill.LISTENING else Skill.SORTING
+    val skill: Skill get() = if (listen) Skill.LISTENING else if (measures) Skill.SHAPES else Skill.SORTING
 }
 
 object SortingQuestions {

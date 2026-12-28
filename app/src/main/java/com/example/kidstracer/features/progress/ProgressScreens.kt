@@ -31,7 +31,11 @@ import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.HomeActivities
+import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.NextUp
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.mathteacher.data.ParentPin
@@ -182,6 +186,26 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Text("New lessons are harder than repeats, so a lower percentage in a week with many new things is normal.", style = MaterialTheme.typography.bodySmall)
         }
         if (content != null) {
+            val home = HomeBook(SharedPrefsStore(ctx))
+            var ticks by remember(version) { mutableStateOf(home.done(student.id)) }
+            val activities = remember(version, ticks) { HomeActivities.of(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), ticks) }
+            if (activities.isNotEmpty()) {
+                Section("Do together this week")
+                activities.forEach { a ->
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(a.done, role = Role.Checkbox) { home.tick(student.id, a.skill, it); ticks = home.done(student.id) }.padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(checked = a.done, onCheckedChange = null)
+                        Column {
+                            Text(a.title, fontWeight = FontWeight.Bold)
+                            Text(a.how)
+                            Text(a.because, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                Text("About five minutes each, without the phone. Stop when it stops being fun.", style = MaterialTheme.typography.bodySmall)
+            }
             Section("What comes next")
             val next = remember(version) { NextUp.pick(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis(), starts) }
             if (next != null) Text("${next.journey.title}: ${next.item.name}. Why: ${next.why}")

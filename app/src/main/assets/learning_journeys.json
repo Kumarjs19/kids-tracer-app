@@ -1,5 +1,5 @@
 {
- "schema_version": "1.14.0",
+ "schema_version": "1.15.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -220,6 +220,7 @@
     "more_words",
     "word_changes",
     "more_little_words",
+    "new_words_alone",
     "more_sentences",
     "more_stories"
    ]
@@ -244,6 +245,15 @@
    "turn": 1,
    "journeys": [
     "world_around_us"
+   ]
+  },
+  {
+   "id": "shapes",
+   "title": "Shapes",
+   "emoji": "📐",
+   "turn": 1,
+   "journeys": [
+    "shapes_and_measuring"
    ]
   }
  ],
@@ -1740,6 +1750,540 @@
       "example": [
        12,
        13
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "shapes_and_measuring",
+   "title": "Shapes and measuring",
+   "emoji": "📐",
+   "blurb": "Shapes, corners, size, weight and time.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:flat",
+     "symbol": "Shapes around us",
+     "emoji": "🔵",
+     "sorting": {
+      "measures": true,
+      "ask": "Which shape is the {it}?",
+      "odd": "Two have the same shape. Which one does not?",
+      "groups": [
+       {
+        "name": "circle",
+        "emoji": "",
+        "ask": "Which one is a circle?",
+        "fact": "The {it} is a circle.",
+        "why": "A circle is round. It has no corners.",
+        "things": [
+         [
+          "clock",
+          "🕒"
+         ],
+         [
+          "target",
+          "🎯"
+         ]
+        ],
+        "new": [
+         [
+          "disc",
+          "💿"
+         ]
+        ]
+       },
+       {
+        "name": "triangle",
+        "emoji": "",
+        "ask": "Which one is a triangle?",
+        "fact": "The {it} is a triangle.",
+        "why": "A triangle has 3 sides and 3 corners.",
+        "things": [
+         [
+          "pizza slice",
+          "🍕"
+         ],
+         [
+          "warning sign",
+          "⚠️"
+         ]
+        ],
+        "new": [
+         [
+          "flag",
+          "🚩"
+         ]
+        ]
+       },
+       {
+        "name": "rectangle",
+        "emoji": "",
+        "ask": "Which one is a rectangle?",
+        "fact": "The {it} is a rectangle.",
+        "why": "A rectangle has 4 straight sides and 4 corners.",
+        "things": [
+         [
+          "envelope",
+          "✉️"
+         ],
+         [
+          "picture",
+          "🖼️"
+         ]
+        ],
+        "new": [
+         [
+          "door",
+          "🚪"
+         ],
+         [
+          "banknote",
+          "💵"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:corners",
+     "symbol": "How many corners?",
+     "emoji": "🔺",
+     "sorting": {
+      "measures": true,
+      "ask": "How many corners does the {it} have?",
+      "odd": "Two have the same number of corners. Which one does not?",
+      "groups": [
+       {
+        "name": "0 corners",
+        "emoji": "",
+        "ask": "Which one has 0 corners?",
+        "fact": "The {it} has 0 corners.",
+        "why": "It is round all the way.",
+        "things": [
+         [
+          "red circle",
+          "🔴"
+         ],
+         [
+          "blue circle",
+          "🔵"
+         ]
+        ],
+        "new": [
+         [
+          "black circle",
+          "⚫"
+         ]
+        ]
+       },
+       {
+        "name": "3 corners",
+        "emoji": "",
+        "ask": "Which one has 3 corners?",
+        "fact": "The {it} has 3 corners.",
+        "why": "A triangle has 3 corners, also when it is upside down.",
+        "things": [
+         [
+          "red triangle",
+          "🔺"
+         ],
+         [
+          "upside-down triangle",
+          "🔻"
+         ]
+        ],
+        "new": [
+         [
+          "black triangle",
+          "▲"
+         ]
+        ]
+       },
+       {
+        "name": "4 corners",
+        "emoji": "",
+        "ask": "Which one has 4 corners?",
+        "fact": "The {it} has 4 corners.",
+        "why": "It has 4 sides and 4 corners, also when it stands on one of them.",
+        "things": [
+         [
+          "blue diamond",
+          "🔷"
+         ],
+         [
+          "black square",
+          "⬛"
+         ]
+        ],
+        "new": [
+         [
+          "orange diamond",
+          "🔶"
+         ],
+         [
+          "white square",
+          "⬜"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:solid",
+     "symbol": "Solid shapes",
+     "emoji": "🎲",
+     "sorting": {
+      "measures": true,
+      "ask": "What is the {it} shaped like?",
+      "odd": "Two have the same shape. Which one does not?",
+      "groups": [
+       {
+        "name": "a ball",
+        "emoji": "",
+        "ask": "Which one is shaped like a ball?",
+        "fact": "The {it} is shaped like a ball.",
+        "why": "It is round on every side, so it rolls every way.",
+        "things": [
+         [
+          "globe",
+          "🌍"
+         ],
+         [
+          "orange",
+          "🍊"
+         ]
+        ],
+        "new": [
+         [
+          "baseball",
+          "⚾"
+         ],
+         [
+          "tennis ball",
+          "🎾"
+         ]
+        ]
+       },
+       {
+        "name": "a box",
+        "emoji": "",
+        "ask": "Which one is shaped like a box?",
+        "fact": "The {it} is shaped like a box.",
+        "why": "It has flat sides, so it does not roll.",
+        "things": [
+         [
+          "parcel",
+          "📦"
+         ],
+         [
+          "dice",
+          "🎲"
+         ]
+        ],
+        "new": [
+         [
+          "present",
+          "🎁"
+         ]
+        ]
+       },
+       {
+        "name": "a can",
+        "emoji": "",
+        "ask": "Which one is shaped like a can?",
+        "fact": "The {it} is shaped like a can.",
+        "why": "It is round, with a flat top and bottom.",
+        "things": [
+         [
+          "drum",
+          "🥁"
+         ],
+         [
+          "battery",
+          "🔋"
+         ]
+        ],
+        "new": [
+         [
+          "candle",
+          "🕯️"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:size",
+     "symbol": "How big is it?",
+     "emoji": "🦒",
+     "sorting": {
+      "measures": true,
+      "ask": "How big is a real {it}?",
+      "odd": "Two belong to the same size group. Which one does not?",
+      "groups": [
+       {
+        "name": "fits in your hand",
+        "emoji": "",
+        "ask": "Which one fits in your hand?",
+        "fact": "A real {it} fits in your hand.",
+        "why": "It is smaller than your hand.",
+        "things": [
+         [
+          "ladybird",
+          "🐞"
+         ],
+         [
+          "cherry",
+          "🍒"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "walnut",
+          "🌰"
+         ]
+        ]
+       },
+       {
+        "name": "between a hand and a door",
+        "emoji": "",
+        "ask": "Which one is bigger than your hand but not as tall as a door?",
+        "fact": "A real {it} is bigger than your hand but not as tall as a door.",
+        "why": "You could stand next to it and see over it or across it.",
+        "things": [
+         [
+          "bicycle",
+          "🚲"
+         ],
+         [
+          "guitar",
+          "🎸"
+         ],
+         [
+          "dog",
+          "🐕"
+         ]
+        ],
+        "new": [
+         [
+          "penguin",
+          "🐧"
+         ]
+        ]
+       },
+       {
+        "name": "taller than a door",
+        "emoji": "",
+        "ask": "Which one is taller than a door?",
+        "fact": "A real {it} is taller than a door.",
+        "why": "It would not fit through a door standing up.",
+        "things": [
+         [
+          "giraffe",
+          "🦒"
+         ],
+         [
+          "palm tree",
+          "🌴"
+         ]
+        ],
+        "new": [
+         [
+          "castle",
+          "🏰"
+         ],
+         [
+          "tower",
+          "🗼"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:weight",
+     "symbol": "Light or heavy?",
+     "emoji": "🎈",
+     "sorting": {
+      "measures": true,
+      "ask": "How heavy is a real {it}?",
+      "odd": "Two belong to the same weight group. Which one does not?",
+      "groups": [
+       {
+        "name": "light",
+        "emoji": "",
+        "ask": "Which one is light?",
+        "fact": "A real {it} is light. You can hold it in one hand.",
+        "why": "Light things are easy to lift.",
+        "things": [
+         [
+          "leaf",
+          "🍃"
+         ],
+         [
+          "pencil",
+          "✏️"
+         ],
+         [
+          "balloon",
+          "🎈"
+         ]
+        ],
+        "new": [
+         [
+          "key",
+          "🔑"
+         ]
+        ]
+       },
+       {
+        "name": "heavy",
+        "emoji": "",
+        "ask": "Which one takes two hands to lift?",
+        "fact": "A real {it} is heavy. It takes two hands.",
+        "why": "You can lift it, but it is hard work.",
+        "things": [
+         [
+          "television",
+          "📺"
+         ],
+         [
+          "full backpack",
+          "🎒"
+         ]
+        ],
+        "new": [
+         [
+          "big pumpkin",
+          "🎃"
+         ]
+        ]
+       },
+       {
+        "name": "too heavy to lift",
+        "emoji": "",
+        "ask": "Which one can nobody lift alone?",
+        "fact": "A real {it} is too heavy to lift.",
+        "why": "Nobody can lift it alone.",
+        "things": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "car",
+          "🚗"
+         ]
+        ],
+        "new": [
+         [
+          "bus",
+          "🚌"
+         ],
+         [
+          "ship",
+          "🚢"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:time",
+     "symbol": "How long does it take?",
+     "emoji": "⏰",
+     "sorting": {
+      "measures": true,
+      "ask": "How long does it take to {it}?",
+      "odd": "Two take about the same time. Which one does not?",
+      "groups": [
+       {
+        "name": "seconds",
+        "emoji": "",
+        "ask": "Which one takes only seconds?",
+        "fact": "It takes only seconds to {it}.",
+        "why": "You can count to ten while you do it.",
+        "things": [
+         [
+          "clap",
+          "👏"
+         ],
+         [
+          "sneeze",
+          "🤧"
+         ]
+        ],
+        "new": [
+         [
+          "wave",
+          "👋"
+         ]
+        ]
+       },
+       {
+        "name": "minutes",
+        "emoji": "",
+        "ask": "Which one takes minutes?",
+        "fact": "It takes minutes to {it}.",
+        "why": "It is longer than counting to ten, but soon over.",
+        "things": [
+         [
+          "eat an apple",
+          "🍎"
+         ],
+         [
+          "have a bath",
+          "🛁"
+         ]
+        ],
+        "new": [
+         [
+          "have a shower",
+          "🚿"
+         ]
+        ]
+       },
+       {
+        "name": "hours",
+        "emoji": "",
+        "ask": "Which one takes hours?",
+        "fact": "It takes hours to {it}.",
+        "why": "A big part of the day or the night goes by.",
+        "things": [
+         [
+          "sleep all night",
+          "🛌"
+         ],
+         [
+          "spend a day at school",
+          "🏫"
+         ]
+        ],
+        "new": [
+         [
+          "play a cricket match",
+          "🏏"
+         ]
+        ]
+       }
       ]
      }
     }
@@ -3471,6 +4015,193 @@
       ]
      },
      "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "new_words_alone",
+   "title": "Read new words",
+   "emoji": "🔎",
+   "blurb": "Words nobody has told you. Sound them out!",
+   "steps": [
+    "MEET",
+    "DECODE",
+    "SPLIT"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "fresh:set-1",
+     "symbol": "New words 1",
+     "emoji": "🥇",
+     "words": [
+      {
+       "symbol": "dot",
+       "emoji": "⚫",
+       "blend": [
+        "d",
+        "o",
+        "t"
+       ]
+      },
+      {
+       "symbol": "tag",
+       "emoji": "🏷️",
+       "blend": [
+        "t",
+        "a",
+        "g"
+       ]
+      },
+      {
+       "symbol": "kid",
+       "emoji": "🧒",
+       "blend": [
+        "k",
+        "i",
+        "d"
+       ]
+      },
+      {
+       "symbol": "ant",
+       "emoji": "🐜",
+       "blend": [
+        "a",
+        "n",
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-2",
+     "symbol": "New words 2",
+     "emoji": "🥈",
+     "words": [
+      {
+       "symbol": "cub",
+       "emoji": "🐻",
+       "blend": [
+        "k",
+        "u",
+        "b"
+       ]
+      },
+      {
+       "symbol": "cog",
+       "emoji": "⚙️",
+       "blend": [
+        "k",
+        "o",
+        "g"
+       ]
+      },
+      {
+       "symbol": "dig",
+       "emoji": "⛏️",
+       "blend": [
+        "d",
+        "i",
+        "g"
+       ]
+      },
+      {
+       "symbol": "tin",
+       "emoji": "🥫",
+       "blend": [
+        "t",
+        "i",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-3",
+     "symbol": "New words 3",
+     "emoji": "🥉",
+     "words": [
+      {
+       "symbol": "gas",
+       "emoji": "⛽",
+       "blend": [
+        "g",
+        "a",
+        "s"
+       ]
+      },
+      {
+       "symbol": "ham",
+       "emoji": "🍖",
+       "blend": [
+        "h",
+        "a",
+        "m"
+       ]
+      },
+      {
+       "symbol": "six",
+       "emoji": "6️⃣",
+       "blend": [
+        "s",
+        "i",
+        "ks"
+       ]
+      },
+      {
+       "symbol": "hop",
+       "emoji": "🐇",
+       "blend": [
+        "h",
+        "o",
+        "p"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-4",
+     "symbol": "New words 4",
+     "emoji": "🏆",
+     "words": [
+      {
+       "symbol": "win",
+       "emoji": "🏅",
+       "blend": [
+        "w",
+        "i",
+        "n"
+       ]
+      },
+      {
+       "symbol": "zip",
+       "emoji": "🤐",
+       "blend": [
+        "z",
+        "i",
+        "p"
+       ]
+      },
+      {
+       "symbol": "hot",
+       "emoji": "🔥",
+       "blend": [
+        "h",
+        "o",
+        "t"
+       ]
+      },
+      {
+       "symbol": "lip",
+       "emoji": "👄",
+       "blend": [
+        "l",
+        "i",
+        "p"
+       ]
+      }
+     ]
     }
    ]
   },

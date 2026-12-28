@@ -118,7 +118,8 @@ class SortingTest {
         fun next(l: List<ItemRecord>) = NextUp.pick(content, l.associateBy { it.itemId }, 99)!!
         assertEquals("number:1", next(read).item.id)
         assertEquals("science:alive", next(read + maths).item.id); assertEquals("Let's do some science now.", next(read + maths).why)
-        assertEquals("letter:D", next(read + maths + rec("science:alive", 30)).item.id)
+        assertEquals("shape:flat", next(read + maths + rec("science:alive", 30)).item.id)
+        assertEquals("letter:D", next(read + maths + rec("science:alive", 30) + rec("shape:flat", 31)).item.id)
     }
 
     @Test fun onlySubjectsWithAnOrderHaveAStartingCheck() =

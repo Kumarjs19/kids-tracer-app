@@ -3,6 +3,7 @@ package com.example.kidstracer.features.accounts
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.Placement
@@ -28,6 +29,7 @@ class ChildData(private val store: KeyValueStore) {
         MasteryTracker(store).forget(studentId)
         Placement(store).forget(studentId)
         DayPlans(store).forget(studentId)
+        HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
         RewardBook(store).forget(studentId)
         SavedWork(store).forget(studentId)
@@ -40,6 +42,7 @@ class ChildData(private val store: KeyValueStore) {
         MasteryTracker(store).forget(studentId)
         Placement(store).forget(studentId)
         DayPlans(store).forget(studentId)
+        HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
     }

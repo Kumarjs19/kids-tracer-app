@@ -31,7 +31,10 @@ enum class Skill(val label: String) {
     /** Rhymes, first sounds and word parts, all by ear with whole words. Not the same as [SOUNDS]. */
     LISTENING("Hears rhymes and parts of words"),
     /** the, is, on: words met so often that they are learned as wholes. */
-    LITTLE_WORDS("Knows little words");
+    LITTLE_WORDS("Knows little words"),
+    /** Only the first time a word is met. Afterwards it is [READING], since it could be known by heart. */
+    NEW_WORDS("Reads words never seen before"),
+    SHAPES("Knows shapes and measures");
 
     companion object {
         /**
@@ -48,7 +51,8 @@ enum class Skill(val label: String) {
             StepKind.SUM, StepKind.MISSING -> CALCULATING
             StepKind.SOUND -> if (heard) SOUNDS else LETTERS
             StepKind.BLEND -> if (heard) BLENDING else READING
-            StepKind.BUILD, StepKind.CHANGE -> BUILDING
+            StepKind.BUILD, StepKind.CHANGE, StepKind.SPLIT -> BUILDING
+            StepKind.DECODE -> NEW_WORDS
             StepKind.GAP -> LITTLE_WORDS
             StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING
             StepKind.SENTENCE -> SENTENCES

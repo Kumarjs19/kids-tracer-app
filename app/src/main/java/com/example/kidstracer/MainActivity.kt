@@ -138,6 +138,7 @@ private fun Home(
             SubjectCard(Subject.SCIENCE, "🔬", "Science", "Look & sort", Modifier.weight(1f), onClick = { onLearn("science") })
             SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
         }
+        SubjectCard(Subject.MATHS, "📐", "Shapes", "Shapes, size, weight & time", Modifier.fillMaxWidth(), onClick = { onLearn("shapes") })
         Text("More to do", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }

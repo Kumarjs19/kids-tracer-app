@@ -86,6 +86,73 @@ class WordsAndPlanTest {
         assertTrue("known before the first sentence", before.containsAll(content.journey("first_sentences")!!.littleWords))
     }
 
+    // ---- words never seen before ----
+    private val fresh = content.journey("new_words_alone")!!
+
+    @Test fun newWordsAreNewDecodableAndNeverSaidFirst() {
+        val taught = content.journeys.flatMap { it.items }.map { it.symbol }.toSet() + content.newWords.map { it.symbol }
+        val words = fresh.items.flatMap { it.fresh }
+        assertEquals(16, words.size); assertTrue(words.none { it.symbol in taught })
+        val shown = fresh.items.joinToString(" ") { it.symbol }.lowercase().split(" ")
+        assertTrue("the list does not name them", words.none { it.symbol in shown })
+        for (i in fresh.items) for (seed in 1..20) {
+            val q = QuestionFactory.decode(i, Random(seed))
+            assertEquals(i.fresh.map { it.symbol }, q.map { it.stimulus })
+            q.zip(i.fresh).forEach { (x, w) -> assertEquals(w.emoji, x.options[x.answerIndex]); assertEquals(3, x.options.toSet().size) }
+        }
+    }
+
+    @Test fun aHeardWordIsTakenApart() {
+        val asked = mutableSetOf<String>()
+        for (i in fresh.items) for (seed in 1..60) {
+            val q = QuestionFactory.forStep(StepKind.SPLIT, i, fresh.items, Random(seed))!!
+            val w = i.fresh.single { it.emoji == q.stimulus }; val part = listOf("start", "middle", "end").single { it in q.prompt }; asked += part
+            assertEquals(w.symbol[listOf("start", "middle", "end").indexOf(part)].toString(), q.options[q.answerIndex])
+            assertEquals("only one letter fits", 1, q.options.count { it == q.options[q.answerIndex] }); assertEquals(3, q.options.toSet().size)
+            assertFalse("the word is not written before the answer", w.symbol in (q.prompt + " " + q.hint).lowercase().split(Regex("[^a-z]+")))
+            assertFalse("both would be right", q.options[q.answerIndex] in "ck" && q.options.containsAll(listOf("c", "k")))
+        }
+        assertEquals(3, asked.size)
+        assertEquals(Skill.NEW_WORDS, Skill.of(StepKind.DECODE, fresh.items[0], false))
+    }
+
+    @Test fun aWordThatIsNotNewIsFound() {
+        val i = fresh.items[0]
+        fun with(w: List<LearningItem>) = content.copy(paths = emptyList(), journeys = content.journeys.map { j -> if (j.id == fresh.id) j.copy(items = j.items.map { if (it.id == i.id) it.copy(fresh = w) else it }) else j }).problems()
+        val cat = content.journey("blend_and_read")!!.items[0]
+        assertTrue(with(i.fresh + cat).any { "\"cat\" is not new" in it }); assertTrue(with(i.fresh + fresh.items[1].fresh[0]).any { "is not new" in it })
+        assertTrue(with(i.fresh.take(2)).any { "three words" in it }); assertTrue(with(i.fresh + i.fresh[0].copy(symbol = "dat")).any { "different pictures" in it })
+    }
+
+    // ---- shapes and home activities ----
+    @Test fun shapesAreMathsAndHaveTheirOwnTurn() {
+        val shapes = content.journey("shapes_and_measuring")!!
+        assertEquals(6, shapes.items.size); assertTrue(shapes.items.all { Skill.of(StepKind.SORT, it, false) == Skill.SHAPES })
+        assertTrue(content.journey("world_around_us")!!.items.all { Skill.of(StepKind.SORT, it, false) == Skill.SORTING })
+    }
+
+    @Test fun homeActivitiesComeFromWhatWasHard() {
+        fun r(id: String, s: Skill, right: Int, all: Int, helped: Int = 0) =
+            rec(id, Mastery.PRACTISING, 5, 5).copy(skills = mapOf(s to SkillRecord(all, right, 0, 0, Mastery.PRACTISING, helped)))
+        fun of(vararg l: ItemRecord, done: Set<Skill> = emptySet()) = HomeActivities.of(content, l.associateBy { it.itemId }, done)
+        assertTrue(of().isEmpty()); assertTrue("one slip is no reason", of(r("letter:B", Skill.LETTERS, 4, 5)).isEmpty())
+        val a = of(r("letter:B", Skill.LETTERS, 4, 5), r("letter:D", Skill.LETTERS, 2, 5), r("word:cat", Skill.READING, 5, 5, helped = 2), done = setOf(Skill.READING))
+        assertEquals(listOf(Skill.LETTERS, Skill.READING), a.map { it.skill }); assertEquals(listOf(false, true), a.map { it.done })
+        assertEquals("Needed help with: D, B.", a[0].because)
+        val many = of(r("letter:B", Skill.LETTERS, 0, 9), r("number:1", Skill.NUMBERS, 0, 8), r("word:cat", Skill.READING, 0, 7), r("story:bus", Skill.STORIES, 0, 6), r("gone:x", Skill.TENS, 0, 99))
+        assertEquals(listOf(Skill.LETTERS, Skill.NUMBERS, Skill.READING), many.map { it.skill })
+        val every = Skill.values().map { s -> of(r("letter:B", s, 0, 5)).single() }
+        assertEquals("each skill has its own", Skill.values().size, every.map { it.title }.toSet().size)
+    }
+
+    @Test fun aTickLastsAWeekAndIsKeptPerChild() {
+        val s = Store(); var t = 100 * day; val b = HomeBook(s) { t }
+        b.tick("ann", Skill.LETTERS, true); assertEquals(setOf(Skill.LETTERS), b.done("ann")); assertTrue(b.done("ben").isEmpty())
+        t += 7 * day; assertTrue(b.done("ann").isEmpty()); t = 100 * day
+        b.tick("ann", Skill.LETTERS, false); assertTrue(b.done("ann").isEmpty())
+        s.putString("home_done_v1_ann", "{{ broken"); assertTrue(b.done("ann").isEmpty()); b.forget("ann"); assertNull(s.getString("home_done_v1_ann"))
+    }
+
     // ---- read-along ----
     @Test fun aSpokenPlaceAndATapFindTheirWord() {
         val l = "The hen is on the bus!"

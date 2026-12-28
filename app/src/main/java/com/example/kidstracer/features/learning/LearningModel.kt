@@ -57,6 +57,10 @@ enum class StepKind(val label: String) {
     CHANGE("Change it"),
     /** Pick the little word that is missing from a sentence. */
     GAP("Fill the gap"),
+    /** Read words that no lesson has ever shown or said. */
+    DECODE("Sound it out"),
+    /** Hear a word and find the letter at its start, middle or end. */
+    SPLIT("Listen inside"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -191,6 +195,8 @@ data class LearningItem(
     val gap: Gap? = null,
     /** Set when the item is a chain of words that differ in one letter each time; [symbol] is then its title. */
     val chain: List<LearningItem> = emptyList(),
+    /** Set when the item is a few words the child has never been told, made only of taught letters. */
+    val fresh: List<LearningItem> = emptyList(),
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -200,7 +206,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty()
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty()
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -259,8 +265,9 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         // Which sound each letter was taught with, so a word cannot ask for a sound the child has not met.
         val taught = journeys.flatMap { it.items }.filter { it.sound.isNotBlank() }.associate { it.symbol to it.sound }
         val lessonWords = journeys.flatMap { it.items }.map { it.symbol }
+        val freshWords = journeys.flatMap { it.items }.flatMap { it.fresh }
         for (w in newWords) {
-            if (w.symbol in lessonWords) add("${w.id}: is in a lesson, so it is not new")
+            if (w.symbol in lessonWords || freshWords.any { it.symbol == w.symbol }) add("${w.id}: is in a lesson, so it is not new")
             if (w.symbol.any { it.toString() !in taught }) add("${w.id}: has a letter that was not taught")
             if (w.emoji.isBlank() || (journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() } + newWords).count { it.emoji == w.emoji } != 1) add("${w.id}: needs a picture of its own")
         }
@@ -268,7 +275,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             (newWho - s.map { it.who }.toSet()).forEach { add("new sentences: nothing is said about \"$it\" in a lesson") }
             (newWhere - s.map { it.where }.toSet()).forEach { add("new sentences: \"$it\" is not a place in a lesson") }
         }
-        for (i in journeys.flatMap { it.items } + newWords) {
+        for (i in journeys.flatMap { it.items } + newWords + freshWords) {
             if (i.sound.isNotBlank() && i.sound !in known) add("${i.id}: unknown sound ${i.sound}")
             if (i.blend.isNotEmpty() && i.blend.size != i.symbol.length) add("${i.id}: needs one sound for each letter")
             i.blend.forEachIndexed { n, s ->
@@ -302,6 +309,12 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     if (g.wrong.size != 2 || (g.wrong + i.symbol).toSet().size != 3) add("${i.id}: a gap needs three different words")
                     val rest = g.text.replace(Gap.HOLE, "").lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
                     (rest + g.wrong).filter { it !in met && it !in little }.forEach { add("${i.id}: \"$it\" has not been taught") }
+                }
+                if (i.fresh.isNotEmpty()) {
+                    if (i.fresh.size < 3 || i.fresh.map { it.emoji }.toSet().size != i.fresh.size) add("${i.id}: needs three words with different pictures")
+                    // One that is taught or used twice would be remembered and not read.
+                    i.fresh.filter { w -> w.symbol in lessonWords || freshWords.count { it.symbol == w.symbol } > 1 }.forEach { add("${i.id}: \"${it.symbol}\" is not new") }
+                    i.fresh.filter { w -> w.symbol.any { it.toString() !in taught } }.forEach { add("${i.id}: \"${it.symbol}\" has a letter that was not taught") }
                 }
                 if (i.chain.isNotEmpty()) {
                     if (i.chain.size < 3) add("${i.id}: a chain needs at least three words")
@@ -345,7 +358,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
         private fun sorting(o: JSONObject) = Sorting(o.getString("ask"), o.getString("odd"), o.getJSONArray("groups").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { g ->
             Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
-        }, o.optBoolean("listen"), o.optJSONObject("beats")?.let { b -> b.keys().asSequence().associateWith { w -> Beats(w, b.getString(w).split("-")) } } ?: emptyMap())
+        }, o.optBoolean("listen"), o.optJSONObject("beats")?.let { b -> b.keys().asSequence().associateWith { w -> Beats(w, b.getString(w).split("-")) } } ?: emptyMap(), o.optBoolean("measures"))
 
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
@@ -403,6 +416,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             blend = if (o.has("blend")) o.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } } else emptyList(),
                             soundAtEnd = o.optString("sound_at") == "end",
                             gap = o.optJSONObject("gap")?.let { g -> Gap(g.getString("text"), g.getJSONArray("wrong").let { a -> (0 until a.length()).map { a.getString(it) } }) },
+                            fresh = o.optJSONArray("words")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { w ->
+                                LearningItem("fresh:${w.getString("symbol")}", w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,
+                                    blend = w.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } })
+                            },
                             chain = o.optJSONArray("chain")?.let { a -> (0 until a.length()).map { words.getValue(a.getString(it)) } }.orEmpty().map { w ->
                                 LearningItem(w.getString("id"), w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,
                                     blend = w.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } })
