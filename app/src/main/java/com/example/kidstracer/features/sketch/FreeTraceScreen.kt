@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +28,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.layout.onSizeChanged
+import com.example.kidstracer.features.worksheet.engine.ViewState
+import com.example.kidstracer.features.worksheet.engine.ViewTransform
+import com.example.kidstracer.features.worksheet.ui.detectDrawOrPinch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -41,6 +45,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private enum class Tool { PEN, ERASER }
+
+private const val FREE_MAX_ZOOM = 5f
 
 private val PEN_COLORS = listOf(0xFF1565C0L, 0xFFD32F2FL, 0xFF2E7D32L, 0xFF212121L)
 
@@ -64,10 +70,14 @@ fun FreeTraceScreen(onBack: () -> Unit) {
     var pdfPage by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var vs by remember { mutableStateOf(ViewState.FIT) }
+    var canvasW by remember { mutableFloatStateOf(0f) }
+    var canvasH by remember { mutableFloatStateOf(0f) }
 
     fun show(bmp: Bitmap?, failMsg: String) {
         if (bmp == null) message = failMsg else { image = bmp; message = "" }
         sketch.clear(); tick++
+        vs = ViewState.FIT
         busy = false
     }
 
@@ -110,7 +120,7 @@ fun FreeTraceScreen(onBack: () -> Unit) {
                 camera.launch(uri)
             }) { Text("📷 Camera") }
             OutlinedButton(onClick = { picker.launch(arrayOf("image/*", "application/pdf")) }) { Text("🖼 Image / PDF") }
-            OutlinedButton(onClick = { image = null; pdfUri = null; pdfPages = 0; sketch.clear(); tick++ }) { Text("📄 Blank") }
+            OutlinedButton(onClick = { image = null; pdfUri = null; pdfPages = 0; sketch.clear(); vs = ViewState.FIT; tick++ }) { Text("📄 Blank") }
         }
         if (pdfPages > 1) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,29 +152,47 @@ fun FreeTraceScreen(onBack: () -> Unit) {
         }
 
         Box(Modifier.weight(1f).fillMaxWidth().border(1.dp, Color.LightGray)) {
+            val current by rememberUpdatedState(vs)
             Canvas(
                 Modifier
                     .fillMaxSize()
                     .background(Color.White)
                     .clipToBounds()
+                    .onSizeChanged { canvasW = it.width.toFloat(); canvasH = it.height.toFloat() }
                     .pointerInput(tool, color) {
-                        detectDragGestures(
-                            onDragStart = { o ->
-                                if (tool == Tool.PEN) sketch.beginStroke(o.x, o.y, color, 7f)
-                                else { sketch.beginErase(); sketch.erase(o.x, o.y, 22f) }
+                        fun local(o: Offset): Offset {
+                            val w = size.width.toFloat(); val h = size.height.toFloat()
+                            val (x, y) = ViewTransform.toContent(current, w, h, w, h, 1f, o.x, o.y)
+                            return Offset(x, y)
+                        }
+                        // One finger draws; two fingers zoom and slide the picture and drawing together, never drawing.
+                        detectDrawOrPinch(
+                            onDrawStart = { o ->
+                                val p = local(o)
+                                if (tool == Tool.PEN) sketch.beginStroke(p.x, p.y, color, 7f)
+                                else { sketch.beginErase(); sketch.erase(p.x, p.y, 22f) }
                                 tick++
                             },
-                            onDragEnd = { if (tool == Tool.PEN) sketch.endStroke(); tick++ },
-                            onDragCancel = { if (tool == Tool.PEN) sketch.endStroke(); tick++ },
-                            onDrag = { change, _ ->
-                                if (tool == Tool.PEN) sketch.extend(change.position.x, change.position.y)
-                                else sketch.erase(change.position.x, change.position.y, 22f)
+                            onDraw = { o ->
+                                val p = local(o)
+                                if (tool == Tool.PEN) sketch.extend(p.x, p.y) else sketch.erase(p.x, p.y, 22f)
                                 tick++
                             },
+                            onDrawEnd = { if (tool == Tool.PEN) sketch.endStroke(); tick++ },
+                            onDrawCancel = { sketch.cancelStroke(); tick++ },
+                            onPinch = { c, pan, z ->
+                                val w = size.width.toFloat(); val h = size.height.toFloat()
+                                vs = ViewTransform.pinch(current, w, h, w, h, 1f, c.x, c.y, pan.x, pan.y, z, maxZoom = FREE_MAX_ZOOM)
+                            },
+                            onDoubleTap = { vs = ViewState.FIT },
                         )
                     },
             ) {
                 tick.let { }
+                withTransform({
+                    translate(ViewTransform.originX(vs, size.width, size.width, 1f), ViewTransform.originY(vs, size.height, size.height, 1f))
+                    scale(vs.zoom, vs.zoom, pivot = Offset.Zero)
+                }) {
                 image?.let { bmp ->
                     val scale = minOf(size.width / bmp.width, size.height / bmp.height)
                     val w = (bmp.width * scale).toInt().coerceAtLeast(1)
@@ -178,12 +206,22 @@ fun FreeTraceScreen(onBack: () -> Unit) {
                 }
                 sketch.strokes.forEach { drawStroke(it.points, Color(it.color), it.width) }
                 if (sketch.liveStroke.size > 1) drawStroke(sketch.liveStroke, Color(color), 7f)
+                }
+            }
+            // Zoom buttons sit on the picture itself, always in view, for anyone who finds pinching hard.
+            val zoomStep = { f: Float ->
+                if (canvasW > 0f) vs = ViewTransform.pinch(vs, canvasW, canvasH, canvasW, canvasH, 1f, canvasW / 2f, canvasH / 2f, 0f, 0f, f, maxZoom = FREE_MAX_ZOOM)
+            }
+            Row(Modifier.align(Alignment.BottomEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilledTonalButton(onClick = { zoomStep(1f / 1.3f) }) { Text("－") }
+                FilledTonalButton(onClick = { vs = ViewState.FIT }) { Text("Fit") }
+                FilledTonalButton(onClick = { zoomStep(1.3f) }) { Text("＋") }
             }
             if (busy) CircularProgressIndicator(Modifier.align(Alignment.Center))
         }
         Text(
             if (image == null) "Pick a picture, PDF or take a photo, then trace over it. Or draw on the blank page."
-            else "Trace over the faded picture. Undo takes back your last line; the eraser rubs out lines it touches.",
+            else "Trace over the faded picture. One finger draws; two fingers zoom and slide. Double-tap fits it again.",
             style = MaterialTheme.typography.bodySmall,
         )
     }
