@@ -5104,7 +5104,7 @@
        ]
       },
       {
-       "text": "My cat is on the bed. My dog is not. It is in the cab.",
+       "text": "My dog is not on the bed. It is in the cab. My cat is on the bed.",
        "right": "The dog is in a cab.",
        "wrong": [
         "The cat is in the cab.",

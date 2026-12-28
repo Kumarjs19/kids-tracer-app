@@ -23,7 +23,9 @@ data class LessonDetail(val title: String, val atMs: Long, val lines: List<Strin
             StepKind.DECODE -> item.fresh.getOrNull(x.part)?.symbol
             // The same questions as the child had, because they are made from the lesson's own number.
             StepKind.TRUTH -> Truths.ask(item, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part)?.let { "\"${it.options[it.answerIndex].removeSuffix(".")}\"" }
-            StepKind.LAY, StepKind.ORDER, StepKind.TURNED -> "${x.kind.label} ${x.part + 1}"
+            StepKind.LAY -> item.hands?.blocks?.let { HandsOnTasks.lengths(it, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.let { "Measure a line of $it blocks" }
+            StepKind.ORDER -> item.hands?.let { HandsOnTasks.orders(it, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.ask?.trimEnd('.', '?')
+            StepKind.TURNED -> HandsOnTasks.shapes(Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part)?.let { "Find all the ${it.target.plural}" }
             else -> null
         } ?: x.kind.label
     }

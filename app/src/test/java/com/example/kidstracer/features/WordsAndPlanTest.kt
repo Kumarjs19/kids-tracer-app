@@ -197,6 +197,10 @@ class WordsAndPlanTest {
         val w = content.journey("new_words_alone")!!.items[0]
         val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
         assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
+        for (h in hands.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
+            val line = LessonDetail.of(content, listOf(a.copy(itemId = h.id, steps = listOf(s), answers = listOf(StepAnswer(s, null, true, part = 2))))).single().lines.single()
+            assertFalse("says what was asked", line.startsWith(s.label)); assertTrue(line.endsWith(": right alone"))
+        }
         assertEquals(3, LessonDetail.of(content, List(5) { a.copy(id = "$it", updatedMs = it.toLong()) }).size)
     }
 
