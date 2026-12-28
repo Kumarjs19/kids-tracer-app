@@ -11,6 +11,7 @@ interface KeyValueStore {
     fun putInt(key: String, value: Int)
     fun getLong(key: String, default: Long): Long
     fun putLong(key: String, value: Long)
+    fun remove(key: String)
 }
 
 /** Parent-controlled daily question limit, counted per calendar day on the device. */

@@ -14,6 +14,7 @@ class SharedPrefsStore(context: Context) : KeyValueStore {
     override fun putInt(key: String, value: Int) = p.edit().putInt(key, value).apply()
     override fun getLong(key: String, default: Long) = p.getLong(key, default)
     override fun putLong(key: String, value: Long) = p.edit().putLong(key, value).apply()
+    override fun remove(key: String) = p.edit().remove(key).apply()
 }
 
 /** Random, anonymous per-install id used only for server-side rate limiting. */

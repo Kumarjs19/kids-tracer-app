@@ -124,6 +124,13 @@ data class Question(
     val praise: String = "",
     /** What the voice says when it differs from [prompt] (for example the sound to listen to). Never contains the answer. */
     val speak: String = "",
+    /** For picture options: the word a child would say for each one, in the same order as [options]. */
+    val said: List<String> = emptyList(),
+    /** False when the question itself names the answer aloud, so repeating it would prove nothing. */
+    val canSay: Boolean = true,
+    /** Used instead of [prompt] and [stimulus] when the phone cannot speak or the sound is off. */
+    val quietPrompt: String = "",
+    val quietStimulus: String = "",
 )
 
 /** Stars for a finished lesson. Effort always earns one; doing it alone earns more. Never based on speed. */

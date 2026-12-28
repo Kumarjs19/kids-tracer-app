@@ -22,8 +22,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.accounts.ChildData
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
+import com.example.kidstracer.features.learning.Content
+import com.example.kidstracer.features.learning.LessonSummary
+import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import java.text.DateFormat
@@ -106,7 +110,7 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun DashboardScreen(onBack: () -> Unit) {
+fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}) {
     var unlocked by rememberSaveable { mutableStateOf(false) }
     if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
 
@@ -119,6 +123,10 @@ fun DashboardScreen(onBack: () -> Unit) {
     val summary = remember(version) {
         ProgressSummarizer.summarize(repo.records(student.id), System.currentTimeMillis()) { TimeZone.getDefault().getOffset(it) }
     }
+    val lessons = remember(version) {
+        runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
+            ?.let { LessonSummary.of(it, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis()) }
+    }
     val opNames = mapOf("ADD" to "Addition  +", "SUB" to "Subtraction  −", "MUL" to "Multiplication  ×", "DIV" to "Division  ÷")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -129,8 +137,9 @@ fun DashboardScreen(onBack: () -> Unit) {
         }
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
+        if (lessons != null && lessons.started) LessonsSection(lessons)
         if (summary.totalSessions == 0) {
-            Text("Nothing recorded yet. Finish a tracing, quiz or abacus round and it appears here.")
+            if (lessons?.started != true) Text("Nothing recorded yet. Finish a lesson, tracing, quiz or abacus round and it appears here.")
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Stat("Sessions", summary.totalSessions.toString(), Modifier.weight(1f))
@@ -171,7 +180,7 @@ fun DashboardScreen(onBack: () -> Unit) {
             Button(onClick = {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, ProgressReport.text(student.name, summary))
+                    putExtra(Intent.EXTRA_TEXT, ProgressReport.text(student.name, summary, lessons))
                 }
                 ctx.startActivity(Intent.createChooser(send, "Share progress"))
             }, modifier = Modifier.fillMaxWidth()) { Text("📤  Share report") }
@@ -189,16 +198,17 @@ fun DashboardScreen(onBack: () -> Unit) {
                 enabled = voiceCount > 0,
             ) { Text("Clear voice log") }
         }
+        OutlinedButton(onClick = onVoiceTest) { Text("🎤 Voice test (pilot)") }
         Text("Data stays on this phone.", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { confirmClear = true }) { Text("Clear history") }
             if (repo.students().size > 1) OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
         }
     }
-    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "All practice records for this child will be deleted.",
-        onYes = { repo.clearRecords(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
-    if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child and all their records will be deleted.",
-        onYes = { repo.deleteStudent(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records and lesson levels for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
+        onYes = { ChildData(SharedPrefsStore(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
+    if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. The voice log is shared by everyone on this phone, so clear it separately.",
+        onYes = { ChildData(SharedPrefsStore(ctx)).delete(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
 }
 
 @Composable
@@ -207,6 +217,20 @@ private fun ConfirmDialog(title: String, text: String, onYes: () -> Unit, onNo: 
     confirmButton = { TextButton(onClick = onYes) { Text("Delete") } },
     dismissButton = { TextButton(onClick = onNo) { Text("Cancel") } },
 )
+
+@Composable
+private fun LessonsSection(l: LessonSummary) {
+    Section("Guided lessons")
+    l.journeys.filter { it.met > 0 }.forEach { j ->
+        Column {
+            Text("${j.emoji}  ${j.title}: ${j.met} of ${j.total} met, ${j.mastered} mastered", style = MaterialTheme.typography.bodyMedium)
+            LinearProgressIndicator(progress = j.met / j.total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
+        }
+    }
+    if (l.answered > 0) Text("Right first time: ${l.percent}%  (${l.correct}/${l.answered})  ·  hints used: ${l.hints}", style = MaterialTheme.typography.bodyMedium)
+    if (l.needsHelp.isNotEmpty()) Text("Practise together: ${l.needsHelp.joinToString("   ")}")
+    if (l.dueNow > 0) Text("${l.dueNow} ready to revise now", style = MaterialTheme.typography.bodySmall)
+}
 
 @Composable
 private fun Section(t: String) = Text(t, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

@@ -4,7 +4,7 @@ import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class Activity(val label: String) { TRACE("Tracing"), QUIZ("Maths quiz"), ABACUS("Abacus") }
+enum class Activity(val label: String) { TRACE("Tracing"), QUIZ("Maths quiz"), ABACUS("Abacus"), LESSON("Lesson") }
 
 data class Student(
     val id: String,
@@ -19,7 +19,7 @@ data class ProfileResult(val student: Student?, val error: String?)
 
 /**
  * One finished piece of practice. For quizzes [key] is the operation (ADD, SUB, MUL, DIV);
- * for tracing it is the letter/word; for the abacus it is MAKE or READ.
+ * for tracing it is the letter/word; for the abacus it is MAKE or READ; for a guided lesson it is the item id.
  */
 data class Record(
     val timestampMs: Long,

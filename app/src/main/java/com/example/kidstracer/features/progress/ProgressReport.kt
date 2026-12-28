@@ -1,13 +1,22 @@
 package com.example.kidstracer.features.progress
 
+import com.example.kidstracer.features.learning.LessonSummary
+
 /** Plain-text progress report a parent or teacher can share (WhatsApp, email). Pure function. */
 object ProgressReport {
     private val opNames = mapOf("ADD" to "Addition", "SUB" to "Subtraction", "MUL" to "Multiplication", "DIV" to "Division")
 
-    fun text(studentName: String, s: StudentSummary): String = buildString {
+    fun text(studentName: String, s: StudentSummary, lessons: LessonSummary? = null): String = buildString {
         appendLine("Kids Tracer progress – $studentName")
         appendLine("Practice sessions: ${s.totalSessions}   Day streak: ${s.streakDays}")
         appendLine("Last 7 days (oldest to today): ${s.last7Days.joinToString(" ")}")
+        if (lessons != null && lessons.started) {
+            appendLine()
+            appendLine("Lessons:")
+            lessons.journeys.filter { it.met > 0 }.forEach { appendLine("  ${it.title}: ${it.met} of ${it.total} met, ${it.mastered} mastered") }
+            if (lessons.answered > 0) appendLine("  Right first time: ${lessons.percent}% (${lessons.correct}/${lessons.answered}), hints used: ${lessons.hints}")
+            if (lessons.needsHelp.isNotEmpty()) appendLine("  Practise together: ${lessons.needsHelp.joinToString(", ")}")
+        }
         if (s.traced.isNotEmpty()) {
             appendLine()
             appendLine("Tracing: " + s.traced.take(12).joinToString(", ") { "${it.first} ×${it.second}" })

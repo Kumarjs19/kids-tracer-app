@@ -100,6 +100,9 @@ class MasteryTracker(
         return rec
     }
 
+    /** Deletes everything known about a learner. */
+    fun forget(learner: String) = store.remove(key(learner))
+
     private fun key(learner: String) = "mastery_v1_$learner"
 
     private fun read(learner: String): Map<String, ItemRecord> {

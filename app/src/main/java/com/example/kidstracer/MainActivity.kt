@@ -52,7 +52,6 @@ class MainActivity : ComponentActivity() {
                             onLearn = { startJourney = null; startItem = null; startRevision = false; screen = Screen.LEARN },
                             onStart = { startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
                             onStickers = { screen = Screen.STICKERS },
-                            onQuiz = { screen = Screen.VOICE_QUIZ },
                             onTeacher = { screen = Screen.MATH_TEACHER },
                             onWorksheets = { screen = Screen.WORKSHEETS },
                             onArithmetic = { screen = Screen.ARITHMETIC },
@@ -67,7 +66,7 @@ class MainActivity : ComponentActivity() {
                         Screen.WORKSHEETS -> WorksheetScreen(onBack = { screen = Screen.HOME })
                         Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.ABACUS -> AbacusScreen(onBack = { screen = Screen.HOME })
-                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME })
+                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME }, onVoiceTest = { screen = Screen.VOICE_QUIZ })
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
@@ -85,7 +84,6 @@ private fun Home(
     onLearn: () -> Unit,
     onStart: (NextUp.Pick) -> Unit,
     onStickers: () -> Unit,
-    onQuiz: () -> Unit,
     onTeacher: () -> Unit,
     onWorksheets: () -> Unit,
     onArithmetic: () -> Unit,
@@ -125,6 +123,5 @@ private fun Home(
         SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onTeacher) { Text("🎓  Ask the Maths Teacher (AI)", style = MaterialTheme.typography.titleMedium) }
-        TextButton(onClick = onQuiz) { Text("🎤  Voice test (pilot)") }
     }
 }

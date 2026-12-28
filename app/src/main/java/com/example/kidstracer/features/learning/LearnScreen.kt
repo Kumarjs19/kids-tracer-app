@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.Activity
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
@@ -150,7 +151,6 @@ private fun LessonScreen(
 ) {
     val library = rememberStrokeLibrary()
     val voice = rememberLessonVoice()
-    val cueWords = remember(journey.id) { VoiceAnswers.cueWords(journey.items) }
     val rnd = remember(item.id) { Random(System.nanoTime()) }
     // Revision starts with remembering, not with being shown the answer again.
     val steps = remember(item.id, revision) {
@@ -165,12 +165,14 @@ private fun LessonScreen(
 
     val context = LocalContext.current
     val rewards = remember { RewardBook(SharedPrefsStore(context)) }
+    val history = remember { ProgressRepository(SharedPrefsStore(context)) }
     var earned by remember(item.id) { mutableStateOf<RewardBook.Earned?>(null) }
 
     fun finish() {
         if (outcome == null) {
             outcome = tracker.apply(learner, LessonOutcome(item.id, answers.toList(), hints, traced))
             earned = rewards.lessonFinished(learner, item.id)
+            history.record(Activity.LESSON, item.id, answers.count { it }, answers.size, learner)
         }
     }
 
@@ -232,7 +234,7 @@ private fun LessonScreen(
             else -> {
                 val q = remember(item.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
                 if (q == null) LaunchedEffect(kind) { stepIdx++ } else QuestionCard(
-                    q = q, voice = voice, cueWords = cueWords,
+                    q = q, voice = voice,
                     onHint = { hints++ },
                     onResult = { firstTryCorrect -> answers.add(firstTryCorrect) },
                     onNext = { stepIdx++ },
@@ -277,7 +279,7 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
 
 @Composable
 private fun QuestionCard(
-    q: Question, voice: LessonVoice, cueWords: Map<String, String>,
+    q: Question, voice: LessonVoice,
     onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit,
 ) {
     var wrongPicks by remember(q) { mutableStateOf(setOf<Int>()) }
@@ -305,7 +307,7 @@ private fun QuestionCard(
 
     fun startListening() {
         voice.listen { heard, err ->
-            when (val r = VoiceAnswers.match(q, heard, cueWords)) {
+            when (val r = VoiceAnswers.match(q, heard)) {
                 is VoiceAnswers.Result.Picked -> { heardNote = "I heard: ${r.heard}"; pick(r.index) }
                 VoiceAnswers.Result.NotSure -> {
                     // Not understanding is never a wrong answer.
@@ -325,17 +327,19 @@ private fun QuestionCard(
     DisposableEffect(q) { onDispose { voice.cancelListening() } }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        val quiet = !voice.ready || !voice.soundOn
+        val stimulus = if (quiet && q.quietStimulus.isNotEmpty()) q.quietStimulus else q.stimulus
+        Text(if (quiet && q.quietPrompt.isNotEmpty()) q.quietPrompt else q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q)) }) { Text("🔊 Hear it") }
             OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q), slow = true) }) { Text("🐢 Slowly") }
-            if (voice.canListen) Button(
+            if (voice.canListen && q.canSay) Button(
                 enabled = !solved && !voice.listening,
                 onClick = { if (micOk) startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
             ) { Text(if (voice.listening) "👂 Listening…" else "🎤 Say it") }
         }
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, textAlign = TextAlign.Center)
+        if (stimulus.isNotEmpty()) Text(stimulus, fontSize = 40.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
             val isRight = i == q.answerIndex
             Button(

@@ -66,6 +66,9 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
         write(readRaw().filterNot { it.key == key }.toMutableList())
     }
 
+    /** Deletes all of a learner's saved writing and tracing places. */
+    fun forget(learner: String) = write(readRaw().filterNot { it.learner == learner }.toMutableList())
+
     private fun drop(all: MutableList<Raw>, keep: Raw) {
         // An entry with nothing left in it is not worth listing.
         all.removeAll { it.paper == null && it.pos == null }

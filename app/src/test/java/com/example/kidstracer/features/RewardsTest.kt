@@ -14,6 +14,7 @@ private class Store : KeyValueStore {
     override fun putInt(key: String, value: Int) { m[key] = value }
     override fun getLong(key: String, default: Long) = m[key] as Long? ?: default
     override fun putLong(key: String, value: Long) { m[key] = value }
+    override fun remove(key: String) { m.remove(key) }
 }
 
 class RewardsTest {

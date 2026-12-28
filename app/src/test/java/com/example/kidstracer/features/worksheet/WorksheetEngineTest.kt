@@ -262,6 +262,52 @@ class WorksheetEngineTest {
         }
     }
 
+    /** Zig-zags across the whole box, over and over, without lifting: covers everything, traces nothing. */
+    private fun scribble(p: StrokeProgress, passes: Int = 6, gap: Float = 6f, upright: Boolean = false) {
+        p.beginDrag()
+        repeat(passes) { pass ->
+            var a = 0f; var there = false
+            while (a <= 100f) {
+                val u = if (pass % 2 == 0) a else 100f - a
+                for (v in if (there) listOf(100f, 50f, 0f) else listOf(0f, 50f, 100f)) if (upright) p.drag(u, v) else p.drag(v, u)
+                there = !there; a += gap
+            }
+        }
+        p.beginDrag()
+    }
+
+    @Test fun scribblingOverTheBoxDoesNotCompleteALetter() {
+        val passed = library.chars.filter { c ->
+            listOf(3f, 6f, 10f).any { gap -> listOf(true, false).any { up ->
+                StrokeProgress(library.glyph(c)!!).also { p -> scribble(p, gap = gap, upright = up) }.isComplete
+            } }
+        }
+        assertEquals("scribbles accepted for", emptyList<Char>(), passed.toList())
+    }
+
+    @Test fun aCarefulTracingAfterAScribbleStillCounts() {
+        for (c in library.chars) {
+            val g = library.glyph(c)!!
+            val p = StrokeProgress(g)
+            scribble(p)
+            for (i in p.strokeIndex until g.strokes.size) swipe(p, g, i, step = 2f, wobble = 0f, viaDrag = true)
+            assertTrue("'$c' could not be finished after a scribble", p.isComplete)
+        }
+    }
+
+    @Test fun wobblyHandsAndLiftedFingersAreStillAccepted() {
+        for (c in library.chars) {
+            val g = library.glyph(c)!!
+            val p = StrokeProgress(g)
+            val rnd = java.util.Random(c.code.toLong())
+            for (st in g.strokes) StrokePath.resample(st.polyline, 6f).chunked(6).forEach { part ->
+                p.beginDrag()
+                part.forEach { p.drag(it.x + (rnd.nextFloat() - .5f) * 12, it.y + (rnd.nextFloat() - .5f) * 12) }
+            }
+            assertTrue("wobbly '$c' rejected at stroke ${p.strokeIndex}/${p.strokeCount}", p.isComplete)
+        }
+    }
+
     @Test fun withoutInterpolationFastSwipesGetStuck() {
         // Single-point touches 30 units apart skip the guide points.
         var stuck = 0

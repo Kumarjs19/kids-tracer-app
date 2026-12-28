@@ -17,14 +17,24 @@ class VoiceAnswersTest {
     private fun picked(r: Result) = (r as? Result.Picked)?.index
     private val letters = q(listOf("D", "B", "P"), 1)
     private val numbers = q(listOf("5", "8", "3"), 1)
-    private val cues = mapOf("ball" to "B", "dog" to "D")
 
     @Test fun lettersAreAcceptedHowChildrenAndRecognisersSayThem() {
-        for (said in listOf("b", "B", "bee", "be", "the letter b", "it is bee", "B for ball", "ball")) {
-            assertEquals("said '$said'", 1, picked(VoiceAnswers.match(letters, listOf(said), cues)))
+        for (said in listOf("b", "B", "bee", "be", "the letter b", "it is bee", "B for ball")) {
+            assertEquals("said '$said'", 1, picked(VoiceAnswers.match(letters, listOf(said))))
         }
-        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("dee"), cues)))
-        assertEquals(2, picked(VoiceAnswers.match(letters, listOf("pee"), cues)))
+        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("dee"))))
+        assertEquals(2, picked(VoiceAnswers.match(letters, listOf("pee"))))
+    }
+
+    @Test fun namingThePictureIsNotTheSameAsKnowingItsLetter() {
+        assertTrue(VoiceAnswers.match(letters, listOf("ball")) is Result.NotSure)
+    }
+
+    @Test fun picturesAreAnsweredByTheirWord() {
+        val pics = q(listOf("K", "B"), 1).copy(options = listOf("\uD83E\uDE81", "\u26BD"), said = listOf("Kite", "Ball"))
+        assertEquals(1, picked(VoiceAnswers.match(pics, listOf("the ball"))))
+        assertEquals(0, picked(VoiceAnswers.match(pics, listOf("kite"))))
+        assertTrue(VoiceAnswers.match(pics, listOf("ball or kite")) is Result.NotSure)
     }
 
     @Test fun numbersAreAcceptedAsWordsOrDigits() {
@@ -43,12 +53,12 @@ class VoiceAnswersTest {
     }
 
     @Test fun laterAlternativesAreUsedWhenTheFirstIsUnclear() {
-        assertEquals(1, picked(VoiceAnswers.match(letters, listOf("hmm", "b d", "bee"), cues)))
+        assertEquals(1, picked(VoiceAnswers.match(letters, listOf("hmm", "b d", "bee"))))
     }
 
     @Test fun aWrongSpokenAnswerIsStillAnOption() {
         // Saying D is a real (wrong) answer, so it is graded like tapping D.
-        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("d"), cues)))
+        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("d"))))
     }
 
     @Test fun feedbackPraisesTheRightAnswerAndTeachesAfterAWrongOne() {
@@ -72,8 +82,8 @@ class VoiceAnswersTest {
             // The right answer is always understood when spoken.
             val right = qq.options[qq.answerIndex]
             // Picture options are answered by saying the word ("cat"), not by naming an emoji.
-            val heard = if (k == com.example.kidstracer.features.learning.StepKind.BLEND || k == com.example.kidstracer.features.learning.StepKind.READ) item.symbol else right
-            assertEquals("${item.id} $k said '$heard'", qq.answerIndex, picked(VoiceAnswers.match(qq, listOf(heard), VoiceAnswers.cueWords(j.items))))
+            val heard = if (qq.said.isNotEmpty()) qq.said[qq.answerIndex] else right
+            assertEquals("${item.id} $k said '$heard'", qq.answerIndex, picked(VoiceAnswers.match(qq, listOf(heard))))
         }
     }
 

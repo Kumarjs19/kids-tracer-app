@@ -192,6 +192,9 @@ fun TracingScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
             } else {
+                if (tick >= 0 && progress.scribbled) {
+                    Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
+                }
                 TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
             }
         }
@@ -249,8 +252,13 @@ private fun GlyphTraceBox(
                     val (x, y) = ViewTransform.toContent(current, w, w, w, w, 1f, o.x, o.y)
                     return Offset(x, y)
                 }
+                var scribblesBefore = 0
+                var strokeBefore = 0
                 detectDrawOrPinch(
-                    onDrawStart = { finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin() },
+                    onDrawStart = {
+                        finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin()
+                        scribblesBefore = progress.scribbles; strokeBefore = progress.strokeIndex
+                    },
                     onDraw = { o ->
                         val p = local(o)
                         // Stroke units -> pixels: the 100x100 box fills the canvas.
@@ -261,7 +269,12 @@ private fun GlyphTraceBox(
                         recorder.add(ux, uy)
                         if (progress.drag(ux, uy)) onChanged()
                     },
-                    onDrawEnd = { progress.beginDrag(); recorder.end() },
+                    onDrawEnd = {
+                        progress.beginDrag(); recorder.end()
+                        // A wiped scribble must not count against the careful tracing that follows it.
+                        if (progress.scribbles > scribblesBefore && progress.strokeIndex == strokeBefore) { recorder.discardLast(); finger.clear() }
+                        onChanged()
+                    },
                     onDrawCancel = { progress.rollback(); recorder.cancelCurrent(); finger.clear(); onChanged() },
                     onPinch = { c, pan, z ->
                         val w = size.width.toFloat()

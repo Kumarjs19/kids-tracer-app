@@ -49,6 +49,10 @@ class RewardBook(
         return Earned(isNew, before + 1, before < DAILY_GOAL && before + 1 >= DAILY_GOAL, newDay)
     }
 
+    /** Deletes a learner's stickers and day counts. */
+    fun forget(learner: String) =
+        listOf("stickers_v1_", "rw_day_", "rw_today_", "rw_days_").forEach { store.remove(it + learner) }
+
     private fun today(): Int { val t = now(); return ((t + zoneOffsetMs(t)) / MasteryTracker.DAY_MS).toInt() }
 
     companion object { const val DAILY_GOAL = 3 }

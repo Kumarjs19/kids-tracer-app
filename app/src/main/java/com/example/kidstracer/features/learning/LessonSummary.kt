@@ -1,0 +1,42 @@
+package com.example.kidstracer.features.learning
+
+/** How far a child has got in one journey. */
+data class JourneyProgress(val title: String, val emoji: String, val met: Int, val mastered: Int, val total: Int)
+
+/** What the guided lessons show about a child, for the parent dashboard. */
+data class LessonSummary(
+    val journeys: List<JourneyProgress>,
+    /** Answers right the first time, and all answers. */
+    val correct: Int,
+    val answered: Int,
+    val hints: Int,
+    /** Symbols the child has met but cannot do alone yet, most mistakes first (at most [MAX_HELP]). */
+    val needsHelp: List<String>,
+    /** How many things are ready to be revised now. */
+    val dueNow: Int,
+) {
+    val started: Boolean get() = journeys.any { it.met > 0 }
+    val percent: Int get() = if (answered == 0) 0 else 100 * correct / answered
+
+    companion object {
+        const val MAX_HELP = 8
+
+        fun of(content: Content, records: Map<String, ItemRecord>, now: Long): LessonSummary {
+            val items = content.journeys.flatMap { it.items }.associateBy { it.id }
+            val known = records.values.filter { it.itemId in items }
+            return LessonSummary(
+                journeys = content.journeys.map { j ->
+                    val seen = j.items.mapNotNull { records[it.id] }
+                    JourneyProgress(j.title, j.emoji, seen.size, seen.count { it.level >= Mastery.MASTERED }, j.items.size)
+                },
+                correct = known.sumOf { it.correct },
+                answered = known.sumOf { it.attempts },
+                hints = known.sumOf { it.hintsUsed },
+                needsHelp = known.filter { it.level < Mastery.MASTERED && (it.correct < it.attempts || it.hintsUsed > 0) }
+                    .sortedByDescending { it.attempts - it.correct + it.hintsUsed }
+                    .map { items.getValue(it.itemId).symbol }.distinct().take(MAX_HELP),
+                dueNow = known.count { it.dueMs in 1..now },
+            )
+        }
+    }
+}

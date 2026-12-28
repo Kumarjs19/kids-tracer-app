@@ -379,6 +379,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     var editing by remember { mutableStateOf<Student?>(null) }
     var creating by remember { mutableStateOf(false) }
     var remove by remember { mutableStateOf<Student?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(52.dp)) { Text("＋  New student profile") }
     Text("${students.size} student(s) on this phone", style = MaterialTheme.typography.bodySmall)
@@ -409,10 +410,10 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     remove?.let { s ->
         AlertDialog(
             onDismissRequest = { remove = null },
-            confirmButton = { TextButton(onClick = { if (progress.deleteStudent(s.id)) classes.removeStudent(s.id); remove = null; onChanged() }) { Text("Remove") } },
+            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx)).delete(s.id); remove = null; onChanged() }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
             title = { Text("Remove ${s.name}?") },
-            text = { Text("Their practice history and submitted work are deleted from this phone.") },
+            text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone.") },
         )
     }
     Divider()

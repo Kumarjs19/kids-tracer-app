@@ -33,18 +33,19 @@ object VoiceAnswers {
         s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
     /**
-     * [cueWords] maps a spoken word to the option it means, e.g. "ball" to "B", so "ball" is accepted for B.
+     * For picture options the child says the word ([Question.said]). For letters only the letter itself counts:
+     * saying "ball" when asked for its first letter shows the child knows the picture, not the letter.
      * Alternatives are tried in the recogniser's order; the first that fits exactly one option wins.
      */
-    fun match(q: Question, heard: List<String>, cueWords: Map<String, String> = emptyMap()): Result {
+    fun match(q: Question, heard: List<String>): Result {
         for (alt in heard) {
-            val hit = indicesFor(q, alt, cueWords)
+            val hit = indicesFor(q, alt)
             if (hit.size == 1) return Result.Picked(hit.first(), alt)
         }
         return Result.NotSure
     }
 
-    private fun indicesFor(q: Question, alt: String, cueWords: Map<String, String>): Set<Int> {
+    private fun indicesFor(q: Question, alt: String): Set<Int> {
         val found = mutableSetOf<Int>()
         val text = alt.lowercase()
         val numeric = q.options.all { it.toIntOrNull() != null }
@@ -56,12 +57,15 @@ object VoiceAnswers {
         }
         val ws = words(text)
         val joined = ws.joinToString(" ")
+        if (q.said.isNotEmpty()) {
+            q.said.forEachIndexed { i, w -> if (w.lowercase() in ws) found += i }
+            return found
+        }
         q.options.forEachIndexed { i, o ->
             val names = if (o.length == 1) letterNames[o[0].uppercaseChar()].orEmpty() else listOf(o.lowercase())
             val spokenAs = names + o.lowercase()
             val viaName = spokenAs.any { n -> if (n.contains(' ')) joined.contains(n) else n in ws }
-            val viaCue = cueWords.any { (w, sym) -> sym == o && w.lowercase() in ws }
-            if (viaName || viaCue) found += i
+            if (viaName) found += i
         }
         return found
     }
@@ -75,10 +79,4 @@ object VoiceAnswers {
         correct -> if (firstTry) "Well done!" else "That's it!"
         else -> "Good try! Let's look again. " + q.explanation
     }
-
-    /** For letters: spoken word (e.g. "ball") -> symbol. Numbers have no cue words. */
-    fun cueWords(items: List<LearningItem>): Map<String, String> =
-        // Picture questions have the picture as the option, so a spoken word maps to that picture.
-        items.filter { it.cue.isNotBlank() }.associate { it.cue.lowercase() to it.symbol } +
-            items.filter { it.blend.isNotEmpty() }.associate { it.symbol.lowercase() to it.emoji }
 }

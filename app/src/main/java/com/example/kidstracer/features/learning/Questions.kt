@@ -28,91 +28,126 @@ object QuestionFactory {
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
         return Question(
             StepKind.COUNT, "How many are there?", row(item.emoji, item.quantity), opts, ans,
-            hint = "Touch each one and count out loud: 1, 2, 3...",
+            hint = "Touch each one as you count out loud. The last number you say is the answer.",
             explanation = "Let's count them together. There are ${item.quantity}. The number ${item.quantity} is written ${item.symbol}.",
             praise = "Excellent! There are ${item.quantity}.",
         )
     }
 
-    /** FIND: see the picture and word, pick the matching symbol. */
+    /** Letters that can start with the same sound, so a child going by ear could rightly pick either. */
+    private val soundAlike = listOf(setOf("c", "k", "q"), setOf("g", "j"), setOf("c", "s"), setOf("x", "z"))
+
+    private fun soundsLike(a: LearningItem, b: LearningItem): Boolean =
+        soundAlike.any { a.symbol.lowercase() in it && b.symbol.lowercase() in it }
+
+    /** Everything that could be a fair wrong answer for a question about the first sound of a word. */
+    private fun fairPool(item: LearningItem, pool: List<LearningItem>) = pool.filter { it.id == item.id || !soundsLike(item, it) }
+
+    private val numberWords = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+
+    private fun word(n: Int): String = numberWords.getOrElse(n) { n.toString() }
+
+    /**
+     * FIND: pick the matching symbol. The answer is never printed: for a letter the child sees only the picture,
+     * for a number the child hears (or reads) the word "seven" and finds the numeral.
+     */
     fun find(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question {
-        val wrong = distractors(item, pool, 2, rnd).map { it.symbol }
+        val wrong = distractors(item, if (item.cue.isNotBlank()) fairPool(item, pool) else pool, 2, rnd).map { it.symbol }
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
         return if (item.cue.isNotBlank()) Question(
-            StepKind.FIND, "Which letter is for ${item.cue}?", item.emoji, opts, ans,
-            hint = "Say \"${item.cue}\" slowly. Which letter does it start with?",
+            StepKind.FIND, "Which letter does this start with?", item.emoji, opts, ans,
+            hint = "Say the name of the picture slowly. What is the first sound?",
             explanation = "${item.cue} starts with ${item.symbol}. ${item.symbol} is for ${item.cue}.",
             praise = "Wonderful! ${item.symbol} is for ${item.cue}.",
+            speak = "${item.cue}. Which letter does ${item.cue} start with?",
         ) else Question(
-            StepKind.FIND, "Which one is ${item.symbol}?", row(item.emoji, item.quantity.coerceAtLeast(1)), opts, ans,
-            hint = "Look at the picture. Count the objects.",
+            StepKind.FIND, "Find the number ${word(item.quantity)}.", "", opts, ans,
+            hint = "Hold up ${word(item.quantity)} fingers and count them. Then look for that number.",
             explanation = "This is the number ${item.symbol}.",
             praise = "Yes! This is the number ${item.symbol}.",
+            canSay = false,
         )
     }
 
-    /** RECALL: nothing on screen to copy from. The child must remember. */
+    /**
+     * RECALL: the question is turned round, so it cannot be answered by matching what was just seen.
+     * Letters: from the letter to a picture. Numbers: which number comes next.
+     */
     fun recall(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question {
+        if (item.cue.isNotBlank()) {
+            val wrong = distractors(item, fairPool(item, pool), 2, rnd).filter { it.emoji != item.emoji }.distinctBy { it.emoji }
+            val choices = (wrong + item).shuffled(rnd)
+            return Question(
+                StepKind.RECALL, "Remember! Which picture starts with ${item.symbol}?", "", choices.map { it.emoji }, choices.indexOf(item),
+                hint = "Say each name and listen to the first sound: ${choices.joinToString(", ") { it.cue }}.",
+                explanation = "${item.cue} starts with ${item.symbol}. Try saying it again: ${item.cue}, ${item.symbol}.",
+                praise = "Great remembering! ${item.cue} starts with ${item.symbol}.",
+                said = choices.map { it.cue },
+            )
+        }
         val wrong = distractors(item, pool, 2, rnd).map { it.symbol }
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
-        return if (item.cue.isNotBlank()) Question(
-            StepKind.RECALL, "Remember! Which letter does \"${item.cue}\" start with?", "", opts, ans,
-            hint = "Say \"${item.cue}\" slowly and listen to the first sound.",
-            explanation = "${item.cue} starts with ${item.symbol}. Try saying it again: ${item.cue}, ${item.symbol}.",
-            praise = "Great remembering! ${item.cue} starts with ${item.symbol}.",
-        ) else Question(
-            StepKind.RECALL, "Remember! Which number is ${item.quantity}?", "", opts, ans,
-            hint = "Count on your fingers to ${item.quantity}.",
-            explanation = "${item.quantity} is written ${item.symbol}.",
-            praise = "Great remembering! ${item.quantity} is written ${item.symbol}.",
+        val first = item.quantity <= 1
+        val near = if (first) word(item.quantity + 1) else word(item.quantity - 1)
+        return Question(
+            StepKind.RECALL, "Remember! Which number comes just ${if (first) "before" else "after"} $near?", "", opts, ans,
+            hint = if (first) "Count backwards on your fingers from $near." else "Count from one. Stop at the number after $near.",
+            explanation = "${word(item.quantity).replaceFirstChar { it.uppercase() }} comes just ${if (first) "before" else "after"} $near. It is written ${item.symbol}.",
+            praise = "Great remembering! ${item.symbol} comes just ${if (first) "before" else "after"} $near.",
         )
     }
 
-    /** SOUND: hear a letter sound, pick the letter. Letters that make the same sound (c and k) are never offered together. */
+    /**
+     * SOUND: hear a letter sound, pick the letter. Letters that make the same sound (c and k) are never offered together.
+     * The sound is spoken, not printed, because "buh" on screen shows the b. With no voice the picture is used instead.
+     */
     fun sound(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
         if (item.sound.isBlank()) return null
-        val wrong = distractors(item, pool.filter { it.sound != item.sound }, 2, rnd).map { it.symbol }
+        val wrong = distractors(item, fairPool(item, pool).filter { it.sound != item.sound }, 2, rnd).map { it.symbol }
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
         return Question(
-            StepKind.SOUND, "Listen! Which letter makes the sound \"${item.sound}\"?", "🔊", opts, ans,
-            hint = if (item.cue.isNotBlank()) "It is the first sound in \"${item.cue}\". Say \"${item.cue}\" slowly." else "Say the sound again and listen.",
+            StepKind.SOUND, "Listen! Which letter makes this sound?", "🔊", opts, ans,
+            hint = "Think of this picture and say its name slowly: ${item.emoji}",
             explanation = "The sound \"${item.sound}\" is made by ${item.symbol}. ${item.symbol} is for ${item.cue}.",
             praise = "Yes! ${item.symbol} says \"${item.sound}\", like ${item.cue}.",
             speak = "Listen. ${item.sound}. ${item.sound}. Which letter makes this sound?",
+            quietPrompt = "Which letter does this start with?", quietStimulus = item.emoji,
         )
     }
 
-    private fun pictures(item: LearningItem, pool: List<LearningItem>, rnd: Random): Pair<List<String>, Int>? {
+    private fun pictures(item: LearningItem, pool: List<LearningItem>, rnd: Random): List<LearningItem>? {
         if (item.blend.isEmpty()) return null
         val words = pool.filter { it.id != item.id && it.blend.isNotEmpty() }
         // Words that share letters with the answer make the child really sound it out, so they come first.
         val like = words.filter { w -> w.symbol.toSet().intersect(item.symbol.toSet()).isNotEmpty() }.shuffled(rnd)
-        val wrong = (like + words.filterNot { it in like }.shuffled(rnd)).map { it.emoji }.distinct().filter { it != item.emoji }.take(2)
-        return shuffled(item.emoji, wrong, rnd)
+        val wrong = (like + words.filterNot { it in like }.shuffled(rnd)).distinctBy { it.emoji }.filter { it.emoji != item.emoji }.take(2)
+        return (wrong + item).shuffled(rnd)
     }
 
     /** BLEND: hear the separate sounds (never the whole word), pick the picture. */
     fun blend(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
-        val (opts, ans) = pictures(item, pool, rnd) ?: return null
+        val choices = pictures(item, pool, rnd) ?: return null
         val sounds = item.blend.joinToString(". ")
         return Question(
-            StepKind.BLEND, "Put the sounds together. Which picture is it?", item.symbol.toList().joinToString(" · "), opts, ans,
+            StepKind.BLEND, "Put the sounds together. Which picture is it?", item.symbol.toList().joinToString(" · "), choices.map { it.emoji }, choices.indexOf(item),
             hint = "Say each sound, then say them faster and faster: ${item.blend.joinToString(" ")}.",
             explanation = "${item.blend.joinToString(", ")} makes ${item.symbol}.",
             praise = "Yes! ${item.blend.joinToString(", ")} makes ${item.symbol}.",
             speak = "Listen. $sounds. Put the sounds together. Which picture is it?",
+            said = choices.map { it.symbol },
         )
     }
 
     /** READ: see the word, pick the picture. */
     fun read(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
-        val (opts, ans) = pictures(item, pool, rnd) ?: return null
+        val choices = pictures(item, pool, rnd) ?: return null
         return Question(
-            StepKind.READ, "Read the word. Which picture is it?", item.symbol, opts, ans,
+            StepKind.READ, "Read the word. Which picture is it?", item.symbol, choices.map { it.emoji }, choices.indexOf(item),
             hint = "Say each sound: ${item.blend.joinToString(" ")}. Now say them together.",
             explanation = "The word says ${item.symbol}: ${item.blend.joinToString(", ")}.",
             praise = "Great reading! The word says ${item.symbol}.",
             speak = "Read the word. Which picture is it?",
+            said = choices.map { it.symbol },
         )
     }
 

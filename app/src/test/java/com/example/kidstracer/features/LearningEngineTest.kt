@@ -32,6 +32,7 @@ private class Mem : KeyValueStore {
     override fun putInt(key: String, value: Int) { m[key] = value }
     override fun getLong(key: String, default: Long) = (m[key] as Long?) ?: default
     override fun putLong(key: String, value: Long) { m[key] = value }
+    override fun remove(key: String) { m.remove(key) }
 }
 
 class LearningEngineTest {
@@ -91,7 +92,8 @@ class LearningEngineTest {
             val q = QuestionFactory.forStep(kind, item, j.items, Random(7)) ?: continue
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
-            val shown = if (kind == StepKind.BLEND || kind == StepKind.READ) item.emoji else item.symbol
+            val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
+            val shown = if (picture) item.emoji else item.symbol
             assertEquals(shown, q.options[q.answerIndex])
             assertTrue(q.hint.isNotBlank()); assertTrue("explains", q.explanation.length > 10)
         }
@@ -114,6 +116,44 @@ class LearningEngineTest {
             assertEquals(3, r.options.size)
             assertEquals(w.symbol, r.stimulus)
         }
+    }
+
+    @Test fun noQuestionPrintsItsOwnAnswer() {
+        for (j in content.journeys) for (item in j.items) for (kind in QuestionFactory.lessonSteps(j, item)) for (seed in 1..20) {
+            val q = QuestionFactory.forStep(kind, item, j.items, Random(seed)) ?: continue
+            val right = q.options[q.answerIndex]
+            for ((where, text) in listOf("prompt" to q.prompt, "stimulus" to q.stimulus, "quiet prompt" to q.quietPrompt, "quiet stimulus" to q.quietStimulus, "hint" to q.hint)) {
+                val at = "${item.id} $kind $where: '$text'"
+                assertFalse(at, text.split(Regex("[^\\p{L}\\p{N}]+")).any { it.equals(right, ignoreCase = true) })
+                assertFalse(at, right in text && right.any { it.code > 0x2000 })
+                // Letter answers: neither the picture's word nor the spelled sound may be on screen, both show the letter.
+                if (item.cue.isNotBlank() && kind != StepKind.RECALL) {
+                    assertFalse(at, text.split(Regex("[^\\p{L}\\p{N}]+")).any { it.equals(item.cue, ignoreCase = true) })
+                    if (item.sound.isNotBlank()) assertFalse(at, text.contains("\"${item.sound}\"", ignoreCase = true))
+                }
+            }
+        }
+    }
+
+    @Test fun lettersThatSoundTheSameAreNeverBothOffered() {
+        for (id in listOf("letters_to_reading", "letter_sounds")) {
+            val j = content.journey(id)!!
+            val byAnswer = j.items.associateBy { it.symbol } + j.items.associateBy { it.emoji }
+            for (item in j.items) for (kind in listOf(StepKind.FIND, StepKind.RECALL)) for (seed in 1..30) {
+                val q = QuestionFactory.forStep(kind, item, j.items, Random(seed))!!
+                val shown = q.options.map { byAnswer.getValue(it).symbol.lowercase() }.toSet()
+                assertEquals(3, shown.size)
+                for (pair in listOf(setOf("c", "k"), setOf("c", "q"), setOf("k", "q"), setOf("g", "j"), setOf("x", "z")))
+                    assertFalse("${item.id} $kind offers $shown", item.symbol.lowercase() in pair && shown.containsAll(pair))
+            }
+        }
+    }
+
+    @Test fun numberRecallAsksForTheNextNumber() {
+        val j = content.journey("numbers_to_maths")!!
+        assertEquals("Remember! Which number comes just after six?", QuestionFactory.recall(j.items[6], j.items, Random(1)).prompt)
+        assertEquals("Remember! Which number comes just before two?", QuestionFactory.recall(j.items[0], j.items, Random(1)).prompt)
+        assertFalse("the question says the number aloud", QuestionFactory.find(j.items[6], j.items, Random(1)).canSay)
     }
 
     @Test fun wordPicturesAreDistinctSoNoTwoWordsShareAnEmoji() {
