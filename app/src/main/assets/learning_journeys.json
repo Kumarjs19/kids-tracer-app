@@ -1,5 +1,5 @@
 {
- "schema_version": "1.11.0",
+ "schema_version": "1.12.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -216,6 +216,7 @@
     "first_sentences",
     "first_stories",
     "more_words",
+    "more_sentences",
     "more_stories"
    ]
   },
@@ -2698,10 +2699,121 @@
    ]
   },
   {
+   "id": "more_sentences",
+   "title": "More sentences",
+   "emoji": "📝",
+   "blurb": "New sentences with your new words. Best after More words.",
+   "steps": [
+    "MEET",
+    "SENTENCE",
+    "ANSWER"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in"
+   ],
+   "items": [
+    {
+     "id": "sentence:man-in-cab",
+     "symbol": "The man is in the cab.",
+     "sentence": {
+      "who": "man",
+      "link": "in",
+      "where": "cab"
+     }
+    },
+    {
+     "id": "sentence:bat-in-net",
+     "symbol": "The bat is in the net.",
+     "sentence": {
+      "who": "bat",
+      "link": "in",
+      "where": "net"
+     }
+    },
+    {
+     "id": "sentence:nut-in-bag",
+     "symbol": "The nut is in the bag.",
+     "sentence": {
+      "who": "nut",
+      "link": "in",
+      "where": "bag"
+     }
+    },
+    {
+     "id": "sentence:bug-on-nut",
+     "symbol": "The bug is on the nut.",
+     "sentence": {
+      "who": "bug",
+      "link": "on",
+      "where": "nut"
+     }
+    },
+    {
+     "id": "sentence:mug-on-bag",
+     "symbol": "The mug is on the bag.",
+     "sentence": {
+      "who": "mug",
+      "link": "on",
+      "where": "bag"
+     }
+    },
+    {
+     "id": "sentence:pin-in-bin",
+     "symbol": "The pin is in the bin.",
+     "sentence": {
+      "who": "pin",
+      "link": "in",
+      "where": "bin"
+     }
+    },
+    {
+     "id": "sentence:man-on-bus",
+     "symbol": "The man is on the bus.",
+     "sentence": {
+      "who": "man",
+      "link": "on",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:hen-in-net",
+     "symbol": "The hen is in the net.",
+     "sentence": {
+      "who": "hen",
+      "link": "in",
+      "where": "net"
+     }
+    },
+    {
+     "id": "sentence:cap-in-bin",
+     "symbol": "The cap is in the bin.",
+     "sentence": {
+      "who": "cap",
+      "link": "in",
+      "where": "bin"
+     }
+    },
+    {
+     "id": "sentence:cat-in-bag",
+     "symbol": "The cat is in the bag.",
+     "sentence": {
+      "who": "cat",
+      "link": "in",
+      "where": "bag"
+     }
+    }
+   ]
+  },
+  {
    "id": "more_stories",
    "title": "More stories",
    "emoji": "📕",
-   "blurb": "Stories where something happens. Best after More words.",
+   "blurb": "Stories where something happens. Best after More sentences.",
    "steps": [
     "MEET",
     "STORY",
@@ -3445,6 +3557,358 @@
          [
           "bell",
           "🔔"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:start",
+     "symbol": "How does it start life?",
+     "emoji": "🥚",
+     "sorting": {
+      "ask": "How does the {it} start life?",
+      "odd": "Two of these start life in the same way. Which one does not?",
+      "groups": [
+       {
+        "name": "from an egg",
+        "emoji": "",
+        "ask": "Which one hatches from an egg?",
+        "fact": "The {it} hatches from an egg.",
+        "why": "The mother lays an egg, and the baby grows inside it.",
+        "things": [
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "turtle",
+          "🐢"
+         ],
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ],
+        "new": [
+         [
+          "penguin",
+          "🐧"
+         ]
+        ]
+       },
+       {
+        "name": "inside its mother",
+        "emoji": "",
+        "ask": "Which one grows inside its mother?",
+        "fact": "The {it} grows inside its mother.",
+        "why": "The baby is born when it is big enough, and then it drinks milk.",
+        "things": [
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "cat",
+          "🐱"
+         ],
+         [
+          "cow",
+          "🐮"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "whale",
+          "🐳"
+         ]
+        ]
+       },
+       {
+        "name": "from a seed",
+        "emoji": "🌱",
+        "ask": "Which one grows from a seed?",
+        "fact": "The {it} grows from a seed.",
+        "why": "A seed needs water, air and warmth to start growing.",
+        "things": [
+         [
+          "sunflower",
+          "🌻"
+         ],
+         [
+          "corn",
+          "🌽"
+         ],
+         [
+          "watermelon",
+          "🍉"
+         ]
+        ],
+        "new": [
+         [
+          "tomato",
+          "🍅"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:eats",
+     "symbol": "What do animals eat?",
+     "emoji": "🌿",
+     "sorting": {
+      "ask": "What does the {it} eat?",
+      "odd": "Two of these eat the same kind of food. Which one does not?",
+      "groups": [
+       {
+        "name": "plants",
+        "emoji": "🌿",
+        "ask": "Which one eats plants?",
+        "fact": "The {it} eats plants.",
+        "why": "Animals that eat plants look for grass, leaves and fruit.",
+        "things": [
+         [
+          "cow",
+          "🐮"
+         ],
+         [
+          "horse",
+          "🐴"
+         ],
+         [
+          "rabbit",
+          "🐰"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "sheep",
+          "🐑"
+         ]
+        ]
+       },
+       {
+        "name": "other animals",
+        "emoji": "",
+        "ask": "Which one eats other animals?",
+        "fact": "The {it} eats other animals.",
+        "why": "These animals hunt. Many of them have sharp teeth.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "shark",
+          "🦈"
+         ],
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ],
+        "new": [
+         [
+          "lion",
+          "🦁"
+         ]
+        ]
+       },
+       {
+        "name": "both",
+        "emoji": "",
+        "ask": "Which one eats plants and other animals too?",
+        "fact": "The {it} eats plants and other animals too.",
+        "why": "These animals eat many different things.",
+        "things": [
+         [
+          "pig",
+          "🐷"
+         ],
+         [
+          "hen",
+          "🐔"
+         ]
+        ],
+        "new": [
+         [
+          "bear",
+          "🐻"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:travel",
+     "symbol": "How does it travel?",
+     "emoji": "🚲",
+     "sorting": {
+      "ask": "How does the {it} travel?",
+      "odd": "Two of these travel in the same way. Which one does not?",
+      "groups": [
+       {
+        "name": "on the road",
+        "emoji": "",
+        "ask": "Which one travels on the road?",
+        "fact": "The {it} travels on the road.",
+        "why": "Its wheels roll along the ground.",
+        "things": [
+         [
+          "bus",
+          "🚌"
+         ],
+         [
+          "car",
+          "🚗"
+         ],
+         [
+          "bicycle",
+          "🚲"
+         ]
+        ],
+        "new": [
+         [
+          "lorry",
+          "🚚"
+         ]
+        ]
+       },
+       {
+        "name": "on water",
+        "emoji": "🌊",
+        "ask": "Which one travels on water?",
+        "fact": "The {it} travels on water.",
+        "why": "It floats, because the water pushes it up.",
+        "things": [
+         [
+          "ship",
+          "🚢"
+         ],
+         [
+          "sailing boat",
+          "⛵"
+         ]
+        ],
+        "new": [
+         [
+          "speedboat",
+          "🚤"
+         ]
+        ]
+       },
+       {
+        "name": "through the air",
+        "emoji": "☁️",
+        "ask": "Which one travels through the air?",
+        "fact": "The {it} travels through the air.",
+        "why": "It flies high above the ground.",
+        "things": [
+         [
+          "plane",
+          "✈️"
+         ],
+         [
+          "helicopter",
+          "🚁"
+         ]
+        ],
+        "new": [
+         [
+          "rocket",
+          "🚀"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:helps",
+     "symbol": "What does it help us do?",
+     "emoji": "👓",
+     "sorting": {
+      "ask": "What do we use the {it} for?",
+      "odd": "Two of these help us do the same thing. Which one does not?",
+      "groups": [
+       {
+        "name": "to see",
+        "emoji": "",
+        "ask": "Which one helps us see?",
+        "fact": "The {it} helps us see.",
+        "why": "We see with our eyes. Some tools help our eyes.",
+        "things": [
+         [
+          "eye",
+          "👁️"
+         ],
+         [
+          "glasses",
+          "👓"
+         ]
+        ],
+        "new": [
+         [
+          "telescope",
+          "🔭"
+         ]
+        ]
+       },
+       {
+        "name": "to hear",
+        "emoji": "",
+        "ask": "Which one helps us hear?",
+        "fact": "The {it} helps us hear.",
+        "why": "We hear with our ears. Sounds go into them.",
+        "things": [
+         [
+          "ear",
+          "👂"
+         ],
+         [
+          "headphones",
+          "🎧"
+         ]
+        ],
+        "new": [
+         [
+          "radio",
+          "📻"
+         ]
+        ]
+       },
+       {
+        "name": "to write",
+        "emoji": "",
+        "ask": "Which one helps us write?",
+        "fact": "The {it} helps us write.",
+        "why": "We hold it in our hand to make marks on paper.",
+        "things": [
+         [
+          "pencil",
+          "✏️"
+         ],
+         [
+          "pen",
+          "🖊️"
+         ]
+        ],
+        "new": [
+         [
+          "crayon",
+          "🖍️"
          ]
         ]
        }

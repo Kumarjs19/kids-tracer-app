@@ -73,7 +73,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(15, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(16, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
