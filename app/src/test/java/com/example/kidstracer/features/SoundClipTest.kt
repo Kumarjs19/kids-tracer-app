@@ -76,11 +76,10 @@ class SoundClipTest {
         assertArrayEquals("nothing to find", word, SoundClip.cut(Phoneme("m", "m", PhonemeKind.HOLD, "mango", "g"), word))
     }
 
-    @Test fun theRecordingsInTheAppHoldOneSoundEach() {
+    @Test fun anyRecordingShippedWithTheAppHoldsOneSound() {
         val assets = listOf("src/main/assets", "app/src/main/assets").map { File(it) }.first { it.exists() }
         val known = Content.parse(File(assets, "learning_journeys.json").readText()).phonemes.associateBy { it.id }
-        val files = File(assets, "phonemes").listFiles()!!
-        assertTrue(files.size >= 13)
+        val files = File(assets, "phonemes").listFiles().orEmpty()   // none at the moment
         for (f in files) {
             val p = known.getValue(f.name.removeSuffix(".wav")); val clip = SoundClip.samples(f.readBytes())
             assertNull(f.name, SoundClip.concern(p, clip)); assertArrayEquals("made by the app, nothing added", SoundClip.wav(clip), f.readBytes())

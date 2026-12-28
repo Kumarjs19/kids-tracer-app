@@ -13,6 +13,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -85,7 +87,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
     var notes by remember { mutableStateOf(mapOf<String, String>()) }
     var micOk by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { micOk = it }
-    val done = remember(version) { phonemes.filter { sounds.has(it.id) }.map { it.id }.toSet() }
+    val done = remember(version) { phonemes.filter { sounds.ready(it.id) }.map { it.id }.toSet() }
     val here = remember(version) { sounds.files() }
     val ready = here.filter { sounds.checked(it.nameWithoutExtension) }
     // Looked at again every time, so recordings made with an older version are found too.
@@ -119,7 +121,16 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                     Text("Record letter sounds", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("${done.size} of ${phonemes.size} sounds ready", style = MaterialTheme.typography.titleMedium)
-                Text("Best done by an early-years teacher, in a quiet room. Say what the big letters show, never the whole word or the name of the letter: \"sssss\", not \"sun\" or \"ess\". Start with s, m, n, a, t and p. Until a sound is recorded, lessons use whole words instead.")
+                Text("Best done by an early-years teacher, in a quiet room. Say what the big letters show, never the whole word or the name of the letter: \"sssss\", not \"sun\" or \"ess\". Start with s, m, n, a, t and p.")
+                var on by remember { mutableStateOf(sounds.inLessons) }
+                Row(
+                    Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { sounds.inLessons = it; on = it }.heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("Use recordings in lessons", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Switch(checked = on, onCheckedChange = null)
+                }
+                Text(if (on) "Lessons play the sounds marked ✓ below." else "Lessons use the phone's own voice, with whole words.", style = MaterialTheme.typography.bodyMedium)
                 val waiting = here.count { !sounds.checked(it.nameWithoutExtension) }
                 if (waiting > 0) Text("$waiting recording(s) need checking below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
                 Text("An adult's voice only. Recordings stay on this phone unless you share them.", style = MaterialTheme.typography.bodySmall)

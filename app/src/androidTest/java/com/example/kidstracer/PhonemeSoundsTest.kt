@@ -15,17 +15,17 @@ class PhonemeSoundsTest {
     private val sounds = PhonemeSounds(InstrumentationRegistry.getInstrumentation().targetContext)
     private val wav = SoundClip.wav(ShortArray(4410) { (it % 100 * 100).toShort() })
 
-    @After fun clean() = sounds.delete("z")
+    @After fun clean() { sounds.delete("z"); sounds.inLessons = false }
 
-    @Test fun theSoundsInTheAppCanBeOpened() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        for (id in listOf("a", "b", "d", "e", "g", "i", "k", "m", "n", "o", "s", "t", "u")) {
-            assertTrue(id, sounds.has(id))
-            context.assets.openFd("phonemes/$id.wav").use { assertTrue(id, it.length > 1000) }   // fails if the file was compressed
-        }
+    @Test fun lessonsUseThePhonesVoiceUntilAnAdultSwitchesRecordingsOn() {
+        sounds.save("z", wav); sounds.confirm("z")
+        assertFalse("off to begin with", sounds.inLessons); assertTrue(sounds.ready("z")); assertFalse(sounds.has("z"))
+        sounds.inLessons = true; assertTrue(sounds.has("z"))
+        sounds.inLessons = false; assertFalse(sounds.has("z")); assertTrue("the recording is kept", sounds.recordedHere("z"))
     }
 
     @Test fun lessonsUseARecordingOnlyAfterAnAdultChecksIt() {
+        sounds.inLessons = true
         sounds.save("z", wav)
         assertTrue(sounds.recordedHere("z")); assertFalse("not checked yet", sounds.has("z"))
         sounds.confirm("z"); assertTrue(sounds.has("z"))

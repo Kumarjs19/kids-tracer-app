@@ -85,6 +85,11 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
         q.options.forEachIndexed { i, o ->
             key(id, at, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong) }
         }
+        var showHint by remember(id, at) { mutableStateOf(false) }
+        if (!solved) {
+            TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
+            if (showHint) Text(q.hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        }
         if (solved) {
             MascotFeedback("⭐ You read ${w.symbol} on your own!".takeIf { wrong.isEmpty() } ?: "✔ That's it! It says ${w.symbol}.", cheer = true)
             PrimaryActionButton(if (last) "Next" else "Next word", { if (last) onNext() else { solved = false; at++ } }, Modifier.fillMaxWidth())
