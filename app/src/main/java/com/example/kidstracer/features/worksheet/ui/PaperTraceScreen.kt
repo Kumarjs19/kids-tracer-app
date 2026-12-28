@@ -29,7 +29,11 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.sketch.Sketch
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import com.example.kidstracer.features.worksheet.data.Pt
@@ -45,9 +49,22 @@ private val PAPER_COLORS = listOf(0xFF1565C0L, 0xFFD32F2FL, 0xFF2E7D32L, 0xFF212
  */
 @Composable
 fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val learner = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
+    val saver = remember { SavedWork(SharedPrefsStore(context)) }
     val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
     val renderer = remember(library) { SheetRenderer(library) }
-    val sketches = remember(plan) { List(plan.pages.size) { Sketch() } }
+    // Writing from an earlier visit comes back automatically.
+    val sketches = remember(plan) {
+        val saved = saver.loadPaper(learner, spec)
+        List(plan.pages.size) { i -> Sketch().also { sk -> saved?.getOrNull(i)?.let { sk.load(it) } } }
+    }
+    var savedMsg by remember { mutableStateOf(if (saver.loadPaper(learner, spec) != null) "Continuing your saved work" else "") }
+    fun persist() {
+        saver.savePaper(learner, spec, sketches.map { it.strokes })
+        savedMsg = "Saved ✓"
+    }
+    DisposableEffect(plan) { onDispose { saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
     var pen by remember { mutableStateOf(true) }
@@ -62,31 +79,32 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
 
     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Back") }
+            TextButton(onClick = { persist(); onBack() }) { Text("‹ Back") }
             Text("Worksheet", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             TextButton(enabled = pageIdx > 0, onClick = { page = pageIdx - 1 }) { Text("‹") }
             Text("Page ${pageIdx + 1}/${plan.pages.size}")
             TextButton(enabled = pageIdx < plan.pages.size - 1, onClick = { page = pageIdx + 1 }) { Text("›") }
         }
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilterChip(selected = pen && !erasing, onClick = { pen = true; erasing = false }, label = { Text("✏ Pen") })
-            FilterChip(selected = pen && erasing, onClick = { pen = true; erasing = true }, label = { Text("⌫ Eraser") })
-            FilterChip(selected = !pen, onClick = { pen = false }, label = { Text("✋ Move / zoom") })
+        // Everything a child needs is on screen at once: nothing hides off to the side.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = pen && !erasing, onClick = { pen = true; erasing = false }, label = { Text("✏ Pen") }, modifier = Modifier.weight(1f))
+            FilterChip(selected = pen && erasing, onClick = { pen = true; erasing = true }, label = { Text("⌫ Rub") }, modifier = Modifier.weight(1f))
+            FilterChip(selected = !pen, onClick = { pen = false }, label = { Text("✋ Zoom") }, modifier = Modifier.weight(1f))
+            Button(enabled = sketch.canUndo, onClick = { sketch.undo(); tick++; persist() }, modifier = Modifier.weight(1f)) { Text("↶ Undo") }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             PAPER_COLORS.forEach { c ->
                 Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(Color(c))
-                        .border(if (c == color && pen && !erasing) 3.dp else 0.dp, Color.Gray, CircleShape)
+                    Modifier.size(38.dp).clip(CircleShape).background(Color(c))
+                        .border(if (c == color && pen && !erasing) 4.dp else 1.dp, if (c == color && pen && !erasing) Color.Black else Color.Gray, CircleShape)
                         .clickable { color = c; pen = true; erasing = false },
                 )
             }
-            OutlinedButton(enabled = sketch.canUndo, onClick = { sketch.undo(); tick++ }) { Text("↶ Undo") }
-            OutlinedButton(onClick = { sketch.clear(); tick++ }) { Text("Clear page") }
-            OutlinedButton(onClick = { zoom = 1f; panX = 0f; panY = 0f }) { Text("Fit page") }
+            OutlinedButton(onClick = { persist() }) { Text("💾 Save") }
+            OutlinedButton(onClick = { sketch.clear(); tick++; persist() }) { Text("Clear") }
+            OutlinedButton(onClick = { zoom = 1f; panX = 0f; panY = 0f }) { Text("Fit") }
         }
+        if (savedMsg.isNotEmpty()) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
 
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().border(1.dp, Color.LightGray)) {
             val wPx = constraints.maxWidth.toFloat()
@@ -117,7 +135,7 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
                                     else { sketch.beginErase(); sketch.erase(px(o), py(o), 9f) }
                                     tick++
                                 },
-                                onDragEnd = { if (!erasing) sketch.endStroke(); tick++ },
+                                onDragEnd = { if (!erasing) sketch.endStroke(); tick++; persist() },
                                 onDragCancel = { if (!erasing) sketch.endStroke(); tick++ },
                                 onDrag = { change, _ ->
                                     if (!erasing) sketch.extend(px(change.position), py(change.position))

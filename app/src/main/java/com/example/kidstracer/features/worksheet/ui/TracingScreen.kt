@@ -2,6 +2,12 @@ package com.example.kidstracer.features.worksheet.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.worksheet.engine.TracePosition
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -55,21 +61,36 @@ internal class ComposePathSink(private val p: Path) : PathSink {
  * With [onSubmit] set (a teacher's assignment) the finger paths of every letter are checked by
  * [StrokeAnalyzer] and handed over when the child taps "Submit to teacher".
  */
+private val INK_COLORS = listOf(Color(0xFF1565C0), Color(0xFFD32F2F), Color(0xFF2E7D32), Color(0xFF6A1B9A))
+
 @Composable
 fun TracingScreen(
     spec: AssignmentSpec,
     library: GlyphLibrary,
     onBack: () -> Unit,
     onSubmit: ((List<ItemResult>) -> Unit)? = null,
+    /** False inside guided lessons, which keep their own record and should not show up as "saved work". */
+    saveProgress: Boolean = true,
 ) {
     val context = LocalContext.current
     val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
     val items = remember(spec, library) { SheetPlanner(library).plan(spec).items }
     val rounds = spec.repeats.coerceIn(1, 10)
-    var itemIdx by rememberSaveable { mutableIntStateOf(0) }
-    var round by rememberSaveable { mutableIntStateOf(1) }
-    var charIdx by rememberSaveable { mutableIntStateOf(0) }
     var finished by rememberSaveable { mutableStateOf(false) }
+    val learner = remember { progressRepo.current().id }
+    val saver = remember { SavedWork(SharedPrefsStore(context)) }
+    // Stopped half way last time? Pick up at the same letter.
+    val resume = remember(spec, library) {
+        if (!saveProgress) null else saver.loadPosition(learner, spec)?.takeIf { it.item in items.indices && it.char in items[it.item].indices && it.round in 1..rounds }
+    }
+    var itemIdx by rememberSaveable { mutableIntStateOf(resume?.item ?: 0) }
+    var round by rememberSaveable { mutableIntStateOf(resume?.round ?: 1) }
+    var charIdx by rememberSaveable { mutableIntStateOf(resume?.char ?: 0) }
+    var ink by remember { mutableStateOf(INK_COLORS[0]) }
+    LaunchedEffect(itemIdx, round, charIdx, finished) {
+        if (!saveProgress) Unit
+        else if (finished) saver.clear(learner, spec) else saver.savePosition(learner, spec, TracePosition(itemIdx, round, charIdx))
+    }
     val recorder = remember { AttemptRecorder() }
     val results = remember { mutableMapOf<String, CharResult>() }
 
@@ -126,6 +147,7 @@ fun TracingScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
+        if (resume != null) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
         library.cueFor(item[0]).takeIf { item.length <= 2 }?.let {
             PictureCues.emoji(library.plain(item[0]))?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
             Text("${library.plain(item[0]).uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
@@ -138,16 +160,24 @@ fun TracingScreen(
             val finger = remember { mutableStateListOf<Offset>() }
             var tick by remember { mutableIntStateOf(0) }
             val done = tick >= 0 && progress.isComplete
-            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, tick) { tick++ }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = {
+            // Tools sit above the page, where they cannot be missed.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = {
                     if (progress.undo()) { recorder.discardLast(); finger.clear(); tick++ }
-                }) { Text("↶  Undo") }
+                }, modifier = Modifier.weight(1f)) { Text("↶ Undo") }
                 OutlinedButton(onClick = {
                     progress.reset(); recorder.clear(); finger.clear(); tick++
-                }) { Text("⌫  Erase") }
+                }, modifier = Modifier.weight(1f)) { Text("⌫ Erase") }
+                INK_COLORS.forEach { c ->
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(c)
+                            .border(if (c == ink) 4.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape)
+                            .clickable { ink = c },
+                    )
+                }
             }
+            Spacer(Modifier.height(6.dp))
+            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, tick, ink) { tick++ }
             Spacer(Modifier.height(8.dp))
             if (done) {
                 Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
@@ -190,6 +220,7 @@ private fun GlyphTraceBox(
     recorder: AttemptRecorder,
     finger: SnapshotStateList<Offset>,
     tick: Int,
+    ink: Color,
     onChanged: () -> Unit,
 ) {
     val m = library.metrics
@@ -247,7 +278,7 @@ private fun GlyphTraceBox(
         }
         if (finger.size > 1) {
             val p = Path().apply { moveTo(finger[0].x, finger[0].y); finger.drop(1).forEach { lineTo(it.x, it.y) } }
-            drawPath(p, Color(0x661E88E5), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(p, ink.copy(alpha = 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

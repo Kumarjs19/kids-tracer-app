@@ -40,7 +40,27 @@ data class CharFeedback(
     val expectedStrokes: Int,
     val wrongDirection: Int,
     val tips: List<String>,
+    /** Share of strokes that began near the red start dot, 0..100. */
+    val startPct: Int = 100,
+    /** Share of strokes drawn in the right order, 0..100. */
+    val orderPct: Int = 100,
 )
+
+/**
+ * How much each part of a tracing counts. These are starting values for the pilot, not validated
+ * educational thresholds: keep them here, in one place, so an educator's samples can tune them.
+ * They are normalised, so only the proportions matter.
+ */
+data class ScoreWeights(
+    val path: Float = 0.35f,
+    val direction: Float = 0.20f,
+    val start: Float = 0.15f,
+    val order: Float = 0.15f,
+    val completion: Float = 0.15f,
+) {
+    val total: Float get() = path + direction + start + order + completion
+    companion object { val DEFAULT = ScoreWeights() }
+}
 
 /**
  * Rule-based handwriting feedback. No AI and no network: it compares the child's finger path
@@ -50,8 +70,9 @@ object StrokeAnalyzer {
     private const val ON_LINE = 10f
     private const val NEAR = 20f
     private const val SPACING = 3f
+    private const val START_TOL = 15f
 
-    fun analyze(glyph: Glyph, attempt: TraceAttempt): CharFeedback {
+    fun analyze(glyph: Glyph, attempt: TraceAttempt, weights: ScoreWeights = ScoreWeights.DEFAULT): CharFeedback {
         val guides = glyph.strokes.map { StrokePath.resample(it.polyline, SPACING) }
         val expected = guides.size
         val pts = attempt.drags.flatten()
@@ -69,22 +90,37 @@ object StrokeAnalyzer {
         val drags = attempt.drags.size
         val extra = (drags - expected).coerceAtLeast(0)
         val missing = (expected - drags).coerceAtLeast(0)
-        val strokeMatch = 1f - ((extra + missing).toFloat() / expected).coerceAtMost(1f)
+
+        // Which guide stroke each drag was aiming at.
+        val aim = attempt.drags.map { bestGuide(it, guides) }
 
         var wrongDir = 0
-        attempt.drags.forEach { d ->
-            val gi = bestGuide(d, guides)
-            val g = guides[gi]
+        attempt.drags.forEachIndexed { i, d ->
+            val g = guides[aim[i]]
             if (g.size >= 5 && length(g) > 15f &&
                 dist(d.first(), g.last()) + 1f < dist(d.first(), g.first()) &&
                 dist(d.last(), g.first()) + 1f < dist(d.last(), g.last())
             ) wrongDir++
         }
+        val direction = if (drags == 0) 0f else 1f - (wrongDir.toFloat() / drags).coerceAtMost(1f)
+
+        // Start point: did each stroke begin near its red dot?
+        val startOk = attempt.drags.indices.count { i -> dist(attempt.drags[i].first(), guides[aim[i]].first()) <= START_TOL }
+        val start = if (drags == 0) 0f else startOk.toFloat() / drags
+
+        // Order: the n-th drag should be aimed at the n-th guide stroke.
+        val orderOk = aim.indices.count { i -> aim[i] == i }
+        val order = (orderOk.toFloat() / maxOf(expected, drags)).coerceIn(0f, 1f)
+
+        // Path similarity looks both ways: the finger stayed near the letter, and the letter was covered.
+        val path = 0.5f * accuracy + 0.5f * coverage
 
         val wobble = attempt.drags.sumOf { length(it).toDouble() }.toFloat() / guides.sumOf { length(it).toDouble() }.toFloat()
-        val steady = 1f - ((wobble - 1.3f) / 1.0f).coerceIn(0f, 1f)
 
-        val raw = (coverage / 0.9f).coerceAtMost(1f) * 100f * (0.35f * accuracy + 0.35f * coverage + 0.15f * strokeMatch + 0.15f * steady) - 5f * wrongDir.coerceAtMost(3)
+        val w = weights
+        val weighted = (w.path * path + w.direction * direction + w.start * start + w.order * order + w.completion * coverage) / w.total
+        // A letter that was only partly traced cannot score well however tidy that part was.
+        val raw = (coverage / 0.9f).coerceAtMost(1f) * 100f * weighted
         val score = raw.roundToInt().coerceIn(0, 100)
         // Stars never outrun how much of the letter was actually traced.
         val byScore = when { score >= 80 -> 3; score >= 55 -> 2; else -> 1 }
@@ -92,7 +128,9 @@ object StrokeAnalyzer {
 
         val tips = buildList {
             if (wrongDir > 0) add("Start each stroke at the red dot and follow the arrow's direction.")
+            if (expected > 1 && order < 1f && extra == 0 && missing == 0) add("Do the strokes in the same order as the grey letter.")
             if (onLine < 0.65f) add("Try to stay closer to the grey letter.")
+            else if (wrongDir == 0 && start < 0.7f) add("Start each stroke at the red dot.")
             if (coverage < 0.9f) add("Trace all the way to the end of each stroke.")
             if (extra > 0) add("Draw each stroke in one go without lifting your finger.")
             if (missing > 0) add("Lift your finger between strokes, like in the grey letter.")
@@ -101,7 +139,7 @@ object StrokeAnalyzer {
         }.take(3)
 
         return CharFeedback(attempt.ch, true, score, stars, (onLine * 100).roundToInt(), (coverage * 100).roundToInt(),
-            drags, expected, wrongDir, tips)
+            drags, expected, wrongDir, tips, (start * 100).roundToInt(), (order * 100).roundToInt())
     }
 
     /** Average over a word's letters; the tips of the weakest letters come first. */

@@ -19,13 +19,14 @@ import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
+import com.example.kidstracer.features.learning.LearnScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
 import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                     when (screen) {
                         Screen.HOME -> Home(
+                            onLearn = { screen = Screen.LEARN },
                             onQuiz = { screen = Screen.VOICE_QUIZ },
                             onTeacher = { screen = Screen.MATH_TEACHER },
                             onWorksheets = { screen = Screen.WORKSHEETS },
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
+                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME })
                     }
                 }
             }
@@ -69,6 +72,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Home(
+    onLearn: () -> Unit,
     onQuiz: () -> Unit,
     onTeacher: () -> Unit,
     onWorksheets: () -> Unit,
@@ -87,6 +91,7 @@ private fun Home(
     ) {
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
         StudentChip(repo)
+        Button(onClick = onLearn, Modifier.fillMaxWidth().height(76.dp)) { Text("🌱  Learn  (letters, numbers — guided lessons)") }
         Button(onClick = onMyWork, Modifier.fillMaxWidth().height(68.dp)) { Text("📚  My assignments") }
         Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(68.dp)) { Text("✍  Worksheets & tracing") }
         Button(onClick = onFreeTrace, Modifier.fillMaxWidth().height(68.dp)) { Text("📷  Trace a picture, PDF or photo") }

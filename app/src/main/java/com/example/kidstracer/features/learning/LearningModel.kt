@@ -1,0 +1,96 @@
+package com.example.kidstracer.features.learning
+
+import org.json.JSONObject
+
+/** How well a child knows one thing. Never speed: only understanding, independence and recall after a gap. */
+enum class Mastery(val label: String, val blurb: String) {
+    INTRODUCED("Introduced", "Has seen it"),
+    PRACTISING("Practising", "Needs help"),
+    DEVELOPING("Developing", "Right with a little help"),
+    MASTERED("Mastered", "Right on their own"),
+    RETAINED("Retained", "Remembered after a break"),
+}
+
+/** The kinds of step a lesson is made of. Each journey chooses which ones it uses. */
+enum class StepKind(val label: String) {
+    MEET("Meet it"),
+    COUNT("Count it"),
+    TRACE("Trace it"),
+    FIND("Find it"),
+    RECALL("Remember it"),
+}
+
+/** One thing to learn: a letter, a number. All wording comes from the content file, not from code. */
+data class LearningItem(
+    val id: String,
+    /** What is shown and traced, e.g. "B" or "8". */
+    val symbol: String,
+    /** The word that goes with it ("Ball"), empty for numbers. */
+    val cue: String,
+    val emoji: String,
+    /** Group used to pick look-alike wrong answers (e.g. "b d p q"). */
+    val confusableWith: List<String>,
+    /** How many objects to show and count (numbers only, else 0). */
+    val quantity: Int,
+)
+
+data class Journey(
+    val id: String,
+    val title: String,
+    val emoji: String,
+    val blurb: String,
+    val steps: List<StepKind>,
+    val items: List<LearningItem>,
+    /** What to type into the worksheet/tracing engine for one item. */
+    val traceInputPrefix: String,
+)
+
+data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>) {
+    fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
+
+    companion object {
+        /**
+         * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
+         * A broken file throws, so tests catch it before a child does.
+         */
+        fun parse(json: String): Content {
+            val root = JSONObject(json)
+            val js = root.getJSONArray("journeys")
+            val journeys = (0 until js.length()).map { ji ->
+                val j = js.getJSONObject(ji)
+                val st = j.getJSONArray("steps")
+                val items = j.getJSONArray("items")
+                Journey(
+                    id = j.getString("id"), title = j.getString("title"), emoji = j.optString("emoji"),
+                    blurb = j.optString("blurb"),
+                    steps = (0 until st.length()).map { StepKind.valueOf(st.getString(it)) },
+                    items = (0 until items.length()).map { ii ->
+                        val o = items.getJSONObject(ii)
+                        val cw = if (o.has("confusable")) o.getJSONArray("confusable") else null
+                        LearningItem(
+                            id = o.getString("id"), symbol = o.getString("symbol"), cue = o.optString("cue"),
+                            emoji = o.optString("emoji"),
+                            confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+                            quantity = o.optInt("quantity", 0),
+                        )
+                    },
+                    traceInputPrefix = j.optString("trace_prefix"),
+                )
+            }
+            return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys)
+        }
+    }
+}
+
+/** A multiple-choice question made from content, with a hint and a teaching explanation. */
+data class Question(
+    val kind: StepKind,
+    val prompt: String,
+    /** Big thing to show above the options (an emoji row, a word), may be empty. */
+    val stimulus: String,
+    val options: List<String>,
+    val answerIndex: Int,
+    val hint: String,
+    /** Said after a wrong answer: teaches the next step rather than just saying "wrong". */
+    val explanation: String,
+)

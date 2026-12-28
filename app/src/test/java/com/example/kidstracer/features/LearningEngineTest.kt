@@ -1,0 +1,213 @@
+package com.example.kidstracer.features
+
+import com.example.kidstracer.features.learning.Content
+import com.example.kidstracer.features.learning.LessonOutcome
+import com.example.kidstracer.features.learning.Mastery
+import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.mathteacher.data.KeyValueStore
+import com.example.kidstracer.features.sketch.Sketch
+import com.example.kidstracer.features.sketch.SketchStroke
+import com.example.kidstracer.features.worksheet.data.Pt
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.Ruling
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.worksheet.engine.TracePosition
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.random.Random
+
+private class Mem : KeyValueStore {
+    val m = HashMap<String, Any>()
+    override fun getString(key: String) = m[key] as String?
+    override fun putString(key: String, value: String) { m[key] = value }
+    override fun getInt(key: String, default: Int) = (m[key] as Int?) ?: default
+    override fun putInt(key: String, value: Int) { m[key] = value }
+    override fun getLong(key: String, default: Long) = (m[key] as Long?) ?: default
+    override fun putLong(key: String, value: Long) { m[key] = value }
+}
+
+class LearningEngineTest {
+    private val content: Content by lazy {
+        val f = listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }
+        Content.parse(f.readText())
+    }
+    private var clock = 1_000_000_000L
+    private val day = MasteryTracker.DAY_MS
+    private fun tracker(s: KeyValueStore = Mem()) = MasteryTracker(s) { clock }
+    private fun good(id: String) = LessonOutcome(id, listOf(true, true, true), 0, true)
+    private fun bad(id: String) = LessonOutcome(id, listOf(true, false, true), 1, true)
+
+    // ---- content ----
+    @Test fun contentIsValid() {
+        assertEquals(2, content.journeys.size)
+        for (j in content.journeys) {
+            assertTrue(j.steps.contains(StepKind.MEET) && j.steps.contains(StepKind.TRACE))
+            assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
+            for (i in j.items) {
+                assertTrue("${i.id} symbol", i.symbol.isNotBlank()); assertTrue("${i.id} picture", i.emoji.isNotBlank())
+            }
+        }
+        assertEquals(26, content.journey("letters_to_reading")!!.items.size)
+        assertTrue(content.journey("letters_to_reading")!!.items.all { it.cue.isNotBlank() })
+        assertEquals((1..10).toList(), content.journey("numbers_to_maths")!!.items.map { it.quantity })
+        assertTrue("content must say it still needs review", content.reviewStatus.startsWith("draft"))
+    }
+
+    @Test fun wordCuesMatchTheStrokeDataFile() {
+        val f = listOf("src/main/assets/kidstracer_stroke_data.json", "app/src/main/assets/kidstracer_stroke_data.json").map(::File).first { it.exists() }
+        val lib = com.example.kidstracer.features.worksheet.data.StrokeLibrary.parse(f.readText())
+        for (i in content.journey("letters_to_reading")!!.items) assertEquals(i.id, lib.cueFor(i.symbol[0]), i.cue)
+    }
+
+    // ---- questions ----
+    @Test fun everyQuestionHasExactlyOneRightAnswerAndTeachesWhenWrong() {
+        for (j in content.journeys) for (item in j.items) for (kind in QuestionFactory.lessonSteps(j, item)) {
+            val q = QuestionFactory.forStep(kind, item, j.items, Random(7)) ?: continue
+            assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
+            assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
+            assertEquals(item.symbol, q.options[q.answerIndex])
+            assertTrue(q.hint.isNotBlank()); assertTrue("explains", q.explanation.length > 10)
+        }
+    }
+
+    @Test fun countQuestionsShowTheRightNumberOfObjects() {
+        val j = content.journey("numbers_to_maths")!!
+        for (item in j.items) {
+            val q = QuestionFactory.count(item, j.items, Random(1))!!
+            assertEquals(item.quantity, q.stimulus.split(" ").size)
+        }
+        assertNull(QuestionFactory.count(content.journey("letters_to_reading")!!.items[0], emptyList(), Random(1)))
+    }
+
+    @Test fun lookAlikeLettersAreOfferedAsWrongAnswers() {
+        val pool = content.journey("letters_to_reading")!!.items
+        val b = pool.first { it.symbol == "B" }
+        val seen = (1..30).flatMap { QuestionFactory.distractors(b, pool, 2, Random(it)) }.map { it.symbol }.toSet()
+        assertTrue("B should be tested against P or R", "P" in seen || "R" in seen)
+        assertFalse(QuestionFactory.distractors(b, pool, 2, Random(3)).any { it.id == b.id })
+    }
+
+    @Test fun lettersSkipTheCountStep() {
+        val letters = content.journey("letters_to_reading")!!
+        val nums = content.journey("numbers_to_maths")!!
+        assertFalse(QuestionFactory.lessonSteps(nums, letters.items[0]).contains(StepKind.COUNT))
+        assertTrue(QuestionFactory.lessonSteps(nums, nums.items[0]).contains(StepKind.COUNT))
+    }
+
+    // ---- mastery & revision ----
+    @Test fun masteryClimbsOnlyThroughIndependentSuccess() {
+        val t = tracker(); val id = "letter:B"
+        assertEquals(Mastery.PRACTISING, t.apply("kid", good(id)).level)          // one lesson proves nothing
+        assertEquals(Mastery.PRACTISING, t.apply("kid", bad(id)).level)           // hints/mistakes: no progress
+        assertEquals(Mastery.PRACTISING, t.apply("kid", good(id)).level)          // streak 1
+        assertEquals(Mastery.DEVELOPING, t.apply("kid", good(id)).level)          // streak 2
+        val r = t.apply("kid", good(id))                                          // streak 3
+        assertEquals(Mastery.MASTERED, r.level); assertEquals(clock + day, r.dueMs)
+    }
+
+    @Test fun hintsPreventMastery() {
+        val t = tracker()
+        repeat(6) { assertTrue(t.apply("kid", LessonOutcome("x", listOf(true, true), 1, true)).level < Mastery.DEVELOPING) }
+    }
+
+    @Test fun spacedRevisionLeadsToRetained() {
+        val t = tracker(); val id = "number:5"
+        repeat(4) { t.apply("kid", good(id)) }
+        assertEquals(Mastery.MASTERED, t.levelOf("kid", id))
+        assertTrue("not due yet", t.due("kid").isEmpty())
+        clock += day + 1
+        assertEquals(listOf(id), t.due("kid").map { it.itemId })
+        var r = t.apply("kid", good(id))                                          // first revision remembered
+        assertEquals(Mastery.MASTERED, r.level); assertEquals(clock + 3 * day, r.dueMs)
+        clock += 3 * day + 1
+        r = t.apply("kid", good(id))                                              // second: retained
+        assertEquals(Mastery.RETAINED, r.level); assertEquals(clock + 7 * day, r.dueMs)
+    }
+
+    @Test fun forgettingAfterAGapStepsBackAndRevisesSoon() {
+        val t = tracker(); val id = "letter:d"
+        repeat(4) { t.apply("kid", good(id)) }
+        clock += day + 1
+        val r = t.apply("kid", bad(id))
+        assertEquals(Mastery.DEVELOPING, r.level); assertEquals(0, r.reviews)
+        assertEquals(clock + MasteryTracker.SOON_MS, r.dueMs)
+        assertEquals(1, r.mistakes["answer"])
+    }
+
+    @Test fun practisingEarlyDoesNotChangeTheSchedule() {
+        val t = tracker(); val id = "letter:A"
+        repeat(4) { t.apply("kid", good(id)) }
+        val due = t.record("kid", id)!!.dueMs
+        clock += 1000
+        assertEquals(due, t.apply("kid", good(id)).dueMs)
+    }
+
+    @Test fun learnersAreKeptApartAndSurviveRestart() {
+        val s = Mem()
+        tracker(s).apply("ann", good("letter:A")); tracker(s).apply("ben", bad("letter:A"))
+        assertEquals(1, tracker(s).all("ann").size)
+        assertEquals(3, tracker(s).record("ann", "letter:A")!!.attempts)
+        assertEquals(1, tracker(s).record("ben", "letter:A")!!.hintsUsed)
+        assertNull(tracker(s).record("cara", "letter:A"))
+    }
+
+    @Test fun corruptStoreIsIgnored() {
+        val s = Mem(); s.putString("mastery_v1_kid", "{{ not json")
+        assertTrue(tracker(s).all("kid").isEmpty()); assertNotNull(tracker(s).apply("kid", good("a")))
+    }
+
+    // ---- saved work ----
+    private val spec = AssignmentSpec(title = "A-Z", input = "A-Z", ruling = Ruling.GRID)
+    private fun stroke(c: Long) = SketchStroke(listOf(Pt(1.04f, 2f), Pt(30.5f, 40.25f), Pt(99f, 3f)), c, 2.4f)
+
+    @Test fun paperWorkIsSavedAndRestoredExactlyWithColours() {
+        val s = Mem(); var t = 5L
+        val w = SavedWork(s) { t }
+        assertNull(w.loadPaper("kid", spec))
+        w.savePaper("kid", spec, listOf(listOf(stroke(0xFF1565C0L), stroke(0xFFD32F2FL)), emptyList(), listOf(stroke(0xFF2E7D32L))))
+        val back = SavedWork(s).loadPaper("kid", spec)!!
+        assertEquals(3, back.size); assertEquals(2, back[0].size); assertTrue(back[1].isEmpty())
+        assertEquals(0xFFD32F2FL, back[0][1].color); assertEquals(3, back[0][0].points.size)
+        assertEquals(30.5f, back[0][0].points[1].x, 0.06f); assertEquals(2.4f, back[0][0].width, 0.01f)
+        assertNull("another child has none", SavedWork(s).loadPaper("other", spec))
+        val sk = Sketch(); sk.load(back[0]); assertEquals(2, sk.strokes.size); assertFalse(sk.canUndo)
+        assertTrue(sk.undo().not())
+    }
+
+    @Test fun savedWorkIsListedNewestFirstAndCanBeCleared() {
+        val s = Mem(); var t = 100L
+        val w = SavedWork(s) { t }
+        val other = spec.copy(title = "CVC", input = "cat dog")
+        w.savePaper("kid", spec, listOf(listOf(stroke(1L))))
+        t = 200; w.savePosition("kid", other, TracePosition(3, 2, 1))
+        val list = w.list("kid")
+        assertEquals(listOf("cat dog", "A-Z"), list.map { it.spec.input })
+        assertEquals(TracePosition(3, 2, 1), list[0].position); assertTrue(list[1].hasPaper)
+        assertEquals(TracePosition(3, 2, 1), w.loadPosition("kid", other))
+        w.clear("kid", spec)
+        assertEquals(1, w.list("kid").size); assertNull(w.loadPaper("kid", spec))
+    }
+
+    @Test fun anEmptyPageIsNotSavedAndOldEntriesAreDropped() {
+        val s = Mem(); var t = 1L
+        val w = SavedWork(s) { t }
+        w.savePaper("kid", spec, listOf(emptyList()))
+        assertTrue(w.list("kid").isEmpty())
+        for (i in 1..30) { t = i.toLong(); w.savePaper("kid", spec.copy(input = "n$i"), listOf(listOf(stroke(1L)))) }
+        assertEquals(SavedWork.MAX, w.list("kid").size)
+        assertEquals("n30", w.list("kid").first().spec.input)
+    }
+
+    @Test fun savedWorkSurvivesCorruption() {
+        val s = Mem(); s.putString("saved_work_v1", "garbage")
+        assertTrue(SavedWork(s).list("kid").isEmpty()); assertNotEquals(null, SavedWork(s).keyFor("kid", spec))
+    }
+}

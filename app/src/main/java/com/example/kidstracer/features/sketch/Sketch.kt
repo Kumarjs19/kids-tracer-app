@@ -17,6 +17,9 @@ class Sketch(private val maxUndo: Int = 60) {
     private var liveColor = 0L
     private var liveWidth = 4f
 
+    /** Puts saved strokes back (a resumed piece of work). Starts a fresh undo history. */
+    fun load(saved: List<SketchStroke>) { strokes = saved; history.clear(); live = null }
+
     val canUndo: Boolean get() = history.isNotEmpty()
     val liveStroke: List<Pt> get() = live ?: emptyList()
 

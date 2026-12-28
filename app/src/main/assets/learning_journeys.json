@@ -1,0 +1,376 @@
+{
+ "schema_version": "1.0.0",
+ "review_status": "draft - wording to be reviewed by an early-years educator before release",
+ "journeys": [
+  {
+   "id": "letters_to_reading",
+   "title": "Letters to reading",
+   "emoji": "🔤",
+   "blurb": "See it, say it, trace it, find it, remember it.",
+   "steps": [
+    "MEET",
+    "TRACE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "items": [
+    {
+     "id": "letter:A",
+     "symbol": "A",
+     "cue": "Apple",
+     "emoji": "🍎",
+     "confusable": []
+    },
+    {
+     "id": "letter:B",
+     "symbol": "B",
+     "cue": "Ball",
+     "emoji": "⚽",
+     "confusable": [
+      "P",
+      "R"
+     ]
+    },
+    {
+     "id": "letter:C",
+     "symbol": "C",
+     "cue": "Cat",
+     "emoji": "🐱",
+     "confusable": [
+      "G",
+      "O"
+     ]
+    },
+    {
+     "id": "letter:D",
+     "symbol": "D",
+     "cue": "Drum",
+     "emoji": "🥁",
+     "confusable": []
+    },
+    {
+     "id": "letter:E",
+     "symbol": "E",
+     "cue": "Egg",
+     "emoji": "🥚",
+     "confusable": [
+      "F"
+     ]
+    },
+    {
+     "id": "letter:F",
+     "symbol": "F",
+     "cue": "Flower",
+     "emoji": "🌸",
+     "confusable": [
+      "E"
+     ]
+    },
+    {
+     "id": "letter:G",
+     "symbol": "G",
+     "cue": "Grapes",
+     "emoji": "🍇",
+     "confusable": [
+      "C",
+      "Q"
+     ]
+    },
+    {
+     "id": "letter:H",
+     "symbol": "H",
+     "cue": "House",
+     "emoji": "🏠",
+     "confusable": []
+    },
+    {
+     "id": "letter:I",
+     "symbol": "I",
+     "cue": "Idli",
+     "emoji": "🍚",
+     "confusable": [
+      "L",
+      "T"
+     ]
+    },
+    {
+     "id": "letter:J",
+     "symbol": "J",
+     "cue": "Jug",
+     "emoji": "🏺",
+     "confusable": []
+    },
+    {
+     "id": "letter:K",
+     "symbol": "K",
+     "cue": "Kite",
+     "emoji": "🪁",
+     "confusable": []
+    },
+    {
+     "id": "letter:L",
+     "symbol": "L",
+     "cue": "Leaf",
+     "emoji": "🍃",
+     "confusable": [
+      "I",
+      "T"
+     ]
+    },
+    {
+     "id": "letter:M",
+     "symbol": "M",
+     "cue": "Mango",
+     "emoji": "🥭",
+     "confusable": [
+      "N",
+      "W"
+     ]
+    },
+    {
+     "id": "letter:N",
+     "symbol": "N",
+     "cue": "Nest",
+     "emoji": "🪺",
+     "confusable": [
+      "M",
+      "H"
+     ]
+    },
+    {
+     "id": "letter:O",
+     "symbol": "O",
+     "cue": "Orange",
+     "emoji": "🍊",
+     "confusable": [
+      "Q",
+      "C"
+     ]
+    },
+    {
+     "id": "letter:P",
+     "symbol": "P",
+     "cue": "Peacock",
+     "emoji": "🦚",
+     "confusable": [
+      "R",
+      "B"
+     ]
+    },
+    {
+     "id": "letter:Q",
+     "symbol": "Q",
+     "cue": "Queen",
+     "emoji": "👑",
+     "confusable": [
+      "O",
+      "G"
+     ]
+    },
+    {
+     "id": "letter:R",
+     "symbol": "R",
+     "cue": "Rose",
+     "emoji": "🌹",
+     "confusable": [
+      "P",
+      "B"
+     ]
+    },
+    {
+     "id": "letter:S",
+     "symbol": "S",
+     "cue": "Star",
+     "emoji": "⭐",
+     "confusable": [
+      "Z"
+     ]
+    },
+    {
+     "id": "letter:T",
+     "symbol": "T",
+     "cue": "Tree",
+     "emoji": "🌳",
+     "confusable": [
+      "I",
+      "L"
+     ]
+    },
+    {
+     "id": "letter:U",
+     "symbol": "U",
+     "cue": "Umbrella",
+     "emoji": "☂️",
+     "confusable": []
+    },
+    {
+     "id": "letter:V",
+     "symbol": "V",
+     "cue": "Van",
+     "emoji": "🚐",
+     "confusable": []
+    },
+    {
+     "id": "letter:W",
+     "symbol": "W",
+     "cue": "Water",
+     "emoji": "💧",
+     "confusable": [
+      "M",
+      "V"
+     ]
+    },
+    {
+     "id": "letter:X",
+     "symbol": "X",
+     "cue": "Xylophone",
+     "emoji": "🎵",
+     "confusable": []
+    },
+    {
+     "id": "letter:Y",
+     "symbol": "Y",
+     "cue": "Yak",
+     "emoji": "🐂",
+     "confusable": []
+    },
+    {
+     "id": "letter:Z",
+     "symbol": "Z",
+     "cue": "Zebra",
+     "emoji": "🦓",
+     "confusable": [
+      "S"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numbers_to_maths",
+   "title": "Numbers to maths",
+   "emoji": "🔢",
+   "blurb": "Count objects, then write the number.",
+   "steps": [
+    "MEET",
+    "COUNT",
+    "TRACE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "items": [
+    {
+     "id": "number:1",
+     "symbol": "1",
+     "cue": "",
+     "emoji": "🍎",
+     "quantity": 1,
+     "confusable": [
+      "2",
+      "2"
+     ]
+    },
+    {
+     "id": "number:2",
+     "symbol": "2",
+     "cue": "",
+     "emoji": "⭐",
+     "quantity": 2,
+     "confusable": [
+      "1",
+      "3"
+     ]
+    },
+    {
+     "id": "number:3",
+     "symbol": "3",
+     "cue": "",
+     "emoji": "🐱",
+     "quantity": 3,
+     "confusable": [
+      "2",
+      "4"
+     ]
+    },
+    {
+     "id": "number:4",
+     "symbol": "4",
+     "cue": "",
+     "emoji": "🌸",
+     "quantity": 4,
+     "confusable": [
+      "3",
+      "5"
+     ]
+    },
+    {
+     "id": "number:5",
+     "symbol": "5",
+     "cue": "",
+     "emoji": "🍊",
+     "quantity": 5,
+     "confusable": [
+      "4",
+      "6"
+     ]
+    },
+    {
+     "id": "number:6",
+     "symbol": "6",
+     "cue": "",
+     "emoji": "🎈",
+     "quantity": 6,
+     "confusable": [
+      "6",
+      "9"
+     ]
+    },
+    {
+     "id": "number:7",
+     "symbol": "7",
+     "cue": "",
+     "emoji": "🐦",
+     "quantity": 7,
+     "confusable": [
+      "6",
+      "8"
+     ]
+    },
+    {
+     "id": "number:8",
+     "symbol": "8",
+     "cue": "",
+     "emoji": "🍌",
+     "quantity": 8,
+     "confusable": [
+      "7",
+      "9"
+     ]
+    },
+    {
+     "id": "number:9",
+     "symbol": "9",
+     "cue": "",
+     "emoji": "🦋",
+     "quantity": 9,
+     "confusable": [
+      "6",
+      "9"
+     ]
+    },
+    {
+     "id": "number:10",
+     "symbol": "10",
+     "cue": "",
+     "emoji": "🐟",
+     "quantity": 10,
+     "confusable": [
+      "9",
+      "9"
+     ]
+    }
+   ]
+  }
+ ]
+}

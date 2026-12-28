@@ -3,6 +3,9 @@
 package com.example.kidstracer.features.worksheet.ui
 
 import androidx.compose.foundation.clickable
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -87,6 +90,10 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
     }
     var tracing by rememberSaveable { mutableStateOf(false) }
     var onPaper by rememberSaveable { mutableStateOf(false) }
+    val learnerId = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
+    val workSaver = remember { SavedWork(SharedPrefsStore(context)) }
+    // Refreshed whenever we come back from tracing or the writing page.
+    var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId)) }
 
     if (library == null) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
@@ -113,6 +120,28 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             Text("Worksheets", style = MaterialTheme.typography.titleLarge)
         }
         Spacer(Modifier.height(8.dp))
+
+        if (savedWork.isNotEmpty()) {
+            Text("Continue where you stopped", style = MaterialTheme.typography.labelLarge)
+            savedWork.take(4).forEach { e ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text("${e.spec.title}  ·  ${e.spec.input.take(20)}", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(e.updatedMs)) +
+                                (e.position?.let { "  ·  tracing: item ${it.item + 1}" } ?: ""),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (e.hasPaper) Button(onClick = { spec = e.spec; onPaper = true }) { Text("📝 Writing page") }
+                            if (e.position != null) OutlinedButton(onClick = { spec = e.spec; tracing = true }) { Text("✍ Tracing") }
+                            TextButton(onClick = { workSaver.clear(learnerId, e.spec); savedWork = workSaver.list(learnerId) }) { Text("Forget") }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
 
         Text("Quick start", style = MaterialTheme.typography.labelLarge)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
