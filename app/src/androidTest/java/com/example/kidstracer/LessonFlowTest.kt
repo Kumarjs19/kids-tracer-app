@@ -99,7 +99,7 @@ class LessonFlowTest {
     }
 
     @Test fun aSentenceIsReadThenUnderstood() {
-        openLesson("First sentences", "The cat is on the bed.")
+        openLesson("📚  First sentences", "The cat is on the bed.")
         waitFor("Little words to know"); tap("Next", exact = true)
         waitFor("Which picture goes with it?")
         tap("🐱 🛏️", exact = true); tap("Next", exact = true)
