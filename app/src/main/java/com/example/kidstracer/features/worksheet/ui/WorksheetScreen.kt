@@ -86,12 +86,17 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         mutableStateOf(AssignmentSpec(title = "Alphabet practice", input = "A-Z"))
     }
     var tracing by rememberSaveable { mutableStateOf(false) }
+    var onPaper by rememberSaveable { mutableStateOf(false) }
 
     if (library == null) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("The stroke data could not be loaded.")
         }
+        return
+    }
+    if (onPaper) {
+        PaperTraceScreen(spec = spec, library = library, onBack = { onPaper = false })
         return
     }
     if (tracing) {
@@ -168,10 +173,10 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             TextButton(enabled = page < plan.pages.size - 1, onClick = { page++ }) { Text("›") }
         }
         Text(
-            "👆 This is the printed page. Tap it to trace these on the screen.",
+            "👆 This is the printed page. Tap it to write or trace on the whole page.",
             style = MaterialTheme.typography.bodySmall,
         )
-        SheetPreview(plan = plan, page = page, library = library, onTap = { if (plan.items.isNotEmpty()) tracing = true })
+        SheetPreview(plan = plan, page = page, library = library, onTap = { if (plan.items.isNotEmpty()) onPaper = true })
 
         Spacer(Modifier.height(12.dp))
         if (onAssign != null) {
@@ -183,6 +188,12 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             Spacer(Modifier.height(8.dp))
         }
         Button(
+            enabled = plan.items.isNotEmpty(),
+            onClick = { onPaper = true },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) { Text("📝  Write on the full worksheet") }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
             enabled = plan.items.isNotEmpty(),
             onClick = { SheetPrintAdapter.print(context, spec, library) },
             modifier = Modifier.fillMaxWidth().height(52.dp),
