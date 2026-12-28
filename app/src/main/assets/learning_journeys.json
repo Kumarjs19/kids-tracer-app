@@ -1273,7 +1273,7 @@
        "line": 1
       },
       "later": {
-       "ask": "What was under the cap?",
+       "ask": "What was the cap on?",
        "answer": "map",
        "wrong": [
         "hat",
