@@ -1,5 +1,5 @@
 {
- "schema_version": "1.8.0",
+ "schema_version": "1.9.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -227,6 +227,15 @@
     "number_bonds",
     "adding_and_taking_away",
     "number_patterns"
+   ]
+  },
+  {
+   "id": "science",
+   "title": "Science",
+   "emoji": "🔬",
+   "turn": 1,
+   "journeys": [
+    "world_around_us"
    ]
   }
  ],
@@ -2026,6 +2035,542 @@
        ],
        "line": 3
       }
+     }
+    }
+   ]
+  },
+  {
+   "id": "world_around_us",
+   "title": "The world around us",
+   "emoji": "🔬",
+   "blurb": "Look closely, sort things into groups and say why. No reading needed.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "science:alive",
+     "symbol": "Is it alive?",
+     "emoji": "🌱",
+     "sorting": {
+      "ask": "What is the {it}?",
+      "odd": "Two of these belong together. Which one is different?",
+      "groups": [
+       {
+        "name": "an animal",
+        "emoji": "🐾",
+        "ask": "Which one is an animal?",
+        "fact": "The {it} is an animal.",
+        "why": "Animals are alive. They eat, breathe and move.",
+        "things": [
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "bird",
+          "🐦"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ],
+         [
+          "frog",
+          "🐸"
+         ],
+         [
+          "snail",
+          "🐌"
+         ]
+        ]
+       },
+       {
+        "name": "a plant",
+        "emoji": "🌿",
+        "ask": "Which one is a plant?",
+        "fact": "The {it} is a plant.",
+        "why": "Plants are alive too. They grow, and they need light and water.",
+        "things": [
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "sunflower",
+          "🌻"
+         ],
+         [
+          "cactus",
+          "🌵"
+         ]
+        ],
+        "new": [
+         [
+          "palm tree",
+          "🌴"
+         ],
+         [
+          "tulip",
+          "🌷"
+         ]
+        ]
+       },
+       {
+        "name": "not alive",
+        "emoji": "",
+        "ask": "Which one is not alive?",
+        "fact": "The {it} is not alive.",
+        "why": "It does not eat, grow or breathe.",
+        "things": [
+         [
+          "ball",
+          "⚽"
+         ],
+         [
+          "key",
+          "🔑"
+         ],
+         [
+          "car",
+          "🚗"
+         ]
+        ],
+        "new": [
+         [
+          "book",
+          "📖"
+         ],
+         [
+          "clock",
+          "⏰"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:legs",
+     "symbol": "How many legs?",
+     "emoji": "🐞",
+     "sorting": {
+      "ask": "How many legs does the {it} have?",
+      "odd": "Two of these have the same number of legs. Which one does not?",
+      "groups": [
+       {
+        "name": "2 legs",
+        "emoji": "",
+        "ask": "Which one has 2 legs?",
+        "fact": "The {it} has 2 legs.",
+        "why": "Birds have 2 legs and 2 wings.",
+        "things": [
+         [
+          "bird",
+          "🐦"
+         ],
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "penguin",
+          "🐧"
+         ]
+        ],
+        "new": [
+         [
+          "chick",
+          "🐤"
+         ],
+         [
+          "turkey",
+          "🦃"
+         ]
+        ]
+       },
+       {
+        "name": "4 legs",
+        "emoji": "",
+        "ask": "Which one has 4 legs?",
+        "fact": "The {it} has 4 legs.",
+        "why": "Many animals with fur walk on 4 legs.",
+        "things": [
+         [
+          "dog",
+          "🐕"
+         ],
+         [
+          "cow",
+          "🐄"
+         ],
+         [
+          "horse",
+          "🐎"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "sheep",
+          "🐑"
+         ],
+         [
+          "tiger",
+          "🐅"
+         ]
+        ]
+       },
+       {
+        "name": "6 legs",
+        "emoji": "",
+        "ask": "Which one has 6 legs?",
+        "fact": "The {it} has 6 legs.",
+        "why": "Animals with 6 legs are called insects.",
+        "things": [
+         [
+          "bee",
+          "🐝"
+         ],
+         [
+          "ant",
+          "🐜"
+         ],
+         [
+          "ladybird",
+          "🐞"
+         ]
+        ],
+        "new": [
+         [
+          "butterfly",
+          "🦋"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:cover",
+     "symbol": "Feathers, fur or scales?",
+     "emoji": "🐧",
+     "sorting": {
+      "ask": "What covers the {it}?",
+      "odd": "Two of these have the same kind of cover. Which one does not?",
+      "groups": [
+       {
+        "name": "feathers",
+        "emoji": "",
+        "ask": "Which one has feathers?",
+        "fact": "The {it} has feathers.",
+        "why": "All birds have feathers. Feathers keep them warm, and help many birds to fly.",
+        "things": [
+         [
+          "bird",
+          "🐦"
+         ],
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "penguin",
+          "🐧"
+         ]
+        ],
+        "new": [
+         [
+          "chick",
+          "🐤"
+         ],
+         [
+          "turkey",
+          "🦃"
+         ]
+        ]
+       },
+       {
+        "name": "fur",
+        "emoji": "",
+        "ask": "Which one has fur?",
+        "fact": "The {it} has fur.",
+        "why": "Fur is soft hair. It keeps an animal warm.",
+        "things": [
+         [
+          "cat",
+          "🐱"
+         ],
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "bear",
+          "🐻"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ],
+         [
+          "koala",
+          "🐨"
+         ],
+         [
+          "tiger",
+          "🐯"
+         ]
+        ]
+       },
+       {
+        "name": "scales",
+        "emoji": "",
+        "ask": "Which one has scales?",
+        "fact": "The {it} has scales.",
+        "why": "Scales are small, hard plates that protect the skin.",
+        "things": [
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "snake",
+          "🐍"
+         ]
+        ],
+        "new": [
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:homes",
+     "symbol": "Where do animals live?",
+     "emoji": "🐘",
+     "sorting": {
+      "ask": "Where does the {it} live?",
+      "odd": "Two of these live in the same kind of place. Which one does not?",
+      "groups": [
+       {
+        "name": "in the sea",
+        "emoji": "🌊",
+        "ask": "Which one lives in the sea?",
+        "fact": "The {it} lives in the sea.",
+        "why": "Sea animals can swim, and they find their food in the water.",
+        "things": [
+         [
+          "whale",
+          "🐳"
+         ],
+         [
+          "octopus",
+          "🐙"
+         ],
+         [
+          "shark",
+          "🦈"
+         ]
+        ],
+        "new": [
+         [
+          "dolphin",
+          "🐬"
+         ],
+         [
+          "crab",
+          "🦀"
+         ]
+        ]
+       },
+       {
+        "name": "on a farm",
+        "emoji": "🏡",
+        "ask": "Which one lives on a farm?",
+        "fact": "The {it} lives on a farm.",
+        "why": "People on a farm feed these animals and look after them.",
+        "things": [
+         [
+          "cow",
+          "🐮"
+         ],
+         [
+          "pig",
+          "🐷"
+         ],
+         [
+          "hen",
+          "🐔"
+         ]
+        ],
+        "new": [
+         [
+          "sheep",
+          "🐑"
+         ],
+         [
+          "goat",
+          "🐐"
+         ]
+        ]
+       },
+       {
+        "name": "in the forest",
+        "emoji": "🌳",
+        "ask": "Which one lives in the forest?",
+        "fact": "The {it} lives in the forest.",
+        "why": "Forest animals find their own food and places to hide.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "monkey",
+          "🐵"
+         ]
+        ],
+        "new": [
+         [
+          "bear",
+          "🐻"
+         ],
+         [
+          "panda",
+          "🐼"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:food",
+     "symbol": "Where does food come from?",
+     "emoji": "🍎",
+     "sorting": {
+      "ask": "Where does the {it} come from?",
+      "odd": "Two of these belong together. Which one is different?",
+      "groups": [
+       {
+        "name": "from a plant",
+        "emoji": "🌿",
+        "ask": "Which food comes from a plant?",
+        "fact": "The {it} comes from a plant.",
+        "why": "Plants give us fruit, vegetables and grain.",
+        "things": [
+         [
+          "apple",
+          "🍎"
+         ],
+         [
+          "banana",
+          "🍌"
+         ],
+         [
+          "corn",
+          "🌽"
+         ]
+        ],
+        "new": [
+         [
+          "grapes",
+          "🍇"
+         ],
+         [
+          "orange",
+          "🍊"
+         ]
+        ]
+       },
+       {
+        "name": "from an animal",
+        "emoji": "🐾",
+        "ask": "Which food comes from an animal?",
+        "fact": "The {it} comes from an animal.",
+        "why": "Hens lay eggs, cows give milk, and bees make honey.",
+        "things": [
+         [
+          "egg",
+          "🥚"
+         ],
+         [
+          "cheese",
+          "🧀"
+         ]
+        ],
+        "new": [
+         [
+          "honey",
+          "🍯"
+         ],
+         [
+          "milk",
+          "🥛"
+         ]
+        ]
+       },
+       {
+        "name": "made in a factory",
+        "emoji": "🏭",
+        "ask": "Which one is made in a factory?",
+        "fact": "The {it} is made in a factory.",
+        "why": "We do not eat it. People and machines make it.",
+        "things": [
+         [
+          "shoe",
+          "👟"
+         ],
+         [
+          "ball",
+          "⚽"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "pencil",
+          "✏️"
+         ],
+         [
+          "book",
+          "📖"
+         ]
+        ]
+       }
+      ]
      }
     }
    ]

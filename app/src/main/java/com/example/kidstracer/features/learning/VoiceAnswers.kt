@@ -29,6 +29,15 @@ object VoiceAnswers {
         object NotSure : Result()
     }
 
+    /** Words that a child may leave out: "sea" is as good as "in the sea". */
+    private val small = setOf("a", "an", "the", "in", "on", "from", "made")
+
+    private fun core(answer: List<String>) = answer.filterNot { it in small }.ifEmpty { answer }
+
+    /** The words of [answer] side by side in what was heard. "Two legs" is heard for "2 legs". */
+    private fun heardAll(heard: List<String>, answer: List<String>): Boolean =
+        core(heard).map { w -> NumberParser.parse(w)?.toString() ?: w }.windowed(answer.size).any { it == answer }
+
     private fun words(s: String): List<String> =
         s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
@@ -58,8 +67,11 @@ object VoiceAnswers {
         val ws = words(text)
         val joined = ws.joinToString(" ")
         if (q.said.isNotEmpty()) {
-            q.said.forEachIndexed { i, w -> if (w.lowercase() in ws) found += i }
-            return found
+            // "palm tree" is not also "tree", so the longest answer that was heard counts.
+            val fits = q.said.map { w -> core(words(w)) }.map { a -> a.takeIf { heardAll(ws, a) } }
+            fits.forEachIndexed { i, a -> if (a != null && fits.none { b -> b != null && b.size > a.size && b.containsAll(a) }) found += i }
+            // "It is not an animal" does not pick the animal.
+            return if ("not" in ws) found.filter { "not" in words(q.said[it]) }.toSet() else found
         }
         q.options.forEachIndexed { i, o ->
             val names = if (o.length == 1) letterNames[o[0].uppercaseChar()].orEmpty() else listOf(o.lowercase())

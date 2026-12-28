@@ -45,7 +45,7 @@ fun StartCheckScreen(onBack: () -> Unit) {
         else if (path == null) {
             LaunchedEffect(voice.ready) { voice.say("What shall we look at first?") }
             MascotFeedback("Let's see what you know already. Some questions will be new, and that is fine!")
-            content.paths.forEach { p ->
+            content.paths.filter { StartCheck.canCheck(content, it) }.forEach { p ->
                 PrimaryActionButton("${p.emoji}  ${p.title}", { seed = System.currentTimeMillis(); stage = 0; asked = 0; done = false; pathId = p.id }, Modifier.fillMaxWidth())
             }
         } else {

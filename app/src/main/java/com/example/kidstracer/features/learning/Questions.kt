@@ -359,7 +359,7 @@ object QuestionFactory {
     }
 
     /** [lesson] picks the sums of a maths lesson; it stays the same for every step of one lesson. */
-    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random, lesson: Long = 0L): Question? = if (item.idea != null) NumberIdeas.ask(kind, item.idea, rnd, lesson) else when (kind) {
+    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random, lesson: Long = 0L): Question? = if (item.idea != null) NumberIdeas.ask(kind, item.idea, rnd, lesson) else if (item.sorting != null) SortingQuestions.ask(kind, item.sorting, rnd, lesson) else when (kind) {
         StepKind.COMPARE -> compare(item, pool, rnd)
         StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING -> sum(kind, item, rnd, lesson)
         StepKind.SOUND -> sound(item, pool, rnd)
@@ -387,6 +387,7 @@ object QuestionFactory {
                 StepKind.COMPARE -> item.quantity > 0
                 StepKind.ABACUS -> item.quantity > 10
                 StepKind.SHOW, StepKind.SUM, StepKind.MISSING -> item.sums != null
+                StepKind.SORT, StepKind.ODD_ONE, StepKind.PLACE -> item.sorting != null
                 StepKind.PROBLEM -> item.sums?.problems?.isNotEmpty() == true
                 else -> true
             }

@@ -12,7 +12,7 @@ data class Evidence(val right: Int, val asked: Int, val atMs: Long)
 data class CheckQuestion(val skill: Skill, val itemId: String, val question: Question)
 
 /**
- * "Show what you know": a few questions about things the child has practised, but with words, sentences and sums they have
+ * "Show what you know": a few questions about things the child has practised, but with words, sentences, sums and pictures they have
  * not met in a lesson. Doing a lesson again can be memory; doing it with something new is understanding.
  */
 object CheckUp {
@@ -42,6 +42,9 @@ object CheckUp {
         fun add(kind: StepKind, item: LearningItem, pool: List<LearningItem>, from: LearningItem) {
             val q = QuestionFactory.forStep(kind, item, pool, Random(rnd.nextLong()), rnd.nextLong()) ?: return
             Skill.of(kind, item, false)?.let { all += CheckQuestion(it, from.id, q) }
+        }
+        for (i in content.journeys.flatMap { it.items }.filter(::known)) i.sorting?.let { s ->
+            for (k in SortingQuestions.steps) SortingQuestions.ask(k, s, Random(rnd.nextLong()), rnd.nextLong(), fresh = true)?.let { all += CheckQuestion(Skill.SORTING, i.id, it) }
         }
         for (j in content.journeys) {
             val practised = j.items.filter(::known).shuffled(rnd)

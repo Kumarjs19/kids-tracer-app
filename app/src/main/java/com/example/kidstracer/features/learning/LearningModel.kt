@@ -47,6 +47,12 @@ enum class StepKind(val label: String) {
     SUM("Work it out"),
     /** One number of the sum is hidden. */
     MISSING("Find the missing one"),
+    /** Pick the one picture that belongs to a group. */
+    SORT("Sort it"),
+    /** Two belong together, one does not. */
+    ODD_ONE("Odd one out"),
+    /** See one thing and say which group it belongs to. */
+    PLACE("Where does it go?"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -157,6 +163,8 @@ data class LearningItem(
     val sums: SumRule? = null,
     /** Set when the item is an idea such as odd and even; [symbol] is then its title. */
     val idea: NumberIdea? = null,
+    /** Set when the item is about sorting things into groups; [symbol] is then its title. */
+    val sorting: Sorting? = null,
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -166,7 +174,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -261,6 +269,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     if (s.who == s.where) add("${i.id}: needs two different words")
                 }
                 i.idea?.let { addAll(NumberIdeas.problems(i.id, it)) }
+                i.sorting?.let { addAll(SortingQuestions.problems(i.id, it)) }
                 i.sums?.let { s ->
                     if (s.low < 2 || s.high > 20 || s.low > s.high) add("${i.id}: sums must stay between 2 and 20")
                     // Each step asks a different sum, so the last one cannot be answered from the first.
@@ -287,6 +296,12 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
     companion object {
         private fun JSONObject?.words(name: String): List<String> = this?.optJSONArray(name)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+
+        private fun things(a: JSONArray) = (0 until a.length()).map { a.getJSONArray(it) }.map { Thing(it.getString(0), it.getString(1)) }
+
+        private fun sorting(o: JSONObject) = Sorting(o.getString("ask"), o.getString("odd"), o.getJSONArray("groups").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { g ->
+            Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
+        })
 
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
@@ -332,6 +347,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                                 NumberIdea(IdeaKind.valueOf(s.getString("kind")), s.getInt("low"), s.getInt("high"), s.optInt("step", 1), s.getString("teach"),
                                     s.getJSONArray("example").let { a -> (0 until a.length()).map { a.getInt(it) } }, s.optString("story"), s.optString("story_emoji"))
                             },
+                            sorting = o.optJSONObject("sorting")?.let(::sorting),
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
                                 SumRule(kinds, s.getInt("low"), s.getInt("high"), problems.filter { it.kind in kinds })
@@ -356,7 +372,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             }
             return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes,
                 root.optJSONArray("paths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { p ->
-                    LearningPath(p.getString("id"), p.getString("title"), p.optString("emoji"), p.getJSONArray("journeys").let { a -> (0 until a.length()).map { a.getString(it) } })
+                    LearningPath(p.getString("id"), p.getString("title"), p.optString("emoji"), p.getJSONArray("journeys").let { a -> (0 until a.length()).map { a.getString(it) } }, p.optInt("turn", LearningPath.TURN))
                 },
                 root.optJSONArray("new_words")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { w ->
                     LearningItem("new:${w.getString("symbol")}", w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,

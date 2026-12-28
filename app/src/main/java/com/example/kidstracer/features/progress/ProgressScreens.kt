@@ -169,7 +169,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 val days = DateFormat.getDateInstance(DateFormat.SHORT)
                 Text("${skill.label}: " + l.takeLast(4).joinToString("  →  ") { "${it.right} of ${it.asked} (${days.format(Date(it.atMs))})" }, style = MaterialTheme.typography.bodyMedium)
             }
-            Text("These words, sentences and sums were not in any lesson, so they show understanding better than a repeated lesson does. A few questions are still only a sign, not proof.", style = MaterialTheme.typography.bodySmall)
+            Text("These words, sentences, sums and pictures were not in any lesson, so they show understanding better than a repeated lesson does. A few questions are still only a sign, not proof.", style = MaterialTheme.typography.bodySmall)
         }
         if (content != null) {
             Section("What comes next")

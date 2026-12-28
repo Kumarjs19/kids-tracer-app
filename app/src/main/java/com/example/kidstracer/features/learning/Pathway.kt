@@ -5,7 +5,12 @@ import org.json.JSONObject
 import kotlin.random.Random
 
 /** The journeys of one subject, from the easiest to the hardest. */
-data class LearningPath(val id: String, val title: String, val emoji: String, val journeys: List<String>)
+data class LearningPath(val id: String, val title: String, val emoji: String, val journeys: List<String>,
+    /** Lessons in a row before the next path gets a turn. */
+    val turn: Int = TURN,
+) {
+    companion object { const val TURN = 3 }
+}
 
 /** Where each child starts on each path, found by [StartCheck]. It only chooses what comes next: it is never counted as mastery. */
 class Placement(private val store: KeyValueStore) {
@@ -64,6 +69,9 @@ data class StartCheck(val path: LearningPath, val seed: Long, val stage: Int = 0
         private fun kinds(j: Journey, item: LearningItem) =
             if (StepKind.SOUND in j.steps || item.story != null) emptyList() else QuestionFactory.lessonSteps(j, item).filter { it in PROBES }
 
+        /** Some subjects have no order to be placed in. */
+        fun canCheck(content: Content, path: LearningPath) = canAsk(path.journeys.firstOrNull()?.let(content::journey))
+
         fun canAsk(j: Journey?): Boolean = j != null && j.items.drop(j.items.size / 2).let { l -> l.size >= PER_STAGE && l.all { kinds(j, it).isNotEmpty() } }
     }
 }
@@ -71,9 +79,6 @@ data class StartCheck(val path: LearningPath, val seed: Long, val stage: Int = 0
 /** Picks the one thing to do next, so a child never has to choose from a menu. Simple rules, so an adult can be told why. */
 object NextUp {
     data class Pick(val journey: Journey, val item: LearningItem, val revision: Boolean, /** For the child's card and the dashboard. */ val why: String = "")
-
-    /** Lessons in a row on one path before the other one gets a turn. */
-    private const val TURN = 3
 
     /** Not going well: no clean lesson since the last mistake, and several mistakes or hints so far. */
     fun isHard(r: ItemRecord): Boolean = r.level <= Mastery.PRACTISING && r.streak == 0 && r.attempts - r.correct + r.hintsUsed >= 3
@@ -88,12 +93,14 @@ object NextUp {
             }
             return Pick(j, item, true, if (isHard(r)) "Let's try this one again together." else "Time to remember this one.")
         }
-        // 2. Something new. The path used last goes on, until it is the other one's turn.
+        // 2. Something new. The path used last goes on, until it is the next one's turn.
         val seen = records.values.filter { it.itemId in places }.sortedByDescending { it.lastSeenMs }.map { places.getValue(it.itemId).first }
         val paths = content.paths.ifEmpty { listOf(LearningPath("all", "", "", content.journeys.map { it.id })) }
         val last = seen.firstOrNull()?.let { j -> paths.firstOrNull { j.id in it.journeys } }
-        val swap = last != null && seen.size >= TURN && seen.take(TURN).all { it.id in last.journeys }
-        val order = if (last == null) paths else if (swap) paths.filter { it != last } + last else listOf(last) + paths.filter { it != last }
+        val swap = last != null && seen.size >= last.turn && seen.take(last.turn).all { it.id in last.journeys }
+        // In a circle, so a third path is not forgotten.
+        val after = paths.indexOf(last).let { n -> paths.drop(n + 1) + paths.take(n.coerceAtLeast(0)) }
+        val order = if (last == null) paths else if (swap) after + last else listOf(last) + after
         for (p in order) {
             val from = p.journeys.indexOf(starts[p.id]).coerceAtLeast(0)
             // What the check showed to be known comes last, not never.

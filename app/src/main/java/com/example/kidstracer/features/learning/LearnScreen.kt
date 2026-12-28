@@ -255,7 +255,8 @@ private fun LessonScreen(
         when (kind) {
             StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() }
             else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() }
-            else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() } else Meet(item, voice) { next() }
+            else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() }
+            else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
                 if (library == null) {
@@ -422,6 +423,38 @@ private fun MeetIdea(idea: NumberIdea, title: String, voice: LessonVoice, onNext
             }
         }
         Text(idea.teach, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
+        }
+        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+/** The groups with their things, and what makes each group belong together. Tap a group to hear about it. */
+@Composable
+private fun MeetGroups(sorting: Sorting, title: String, voice: LessonVoice, onNext: () -> Unit) {
+    fun about(g: Group) = "${g.things.joinToString(", ") { it.word }}: ${g.name}. ${g.why}"
+    fun speak(slow: Boolean = false) = voice.say("$title. ${sorting.groups.joinToString(" ") { about(it) }}", slow)
+    LaunchedEffect(title, voice.ready) { speak() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        sorting.groups.forEach { g ->
+            Card(Modifier.fillMaxWidth().clickable { voice.say(about(g)) }) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(g.label, style = MaterialTheme.typography.titleLarge)
+                    Row(Modifier.fillMaxWidth()) {
+                        g.things.forEach { t ->
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(t.emoji, fontSize = 36.sp)
+                                Text(t.word, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                    Text(g.why, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }

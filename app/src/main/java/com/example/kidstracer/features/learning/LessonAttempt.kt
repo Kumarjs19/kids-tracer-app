@@ -26,7 +26,8 @@ enum class Skill(val label: String) {
     BUILDING("Builds words"),
     READING("Reads words"),
     SENTENCES("Understands sentences"),
-    STORIES("Understands stories");
+    STORIES("Understands stories"),
+    SORTING("Sorts and explains the world around us");
 
     companion object {
         /**
@@ -47,6 +48,7 @@ enum class Skill(val label: String) {
             StepKind.READ, StepKind.HEAR -> READING
             StepKind.SENTENCE -> SENTENCES
             StepKind.ANSWER -> if (item.story != null) STORIES else SENTENCES
+            StepKind.SORT, StepKind.ODD_ONE, StepKind.PLACE -> SORTING
             StepKind.MEET, StepKind.TRACE, StepKind.STORY -> null
         }
 

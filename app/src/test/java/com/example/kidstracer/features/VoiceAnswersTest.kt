@@ -38,6 +38,15 @@ class VoiceAnswersTest {
         assertTrue(VoiceAnswers.match(pics, listOf("ball or kite")) is Result.NotSure)
     }
 
+    @Test fun answersOfMoreThanOneWordAreUnderstood() {
+        fun said(answers: List<String>, heard: String) = picked(VoiceAnswers.match(q(listOf("1", "2", "3"), 0).copy(options = answers.map { "🔹 $it" }, said = answers), listOf(heard)))
+        val alive = listOf("an animal", "a plant", "not alive")
+        assertEquals(listOf(0, 0, 1, 2, null, null, null), listOf("an animal", "it's an animal", "plant", "it is not alive", "alive", "it is not an animal", "a plant or an animal").map { said(alive, it) })
+        assertEquals(listOf(0, 2, 1), listOf("two legs", "it has 6 legs", "four legs").map { said(listOf("2 legs", "4 legs", "6 legs"), it) })
+        assertEquals(listOf(1, 0), listOf("palm tree", "the tree").map { said(listOf("tree", "palm tree", "car"), it) })
+        assertEquals(0, said(listOf("in the sea", "on a farm", "in the forest"), "the sea"))
+    }
+
     @Test fun numbersAreAcceptedAsWordsOrDigits() {
         for (said in listOf("eight", "8", "it is eight", "Eight!")) {
             assertEquals("said '$said'", 1, picked(VoiceAnswers.match(numbers, listOf(said))))

@@ -71,7 +71,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(11, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(12, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -101,7 +101,7 @@ class LearningEngineTest {
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
             val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
-            if (item.sums != null || item.idea != null) { assertTrue(q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest and NumberIdeasTest
+            if (item.sums != null || item.idea != null || item.sorting != null) { assertTrue(q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest, NumberIdeasTest and SortingTest
             val s = item.sentence
             val shown = when {
                 item.story != null -> (if (kind == StepKind.ANSWER) item.story!!.first else item.story!!.later).answer
@@ -325,7 +325,7 @@ class LearningEngineTest {
         val j = content.journey("first_sentences")!!
         assertEquals(content.journey("blend_and_read")!!.items.map { it.symbol }.toSet(), j.items.flatMap { listOf(it.sentence!!.who, it.sentence!!.where) }.toSet())
         assertTrue("a sentence" , j.items.all { it.symbol.first().isUpperCase() && it.symbol.endsWith(".") })
-        fun with(i: LearningItem) = content.copy(journeys = content.journeys.takeWhile { it.id != j.id } + j.copy(items = listOf(i))).problems()
+        fun with(i: LearningItem) = content.copy(paths = emptyList(), journeys = content.journeys.takeWhile { it.id != j.id } + j.copy(items = listOf(i))).problems()
         val first = j.items[0]
         assertTrue(with(first.copy(symbol = "The cat is under the bed.")).any { "\"under\" has not been taught" in it })
         assertTrue(with(first.copy(symbol = "The cat is on the hat.")).any { "does not match" in it })
@@ -345,7 +345,7 @@ class LearningEngineTest {
             assertEquals(Skill.STORIES, Skill.of(StepKind.ANSWER, i, false)); assertEquals(Skill.STORIES, Skill.of(StepKind.RECALL, i, false))
         }
         fun with(change: (Story) -> Story) = j.items[0].let { i ->
-            content.copy(journeys = content.journeys.takeWhile { it.id != j.id } + j.copy(items = listOf(i.copy(story = change(i.story!!))))).problems()
+            content.copy(paths = emptyList(), journeys = content.journeys.takeWhile { it.id != j.id } + j.copy(items = listOf(i.copy(story = change(i.story!!))))).problems()
         }
         assertEquals(emptyList<String>(), with { it })
         assertTrue(with { it.copy(lines = it.lines + "The cat ran.") }.any { "\"ran\" has not been taught" in it })

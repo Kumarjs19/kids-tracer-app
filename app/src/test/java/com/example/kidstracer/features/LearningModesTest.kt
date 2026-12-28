@@ -184,9 +184,14 @@ class LearningModesTest {
     }
 
     @Test fun recordsCapAndSurviveBadJson() {
-        val r = repo()
-        repeat(ProgressRepository.MAX_RECORDS + 10) { r.record(Activity.TRACE, "A", 1, 1) }
+        // Nearly full from the start: filling it one by one rewrites the whole list thousands of times.
+        val full = List(ProgressRepository.MAX_RECORDS - 5) { Record(it.toLong(), "id0", Activity.TRACE, "A", 1, 1) }
+        val store = MemStore().apply { putString("records_v1", ProgressRepository.encodeRecords(full)) }
+        val r = ProgressRepository(store, now = { 1_000_000 }, newId = { "id0" })
+        assertEquals(full.size, r.records().size)
+        repeat(15) { r.record(Activity.TRACE, "A", 1, 1) }
         assertEquals(ProgressRepository.MAX_RECORDS, r.records().size)
+        assertEquals("the oldest go first", 10L, r.records().first().timestampMs)
         assertTrue(ProgressRepository.decodeRecords("garbage").isEmpty())
         assertTrue(ProgressRepository.decodeStudents(null).isEmpty())
         r.record(Activity.QUIZ, "ADD", 9, 5) // correct is clamped to total
