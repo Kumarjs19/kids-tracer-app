@@ -132,7 +132,7 @@ fun LearnScreen(onBack: () -> Unit) {
                             Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
                                 .background(levelColor(levels[it.id]?.level)).clickable { itemId = it.id; revision = false },
                             contentAlignment = Alignment.Center,
-                        ) { Text(it.symbol, fontSize = 28.sp) }
+                        ) { Text(it.symbol, fontSize = if (it.symbol.length > 2) 18.sp else 28.sp) }
                     }
                     repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -230,17 +230,27 @@ private fun LessonScreen(
 
 @Composable
 private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
-    val said = if (item.quantity > 0) "This is the number ${item.symbol}. It means ${item.quantity}."
-    else "The letter ${item.symbol} is for ${item.cue}. Say it with me: ${item.cue}!"
+    val isWord = item.blend.isNotEmpty()
+    val said = when {
+        item.quantity > 0 -> "This is the number ${item.symbol}. It means ${item.quantity}."
+        isWord -> item.blend.joinToString(". ") + ". Together, it says ${item.symbol}!"
+        item.sound.isNotBlank() -> "The letter ${item.symbol} is for ${item.cue}. It makes the sound ${item.sound}. Say it with me: ${item.sound}!"
+        else -> "The letter ${item.symbol} is for ${item.cue}. Say it with me: ${item.cue}!"
+    }
     LaunchedEffect(item.id, voice.ready) { voice.say(said) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(item.symbol, fontSize = 120.sp)
+        Text(item.symbol, fontSize = if (item.symbol.length > 1) 88.sp else 120.sp)
         if (item.quantity > 0) {
             Text(QuestionFactory.row(item.emoji, item.quantity), fontSize = 36.sp, textAlign = TextAlign.Center)
             Text("This is the number ${item.symbol}. It means ${item.quantity}.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        } else if (isWord) {
+            Text(item.emoji, fontSize = 72.sp)
+            Text(item.symbol.toList().joinToString("  ·  "), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Text("Say each sound, then say them together fast.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         } else {
             Text(item.emoji, fontSize = 72.sp)
             Text("${item.symbol} is for ${item.cue}", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            if (item.sound.isNotBlank()) Text("It says \"${item.sound}\"", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text("Say it out loud: ${item.cue}! Listen to the first sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

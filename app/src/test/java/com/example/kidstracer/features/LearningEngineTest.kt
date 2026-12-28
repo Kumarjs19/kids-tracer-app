@@ -62,7 +62,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(2, content.journeys.size)
+        assertEquals(4, content.journeys.size)
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && j.steps.contains(StepKind.TRACE))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -91,9 +91,42 @@ class LearningEngineTest {
             val q = QuestionFactory.forStep(kind, item, j.items, Random(7)) ?: continue
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
-            assertEquals(item.symbol, q.options[q.answerIndex])
+            val shown = if (kind == StepKind.BLEND || kind == StepKind.READ) item.emoji else item.symbol
+            assertEquals(shown, q.options[q.answerIndex])
             assertTrue(q.hint.isNotBlank()); assertTrue("explains", q.explanation.length > 10)
         }
+    }
+
+    @Test fun phonicsQuestionsNeverGiveTheAnswerAwayAndNeverOfferTwoRightAnswers() {
+        val sounds = content.journey("letter_sounds")!!
+        for (item in sounds.items) {
+            val q = QuestionFactory.sound(item, sounds.items, Random(3))!!
+            assertTrue("${item.id} speech must not say the letter", !q.speak.contains(" ${item.symbol} ", ignoreCase = true))
+            // c and k both say "kuh": only the real answer may have that sound among the options.
+            assertEquals(1, q.options.count { o -> sounds.items.first { it.symbol == o }.sound == item.sound })
+        }
+        val words = content.journey("blend_and_read")!!
+        for (w in words.items) {
+            val b = QuestionFactory.blend(w, words.items, Random(5))!!
+            assertTrue("${w.id} blend speech must not say the word", !b.speak.lowercase().contains(w.symbol))
+            assertEquals(w.symbol.length, w.blend.size)
+            val r = QuestionFactory.read(w, words.items, Random(5))!!
+            assertEquals(3, r.options.size)
+            assertEquals(w.symbol, r.stimulus)
+        }
+    }
+
+    @Test fun wordPicturesAreDistinctSoNoTwoWordsShareAnEmoji() {
+        val words = content.journey("blend_and_read")!!.items
+        assertEquals(words.size, words.map { it.emoji }.toSet().size)
+    }
+
+    @Test fun phonicsStepsApplyOnlyWhereTheContentSupportsThem() {
+        val sounds = content.journey("letter_sounds")!!; val words = content.journey("blend_and_read")!!
+        assertTrue(QuestionFactory.lessonSteps(sounds, sounds.items[0]).contains(StepKind.SOUND))
+        assertFalse(QuestionFactory.lessonSteps(sounds, sounds.items[0]).contains(StepKind.BLEND))
+        assertTrue(QuestionFactory.lessonSteps(words, words.items[0]).containsAll(listOf(StepKind.BLEND, StepKind.READ)))
+        assertNull(QuestionFactory.sound(content.journey("letters_to_reading")!!.items[0], emptyList(), Random(1)))
     }
 
     @Test fun countQuestionsShowTheRightNumberOfObjects() {

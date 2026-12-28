@@ -18,6 +18,12 @@ enum class StepKind(val label: String) {
     TRACE("Trace it"),
     FIND("Find it"),
     RECALL("Remember it"),
+    /** Hear a letter sound and pick the letter. */
+    SOUND("Listen"),
+    /** Hear separate sounds and pick the picture they make together. */
+    BLEND("Blend it"),
+    /** See a word and pick its picture. */
+    READ("Read it"),
 }
 
 /** One thing to learn: a letter, a number. All wording comes from the content file, not from code. */
@@ -32,6 +38,10 @@ data class LearningItem(
     val confusableWith: List<String>,
     /** How many objects to show and count (numbers only, else 0). */
     val quantity: Int,
+    /** How the letter sound is spoken by the voice, e.g. "buh". An approximation that needs checking on a phone and by a teacher. */
+    val sound: String = "",
+    /** For a word: the sounds of its letters in order, spoken one by one, e.g. kuh, ah, tuh. */
+    val blend: List<String> = emptyList(),
 )
 
 data class Journey(
@@ -87,6 +97,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             emoji = o.optString("emoji"),
                             confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                             quantity = o.optInt("quantity", 0),
+                            sound = o.optString("sound"),
+                            blend = if (o.has("blend")) o.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } } else emptyList(),
                         )
                     },
                     traceInputPrefix = j.optString("trace_prefix"),
@@ -110,6 +122,8 @@ data class Question(
     val explanation: String,
     /** Said after a right answer, so the child hears the fact again: "Wonderful! B is for Ball." */
     val praise: String = "",
+    /** What the voice says when it differs from [prompt] (for example the sound to listen to). Never contains the answer. */
+    val speak: String = "",
 )
 
 /** Stars for a finished lesson. Effort always earns one; doing it alone earns more. Never based on speed. */

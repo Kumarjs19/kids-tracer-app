@@ -71,7 +71,8 @@ class VoiceAnswersTest {
             assertTrue(said.isNotBlank())
             // The right answer is always understood when spoken.
             val right = qq.options[qq.answerIndex]
-            val heard = if (right.toIntOrNull() != null) right else right
+            // Picture options are answered by saying the word ("cat"), not by naming an emoji.
+            val heard = if (k == com.example.kidstracer.features.learning.StepKind.BLEND || k == com.example.kidstracer.features.learning.StepKind.READ) item.symbol else right
             assertEquals("${item.id} $k said '$heard'", qq.answerIndex, picked(VoiceAnswers.match(qq, listOf(heard), VoiceAnswers.cueWords(j.items))))
         }
     }

@@ -67,7 +67,7 @@ object VoiceAnswers {
     }
 
     /** Words the app says aloud for a question. Never reads the answer out. */
-    fun spoken(q: Question): String = q.prompt.replace("\"", "")
+    fun spoken(q: Question): String = q.speak.ifBlank { q.prompt.replace("\"", "") }
 
     /** What to say after the child answers. A wrong answer teaches; it never just says "wrong". */
     fun feedback(q: Question, correct: Boolean, firstTry: Boolean): String = when {
@@ -78,5 +78,7 @@ object VoiceAnswers {
 
     /** For letters: spoken word (e.g. "ball") -> symbol. Numbers have no cue words. */
     fun cueWords(items: List<LearningItem>): Map<String, String> =
-        items.filter { it.cue.isNotBlank() }.associate { it.cue.lowercase() to it.symbol }
+        // Picture questions have the picture as the option, so a spoken word maps to that picture.
+        items.filter { it.cue.isNotBlank() }.associate { it.cue.lowercase() to it.symbol } +
+            items.filter { it.blend.isNotEmpty() }.associate { it.symbol.lowercase() to it.emoji }
 }

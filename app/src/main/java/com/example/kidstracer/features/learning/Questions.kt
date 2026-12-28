@@ -68,7 +68,58 @@ object QuestionFactory {
         )
     }
 
+    /** SOUND: hear a letter sound, pick the letter. Letters that make the same sound (c and k) are never offered together. */
+    fun sound(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        if (item.sound.isBlank()) return null
+        val wrong = distractors(item, pool.filter { it.sound != item.sound }, 2, rnd).map { it.symbol }
+        val (opts, ans) = shuffled(item.symbol, wrong, rnd)
+        return Question(
+            StepKind.SOUND, "Listen! Which letter makes the sound \"${item.sound}\"?", "🔊", opts, ans,
+            hint = if (item.cue.isNotBlank()) "It is the first sound in \"${item.cue}\". Say \"${item.cue}\" slowly." else "Say the sound again and listen.",
+            explanation = "The sound \"${item.sound}\" is made by ${item.symbol}. ${item.symbol} is for ${item.cue}.",
+            praise = "Yes! ${item.symbol} says \"${item.sound}\", like ${item.cue}.",
+            speak = "Listen. ${item.sound}. ${item.sound}. Which letter makes this sound?",
+        )
+    }
+
+    private fun pictures(item: LearningItem, pool: List<LearningItem>, rnd: Random): Pair<List<String>, Int>? {
+        if (item.blend.isEmpty()) return null
+        val words = pool.filter { it.id != item.id && it.blend.isNotEmpty() }
+        // Words that share letters with the answer make the child really sound it out, so they come first.
+        val like = words.filter { w -> w.symbol.toSet().intersect(item.symbol.toSet()).isNotEmpty() }.shuffled(rnd)
+        val wrong = (like + words.filterNot { it in like }.shuffled(rnd)).map { it.emoji }.distinct().filter { it != item.emoji }.take(2)
+        return shuffled(item.emoji, wrong, rnd)
+    }
+
+    /** BLEND: hear the separate sounds (never the whole word), pick the picture. */
+    fun blend(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val (opts, ans) = pictures(item, pool, rnd) ?: return null
+        val sounds = item.blend.joinToString(". ")
+        return Question(
+            StepKind.BLEND, "Put the sounds together. Which picture is it?", item.symbol.toList().joinToString(" · "), opts, ans,
+            hint = "Say each sound, then say them faster and faster: ${item.blend.joinToString(" ")}.",
+            explanation = "${item.blend.joinToString(", ")} makes ${item.symbol}.",
+            praise = "Yes! ${item.blend.joinToString(", ")} makes ${item.symbol}.",
+            speak = "Listen. $sounds. Put the sounds together. Which picture is it?",
+        )
+    }
+
+    /** READ: see the word, pick the picture. */
+    fun read(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val (opts, ans) = pictures(item, pool, rnd) ?: return null
+        return Question(
+            StepKind.READ, "Read the word. Which picture is it?", item.symbol, opts, ans,
+            hint = "Say each sound: ${item.blend.joinToString(" ")}. Now say them together.",
+            explanation = "The word says ${item.symbol}: ${item.blend.joinToString(", ")}.",
+            praise = "Great reading! The word says ${item.symbol}.",
+            speak = "Read the word. Which picture is it?",
+        )
+    }
+
     fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? = when (kind) {
+        StepKind.SOUND -> sound(item, pool, rnd)
+        StepKind.BLEND -> blend(item, pool, rnd)
+        StepKind.READ -> read(item, pool, rnd)
         StepKind.COUNT -> count(item, pool, rnd)
         StepKind.FIND -> find(item, pool, rnd)
         StepKind.RECALL -> recall(item, pool, rnd)
@@ -77,5 +128,12 @@ object QuestionFactory {
 
     /** The steps to actually run for [item]: steps that do not apply (COUNT for a letter) are left out. */
     fun lessonSteps(journey: Journey, item: LearningItem): List<StepKind> =
-        journey.steps.filter { it != StepKind.COUNT || item.quantity > 0 }
+        journey.steps.filter {
+            when (it) {
+                StepKind.COUNT -> item.quantity > 0
+                StepKind.SOUND -> item.sound.isNotBlank()
+                StepKind.BLEND, StepKind.READ -> item.blend.isNotEmpty()
+                else -> true
+            }
+        }
 }

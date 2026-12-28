@@ -367,6 +367,453 @@
      ]
     }
    ]
+  },
+  {
+   "id": "letter_sounds",
+   "title": "Letter sounds",
+   "emoji": "🔊",
+   "blurb": "Hear the sound each letter makes, then find it, write it and remember it.",
+   "steps": [
+    "MEET",
+    "SOUND",
+    "TRACE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "items": [
+    {
+     "id": "sound:a",
+     "symbol": "a",
+     "cue": "Apple",
+     "emoji": "🍎",
+     "quantity": 0,
+     "sound": "ah",
+     "confusable": []
+    },
+    {
+     "id": "sound:b",
+     "symbol": "b",
+     "cue": "Ball",
+     "emoji": "⚽",
+     "quantity": 0,
+     "sound": "buh",
+     "confusable": [
+      "d",
+      "p"
+     ]
+    },
+    {
+     "id": "sound:c",
+     "symbol": "c",
+     "cue": "Cat",
+     "emoji": "🐱",
+     "quantity": 0,
+     "sound": "kuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:d",
+     "symbol": "d",
+     "cue": "Drum",
+     "emoji": "🥁",
+     "quantity": 0,
+     "sound": "duh",
+     "confusable": [
+      "b",
+      "p"
+     ]
+    },
+    {
+     "id": "sound:e",
+     "symbol": "e",
+     "cue": "Egg",
+     "emoji": "🥚",
+     "quantity": 0,
+     "sound": "eh",
+     "confusable": []
+    },
+    {
+     "id": "sound:f",
+     "symbol": "f",
+     "cue": "Flower",
+     "emoji": "🌸",
+     "quantity": 0,
+     "sound": "fuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:g",
+     "symbol": "g",
+     "cue": "Grapes",
+     "emoji": "🍇",
+     "quantity": 0,
+     "sound": "guh",
+     "confusable": [
+      "q"
+     ]
+    },
+    {
+     "id": "sound:h",
+     "symbol": "h",
+     "cue": "House",
+     "emoji": "🏠",
+     "quantity": 0,
+     "sound": "huh",
+     "confusable": []
+    },
+    {
+     "id": "sound:i",
+     "symbol": "i",
+     "cue": "Idli",
+     "emoji": "🍚",
+     "quantity": 0,
+     "sound": "ih",
+     "confusable": [
+      "l"
+     ]
+    },
+    {
+     "id": "sound:j",
+     "symbol": "j",
+     "cue": "Jug",
+     "emoji": "🏺",
+     "quantity": 0,
+     "sound": "juh",
+     "confusable": []
+    },
+    {
+     "id": "sound:k",
+     "symbol": "k",
+     "cue": "Kite",
+     "emoji": "🪁",
+     "quantity": 0,
+     "sound": "kuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:l",
+     "symbol": "l",
+     "cue": "Leaf",
+     "emoji": "🍃",
+     "quantity": 0,
+     "sound": "luh",
+     "confusable": [
+      "i"
+     ]
+    },
+    {
+     "id": "sound:m",
+     "symbol": "m",
+     "cue": "Mango",
+     "emoji": "🥭",
+     "quantity": 0,
+     "sound": "muh",
+     "confusable": [
+      "n"
+     ]
+    },
+    {
+     "id": "sound:n",
+     "symbol": "n",
+     "cue": "Nest",
+     "emoji": "🪺",
+     "quantity": 0,
+     "sound": "nuh",
+     "confusable": [
+      "m"
+     ]
+    },
+    {
+     "id": "sound:o",
+     "symbol": "o",
+     "cue": "Orange",
+     "emoji": "🍊",
+     "quantity": 0,
+     "sound": "aw",
+     "confusable": []
+    },
+    {
+     "id": "sound:p",
+     "symbol": "p",
+     "cue": "Peacock",
+     "emoji": "🦚",
+     "quantity": 0,
+     "sound": "puh",
+     "confusable": [
+      "b",
+      "q"
+     ]
+    },
+    {
+     "id": "sound:q",
+     "symbol": "q",
+     "cue": "Queen",
+     "emoji": "👑",
+     "quantity": 0,
+     "sound": "kwuh",
+     "confusable": [
+      "p",
+      "g"
+     ]
+    },
+    {
+     "id": "sound:r",
+     "symbol": "r",
+     "cue": "Rose",
+     "emoji": "🌹",
+     "quantity": 0,
+     "sound": "ruh",
+     "confusable": []
+    },
+    {
+     "id": "sound:s",
+     "symbol": "s",
+     "cue": "Star",
+     "emoji": "⭐",
+     "quantity": 0,
+     "sound": "suh",
+     "confusable": []
+    },
+    {
+     "id": "sound:t",
+     "symbol": "t",
+     "cue": "Tree",
+     "emoji": "🌳",
+     "quantity": 0,
+     "sound": "tuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:u",
+     "symbol": "u",
+     "cue": "Umbrella",
+     "emoji": "☂️",
+     "quantity": 0,
+     "sound": "uh",
+     "confusable": [
+      "v"
+     ]
+    },
+    {
+     "id": "sound:v",
+     "symbol": "v",
+     "cue": "Van",
+     "emoji": "🚐",
+     "quantity": 0,
+     "sound": "vuh",
+     "confusable": [
+      "u"
+     ]
+    },
+    {
+     "id": "sound:w",
+     "symbol": "w",
+     "cue": "Water",
+     "emoji": "💧",
+     "quantity": 0,
+     "sound": "wuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:x",
+     "symbol": "x",
+     "cue": "Xylophone",
+     "emoji": "🎵",
+     "quantity": 0,
+     "sound": "ks",
+     "confusable": []
+    },
+    {
+     "id": "sound:y",
+     "symbol": "y",
+     "cue": "Yak",
+     "emoji": "🐂",
+     "quantity": 0,
+     "sound": "yuh",
+     "confusable": []
+    },
+    {
+     "id": "sound:z",
+     "symbol": "z",
+     "cue": "Zebra",
+     "emoji": "🦓",
+     "quantity": 0,
+     "sound": "zuh",
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "blend_and_read",
+   "title": "Blend and read",
+   "emoji": "📖",
+   "blurb": "Put sounds together to read your first words.",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "TRACE",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "items": [
+    {
+     "id": "word:cat",
+     "symbol": "cat",
+     "cue": "",
+     "emoji": "🐱",
+     "quantity": 0,
+     "blend": [
+      "kuh",
+      "ah",
+      "tuh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:dog",
+     "symbol": "dog",
+     "cue": "",
+     "emoji": "🐶",
+     "quantity": 0,
+     "blend": [
+      "duh",
+      "aw",
+      "guh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:pig",
+     "symbol": "pig",
+     "cue": "",
+     "emoji": "🐷",
+     "quantity": 0,
+     "blend": [
+      "puh",
+      "ih",
+      "guh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:sun",
+     "symbol": "sun",
+     "cue": "",
+     "emoji": "☀️",
+     "quantity": 0,
+     "blend": [
+      "suh",
+      "uh",
+      "nuh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bus",
+     "symbol": "bus",
+     "cue": "",
+     "emoji": "🚌",
+     "quantity": 0,
+     "blend": [
+      "buh",
+      "uh",
+      "suh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hat",
+     "symbol": "hat",
+     "cue": "",
+     "emoji": "🎩",
+     "quantity": 0,
+     "blend": [
+      "huh",
+      "ah",
+      "tuh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bed",
+     "symbol": "bed",
+     "cue": "",
+     "emoji": "🛏️",
+     "quantity": 0,
+     "blend": [
+      "buh",
+      "eh",
+      "duh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:fox",
+     "symbol": "fox",
+     "cue": "",
+     "emoji": "🦊",
+     "quantity": 0,
+     "blend": [
+      "fuh",
+      "aw",
+      "ks"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bug",
+     "symbol": "bug",
+     "cue": "",
+     "emoji": "🐛",
+     "quantity": 0,
+     "blend": [
+      "buh",
+      "uh",
+      "guh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hen",
+     "symbol": "hen",
+     "cue": "",
+     "emoji": "🐔",
+     "quantity": 0,
+     "blend": [
+      "huh",
+      "eh",
+      "nuh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:cap",
+     "symbol": "cap",
+     "cue": "",
+     "emoji": "🧢",
+     "quantity": 0,
+     "blend": [
+      "kuh",
+      "ah",
+      "puh"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:map",
+     "symbol": "map",
+     "cue": "",
+     "emoji": "🗺️",
+     "quantity": 0,
+     "blend": [
+      "muh",
+      "ah",
+      "puh"
+     ],
+     "confusable": []
+    }
+   ]
   }
  ]
 }
