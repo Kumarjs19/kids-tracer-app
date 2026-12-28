@@ -11,7 +11,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.ui.art.Owl
+import com.example.kidstracer.ui.art.SceneBox
+import com.example.kidstracer.ui.art.Scenery
+import com.example.kidstracer.ui.art.TutuOwl
 import com.example.kidstracer.features.mathteacher.ui.MathTeacherScreen
 import com.example.kidstracer.features.voice.ui.VoiceQuizScreen
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
@@ -111,9 +116,14 @@ private fun Home(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
-        Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
-        MascotFeedback("Hello! Let's learn something new today.")
+        SceneBox(Scenery.Place.HOME, 230.dp) {
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
+            }
+            TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).size(118.dp))
+        }
+        SoftCard { Text("Hello! I'm Tutu. Let's learn something new today.", style = MaterialTheme.typography.titleMedium) }
         // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
         var childChanges by remember { mutableIntStateOf(0) }
         StudentChip(repo, onChanged = { childChanges++ })

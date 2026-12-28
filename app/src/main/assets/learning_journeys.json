@@ -2781,12 +2781,12 @@
      }
     },
     {
-     "id": "sentence:hen-in-net",
-     "symbol": "The hen is in the net.",
+     "id": "sentence:cap-on-man",
+     "symbol": "The cap is on the man.",
      "sentence": {
-      "who": "hen",
-      "link": "in",
-      "where": "net"
+      "who": "cap",
+      "link": "on",
+      "where": "man"
      }
     },
     {
@@ -2799,12 +2799,12 @@
      }
     },
     {
-     "id": "sentence:cat-in-bag",
-     "symbol": "The cat is in the bag.",
+     "id": "sentence:cat-in-cab",
+     "symbol": "The cat is in the cab.",
      "sentence": {
       "who": "cat",
       "link": "in",
-      "where": "bag"
+      "where": "cab"
      }
     }
    ]
@@ -3576,7 +3576,7 @@
         "emoji": "",
         "ask": "Which one hatches from an egg?",
         "fact": "The {it} hatches from an egg.",
-        "why": "The mother lays an egg, and the baby grows inside it.",
+        "why": "The baby grows inside the egg until it is ready to hatch.",
         "things": [
          [
           "hen",
@@ -3814,7 +3814,7 @@
         "emoji": "☁️",
         "ask": "Which one travels through the air?",
         "fact": "The {it} travels through the air.",
-        "why": "It flies high above the ground.",
+        "why": "It flies above the ground.",
         "things": [
          [
           "plane",
@@ -3827,8 +3827,8 @@
         ],
         "new": [
          [
-          "rocket",
-          "🚀"
+          "bird",
+          "🐦"
          ]
         ]
        }
@@ -3847,7 +3847,7 @@
         "name": "to see",
         "emoji": "",
         "ask": "Which one helps us see?",
-        "fact": "The {it} helps us see.",
+        "fact": "We use the {it} to see.",
         "why": "We see with our eyes. Some tools help our eyes.",
         "things": [
          [
@@ -3870,7 +3870,7 @@
         "name": "to hear",
         "emoji": "",
         "ask": "Which one helps us hear?",
-        "fact": "The {it} helps us hear.",
+        "fact": "We use the {it} to hear.",
         "why": "We hear with our ears. Sounds go into them.",
         "things": [
          [
@@ -3893,7 +3893,7 @@
         "name": "to write",
         "emoji": "",
         "ask": "Which one helps us write?",
-        "fact": "The {it} helps us write.",
+        "fact": "We use the {it} to write.",
         "why": "We hold it in our hand to make marks on paper.",
         "things": [
          [

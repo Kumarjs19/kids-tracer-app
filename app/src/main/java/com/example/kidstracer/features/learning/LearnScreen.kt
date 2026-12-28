@@ -49,7 +49,12 @@ import com.example.kidstracer.features.abacus.AbacusKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.LessonStageIndicator
+import com.example.kidstracer.ui.AnswerButton
 import com.example.kidstracer.ui.MascotFeedback
+import com.example.kidstracer.ui.art.Owl
+import com.example.kidstracer.ui.art.SceneBox
+import com.example.kidstracer.ui.art.Scenery
+import com.example.kidstracer.ui.art.TutuOwl
 import com.example.kidstracer.ui.PrimaryActionButton
 import com.example.kidstracer.ui.StarRow
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
@@ -115,6 +120,8 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             Text(journey?.title ?: content.paths.firstOrNull { it.id == path }?.title ?: "Learn", style = MaterialTheme.typography.titleLarge)
         }
         if (journey == null) {
+            val scene = when (path) { "reading" -> Scenery.Place.READING; "maths" -> Scenery.Place.MATHS; "science" -> Scenery.Place.SCIENCE; else -> null }
+            if (scene != null) SceneBox(scene, 170.dp) { TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(96.dp)) }
             Text("Hello, ${student.name}! 👋", style = MaterialTheme.typography.headlineSmall)
             Text("What would you like to learn today?")
             val dueItems = due.mapNotNull { r -> content.journeys.firstNotNullOfOrNull { j -> j.items.firstOrNull { it.id == r.itemId }?.let { j to it } } }
@@ -341,7 +348,7 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The words are written below, so a screen reader does not need the pictures too.
-            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFE3F2FD)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+            SceneBox(Scenery.Place.HOME, 200.dp, Modifier.clearAndSetSemantics { }) { Box(Modifier.matchParentSize().offset(y = if (scene.place?.spot == StoryScene.Spot.ON) 6.dp else 34.dp), contentAlignment = Alignment.Center) {
                 val moving = Modifier.offset(x = (run.value * 90).dp).scale(pop.value)
                 val p = scene.place
                 if (p == null) Text(scene.pictures.joinToString(" "), fontSize = 56.sp, lineHeight = 68.sp, textAlign = TextAlign.Center, modifier = moving)
@@ -350,7 +357,7 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
                     val (x, y) = when (p.spot) { StoryScene.Spot.ON -> 0.dp to (-42).dp; StoryScene.Spot.IN -> 0.dp to 10.dp; StoryScene.Spot.BESIDE -> (-70).dp to 16.dp }
                     Text(p.who, fontSize = 44.sp, modifier = Modifier.offset(x, y).then(moving))
                 }
-            }
+            } }
             Text(scene.line, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             PrimaryActionButton(if (at == scenes.lastIndex) "The end" else "What happens next?", { at++ }, Modifier.fillMaxWidth())
         }
@@ -773,16 +780,11 @@ private fun QuestionCard(
         if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
-            val isRight = i == q.answerIndex
-            Button(
-                enabled = !solved && i !in wrongPicks,
-                onClick = { pick(i) },
-                modifier = Modifier.fillMaxWidth().height(64.dp),
-                colors = if (solved && isRight) ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)) else ButtonDefaults.buttonColors(),
-            ) { Text(o, fontSize = 28.sp) }
+            // A new question gets new buttons, so an old jump or shake is not carried over.
+            key(q, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrongPicks, right = solved && i == q.answerIndex, wrong = i in wrongPicks) }
         }
         if (wrongPicks.isNotEmpty() && !solved) {
-            MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip))
+            MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip), thinking = true)
         }
         if (!solved) {
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }

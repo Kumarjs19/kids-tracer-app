@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.ui.art.Owl
+import com.example.kidstracer.ui.art.TutuOwl
 
 /** Where the middle of each stop is, as a part of the width: the trail winds from side to side. */
 private val winding = listOf(0.3f, 0.5f, 0.7f, 0.5f)
@@ -64,7 +66,8 @@ fun LessonTrail(stops: List<TrailStop>, onOpen: (String) -> Unit) {
                                 .border(if (s.next) 5.dp else 3.dp, if (s.next) Color(0xFFE65100) else Color(0xFF90A4AE), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) { Text(s.journey.emoji, fontSize = picture, modifier = Modifier.clearAndSetSemantics { }) }
-                        if (s.next || s.finished) Text(if (s.next) "🦉" else "⭐", fontSize = badge, modifier = Modifier.clearAndSetSemantics { })
+                        if (s.next) TutuOwl(Owl.Mood.HAPPY, Modifier.offset(x = 14.dp).size(52.dp))
+                        else if (s.finished) Text("⭐", fontSize = badge, modifier = Modifier.clearAndSetSemantics { })
                     }
                     Text(s.journey.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                     Text("${s.met} of ${s.journey.items.size} done", style = MaterialTheme.typography.bodySmall)

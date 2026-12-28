@@ -3,6 +3,7 @@ package com.example.kidstracer.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,15 +15,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kidstracer.ui.art.Owl
+import com.example.kidstracer.ui.art.TutuOwl
 
 private fun c(rgb: Int) = Color(0xFF000000.toInt() or rgb)
 
@@ -86,6 +89,23 @@ fun SubjectCard(
     }
 }
 
+/**
+ * One answer to choose. The right one jumps up once and a wrong one shakes its head, so the child sees what happened
+ * without reading. The colour, the words and the voice say the same.
+ */
+@Composable
+fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boolean, wrong: Boolean, modifier: Modifier = Modifier) {
+    val jump = remember { Animatable(0f) }
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
+    LaunchedEffect(wrong) { if (wrong) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
+    Button(
+        enabled = enabled, onClick = onClick, shape = RoundedCornerShape(20.dp),
+        modifier = modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }.heightIn(min = 64.dp),
+        colors = if (right) ButtonDefaults.buttonColors(disabledContainerColor = KidsColors.success, disabledContentColor = Color.White) else ButtonDefaults.buttonColors(),
+    ) { Text(text, fontSize = 28.sp, textAlign = TextAlign.Center) }
+}
+
 /** Shows which stage of a lesson the child is on. Filled = done, ring = now. Not colour-only: it also prints the names. */
 @Composable
 fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier = Modifier) {
@@ -108,23 +128,16 @@ fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier 
 }
 
 /**
- * The friendly guide's message. Encouraging amber, never red. [cheer] adds one short bounce when it appears.
- * The animation is a single spring, ends on its own and never blocks tapping.
+ * Tutu the owl says something. [cheer] lifts its wings once, [thinking] is for "let's look again": never sad and never red.
+ * Nothing it does blocks tapping.
  */
 @Composable
-fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, mascot: String = "🦉") {
-    val bounce = remember { Animatable(1f) }
-    LaunchedEffect(message, cheer) {
-        if (cheer) {
-            bounce.snapTo(0.85f)
-            bounce.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
-        }
-    }
+fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false) {
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(mascot, fontSize = 36.sp, modifier = Modifier.scale(bounce.value))
+        TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.THINK else Owl.Mood.HAPPY, Modifier.size(72.dp))
         Text(message, fontSize = 18.sp, color = KidsColors.slate, modifier = Modifier.weight(1f))
     }
 }
