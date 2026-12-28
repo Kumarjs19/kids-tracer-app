@@ -203,6 +203,25 @@ class LessonFlowTest {
         }
     }
 
+    @Test fun aWrongAnswerShowsWhyAndTheChildCanClapAlong() {
+        openLesson("👂  Listening games", "Clap the word")
+        ui.onNode(hasContentDescription("tiger, 2 claps")).performScrollTo().performClick()
+        tap("Next", exact = true)
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journeys.flatMap { it.items }.first { it.id == "listen:claps" }
+        val q = SortingQuestions.ask(StepKind.SORT, item.sorting!!, Random(saved().seed * 31 + StepKind.SORT.ordinal), saved().seed)!!
+        val wrong = q.options.indices.first { it != q.answerIndex }
+        fun beats(i: Int) = q.beats[i].let { hasContentDescription("${it.word}, ${it.parts.size} ${if (it.parts.size == 1) "clap" else "claps"}") }
+        tap("Clap here")
+        ui.onNode(hasContentDescription("1 clap. ", substring = true), useUnmergedTree = true).assertExists()
+        assertFalse("the beats would give the answer", shown(beats(0)))
+        assertTrue("tapping the drum is not an answer", saved().answers.isEmpty())
+        tap(q.options[wrong], exact = true)
+        waitFor(q.why[wrong])
+        q.options.indices.forEach { ui.onNode(beats(it)).assertExists() }
+        tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+    }
+
     @Test fun theStartingCheckChoosesTheNextLesson() {
         tap("Find my starting place"); tap("🔢  Maths")
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())

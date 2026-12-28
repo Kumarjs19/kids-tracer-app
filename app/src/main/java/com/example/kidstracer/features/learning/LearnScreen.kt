@@ -503,7 +503,8 @@ private fun MeetGroups(sorting: Sorting, title: String, voice: LessonVoice, onNe
             Card(Modifier.fillMaxWidth().clickable { voice.say(about(g)) }) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(g.label, style = MaterialTheme.typography.titleLarge)
-                    Row(Modifier.fillMaxWidth()) {
+                    if (sorting.beats.isNotEmpty()) g.things.forEach { t -> sorting.beats[t.word]?.let { BeatRow(it, voice, t.emoji) } }
+                    else Row(Modifier.fillMaxWidth()) {
                         g.things.forEach { t ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(t.emoji, fontSize = 36.sp)
@@ -725,6 +726,7 @@ private fun QuestionCard(
     val heard = q.sounds.isNotEmpty() && !quiet && !sawQuiet
     var wrongPicks by remember(q) { mutableStateOf(setOf<Int>()) }
     var slip by remember(q) { mutableStateOf<Slip?>(null) }
+    var lastWrong by remember(q) { mutableStateOf(-1) }
     var solved by remember(q) { mutableStateOf(false) }
     var showHint by remember(q) { mutableStateOf(false) }
     var reported by remember(q) { mutableStateOf(false) }
@@ -742,10 +744,11 @@ private fun QuestionCard(
             solved = true
         } else {
             slip = slipOf(i)
+            lastWrong = i
             if (!reported && firstTry) { onResult(false, heard, slip); reported = true }
             wrongPicks = wrongPicks + i
         }
-        voice.say(VoiceAnswers.feedback(q, isRight, firstTry, slip))
+        voice.say(VoiceAnswers.feedback(q, isRight, firstTry, slip, i))
     }
 
     fun startListening() {
@@ -786,13 +789,16 @@ private fun QuestionCard(
         q.line?.let { NumberLineView(it) }
         if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
+        if (q.beats.isNotEmpty() && !solved) key(q) { ClapPad(voice) }
         q.options.forEachIndexed { i, o ->
             // A new question gets new buttons, so an old jump or shake is not carried over.
             key(q, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrongPicks, right = solved && i == q.answerIndex, wrong = i in wrongPicks) }
         }
         if (wrongPicks.isNotEmpty() && !solved) {
-            MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip), thinking = true)
+            MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip, picked = lastWrong), thinking = true)
+            SideBySide.of(q, lastWrong)?.let { SideBySideCard(it) }
         }
+        if (q.beats.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) q.beats.forEach { BeatRow(it, voice) }
         if (!solved) {
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text(q.hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)

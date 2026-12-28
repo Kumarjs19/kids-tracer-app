@@ -304,7 +304,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
         private fun sorting(o: JSONObject) = Sorting(o.getString("ask"), o.getString("odd"), o.getJSONArray("groups").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { g ->
             Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
-        }, o.optBoolean("listen"))
+        }, o.optBoolean("listen"), o.optJSONObject("beats")?.let { b -> b.keys().asSequence().associateWith { w -> Beats(w, b.getString(w).split("-")) } } ?: emptyMap())
 
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
@@ -415,6 +415,10 @@ data class Question(
     /** Drawn above the options. */
     val dots: Dots? = null,
     val line: NumberLine? = null,
+    /** What is true of each option, in the same order. Said after that option was picked by mistake. */
+    val why: List<String> = emptyList(),
+    /** For clapping games: the words to clap. They give the answer, so they are shown only with the hint or after a wrong answer. */
+    val beats: List<Beats> = emptyList(),
 ) {
     /** The recordings this question needs to be asked by ear. */
     val sounds: List<String> get() = script.filterIsInstance<Say.Sound>().map { it.phoneme }

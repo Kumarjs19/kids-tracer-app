@@ -90,9 +90,9 @@ object VoiceAnswers {
     fun spoken(q: Question): String = q.speak.ifBlank { q.prompt.replace("\"", "") }
 
     /** What to say after the child answers. A wrong answer teaches; it never just says "wrong". */
-    fun feedback(q: Question, correct: Boolean, firstTry: Boolean, slip: Slip? = null): String = when {
+    fun feedback(q: Question, correct: Boolean, firstTry: Boolean, slip: Slip? = null, picked: Int = -1): String = when {
         correct && q.praise.isNotBlank() -> if (firstTry) q.praise else "That's it! " + q.praise.substringAfter("! ", q.praise)
         correct -> if (firstTry) "Well done!" else "That's it!"
-        else -> "Good try! " + (slip?.say ?: "Let's look again.") + " " + q.explanation
+        else -> "Good try! " + (slip?.say ?: q.why.getOrNull(picked)?.ifBlank { null } ?: "Let's look again.") + " " + q.explanation
     }
 }

@@ -27,6 +27,7 @@ class LessonVoice(context: Context) {
     private val stt = SpeechRecognizerManager(context)
     private val lang = PilotLanguage.ENGLISH
     private val sounds = PhonemeSounds(context)
+    private val claps = ClapSound()
     private val main = Handler(Looper.getMainLooper())
 
     /** Changes with every new thing to say, so an older sequence stops instead of talking over it. */
@@ -71,6 +72,22 @@ class LessonVoice(context: Context) {
         step(0)
     }
 
+    /** Says [word], then claps [count] times. [onBeat] gets 0, 1, 2… with each clap and -1 at the end, also when the sound is off. */
+    fun clap(word: String, count: Int, onBeat: (Int) -> Unit) {
+        stopSpeaking()
+        val mine = turn
+        fun beat(i: Int) {
+            if (mine != turn || i >= count) { onBeat(-1); return }
+            onBeat(i)
+            if (soundOn) claps.play()
+            main.postDelayed({ beat(i + 1) }, BEAT_MS)
+        }
+        if (ready && soundOn) tts.speak(word, lang, SLOW) { main.postDelayed({ beat(0) }, GAP_MS) } else beat(0)
+    }
+
+    /** One clap, for a child who taps along. */
+    fun clapOnce() { if (soundOn) claps.play() }
+
     private fun quieten() { turn++; sounds.stop() }
 
     fun stopSpeaking() { quieten(); tts.stop() }
@@ -94,6 +111,7 @@ class LessonVoice(context: Context) {
     fun close() {
         listening = false
         quieten()
+        claps.close()
         stt.cancel()
         tts.shutdown()
     }
@@ -102,6 +120,7 @@ class LessonVoice(context: Context) {
         const val NORMAL = 0.85f
         const val SLOW = 0.55f
         const val GAP_MS = 200L
+        const val BEAT_MS = 550L
         const val SLOW_GAP_MS = 700L
     }
 }

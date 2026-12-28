@@ -6,6 +6,12 @@ import kotlin.math.sqrt
 
 /** Tidies a recorded letter sound and turns it into a WAV file. Pure Kotlin, 16-bit mono. */
 object SoundClip {
+    /** A short hand clap, made here so that the app needs no sound file for it. */
+    fun clap(): ShortArray {
+        val rnd = kotlin.random.Random(7); val n = RATE / 9
+        return ShortArray(n) { i -> (rnd.nextDouble(-1.0, 1.0) * 14000 * kotlin.math.exp(-9.0 * i / n) * minOf(1.0, i / 40.0)).toInt().toShort() }
+    }
+
     const val RATE = 44100
     private const val FRAME = RATE / 100          // 10 ms
     private const val PAD_FRAMES = 2
