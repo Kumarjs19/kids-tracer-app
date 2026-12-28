@@ -304,7 +304,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
         private fun sorting(o: JSONObject) = Sorting(o.getString("ask"), o.getString("odd"), o.getJSONArray("groups").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { g ->
             Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
-        })
+        }, o.optBoolean("listen"))
 
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.

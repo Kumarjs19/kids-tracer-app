@@ -21,7 +21,12 @@ data class Group(
 }
 
 /** One way to sort the world: by what is alive, by what covers a body, by where food comes from. */
-data class Sorting(/** Asked about one thing: "Where does the {it} live?" */ val ask: String, /** Asked about three things. */ val odd: String, val groups: List<Group>)
+data class Sorting(/** Asked about one thing: "Where does the {it} live?" */ val ask: String, /** Asked about three things. */ val odd: String, val groups: List<Group>,
+    /** About how words sound, so the words are said aloud with every question. Whole words only: the phone's voice cannot say one sound. */
+    val listen: Boolean = false,
+) {
+    val skill: Skill get() = if (listen) Skill.LISTENING else Skill.SORTING
+}
 
 object SortingQuestions {
     val steps = listOf(StepKind.SORT, StepKind.ODD_ONE, StepKind.PLACE)
@@ -40,11 +45,11 @@ object SortingQuestions {
         return when (kind) {
             StepKind.SORT -> {
                 val choices = (others.shuffled(rnd).take(2).map { g -> from(g).random(rnd) } + it).shuffled(rnd)
-                pictures(kind, group.ask, choices, it, "Say what each picture is. Then ask yourself the question about each one.", "${group.factFor(it)} ${group.why}")
+                pictures(kind, s, group.ask, choices, it, "Say what each picture is. Then ask yourself the question about each one.", "${group.factFor(it)} ${group.why}")
             }
             StepKind.ODD_ONE -> {
                 val pair = others.random(rnd); val two = from(pair).shuffled(rnd).take(2)
-                pictures(kind, s.odd, (two + it).shuffled(rnd), it, "Find the two that belong together first. The other one is your answer.",
+                pictures(kind, s, s.odd, (two + it).shuffled(rnd), it, "Find the two that belong together first. The other one is your answer.",
                     (listOf(group.factFor(it)) + two.map(pair::factFor)).joinToString(" "))
             }
             else -> {
@@ -59,8 +64,9 @@ object SortingQuestions {
         }
     }
 
-    private fun pictures(kind: StepKind, prompt: String, choices: List<Thing>, right: Thing, hint: String, teach: String) =
-        Question(kind, prompt, "", choices.map { it.emoji }, choices.indexOf(right), hint, teach, praise = "Yes! $teach", said = choices.map { it.word })
+    private fun pictures(kind: StepKind, s: Sorting, prompt: String, choices: List<Thing>, right: Thing, hint: String, teach: String) =
+        Question(kind, prompt, "", choices.map { it.emoji }, choices.indexOf(right), hint, teach, praise = "Yes! $teach", said = choices.map { it.word },
+            speak = if (s.listen) "$prompt ${choices.joinToString(", ") { it.word }}." else "")
 
     fun problems(id: String, s: Sorting): List<String> = buildList {
         if (s.groups.size != 3) add("$id: needs three groups")

@@ -184,18 +184,21 @@ class LessonFlowTest {
         assertFalse(shown(hasText("The world around us", substring = true)))
     }
 
-    @Test fun aScienceLessonIsSortedAndExplained() {
+    @Test fun scienceAndListeningLessonsRunToTheEnd() {
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
-        val item = content.journeys.flatMap { it.items }.first { it.id == "science:alive" }
-        openLesson("🔬  The world around us", item.symbol)
-        waitFor(item.sorting!!.groups[1].why); tap("Next", exact = true)
-        for (kind in SortingQuestions.steps) {
-            assertEquals(kind, saved().kind)
-            val q = SortingQuestions.ask(kind, item.sorting!!, Random(saved().seed * 31 + kind.ordinal), saved().seed)!!
-            tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+        for ((card, id) in listOf("🔬  The world around us" to "science:alive", "👂  Listening games" to "listen:rhyme-1")) {
+            val item = content.journeys.flatMap { it.items }.first { it.id == id }
+            openLesson(card, item.symbol)
+            waitFor(item.sorting!!.groups[1].why); tap("Next", exact = true)
+            for (kind in SortingQuestions.steps) {
+                assertEquals(kind, saved().kind)
+                val q = SortingQuestions.ask(kind, item.sorting!!, Random(saved().seed * 31 + kind.ordinal), saved().seed)!!
+                tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+            }
+            waitFor("${item.symbol} lesson done!")
+            assertEquals(List(3) { if (item.sorting!!.listen) Skill.LISTENING else Skill.SORTING }, saved().answers.map { it.skill })
+            tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
         }
-        waitFor("${item.symbol} lesson done!")
-        assertEquals(listOf(Skill.SORTING, Skill.SORTING, Skill.SORTING), saved().answers.map { it.skill })
     }
 
     @Test fun theStartingCheckChoosesTheNextLesson() {

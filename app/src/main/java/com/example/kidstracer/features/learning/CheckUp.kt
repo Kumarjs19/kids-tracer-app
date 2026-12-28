@@ -44,7 +44,7 @@ object CheckUp {
             Skill.of(kind, item, false)?.let { all += CheckQuestion(it, from.id, q) }
         }
         for (i in content.journeys.flatMap { it.items }.filter(::known)) i.sorting?.let { s ->
-            for (k in SortingQuestions.steps) SortingQuestions.ask(k, s, Random(rnd.nextLong()), rnd.nextLong(), fresh = true)?.let { all += CheckQuestion(Skill.SORTING, i.id, it) }
+            for (k in SortingQuestions.steps) SortingQuestions.ask(k, s, Random(rnd.nextLong()), rnd.nextLong(), fresh = true)?.let { all += CheckQuestion(s.skill, i.id, it) }
         }
         for (j in content.journeys) {
             val practised = j.items.filter(::known).shuffled(rnd)

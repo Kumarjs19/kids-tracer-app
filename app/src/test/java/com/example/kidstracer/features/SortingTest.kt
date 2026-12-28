@@ -11,13 +11,14 @@ class SortingTest {
         listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map { File(it) }.first { it.exists() }.readText()
     )
     private val science = content.journey("world_around_us")!!
+    private val listening = content.journey("listening_games")!!
     private fun rec(id: String, seen: Long = 0, level: Mastery = Mastery.DEVELOPING) = ItemRecord(id, level, 2, 4, 4, 0, seen, 0, 0, emptyMap())
 
     /** The group of each picture, worked out from the content and not from the question. */
     private fun Sorting.groupOf(emoji: String) = groups.single { g -> (g.things + g.newThings).any { it.emoji == emoji } }
 
     @Test fun everyQuestionHasExactlyOneRightAnswer() {
-        for (item in science.items) for (fresh in listOf(false, true)) for (seed in 1L..300L) {
+        for (item in science.items + listening.items) for (fresh in listOf(false, true)) for (seed in 1L..300L) {
             val s = item.sorting!!
             for (kind in SortingQuestions.steps) {
                 val q = SortingQuestions.ask(kind, s, Random(seed), seed, fresh)!!
@@ -36,10 +37,30 @@ class SortingTest {
     }
 
     @Test fun oneLessonIsAboutAllThreeGroups() {
-        for (item in science.items) for (seed in 1L..50L) {
+        for (item in science.items + listening.items) for (seed in 1L..50L) {
             val s = item.sorting!!
             val asked = SortingQuestions.steps.map { k -> SortingQuestions.ask(k, s, Random(seed), seed)!!.let { s.groupOf(if (k == StepKind.PLACE) it.stimulus else it.options[it.answerIndex]) } }
             assertEquals(3, asked.toSet().size)
+        }
+    }
+
+    @Test fun listeningGamesSayEveryWordAndCountAsListening() {
+        for (i in listening.items) for (seed in 1L..50L) for (k in SortingQuestions.steps) {
+            val q = SortingQuestions.ask(k, i.sorting!!, Random(seed), seed, fresh = seed % 2 == 0L)!!
+            assertTrue(q.speak, q.said.all { it in q.speak })
+            assertEquals(Skill.LISTENING, Skill.of(k, i, false))
+        }
+        val qs = CheckUp.questions(content, mapOf("listen:claps" to rec("listen:claps")), 1)
+        assertTrue(qs.size == 3 && qs.all { it.skill == Skill.LISTENING })
+    }
+
+    /** Worked out from the words themselves, so a word in the wrong group is found. */
+    @Test fun wordsThatStartTheSameReallyDo() {
+        fun sound(w: String) = w[0].let { if (it == 'k') 'c' else it }
+        for (i in listening.items.filter { it.id.startsWith("listen:first") }) {
+            val g = i.sorting!!.groups
+            for (x in g) for (t in x.things + x.newThings) assertEquals(t.word, sound(x.name), sound(t.word))
+            assertEquals(3, g.map { sound(it.name) }.toSet().size)
         }
     }
 

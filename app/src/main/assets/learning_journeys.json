@@ -1,5 +1,5 @@
 {
- "schema_version": "1.10.0",
+ "schema_version": "1.11.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -210,6 +210,7 @@
    "emoji": "📖",
    "journeys": [
     "letters_to_reading",
+    "listening_games",
     "letter_sounds",
     "blend_and_read",
     "first_sentences",
@@ -484,6 +485,435 @@
      "confusable": [
       "S"
      ]
+    }
+   ]
+  },
+  {
+   "id": "listening_games",
+   "title": "Listening games",
+   "emoji": "👂",
+   "blurb": "Hear rhymes, clap words and find words that start the same. No reading needed.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "listen:rhyme-1",
+     "symbol": "Words that rhyme",
+     "emoji": "🎵",
+     "sorting": {
+      "ask": "Listen: {it}. What does it rhyme with?",
+      "odd": "Two of these rhyme. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "cat",
+        "emoji": "🐱",
+        "ask": "Which one rhymes with cat?",
+        "fact": "Listen: {it}, cat. They rhyme.",
+        "why": "Listen to the end: cat, hat, bat.",
+        "things": [
+         [
+          "hat",
+          "🎩"
+         ],
+         [
+          "bat",
+          "🦇"
+         ]
+        ],
+        "new": [
+         [
+          "rat",
+          "🐀"
+         ]
+        ]
+       },
+       {
+        "name": "bee",
+        "emoji": "🐝",
+        "ask": "Which one rhymes with bee?",
+        "fact": "Listen: {it}, bee. They rhyme.",
+        "why": "Listen to the end: bee, tree, key.",
+        "things": [
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "sea",
+          "🌊"
+         ]
+        ]
+       },
+       {
+        "name": "hen",
+        "emoji": "🐔",
+        "ask": "Which one rhymes with hen?",
+        "fact": "Listen: {it}, hen. They rhyme.",
+        "why": "Listen to the end: hen, pen, ten.",
+        "things": [
+         [
+          "pen",
+          "🖊️"
+         ],
+         [
+          "ten",
+          "🔟"
+         ]
+        ],
+        "new": [
+         [
+          "men",
+          "👬"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:rhyme-2",
+     "symbol": "More rhymes",
+     "emoji": "🎶",
+     "sorting": {
+      "ask": "Listen: {it}. What does it rhyme with?",
+      "odd": "Two of these rhyme. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "bug",
+        "emoji": "🐛",
+        "ask": "Which one rhymes with bug?",
+        "fact": "Listen: {it}, bug. They rhyme.",
+        "why": "Listen to the end: bug, mug, hug.",
+        "things": [
+         [
+          "mug",
+          "☕"
+         ],
+         [
+          "hug",
+          "🤗"
+         ]
+        ],
+        "new": [
+         [
+          "plug",
+          "🔌"
+         ]
+        ]
+       },
+       {
+        "name": "whale",
+        "emoji": "🐳",
+        "ask": "Which one rhymes with whale?",
+        "fact": "Listen: {it}, whale. They rhyme.",
+        "why": "Listen to the end: whale, snail, nail.",
+        "things": [
+         [
+          "snail",
+          "🐌"
+         ],
+         [
+          "nail",
+          "💅"
+         ]
+        ],
+        "new": [
+         [
+          "mail",
+          "✉️"
+         ]
+        ]
+       },
+       {
+        "name": "train",
+        "emoji": "🚂",
+        "ask": "Which one rhymes with train?",
+        "fact": "Listen: {it}, train. They rhyme.",
+        "why": "Listen to the end: train, rain, plane.",
+        "things": [
+         [
+          "rain",
+          "🌧️"
+         ],
+         [
+          "plane",
+          "✈️"
+         ]
+        ],
+        "new": [
+         [
+          "chain",
+          "⛓️"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:claps",
+     "symbol": "Clap the word",
+     "emoji": "👏",
+     "sorting": {
+      "ask": "Clap the word {it}. How many claps?",
+      "odd": "Two of these have the same number of claps. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "1 clap",
+        "emoji": "👏",
+        "ask": "Which word has 1 clap?",
+        "fact": "The word {it} has 1 clap.",
+        "why": "Say it and clap once: cat.",
+        "things": [
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ],
+        "new": [
+         [
+          "star",
+          "⭐"
+         ]
+        ]
+       },
+       {
+        "name": "2 claps",
+        "emoji": "👏👏",
+        "ask": "Which word has 2 claps?",
+        "fact": "The word {it} has 2 claps.",
+        "why": "Say it and clap: tiger. You clap 2 times.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "monkey",
+          "🐵"
+         ],
+         [
+          "apple",
+          "🍎"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ]
+        ]
+       },
+       {
+        "name": "3 claps",
+        "emoji": "👏👏👏",
+        "ask": "Which word has 3 claps?",
+        "fact": "The word {it} has 3 claps.",
+        "why": "Say it and clap: banana. You clap 3 times.",
+        "things": [
+         [
+          "banana",
+          "🍌"
+         ],
+         [
+          "elephant",
+          "🐘"
+         ]
+        ],
+        "new": [
+         [
+          "umbrella",
+          "☂️"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:first-1",
+     "symbol": "It starts like",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word starts the same?",
+      "odd": "Two of these start the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "ball",
+        "emoji": "⚽",
+        "ask": "Which one starts like ball?",
+        "fact": "Listen: {it}, ball. They start the same.",
+        "why": "Listen to the start: ball, bear, bus.",
+        "things": [
+         [
+          "bear",
+          "🐻"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ],
+        "new": [
+         [
+          "book",
+          "📖"
+         ]
+        ]
+       },
+       {
+        "name": "cat",
+        "emoji": "🐱",
+        "ask": "Which one starts like cat?",
+        "fact": "Listen: {it}, cat. They start the same.",
+        "why": "Listen to the start: cat, car, key.",
+        "things": [
+         [
+          "car",
+          "🚗"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "corn",
+          "🌽"
+         ]
+        ]
+       },
+       {
+        "name": "moon",
+        "emoji": "🌙",
+        "ask": "Which one starts like moon?",
+        "fact": "Listen: {it}, moon. They start the same.",
+        "why": "Listen to the start: moon, monkey, mouse.",
+        "things": [
+         [
+          "monkey",
+          "🐵"
+         ],
+         [
+          "mouse",
+          "🐭"
+         ]
+        ],
+        "new": [
+         [
+          "milk",
+          "🥛"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:first-2",
+     "symbol": "More words that start the same",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word starts the same?",
+      "odd": "Two of these start the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "dog",
+        "emoji": "🐶",
+        "ask": "Which one starts like dog?",
+        "fact": "Listen: {it}, dog. They start the same.",
+        "why": "Listen to the start: dog, dolphin, door.",
+        "things": [
+         [
+          "dolphin",
+          "🐬"
+         ],
+         [
+          "door",
+          "🚪"
+         ]
+        ],
+        "new": [
+         [
+          "doughnut",
+          "🍩"
+         ]
+        ]
+       },
+       {
+        "name": "pig",
+        "emoji": "🐷",
+        "ask": "Which one starts like pig?",
+        "fact": "Listen: {it}, pig. They start the same.",
+        "why": "Listen to the start: pig, panda, pizza.",
+        "things": [
+         [
+          "panda",
+          "🐼"
+         ],
+         [
+          "pizza",
+          "🍕"
+         ]
+        ],
+        "new": [
+         [
+          "pen",
+          "🖊️"
+         ]
+        ]
+       },
+       {
+        "name": "tiger",
+        "emoji": "🐯",
+        "ask": "Which one starts like tiger?",
+        "fact": "Listen: {it}, tiger. They start the same.",
+        "why": "Listen to the start: tiger, turtle, tomato.",
+        "things": [
+         [
+          "turtle",
+          "🐢"
+         ],
+         [
+          "tomato",
+          "🍅"
+         ]
+        ],
+        "new": [
+         [
+          "ten",
+          "🔟"
+         ]
+        ]
+       }
+      ]
+     }
     }
    ]
   },
