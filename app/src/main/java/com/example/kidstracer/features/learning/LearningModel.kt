@@ -208,6 +208,9 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 ) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
+    /** The picture of every word a lesson teaches. */
+    val pictures: Map<String, String> get() = journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() }.associate { it.symbol to it.emoji }
+
     /** Titles of everything no teacher has approved yet, for the parent dashboard. */
     fun waitingForReview(): List<String> =
         journeys.filter { it.review < ContentReview.APPROVED }.map { it.title } +

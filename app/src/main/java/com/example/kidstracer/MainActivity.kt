@@ -48,12 +48,13 @@ class MainActivity : ComponentActivity() {
                     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
                     var startJourney by rememberSaveable { mutableStateOf<String?>(null) }
                     var startItem by rememberSaveable { mutableStateOf<String?>(null) }
+                    var startPath by rememberSaveable { mutableStateOf<String?>(null) }
                     var startRevision by rememberSaveable { mutableStateOf(false) }
                     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                     when (screen) {
                         Screen.HOME -> Home(
-                            onLearn = { startJourney = null; startItem = null; startRevision = false; screen = Screen.LEARN },
-                            onStart = { startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
+                            onLearn = { path -> startPath = path; startJourney = null; startItem = null; startRevision = false; screen = Screen.LEARN },
+                            onStart = { startPath = null; startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
                             onStickers = { screen = Screen.STICKERS },
                             onCheck = { screen = Screen.START_CHECK },
                             onCheckUp = { screen = Screen.CHECK_UP },
@@ -76,7 +77,7 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
-                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME }, startJourney = startJourney, startItem = startItem, startRevision = startRevision, onCheck = { screen = Screen.START_CHECK })
+                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME }, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { screen = Screen.START_CHECK })
                         Screen.CHECK_UP -> CheckUpScreen(onBack = { screen = Screen.HOME })
                         Screen.START_CHECK -> StartCheckScreen(onBack = { screen = Screen.HOME })
                         Screen.STICKERS -> StickerBookScreen(onBack = { screen = Screen.HOME })
@@ -89,7 +90,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Home(
-    onLearn: () -> Unit,
+    /** With the id of a path, or null for every lesson. */
+    onLearn: (String?) -> Unit,
     onStart: (NextUp.Pick) -> Unit,
     onStickers: () -> Unit,
     onCheck: () -> Unit,
@@ -117,17 +119,18 @@ private fun Home(
         StudentChip(repo, onChanged = { childChanges++ })
         key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp, onStickers = onStickers) }
         PrimaryActionButton("✍  Worksheets & tracing", onWorksheets, Modifier.fillMaxWidth())
-        OutlinedButton(onClick = onLearn, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("📖  All lessons") }
+        OutlinedButton(onClick = { onLearn(null) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("📖  All lessons") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubjectCard(Subject.READING, "🔤", "Reading", "Letters & words", Modifier.weight(1f), onClick = onLearn)
-            SubjectCard(Subject.MATHS, "🔢", "Maths", "Quiz by voice", Modifier.weight(1f), onClick = onArithmetic)
+            SubjectCard(Subject.READING, "🔤", "Reading", "Letters, words, stories", Modifier.weight(1f), onClick = { onLearn("reading") })
+            SubjectCard(Subject.MATHS, "🔢", "Maths", "Numbers & sums", Modifier.weight(1f), onClick = { onLearn("maths") })
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubjectCard(Subject.SCIENCE, "🔬", "Science", "", Modifier.weight(1f), comingSoon = true, onClick = {})
+            SubjectCard(Subject.SCIENCE, "🔬", "Science", "Look & sort", Modifier.weight(1f), onClick = { onLearn("science") })
             SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
         }
         Text("More to do", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onAbacus) { Text("🧮  Abacus", style = MaterialTheme.typography.titleMedium) }
         Text("For grown-ups", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
         SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }

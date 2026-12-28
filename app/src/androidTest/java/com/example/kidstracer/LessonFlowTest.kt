@@ -120,7 +120,7 @@ class LessonFlowTest {
     }
 
     @Test fun aStoryIsReadLineByLineThenRemembered() {
-        openLesson("First stories", "The bus")
+        openLesson("📗  First stories", "The bus")
         waitFor("Little words to know"); tap("Next", exact = true)
         repeat(4) { tap("I read it", exact = true) }
         waitFor("The hen is on the bus!"); tap("I read the story", exact = true)
@@ -129,6 +129,9 @@ class LessonFlowTest {
         assertFalse("the story is hidden now", shown(hasText("The pig is in the bus.", substring = true)))
         tap("pig", exact = true); tap("Next", exact = true)
         waitFor("The bus lesson done!")
+        tap("Watch the story"); waitFor("The cat is in the bus.")
+        repeat(4) { tap("What happens next?") }
+        waitFor("The hen is on the bus!"); tap("The end"); waitFor("Watch it again")
         assertEquals(listOf(true, true), saved().answers.map { it.correct })
     }
 
@@ -172,6 +175,13 @@ class LessonFlowTest {
             assertTrue(saved().answers.size == item.idea!!.steps.size && saved().answers.all { it.correct })
             tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
         }
+    }
+
+    @Test fun eachSubjectOnTheHomeScreenOpensItsOwnLessons() {
+        tap("Look & sort"); waitFor("The world around us")
+        assertFalse(shown(hasText("Numbers to maths", substring = true)))
+        tap("‹ Back"); tap("Numbers & sums"); waitFor("Numbers to maths")
+        assertFalse(shown(hasText("The world around us", substring = true)))
     }
 
     @Test fun aScienceLessonIsSortedAndExplained() {

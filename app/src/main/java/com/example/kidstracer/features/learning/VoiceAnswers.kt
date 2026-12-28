@@ -34,9 +34,9 @@ object VoiceAnswers {
 
     private fun core(answer: List<String>) = answer.filterNot { it in small }.ifEmpty { answer }
 
-    /** The words of [answer] side by side in what was heard. "Two legs" is heard for "2 legs". */
+    /** The words of [answer] side by side in what was heard. "Two legs" is heard for "2 legs", and the word "ten" stays a word. */
     private fun heardAll(heard: List<String>, answer: List<String>): Boolean =
-        core(heard).map { w -> NumberParser.parse(w)?.toString() ?: w }.windowed(answer.size).any { it == answer }
+        core(heard).let { said -> listOf(said, said.map { w -> NumberParser.parse(w)?.toString() ?: w }) }.any { l -> l.windowed(answer.size).any { it == answer } }
 
     private fun words(s: String): List<String> =
         s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }

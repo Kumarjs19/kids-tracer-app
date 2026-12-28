@@ -4,6 +4,11 @@ package com.example.kidstracer.features.learning
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -68,7 +73,7 @@ private fun daysUntil(ms: Long, now: Long): Int = (((ms - now) + MasteryTracker.
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, onCheck: () -> Unit = {}) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -93,7 +98,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
 
     if (journey != null && item != null) {
         LessonScreen(
-            journey = journey, item = item, revision = revision, tracker = tracker, learner = student.id,
+            journey = journey, item = item, pictures = content.pictures, revision = revision, tracker = tracker, learner = student.id,
             onExit = { itemId = null; refresh++ },
             onNext = { next -> itemId = next; revision = false; refresh++ },
         )
@@ -106,7 +111,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (journey != null) journeyId = null else onBack() }) { Text("‹ Back") }
-            Text(journey?.title ?: "Learn", style = MaterialTheme.typography.titleLarge)
+            Text(journey?.title ?: content.paths.firstOrNull { it.id == path }?.title ?: "Learn", style = MaterialTheme.typography.titleLarge)
         }
         if (journey == null) {
             Text("Hello, ${student.name}! 👋", style = MaterialTheme.typography.headlineSmall)
@@ -126,7 +131,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                 }
             }
             OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
-            content.journeys.forEach { j ->
+            content.journeys.filter { j -> path == null || content.paths.any { it.id == path && j.id in it.journeys } }.forEach { j ->
                 val mastered = j.items.count { (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED }
                 Card(Modifier.fillMaxWidth().clickable { journeyId = j.id }) {
                     Column(Modifier.padding(16.dp)) {
@@ -171,7 +176,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
 
 @Composable
 private fun LessonScreen(
-    journey: Journey, item: LearningItem, revision: Boolean, tracker: MasteryTracker, learner: String,
+    journey: Journey, item: LearningItem, pictures: Map<String, String>, revision: Boolean, tracker: MasteryTracker, learner: String,
     onExit: () -> Unit, onNext: (String?) -> Unit,
 ) {
     val library = rememberStrokeLibrary()
@@ -231,6 +236,7 @@ private fun LessonScreen(
                 }
                 if (attempt.hinted.isNotEmpty() || attempt.answers.any { !it.correct }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
             }
+            item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice) }
             if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.name}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
         }
@@ -308,6 +314,30 @@ private fun ReadStory(story: Story, title: String, voice: LessonVoice, onHelp: (
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (line > 0) OutlinedButton(onClick = { voice.stopSpeaking(); line-- }) { Text("‹ Line before") }
             if (voice.ready && voice.soundOn) OutlinedButton(onClick = { onHelp(); voice.say(story.lines[line], slow = true) }) { Text("🔊 Read it to me") }
+        }
+    }
+}
+
+/** The treat after a story: its pictures, one line at a time, read aloud. The child sets the pace, so nothing plays on its own for long. */
+@Composable
+private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
+    var at by rememberSaveable { mutableIntStateOf(-1) }
+    val scene = scenes.getOrNull(at)
+    if (scene == null) {
+        OutlinedButton(onClick = { at = 0 }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (at < 0) "🎬  Watch the story" else "🎬  Watch it again") }
+        return
+    }
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(at) {
+        voice.say(scene.line)
+        pop.snapTo(0.6f); pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The words are written below, so a screen reader does not need the pictures too.
+            Text(scene.pictures.joinToString(" "), fontSize = 56.sp, lineHeight = 68.sp, textAlign = TextAlign.Center, modifier = Modifier.scale(pop.value).clearAndSetSemantics { })
+            Text(scene.line, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            PrimaryActionButton(if (at == scenes.lastIndex) "The end" else "What happens next?", { at++ }, Modifier.fillMaxWidth())
         }
     }
 }

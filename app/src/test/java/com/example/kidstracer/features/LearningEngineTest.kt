@@ -1,5 +1,7 @@
 package com.example.kidstracer.features
 
+import com.example.kidstracer.features.learning.Journey
+import com.example.kidstracer.features.learning.StoryScene
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.Mastery
@@ -71,7 +73,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(12, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(14, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -332,9 +334,22 @@ class LearningEngineTest {
         assertTrue("words come first", content.copy(journeys = content.journeys.reversed()).problems().any { "has not been taught" in it })
     }
 
+    @Test fun aStoryCanBeWatchedAfterwards() {
+        for (j in listOf("first_stories", "more_stories")) for (i in content.journey(j)!!.items) {
+            val scenes = StoryScene.of(i.story!!, content.pictures)
+            assertEquals(i.story!!.lines, scenes.map { it.line })
+            assertTrue(i.symbol, scenes.all { s -> s.pictures.any { it != StoryScene.NOT } })
+            for (s in scenes) assertEquals(s.line, " not " in s.line, StoryScene.NOT in s.pictures)
+        }
+        assertEquals(listOf("🐔", StoryScene.NOT, "🚌"), StoryScene.of(content.journey("first_stories")!!.items[0].story!!, content.pictures)[3].pictures)
+    }
+
     @Test fun storiesAreReadableAndTheirQuestionsNeedTheStory() {
-        val j = content.journey("first_stories")!!
-        assertEquals(5, j.items.size)
+        for ((id, n) in listOf("first_stories" to 5, "more_stories" to 6)) checkStories(content.journey(id)!!, n)
+    }
+
+    private fun checkStories(j: Journey, n: Int) {
+        assertEquals(n, j.items.size)
         assertEquals(listOf(StepKind.MEET, StepKind.STORY, StepKind.ANSWER, StepKind.RECALL), QuestionFactory.lessonSteps(j, j.items[0]))
         for (i in j.items) {
             val seen = QuestionFactory.forStep(StepKind.ANSWER, i, j.items, Random(1))!!
@@ -349,9 +364,9 @@ class LearningEngineTest {
         }
         assertEquals(emptyList<String>(), with { it })
         assertTrue(with { it.copy(lines = it.lines + "The cat ran.") }.any { "\"ran\" has not been taught" in it })
-        assertTrue(with { it.copy(first = it.first.copy(ask = "Is the hen on top?")) }.any { "gives the answer away" in it })
+        assertTrue(with { it.copy(first = it.first.copy(ask = "Is the ${it.first.answer} on top?")) }.any { "gives the answer away" in it })
         assertTrue(with { it.copy(first = it.first.copy(line = 0)) }.any { "does not hold the answer" in it })
-        assertTrue(with { it.copy(first = it.first.copy(wrong = listOf("hen", "cat"))) }.any { "three different answers" in it })
+        assertTrue(with { it.copy(first = it.first.copy(wrong = listOf(it.first.answer, "cat"))) }.any { "three different answers" in it })
     }
 
     @Test fun readingWordsAndUnderstandingSentencesAreDifferentSkills() {

@@ -1,5 +1,5 @@
 {
- "schema_version": "1.9.0",
+ "schema_version": "1.10.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -213,7 +213,9 @@
     "letter_sounds",
     "blend_and_read",
     "first_sentences",
-    "first_stories"
+    "first_stories",
+    "more_words",
+    "more_stories"
    ]
   },
   {
@@ -2034,6 +2036,452 @@
         "hat"
        ],
        "line": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_words",
+   "title": "More words",
+   "emoji": "🧩",
+   "blurb": "More words to sound out, with things to do and feel. Best after First stories.",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "BUILD",
+    "TRACE",
+    "HEAR",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:man",
+     "symbol": "man",
+     "cue": "",
+     "emoji": "👨",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "a",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bat",
+     "symbol": "bat",
+     "cue": "",
+     "emoji": "🦇",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "a",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bag",
+     "symbol": "bag",
+     "cue": "",
+     "emoji": "👜",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "a",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:red",
+     "symbol": "red",
+     "cue": "",
+     "emoji": "🔴",
+     "quantity": 0,
+     "blend": [
+      "r",
+      "e",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:sad",
+     "symbol": "sad",
+     "cue": "",
+     "emoji": "😢",
+     "quantity": 0,
+     "blend": [
+      "s",
+      "a",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:wet",
+     "symbol": "wet",
+     "cue": "",
+     "emoji": "💦",
+     "quantity": 0,
+     "blend": [
+      "w",
+      "e",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:net",
+     "symbol": "net",
+     "cue": "",
+     "emoji": "🥅",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "e",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:ten",
+     "symbol": "ten",
+     "cue": "",
+     "emoji": "🔟",
+     "quantity": 0,
+     "blend": [
+      "t",
+      "e",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bin",
+     "symbol": "bin",
+     "cue": "",
+     "emoji": "🗑️",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:pin",
+     "symbol": "pin",
+     "cue": "",
+     "emoji": "📌",
+     "quantity": 0,
+     "blend": [
+      "p",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:run",
+     "symbol": "run",
+     "cue": "",
+     "emoji": "🏃",
+     "quantity": 0,
+     "blend": [
+      "r",
+      "u",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hug",
+     "symbol": "hug",
+     "cue": "",
+     "emoji": "🤗",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:mug",
+     "symbol": "mug",
+     "cue": "",
+     "emoji": "☕",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:nut",
+     "symbol": "nut",
+     "cue": "",
+     "emoji": "🥜",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "u",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:nap",
+     "symbol": "nap",
+     "cue": "",
+     "emoji": "😴",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:cab",
+     "symbol": "cab",
+     "cue": "",
+     "emoji": "🚕",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "a",
+      "b"
+     ],
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "more_stories",
+   "title": "More stories",
+   "emoji": "📕",
+   "blurb": "Stories where something happens. Best after More words.",
+   "steps": [
+    "MEET",
+    "STORY",
+    "ANSWER",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in",
+    "not",
+    "a",
+    "and",
+    "has",
+    "can"
+   ],
+   "items": [
+    {
+     "id": "story:wet-dog",
+     "symbol": "The wet dog",
+     "emoji": "🐶",
+     "story": {
+      "lines": [
+       "The dog can run in the sun.",
+       "The man has a mug.",
+       "The mug is on the dog!",
+       "The dog is wet.",
+       "The dog can hug the man.",
+       "The man is wet!"
+      ],
+      "first": {
+       "ask": "What did the man have?",
+       "answer": "mug",
+       "wrong": [
+        "bag",
+        "nut"
+       ],
+       "line": 1
+      },
+      "later": {
+       "ask": "What did the dog do to the man?",
+       "answer": "hug",
+       "wrong": [
+        "nap",
+        "net"
+       ],
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "story:red-bag",
+     "symbol": "The red bag",
+     "emoji": "👜",
+     "story": {
+      "lines": [
+       "The pig is sad.",
+       "The man has a red bag.",
+       "A nut is in the bag.",
+       "The pig has the nut.",
+       "The pig is not sad!"
+      ],
+      "first": {
+       "ask": "What was in the bag?",
+       "answer": "nut",
+       "wrong": [
+        "mug",
+        "map"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "How did the pig feel at the start?",
+       "answer": "sad",
+       "wrong": [
+        "red",
+        "wet"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:nap",
+     "symbol": "The nap",
+     "emoji": "😴",
+     "story": {
+      "lines": [
+       "The man is in the bed.",
+       "The cat and the dog nap.",
+       "The hen can run.",
+       "The hen is on the man!",
+       "The man can not nap."
+      ],
+      "first": {
+       "ask": "Who is on the man?",
+       "answer": "hen",
+       "wrong": [
+        "cat",
+        "dog"
+       ],
+       "line": 3
+      },
+      "later": {
+       "ask": "What can the man not do now?",
+       "answer": "nap",
+       "wrong": [
+        "run",
+        "hug"
+       ],
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "story:net",
+     "symbol": "The net",
+     "emoji": "🥅",
+     "story": {
+      "lines": [
+       "The bat is in the net.",
+       "The bat is sad.",
+       "The fox has the net.",
+       "The bat is not in the net.",
+       "The bat can hug the fox!"
+      ],
+      "first": {
+       "ask": "Who got the net?",
+       "answer": "fox",
+       "wrong": [
+        "man",
+        "bat"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "Where was the bat at the start?",
+       "answer": "net",
+       "wrong": [
+        "bag",
+        "bin"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:cab",
+     "symbol": "The red cab",
+     "emoji": "🚕",
+     "story": {
+      "lines": [
+       "The man is in a red cab.",
+       "The pig can run and run.",
+       "The pig is in the cab.",
+       "The hen can run and run.",
+       "The hen is on the cab!"
+      ],
+      "first": {
+       "ask": "Who is on top of it?",
+       "answer": "hen",
+       "wrong": [
+        "pig",
+        "man"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who got in with the man?",
+       "answer": "pig",
+       "wrong": [
+        "hen",
+        "fox"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:bin",
+     "symbol": "The bin",
+     "emoji": "🗑️",
+     "story": {
+      "lines": [
+       "The man has a cap.",
+       "The cap is not on the man.",
+       "The cap is not in the bag.",
+       "The dog is in the bin.",
+       "The dog has the cap!"
+      ],
+      "first": {
+       "ask": "Where is the dog?",
+       "answer": "bin",
+       "wrong": [
+        "bag",
+        "cab"
+       ],
+       "line": 3
+      },
+      "later": {
+       "ask": "What did the dog find?",
+       "answer": "cap",
+       "wrong": [
+        "pin",
+        "mug"
+       ],
+       "line": 4
       }
      }
     }
