@@ -17,6 +17,9 @@ class AttemptRecorder(private val now: () -> Long = { System.currentTimeMillis()
     fun end() { cur?.let { if (it.size >= 2) done += it }; cur = null }
 
     /** Forget the most recent drag (used by Undo). */
+    /** Forgets the drag in progress (it became a pinch) without touching earlier strokes. */
+    fun cancelCurrent() { cur = null }
+
     fun discardLast() { end(); if (done.isNotEmpty()) done.removeAt(done.lastIndex) }
 
     /** Forget everything (used by Erase). */

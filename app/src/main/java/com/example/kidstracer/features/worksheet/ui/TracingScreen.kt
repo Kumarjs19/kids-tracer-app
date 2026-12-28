@@ -28,6 +28,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import com.example.kidstracer.features.worksheet.engine.ViewState
+import com.example.kidstracer.features.worksheet.engine.ViewTransform
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.worksheet.data.PictureCues
@@ -224,27 +230,56 @@ private fun GlyphTraceBox(
     onChanged: () -> Unit,
 ) {
     val m = library.metrics
+    var vs by remember { mutableStateOf(ViewState.FIT) }
+    var boxPx by remember { mutableFloatStateOf(0f) }
+    val current by rememberUpdatedState(vs)
 
-    Canvas(
+    Box(
         Modifier
+            .widthIn(max = 520.dp)   // in landscape the letter box stays a sensible size instead of filling the width
             .fillMaxWidth()
             .aspectRatio(1f)
             .background(Color.White)
+            .clipToBounds()
+            .onSizeChanged { boxPx = it.width.toFloat() }
+            // One finger traces; two fingers zoom and slide the letter and never leave a mark.
             .pointerInput(glyph, progress) {
-                // Stroke units -> pixels: the 100x100 box fills the canvas.
-                detectDragGestures(
-                    onDragStart = { finger.clear(); progress.beginDrag(); recorder.begin() },
-                    onDragEnd = { progress.beginDrag(); recorder.end() },
-                    onDragCancel = { progress.beginDrag(); recorder.end() },
-                    onDrag = { change, _ ->
+                fun local(o: Offset): Offset {
+                    val w = size.width.toFloat()
+                    val (x, y) = ViewTransform.toContent(current, w, w, w, w, 1f, o.x, o.y)
+                    return Offset(x, y)
+                }
+                detectDrawOrPinch(
+                    onDrawStart = { finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin() },
+                    onDraw = { o ->
+                        val p = local(o)
+                        // Stroke units -> pixels: the 100x100 box fills the canvas.
                         val k = size.width / 100f
-                        val ux = change.position.x / k - glyphOffsetX(glyph)
-                        val uy = change.position.y / k
-                        finger.add(change.position)
+                        val ux = p.x / k - glyphOffsetX(glyph)
+                        val uy = p.y / k
+                        finger.add(p)
                         recorder.add(ux, uy)
                         if (progress.drag(ux, uy)) onChanged()
                     },
+                    onDrawEnd = { progress.beginDrag(); recorder.end() },
+                    onDrawCancel = { progress.rollback(); recorder.cancelCurrent(); finger.clear(); onChanged() },
+                    onPinch = { c, pan, z ->
+                        val w = size.width.toFloat()
+                        vs = ViewTransform.pinch(current, w, w, w, w, 1f, c.x, c.y, pan.x, pan.y, z, maxZoom = TRACE_MAX_ZOOM)
+                    },
+                    onDoubleTap = { vs = ViewState.FIT },
                 )
+            },
+    ) {
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                val w = size.width
+                scaleX = vs.zoom; scaleY = vs.zoom
+                transformOrigin = TransformOrigin(0f, 0f)
+                translationX = ViewTransform.originX(vs, w, w, 1f)
+                translationY = ViewTransform.originY(vs, w, w, 1f)
             },
     ) {
         tick.let { }
@@ -281,7 +316,19 @@ private fun GlyphTraceBox(
             drawPath(p, ink.copy(alpha = 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
+    }
+    Row(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val zoomStep = { f: Float ->
+            val w = boxPx
+            if (w > 0f) vs = ViewTransform.pinch(vs, w, w, w, w, 1f, w / 2f, w / 2f, 0f, 0f, f, maxZoom = TRACE_MAX_ZOOM)
+        }
+        OutlinedButton(onClick = { zoomStep(1f / 1.3f) }, modifier = Modifier.weight(1f)) { Text("🔍－") }
+        OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = Modifier.weight(1f)) { Text("Fit") }
+        OutlinedButton(onClick = { zoomStep(1.3f) }, modifier = Modifier.weight(1f)) { Text("🔍＋") }
+    }
 }
+
+private const val TRACE_MAX_ZOOM = 3f
 
 /** Centres the glyph's ink horizontally in the 100-unit box. */
 internal fun glyphOffsetX(g: Glyph): Float = (100f - (g.maxX - g.minX)) / 2f - g.minX

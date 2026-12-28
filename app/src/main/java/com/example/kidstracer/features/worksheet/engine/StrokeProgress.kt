@@ -91,6 +91,20 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         return true
     }
 
+    private var savedIndex = 0
+    private var savedCovered: List<BooleanArray>? = null
+
+    /** Remember where the child is, when a new drag starts. */
+    fun checkpoint() { savedIndex = strokeIndex; savedCovered = covered.map { it.copyOf() } }
+
+    /** Forget a drag that turned out to be a pinch: coverage goes back to the last [checkpoint]. */
+    fun rollback() {
+        val s = savedCovered ?: return
+        s.forEachIndexed { i, a -> a.copyInto(covered[i]) }
+        strokeIndex = savedIndex
+        beginDrag()
+    }
+
     fun reset() {
         covered.forEach { it.fill(false) }
         strokeIndex = 0

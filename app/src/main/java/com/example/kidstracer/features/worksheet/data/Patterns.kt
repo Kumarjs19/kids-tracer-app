@@ -115,6 +115,27 @@ object CursiveGlyphs {
 
     fun expand(name: String): List<Char>? = tokens[name]?.map { charFor(it)!! }
 
+    /**
+     * Picks cursive letters: "#cursive:aeim" or "#cursive:A-F" (a range of one case). The letters keep their case,
+     * so "#cursive:aB" is a small a and a capital B. Anything that is not a letter is reported, never dropped silently.
+     */
+    fun pick(spec: String): Pair<List<Char>, List<String>> {
+        val out = ArrayList<Char>(); val warnings = ArrayList<String>()
+        var i = 0
+        while (i < spec.length) {
+            val c = spec[i]
+            if (c !in 'A'..'Z' && c !in 'a'..'z') { warnings += "'$c' is not a letter that can be traced in cursive."; i++; continue }
+            if (i + 2 < spec.length && spec[i + 1] == '-' && spec[i + 2].let { it in 'A'..'Z' || it in 'a'..'z' }) {
+                val e = spec[i + 2]
+                if (c.isUpperCase() != e.isUpperCase()) warnings += "'$c-$e': use two capitals or two small letters."
+                else if (c > e) warnings += "'$c-$e': the range goes backwards."
+                else for (x in c..e) out += charFor(x)!!
+                i += 3
+            } else { out += charFor(c)!!; i++ }
+        }
+        return out to warnings
+    }
+
     /** Re-keys the cursive file's glyphs to their private characters. */
     fun remap(lib: StrokeLibrary): Map<Char, Glyph> {
         val out = LinkedHashMap<Char, Glyph>()

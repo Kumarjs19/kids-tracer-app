@@ -34,6 +34,12 @@ object AssignmentParser {
             val lr = LETTER_RANGE.matchEntire(token)
             val nr = NUMBER_RANGE.matchEntire(token)
             when {
+                token.startsWith("#cursive:", ignoreCase = true) -> {
+                    val (chars, w) = CursiveGlyphs.pick(token.substring("#cursive:".length))
+                    chars.forEach { add(it.toString()) }
+                    warnings += w
+                    if (chars.isEmpty() && w.isEmpty()) warnings += "'$token' has no letters after the colon."
+                }
                 token.startsWith("#") -> {
                     val chars = PatternGlyphs.expand(token.drop(1).lowercase()) ?: CursiveGlyphs.expand(token.drop(1).lowercase())
                     if (chars == null) {

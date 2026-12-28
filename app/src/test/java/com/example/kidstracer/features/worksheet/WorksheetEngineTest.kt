@@ -211,6 +211,20 @@ class WorksheetEngineTest {
         assertFalse("wrong direction must not finish the stroke", p.strokeIndex > 0)
     }
 
+    @Test fun aDragThatTurnsIntoAPinchIsRolledBack() {
+        val g = library.glyph('A')!!
+        val p = StrokeProgress(g)
+        trace(p, g, 0)                       // first stroke finished
+        val index = p.strokeIndex
+        p.checkpoint()                       // a new drag starts...
+        val half = StrokePath.resample(g.strokes[1].polyline, 2f).take(12)
+        half.forEach { p.touch(it.x, it.y) } // ...a little progress is made...
+        assertTrue(p.currentFraction > 0f)
+        p.rollback()                         // ...then a second finger lands
+        assertEquals(index, p.strokeIndex)
+        assertEquals(0f, p.currentFraction, 0.001f)
+    }
+
     @Test fun scribbleFarAwayDoesNothing() {
         val g = library.glyph('O')!!
         val p = StrokeProgress(g)

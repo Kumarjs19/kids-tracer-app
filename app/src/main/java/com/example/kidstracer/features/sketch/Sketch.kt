@@ -34,6 +34,9 @@ class Sketch(private val maxUndo: Int = 60) {
 
     fun extend(x: Float, y: Float) { live?.add(Pt(x, y)) }
 
+    /** Throws away the stroke being drawn without keeping it or touching undo history (a second finger landed). */
+    fun cancelStroke() { live = null }
+
     fun endStroke() {
         val l = live ?: return
         live = null

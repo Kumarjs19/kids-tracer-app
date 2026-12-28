@@ -2,7 +2,13 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -152,7 +158,30 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                 }, label = { Text(label) })
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
+
+        // Choose exactly which cursive letters to practise, instead of the whole alphabet.
+        var showPicker by rememberSaveable { mutableStateOf(spec.input.contains("#cursive")) }
+        var pickCaps by rememberSaveable { mutableStateOf("") }
+        var pickSmall by rememberSaveable { mutableStateOf("") }
+        fun applyPick() {
+            val parts = listOfNotNull(pickCaps.takeIf { it.isNotEmpty() }, pickSmall.takeIf { it.isNotEmpty() })
+            spec = spec.copy(title = "Cursive letters", input = parts.joinToString(" ") { "#cursive:$it" }, caseMode = CaseMode.AS_TYPED)
+        }
+        OutlinedButton(onClick = { showPicker = !showPicker }) { Text(if (showPicker) "🖋 Hide cursive letter picker" else "🖋 Choose cursive letters") }
+        if (showPicker) {
+            Text("Tap the letters you want. The sheet shows only those.", style = MaterialTheme.typography.bodySmall)
+            Text("Capitals", style = MaterialTheme.typography.labelLarge)
+            LetterGrid(('A'..'Z').toList(), pickCaps) { c -> pickCaps = toggled(pickCaps, c); applyPick() }
+            Text("Small letters", style = MaterialTheme.typography.labelLarge)
+            LetterGrid(('a'..'z').toList(), pickSmall) { c -> pickSmall = toggled(pickSmall, c); applyPick() }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { pickCaps = ('A'..'Z').joinToString(""); applyPick() }) { Text("All A–Z") }
+                TextButton(onClick = { pickSmall = ('a'..'z').joinToString(""); applyPick() }) { Text("All a–z") }
+                TextButton(onClick = { pickCaps = ""; pickSmall = ""; spec = spec.copy(input = "") }) { Text("Clear") }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
 
         OutlinedTextField(
             value = spec.title,
@@ -292,5 +321,32 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** [letters] with [c] added or removed, kept in alphabetical order. */
+private fun toggled(current: String, c: Char): String =
+    (if (c in current) current.filter { it != c } else current + c).toList().sorted().joinToString("")
+
+/** Rows of tappable letters; chosen ones are filled. Each is at least 40 dp, so small fingers can hit them. */
+@Composable
+private fun LetterGrid(letters: List<Char>, selected: String, onToggle: (Char) -> Unit) {
+    letters.chunked(7).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            row.forEach { c ->
+                val on = c in selected
+                Box(
+                    Modifier.weight(1f).heightIn(min = 44.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (on) MaterialTheme.colorScheme.primary else Color.White)
+                        .border(1.dp, if (on) MaterialTheme.colorScheme.onSurface else Color.Gray, RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Checkbox) { onToggle(c) }
+                        .semantics { contentDescription = "Letter $c, ${if (on) "chosen" else "not chosen"}" },
+                    contentAlignment = Alignment.Center,
+                ) { Text(c.toString(), style = MaterialTheme.typography.titleMedium) }
+            }
+            repeat(7 - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }

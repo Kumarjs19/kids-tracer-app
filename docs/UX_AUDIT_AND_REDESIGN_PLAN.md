@@ -32,3 +32,10 @@ Incremental, with no change to learning logic or scoring.
 5. **Compose UI and gesture tests.** Only CI compiles the Compose files; there are no instrumented tests.
 6. **Content** (the review's biggest gap): phonics, blending, simple words, numbers beyond 10, science. Animations cannot replace this. Kannada waits for an educator.
 7. **Usability test:** the review's target (4 of 5 children start and finish a short lesson with little help) is a goal, not a result.
+
+## 4. Stage 2: zoom, full screen, orientation, cursive picker (uncommitted)
+- **Two-finger zoom and pan** (`PinchDraw.kt`, `ViewTransform.kt`): one finger draws; two fingers only zoom and slide. A stroke starts only after the finger moves past the touch slop. If a second finger lands during a stroke, the stroke is cancelled and discarded (paper: `Sketch.cancelStroke`; guided tracing: `StrokeProgress.rollback` and `AttemptRecorder.cancelCurrent`), and the gesture stays a pinch until every finger is lifted. Double-tap fits the page. The paper page zooms 1x to 4x, the guided letter 1x to 3x, with pan clamped so the content cannot be lost. Guided tracing also has 🔍－, Fit and 🔍＋ buttons for children who struggle with pinching.
+- **Full screen** on the writing page hides the system bars and the headings; a swipe from the screen edge shows them briefly. They are always restored when leaving.
+- **Landscape:** the writing page puts its tools in a side panel so the page uses the whole height; the guided letter box is capped at 520 dp wide.
+- **Cursive letter picker:** "Choose cursive letters" on the worksheet builder. Tap capitals and small letters; the sheet shows only those. The same selection can be typed as `#cursive:aeim` or `#cursive:A-F`.
+- **Tested** (pure Kotlin): zoom keeps the point under the fingers still, limits, clamping, round-trip coordinates, cancelled strokes leave no phantom stroke or undo step, rollback of a partial drag, cursive picking and its warnings. **Not tested:** the gesture code itself (needs a real device or instrumented tests), palm touches, and rotation on a phone.
