@@ -5,6 +5,7 @@ import com.example.kidstracer.features.learning.PhonemeKind
 import com.example.kidstracer.features.learning.SoundClip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,6 +58,20 @@ class SoundClipTest {
         val b = SoundClip.quick(SoundClip.tidy(voice(60, 200).map { (it / 4).toShort() }.toShortArray() + voice(500, 700))!!, voiced = true)
         assertTrue("${SoundClip.millis(b)} ms", SoundClip.millis(b) in 80..150)
         assertNull(SoundClip.concern(Phoneme("b", "b", PhonemeKind.STOP, "ball", "g"), b)); assertEquals(0, b.last().toInt())
+    }
+
+    @Test fun aHeldSoundIsFoundInsideTheNameOfItsLetter() {
+        fun half(x: ShortArray) = x.map { (it / 2).toShort() }.toShortArray()
+        for ((id, name) in listOf("m" to voice(250, 900) + half(voice(200, 200)), "s" to voice(250, 900) + half(hiss(200)))) {
+            val p = Phoneme(id, id, PhonemeKind.HOLD, "word", "g"); val before = SoundClip.tidy(name)!!
+            assertNotNull(id, SoundClip.concern(p, before))
+            val after = SoundClip.cut(p, before)
+            assertNull(id, SoundClip.concern(p, after)); assertEquals(id, 700, SoundClip.millis(after)); assertTrue(after.maxOf { abs(it.toInt()) } in 24000..26000)
+        }
+        val word = SoundClip.tidy(voice(400, 900))!!
+        val fish = SoundClip.tidy(hiss(120) + voice(150, 900) + hiss(200))!!
+        assertArrayEquals("which of the two is not known", fish, SoundClip.cut(Phoneme("f", "f", PhonemeKind.HOLD, "fish", "g"), fish))
+        assertArrayEquals("nothing to find", word, SoundClip.cut(Phoneme("m", "m", PhonemeKind.HOLD, "mango", "g"), word))
     }
 
     @Test fun aSavedFileGivesItsSamplesBack() { val c = hiss(50); assertArrayEquals(c, SoundClip.samples(SoundClip.wav(c))) }

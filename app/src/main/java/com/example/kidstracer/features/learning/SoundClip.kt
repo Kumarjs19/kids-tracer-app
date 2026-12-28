@@ -69,6 +69,73 @@ object SoundClip {
         return ShortArray(cut.size) { i -> (cut[i] * gain * minOf(1.0, (cut.size - 1 - i).toDouble() / fade)).toInt().toShort() }
     }
 
+    /**
+     * Only the held part of a sound such as m or s, so that the letter's name ("em", "ess") or a word works too. A hum has
+     * nearly all its sound low down and a hiss nearly all of it high up, and a vowel has neither. A short piece is evened out
+     * and repeated until it lasts [HELD_MS]. [clip] comes from [tidy]; it is returned unchanged when no such part is found.
+     */
+    fun held(clip: ShortArray, hiss: Boolean): ShortArray {
+        val n = RATE / 50; val frames = clip.size / n
+        val loud = DoubleArray(frames) { f -> var s = 0.0; for (i in f * n until (f + 1) * n) s += clip[i].toDouble() * clip[i]; sqrt(s / n) }
+        val limit = (loud.maxOrNull() ?: return clip) * 0.08
+        val parts = ArrayList<IntRange>(); var start = -1
+        for (f in 0..frames) {
+            val fits = f < frames && loud[f] >= limit && (if (hiss) hisses(clip, f * n, n) else bands(clip, f * n, n).let { it[0] + it[1] } >= 0.8)
+            if (fits && start < 0) start = f
+            if (!fits && start >= 0) { if (f - start >= 3) parts += start until f; start = -1 }
+        }
+        // Two such parts are a word: the end of "fish" is not an f, and the middle of "mango" is not an m.
+        val only = parts.singleOrNull()?.takeIf { it.count() >= 5 } ?: return clip
+        var from = only.first; var to = only.last + 1
+        // The first and last frame lean into the sounds next to them.
+        if (to - from >= 7) { from++; to-- }
+        val level = loud.copyOfRange(from, to).max()
+        val piece = DoubleArray((to - from) * n) { i ->
+            val at = (i.toDouble() / n - 0.5).coerceIn(0.0, to - from - 1.0); val a = at.toInt(); val b = minOf(a + 1, to - from - 1)
+            clip[from * n + i] * level / (loud[from + a] + (loud[from + b] - loud[from + a]) * (at - a))
+        }
+        val out = repeated(piece, RATE * HELD_MS / 1000, hiss)
+        val gain = TARGET_PEAK / out.maxOf { abs(it) }; val fade = RATE / 25
+        return ShortArray(out.size) { i -> (out[i] * gain * minOf(1.0, minOf(i, out.size - 1 - i).toDouble() / fade)).toInt().toShort() }
+    }
+
+    /** True when the sound is mostly above 3 kHz: then each sample is far from the one before it. */
+    private fun hisses(clip: ShortArray, at: Int, n: Int): Boolean {
+        var step = 0.0; var all = 1.0
+        for (i in at + 1 until at + n) { val d = clip[i].toDouble() - clip[i - 1]; step += d * d; all += clip[i].toDouble() * clip[i] }
+        return step / all >= 0.2
+    }
+
+    /** [piece] again and again up to [size], each time faded in where it fits the wave best, so that no beat is heard. */
+    private fun repeated(piece: DoubleArray, size: Int, hiss: Boolean): DoubleArray {
+        if (piece.size >= size) return piece
+        val over = RATE * 3 / 100; val out = DoubleArray(size); piece.copyInto(out); var end = piece.size
+        while (end < size) {
+            val skip = if (hiss) 0 else (0 until minOf(RATE / 75, piece.size - 2 * over) step 4).maxByOrNull { s ->
+                var sum = 0.0; for (i in 0 until over step 4) sum += out[end - over + i] * piece[s + i]; sum
+            } ?: 0
+            for (i in 0 until minOf(piece.size - skip, size - end + over)) {
+                val at = end - over + i; val mix = (i.toDouble() / over).coerceAtMost(1.0)
+                // Two hisses are strangers, so their power is mixed; two hums are lined up, so their waves are.
+                out[at] = if (i >= over) piece[skip + i] else if (hiss) out[at] * sqrt(1 - mix) + piece[skip + i] * sqrt(mix) else out[at] * (1 - mix) + piece[skip + i] * mix
+            }
+            end = minOf(size, end - over + piece.size - skip)
+        }
+        return out
+    }
+
+    private const val HELD_MS = 700
+
+    /** What a lesson can use of a recording of [p]. */
+    fun cut(p: Phoneme, tidied: ShortArray): ShortArray = when {
+        p.kind == PhonemeKind.STOP -> quick(tidied, p.voiced)
+        p.id in HUMS || p.id in HISSES -> held(tidied, p.id in HISSES)
+        else -> tidied
+    }
+
+    private val HUMS = setOf("m", "n")
+    private val HISSES = setOf("s", "f")
+
     /** True when 30 ms from [at] repeat themselves 75 to 400 times a second, as a voice does and a puff of air does not. */
     private fun hums(clip: ShortArray, at: Int): Boolean {
         val n = RATE * 3 / 100 / 4
@@ -122,10 +189,10 @@ object SoundClip {
         return heard.size * 20 to 1 - middle.sumOf { it * it }
     }
 
-    /** The share of the sound in each band from 150 Hz to 8 kHz, for [n] samples from [at] (Goertzel's method). */
+    /** The share of the sound in each band from 150 Hz to 14 kHz, because much of an s is above 8 kHz, for [n] samples from [at] (Goertzel's method). */
     private fun bands(clip: ShortArray, at: Int, n: Int): DoubleArray {
         val out = DoubleArray(BANDS) { b ->
-            val low = 150 * (8000 / 150.0).pow(b.toDouble() / BANDS); val high = 150 * (8000 / 150.0).pow((b + 1.0) / BANDS)
+            val low = LOW_HZ * (HIGH_HZ / LOW_HZ).pow(b.toDouble() / BANDS); val high = LOW_HZ * (HIGH_HZ / LOW_HZ).pow((b + 1.0) / BANDS)
             (0 until 6).sumOf { k ->
                 val c = 2 * cos(2 * PI * (low + (high - low) * k / 6) / RATE)
                 var s1 = 0.0; var s2 = 0.0
@@ -138,6 +205,8 @@ object SoundClip {
     }
 
     private const val BANDS = 10
+    private const val LOW_HZ = 150.0
+    private const val HIGH_HZ = 14000.0
     private val window by lazy { DoubleArray(RATE / 50) { 0.5 - 0.5 * cos(2 * PI * it / (RATE / 50 - 1)) } }
 
     /** The samples of a file made by [wav]. */

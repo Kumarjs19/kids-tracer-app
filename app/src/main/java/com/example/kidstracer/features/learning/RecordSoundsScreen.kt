@@ -99,7 +99,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
         notes = notes - p.id
         scope.launch {
             val raw = withContext(Dispatchers.IO) { runCatching { recordClip { recording == p.id } }.getOrNull() }
-            val clip = withContext(Dispatchers.Default) { raw?.let { SoundClip.tidy(it) }?.let { if (p.kind == PhonemeKind.STOP) SoundClip.quick(it, p.voiced) else it } }
+            val clip = withContext(Dispatchers.Default) { raw?.let { SoundClip.tidy(it) }?.let { SoundClip.cut(p, it) } }
             if (clip == null) {
                 notes = notes + (p.id to if (raw == null) "The microphone could not be used." else "Too quiet. Hold the phone closer and try again.")
             } else {
@@ -119,7 +119,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                     Text("Record letter sounds", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("${done.size} of ${phonemes.size} sounds ready", style = MaterialTheme.typography.titleMedium)
-                Text("Best done by an early-years teacher, in a quiet room. Say what the big letters show, never the whole word: \"sssss\", not \"sun\". Start with s, m, n, a, t and p. Until a sound is recorded, lessons use whole words instead.")
+                Text("Best done by an early-years teacher, in a quiet room. Say what the big letters show, never the whole word or the name of the letter: \"sssss\", not \"sun\" or \"ess\". Start with s, m, n, a, t and p. Until a sound is recorded, lessons use whole words instead.")
                 val waiting = here.count { !sounds.checked(it.nameWithoutExtension) }
                 if (waiting > 0) Text("$waiting recording(s) need checking below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
                 Text("An adult's voice only. Recordings stay on this phone unless you share them.", style = MaterialTheme.typography.bodySmall)
@@ -133,7 +133,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                     Text(p.say + if (p.id in done) "  ✓" else "", style = MaterialTheme.typography.displaySmall)
                     Text(p.how, style = MaterialTheme.typography.titleMedium)
                     Text(p.guide, style = MaterialTheme.typography.bodyMedium)
-                    Text("It is ${p.part}. Do not say \"${p.word}\".  /${p.ipa}/", style = MaterialTheme.typography.bodySmall)
+                    Text("It is ${p.part}. Do not say \"${p.word}\" or the name of the letter.  /${p.ipa}/", style = MaterialTheme.typography.bodySmall)
                     notes[p.id]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
                     val unchecked = remember(version, p.id) { sounds.recordedHere(p.id) && !sounds.checked(p.id) }
                     if (unchecked && recording == null) {
