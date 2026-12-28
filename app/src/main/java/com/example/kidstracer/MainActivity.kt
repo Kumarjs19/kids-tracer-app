@@ -21,13 +21,16 @@ import com.example.kidstracer.features.progress.DashboardScreen
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
 import com.example.kidstracer.features.learning.LearnScreen
+import com.example.kidstracer.features.learning.NextUp
+import com.example.kidstracer.features.learning.NextUpCard
+import com.example.kidstracer.features.learning.StickerBookScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
 import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -40,10 +43,15 @@ class MainActivity : ComponentActivity() {
             KidsTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+                    var startJourney by rememberSaveable { mutableStateOf<String?>(null) }
+                    var startItem by rememberSaveable { mutableStateOf<String?>(null) }
+                    var startRevision by rememberSaveable { mutableStateOf(false) }
                     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                     when (screen) {
                         Screen.HOME -> Home(
-                            onLearn = { screen = Screen.LEARN },
+                            onLearn = { startJourney = null; startItem = null; startRevision = false; screen = Screen.LEARN },
+                            onStart = { startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
+                            onStickers = { screen = Screen.STICKERS },
                             onQuiz = { screen = Screen.VOICE_QUIZ },
                             onTeacher = { screen = Screen.MATH_TEACHER },
                             onWorksheets = { screen = Screen.WORKSHEETS },
@@ -63,7 +71,8 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
-                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME })
+                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME }, startJourney = startJourney, startItem = startItem, startRevision = startRevision)
+                        Screen.STICKERS -> StickerBookScreen(onBack = { screen = Screen.HOME })
                     }
                 }
             }
@@ -74,6 +83,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Home(
     onLearn: () -> Unit,
+    onStart: (NextUp.Pick) -> Unit,
+    onStickers: () -> Unit,
     onQuiz: () -> Unit,
     onTeacher: () -> Unit,
     onWorksheets: () -> Unit,
@@ -93,8 +104,12 @@ private fun Home(
         Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
         MascotFeedback("Hello! Let's learn something new today.")
-        StudentChip(repo)
-        PrimaryActionButton("▶  Continue learning", onLearn, Modifier.fillMaxWidth())
+        // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
+        var childChanges by remember { mutableIntStateOf(0) }
+        StudentChip(repo, onChanged = { childChanges++ })
+        key(childChanges) { NextUpCard(onStart = onStart, onStickers = onStickers) }
+        PrimaryActionButton("✍  Worksheets & tracing", onWorksheets, Modifier.fillMaxWidth())
+        OutlinedButton(onClick = onLearn, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("📖  All lessons") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SubjectCard(Subject.READING, "🔤", "Reading", "Letters & words", Modifier.weight(1f), onClick = onLearn)
             SubjectCard(Subject.MATHS, "🔢", "Maths", "Quiz by voice", Modifier.weight(1f), onClick = onArithmetic)
@@ -104,7 +119,6 @@ private fun Home(
             SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
         }
         Text("More to do", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        SoftCard(onClick = onWorksheets) { Text("✍  Worksheets & tracing", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onAbacus) { Text("🧮  Abacus", style = MaterialTheme.typography.titleMedium) }
         Text("For grown-ups", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))

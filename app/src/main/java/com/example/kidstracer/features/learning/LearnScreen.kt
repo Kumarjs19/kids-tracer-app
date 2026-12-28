@@ -52,7 +52,7 @@ private fun daysUntil(ms: Long, now: Long): Int = (((ms - now) + MasteryTracker.
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -60,9 +60,9 @@ fun LearnScreen(onBack: () -> Unit) {
     val progress = remember { ProgressRepository(SharedPrefsStore(context)) }
     val student = remember { progress.current() }
     val tracker = remember { MasteryTracker(SharedPrefsStore(context)) }
-    var journeyId by rememberSaveable { mutableStateOf<String?>(null) }
-    var itemId by rememberSaveable { mutableStateOf<String?>(null) }
-    var revision by rememberSaveable { mutableStateOf(false) }
+    var journeyId by rememberSaveable { mutableStateOf(startJourney) }
+    var itemId by rememberSaveable { mutableStateOf(startItem) }
+    var revision by rememberSaveable { mutableStateOf(startRevision) }
     var refresh by remember { mutableIntStateOf(0) }
 
     if (content == null) {
@@ -163,8 +163,15 @@ private fun LessonScreen(
     var outcome by remember(item.id) { mutableStateOf<ItemRecord?>(null) }
     val nextItem = journey.items.getOrNull(journey.items.indexOfFirst { it.id == item.id } + 1)
 
+    val context = LocalContext.current
+    val rewards = remember { RewardBook(SharedPrefsStore(context)) }
+    var earned by remember(item.id) { mutableStateOf<RewardBook.Earned?>(null) }
+
     fun finish() {
-        if (outcome == null) outcome = tracker.apply(learner, LessonOutcome(item.id, answers.toList(), hints, traced))
+        if (outcome == null) {
+            outcome = tracker.apply(learner, LessonOutcome(item.id, answers.toList(), hints, traced))
+            earned = rewards.lessonFinished(learner, item.id)
+        }
     }
 
     val kind = steps.getOrNull(stepIdx)
@@ -176,9 +183,16 @@ private fun LessonScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("🎉", fontSize = 64.sp)
+            Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
+                Confetti(play = earned != null)
+                Text("🎉", fontSize = 64.sp)
+            }
             Text("${item.symbol} lesson done!", style = MaterialTheme.typography.headlineMedium)
             StarRow(Stars.forLesson(answers.toList(), hints))
+            earned?.let { e ->
+                if (e.newSticker) NewStickerCard(item)
+                DailyAdventure(e.doneToday, celebrate = e.goalReachedNow)
+            }
             if (rec != null) {
                 Text("Level: ${rec.level.label}", style = MaterialTheme.typography.titleLarge)
                 Text(rec.level.blurb)

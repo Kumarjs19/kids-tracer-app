@@ -1,0 +1,140 @@
+package com.example.kidstracer.features.learning
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.ui.MascotFeedback
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+private val confettiColours = listOf(Color(0xFFFF9570), Color(0xFFFFD54F), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
+
+/** A short burst of paper pieces. Purely decorative, so it is hidden from screen readers by carrying no description. */
+@Composable
+fun Confetti(play: Boolean, modifier: Modifier = Modifier) {
+    val t = remember { Animatable(0f) }
+    LaunchedEffect(play) { if (play) { t.snapTo(0f); t.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing)) } }
+    val bits = remember { List(36) { Triple(Random.nextFloat() * 6.28f, 0.35f + Random.nextFloat() * 0.65f, confettiColours[it % confettiColours.size]) } }
+    if (!play || t.value >= 1f) return
+    Canvas(modifier.fillMaxSize()) {
+        val reach = size.minDimension * 1.1f
+        bits.forEach { (angle, speed, colour) ->
+            val d = reach * speed * t.value
+            val c = Offset(center.x + cos(angle) * d * 1.4f, center.y + sin(angle) * d + 260f * t.value * t.value)
+            drawCircle(colour.copy(alpha = 1f - t.value), radius = 7f, center = c)
+        }
+    }
+}
+
+@Composable
+fun NewStickerCard(item: LearningItem) {
+    val pop = remember { Animatable(0.3f) }
+    LaunchedEffect(item.id) { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(item.emoji, fontSize = 52.sp, modifier = Modifier.scale(pop.value))
+            Column {
+                Text("New sticker!", style = MaterialTheme.typography.titleMedium)
+                Text("${item.symbol} is in your sticker book.", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** Three dots for today's adventure. Nothing is lost on a day with none. */
+@Composable
+fun DailyAdventure(done: Int, celebrate: Boolean = false, modifier: Modifier = Modifier) {
+    val goal = RewardBook.DAILY_GOAL
+    val shown = done.coerceAtMost(goal)
+    Column(modifier.semantics { contentDescription = "Today's adventure: $shown of $goal lessons" }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(if (done >= goal) (if (celebrate) "Today's adventure complete! 🌟" else "Today's adventure complete 🌟") else "Today's adventure", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(goal) { i -> Box(Modifier.size(22.dp).clip(CircleShape).background(if (i < shown) Color(0xFFFFB300) else Color(0xFFE0E0E0))) }
+        }
+    }
+}
+
+/** Home card: one clear next step plus today's progress, so a child never meets a menu first. */
+@Composable
+fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val store = remember { SharedPrefsStore(context) }
+    val learner = remember { ProgressRepository(store).current().id }
+    val pick = remember(content) { content?.let { NextUp.pick(it, MasteryTracker(store).all(learner), System.currentTimeMillis()) } }
+    val rewards = remember { RewardBook(store) }
+    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DailyAdventure(rewards.doneToday(learner))
+            if (pick != null) {
+                Text(pick.item.emoji, fontSize = 56.sp)
+                Text(
+                    if (pick.revision) "Let's remember ${pick.item.symbol}!" else "Next: ${pick.journey.title} – ${pick.item.symbol}",
+                    style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                )
+                Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
+            }
+            val count = remember { rewards.stickers(learner).size }
+            OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌟  My sticker book ($count)") }
+        }
+    }
+}
+
+/** Every item has a sticker place. Empty places are faint outlines; mastered ones get a gold ring. */
+@Composable
+fun StickerBookScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val store = remember { SharedPrefsStore(context) }
+    val learner = remember { ProgressRepository(store).current().id }
+    val stickers = remember { RewardBook(store).stickers(learner) }
+    val levels = remember { MasteryTracker(store).all(learner) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Text("My sticker book", style = MaterialTheme.typography.titleLarge)
+        }
+        MascotFeedback(if (stickers.isEmpty()) "Finish a lesson to win your first sticker!" else "You have ${stickers.size} stickers. Gold ones mean you can do it all by yourself!")
+        content?.journeys?.forEach { j ->
+            Text("${j.emoji}  ${j.title}", style = MaterialTheme.typography.titleMedium)
+            j.items.chunked(5).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { it ->
+                        val got = it.id in stickers
+                        val gold = (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED
+                        Box(
+                            Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp))
+                                .background(if (gold) Color(0xFFFFE082) else if (got) Color.White else Color(0xFFEFEFEF))
+                                .semantics { contentDescription = "${it.symbol} sticker, " + if (gold) "gold" else if (got) "earned" else "not yet earned" },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(if (got) it.emoji else "?", fontSize = if (got) 30.sp else 22.sp, color = if (got) Color.Unspecified else Color(0xFFBDBDBD)) }
+                    }
+                    repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
