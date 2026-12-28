@@ -19,7 +19,7 @@ class PhonemeSoundsTest {
 
     @Test fun theSoundsInTheAppCanBeOpened() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        for (id in listOf("a", "b", "d", "g", "k", "m", "n", "s", "t")) {
+        for (id in listOf("a", "b", "d", "e", "g", "i", "k", "m", "n", "o", "s", "t", "u")) {
             assertTrue(id, sounds.has(id))
             context.assets.openFd("phonemes/$id.wav").use { assertTrue(id, it.length > 1000) }   // fails if the file was compressed
         }

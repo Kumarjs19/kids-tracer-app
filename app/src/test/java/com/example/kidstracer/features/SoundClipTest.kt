@@ -80,11 +80,16 @@ class SoundClipTest {
         val assets = listOf("src/main/assets", "app/src/main/assets").map { File(it) }.first { it.exists() }
         val known = Content.parse(File(assets, "learning_journeys.json").readText()).phonemes.associateBy { it.id }
         val files = File(assets, "phonemes").listFiles()!!
-        assertTrue(files.size >= 9)
+        assertTrue(files.size >= 13)
         for (f in files) {
             val p = known.getValue(f.name.removeSuffix(".wav")); val clip = SoundClip.samples(f.readBytes())
             assertNull(f.name, SoundClip.concern(p, clip)); assertArrayEquals("made by the app, nothing added", SoundClip.wav(clip), f.readBytes())
         }
+    }
+
+    @Test fun theNameOfAVowelIsNoticed() {
+        fun said(id: String, strong: Int) = SoundClip.concern(Phoneme(id, id, PhonemeKind.VOWEL, "orange", "g"), SoundClip.tidy(voice(300, strong))!!)
+        assertTrue(said("o", 300)!!.contains("name of the letter")); assertNull(said("o", 750)); assertNull("a short i is low", said("i", 300))
     }
 
     @Test fun aSavedFileGivesItsSamplesBack() { val c = hiss(50); assertArrayEquals(c, SoundClip.samples(SoundClip.wav(c))) }

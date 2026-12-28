@@ -79,7 +79,7 @@ data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val e
     val how: String get() = when (kind) {
         PhonemeKind.HOLD -> "Hold it for about a second."
         PhonemeKind.VOWEL -> "Hold it for half a second. Keep your mouth still."
-        PhonemeKind.STOP -> if (voiced) "One quick sound. The app cuts off anything after it." else "Whisper it: one quick puff, no voice."
+        PhonemeKind.STOP -> if (voiced) "One quick sound. The app cuts off anything after it." else if (id == "p") "Blow out a candle: one short puff, no voice." else "Whisper it: one quick puff, no voice."
         PhonemeKind.GLIDE -> "Very short, then stop."
     }
 

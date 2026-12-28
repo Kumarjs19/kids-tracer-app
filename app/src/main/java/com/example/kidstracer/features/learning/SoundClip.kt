@@ -5,6 +5,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
+import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -163,9 +164,27 @@ object SoundClip {
             PhonemeKind.STOP -> if (ms > 180) "$whole Say one quick sound and stop."
                 else if (!p.voiced && millis(clip) < 60) "There is hardly any puff of air. Whisper it, so that no voice comes after it." else null
             PhonemeKind.GLIDE -> if (ms > 260) "$whole Say only the short sound." else null
-            PhonemeKind.VOWEL -> if (change > 0.08) "$whole Keep your mouth still, so the sound does not change." else null
+            PhonemeKind.VOWEL -> if (closed(p, clip)) "This sounds like the name of the letter. Say only the first sound of \"${p.word}\", with your mouth more open."
+                else if (change > 0.08) "$whole Keep your mouth still, so the sound does not change." else null
             PhonemeKind.HOLD -> if (change > 0.12) "$whole Hold one sound, the same from start to end." else if (ms < 600) "Too short. Hold the sound for about a second." else null
         }
+    }
+
+    /**
+     * True when a, e, o or u was said with the mouth too closed, as in the letter names "ee", "oh" and "you": those have
+     * nearly all their sound below 450 Hz. The short i is that low itself, so it cannot be told from "ee" this way.
+     */
+    private fun closed(p: Phoneme, clip: ShortArray): Boolean {
+        if (p.id == "i") return false
+        val n = RATE / 50
+        val loud = (0 until clip.size / n).map { f -> var s = 0.0; for (i in f * n until (f + 1) * n) s += clip[i].toDouble() * clip[i]; sqrt(s / n) }
+        val top = loud.maxOrNull() ?: return false
+        var low = 0.0; var open = 1e-9
+        for (f in loud.indices) if (loud[f] > top / 2) {
+            for (hz in 100..425 step 25) low += tone(clip, f * n, n, hz.toDouble())
+            for (hz in 500..1175 step 25) open += tone(clip, f * n, n, hz.toDouble())
+        }
+        return 10 * log10(open / low.coerceAtLeast(1e-9)) < if (p.id == "e") -15 else -6
     }
 
     /**
@@ -189,19 +208,22 @@ object SoundClip {
         return heard.size * 20 to 1 - middle.sumOf { it * it }
     }
 
-    /** The share of the sound in each band from 150 Hz to 14 kHz, because much of an s is above 8 kHz, for [n] samples from [at] (Goertzel's method). */
+    /** The share of the sound in each band from 150 Hz to 14 kHz, because much of an s is above 8 kHz, for [n] samples from [at]. */
     private fun bands(clip: ShortArray, at: Int, n: Int): DoubleArray {
         val out = DoubleArray(BANDS) { b ->
             val low = LOW_HZ * (HIGH_HZ / LOW_HZ).pow(b.toDouble() / BANDS); val high = LOW_HZ * (HIGH_HZ / LOW_HZ).pow((b + 1.0) / BANDS)
-            (0 until 6).sumOf { k ->
-                val c = 2 * cos(2 * PI * (low + (high - low) * k / 6) / RATE)
-                var s1 = 0.0; var s2 = 0.0
-                for (i in 0 until n) { val s = clip[at + i] * window[i] + c * s1 - s2; s2 = s1; s1 = s }
-                s1 * s1 + s2 * s2 - c * s1 * s2
-            }
+            (0 until 6).sumOf { k -> tone(clip, at, n, low + (high - low) * k / 6) }
         }
         val all = out.sum().coerceAtLeast(1e-9)
         return DoubleArray(BANDS) { out[it] / all }
+    }
+
+    /** How strong one tone is in [n] samples from [at] (Goertzel's method). */
+    private fun tone(clip: ShortArray, at: Int, n: Int, hz: Double): Double {
+        val c = 2 * cos(2 * PI * hz / RATE)
+        var s1 = 0.0; var s2 = 0.0
+        for (i in 0 until n) { val s = clip[at + i] * window[i] + c * s1 - s2; s2 = s1; s1 = s }
+        return s1 * s1 + s2 * s2 - c * s1 * s2
     }
 
     private const val BANDS = 10
