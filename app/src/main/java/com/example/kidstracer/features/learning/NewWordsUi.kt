@@ -41,27 +41,29 @@ internal fun MeetSoundingOut(voice: LessonVoice, known: List<String>, onNext: ()
 
 /**
  * New words, one after another. The voice never says a word before it has been read. A letter can be tapped for its recorded
- * sound, which counts as help. All words together are one answer: right only without a wrong picture.
+ * sound, which counts as help. Each word is counted on its own, by the first pick.
  */
 @Composable
-internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningItem>, voice: LessonVoice, onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit) {
+internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningItem>, voice: LessonVoice, onHint: () -> Unit, onResult: (part: Int, right: Boolean, slip: Slip?, helped: Boolean) -> Unit, onNext: () -> Unit) {
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id) { mutableStateOf(false) }
-    var missed by rememberSaveable(id) { mutableStateOf(false) }
+    var helped by rememberSaveable(id, at) { mutableStateOf(false) }
     var wrong by remember(id, at) { mutableStateOf(setOf<Int>()) }
     val q = tasks[at]; val w = words[at]
     val last = at == tasks.lastIndex
     val soundsOut = w.blend.map { Say.Sound(it) }
 
+    fun help() { helped = true; onHint() }
+
     fun pick(i: Int) {
         if (solved || i in wrong) return
         if (i == q.answerIndex) {
             solved = true
-            if (last && !missed) onResult(true)
+            if (wrong.isEmpty()) onResult(at, true, null, helped)
             if (voice.canPlay(w.blend)) voice.perform(listOf(Say.Words("Yes!")) + soundsOut + Say.Words("${w.symbol}!")) else voice.say("Yes! It says ${w.symbol}!")
         } else {
-            if (!missed) onResult(false)
-            missed = true; wrong = wrong + i
+            if (wrong.isEmpty()) onResult(at, false, Slip.of(StepKind.READ, w, q, i, 0), helped)
+            wrong = wrong + i
             val again = "Good try! Look at every letter, from the first to the last."
             if (voice.canPlay(w.blend)) voice.perform(listOf(Say.Words(again)) + soundsOut, slow = true) else voice.say(again)
         }
@@ -76,7 +78,7 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
                 val sound = listOf(w.blend[i])
                 Box(
                     Modifier.size(76.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3E0))
-                        .clickable(enabled = !solved && voice.canPlay(sound), onClickLabel = "Hear the sound") { onHint(); voice.perform(listOf(Say.Sound(sound[0]))) },
+                        .clickable(enabled = !solved && voice.canPlay(sound), onClickLabel = "Hear the sound") { help(); voice.perform(listOf(Say.Sound(sound[0]))) },
                     contentAlignment = Alignment.Center,
                 ) { Text("$c", fontSize = 44.sp, color = Color(0xFF3E2723)) }
             }
@@ -87,7 +89,7 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
         }
         var showHint by remember(id, at) { mutableStateOf(false) }
         if (!solved) {
-            TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
+            TextButton(onClick = { if (!showHint) help(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text(q.hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
         if (solved) {

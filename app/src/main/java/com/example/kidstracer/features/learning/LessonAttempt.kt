@@ -76,7 +76,12 @@ enum class Skill(val label: String) {
 }
 
 /** The first answer to one step. */
-data class StepAnswer(val kind: StepKind, val skill: Skill?, val correct: Boolean, /** What a wrong answer looked like, when that is clear. */ val slip: Slip? = null)
+data class StepAnswer(val kind: StepKind, val skill: Skill?, val correct: Boolean, /** What a wrong answer looked like, when that is clear. */ val slip: Slip? = null,
+    /** Which word or sentence of the step this was. Most steps have only one. */
+    val part: Int = 0,
+    /** Whether this one answer needed help. Null where only the step as a whole is known, see [LessonAttempt.hinted]. */
+    val helped: Boolean? = null,
+)
 
 /** One run through a lesson. It is saved after every change, so closing the app loses nothing and hides no mistake. */
 data class LessonAttempt(
@@ -99,9 +104,11 @@ data class LessonAttempt(
 ) {
     val kind: StepKind? get() = steps.getOrNull(step)
 
-    /** Only the first answer to a step counts, also when the step is shown again after a restart. */
-    fun answer(kind: StepKind, skill: Skill?, correct: Boolean, slip: Slip? = null): LessonAttempt =
-        if (answers.any { it.kind == kind }) this else copy(answers = answers + StepAnswer(kind, skill, correct, slip.takeIf { !correct }))
+    /** Only the first answer to each part of a step counts, also when the step is shown again after a restart. */
+    fun answer(kind: StepKind, skill: Skill?, correct: Boolean, slip: Slip? = null, part: Int = 0, helped: Boolean? = null): LessonAttempt =
+        if (answers.any { it.kind == kind && it.part == part }) this else copy(answers = answers + StepAnswer(kind, skill, correct, slip.takeIf { !correct }, part, helped))
+
+    fun helped(a: StepAnswer): Boolean = a.helped ?: (a.kind in hinted)
 
     fun hint(kind: StepKind): LessonAttempt = copy(hinted = hinted + kind)
     fun next(): LessonAttempt = copy(step = (step + 1).coerceAtMost(steps.size))
@@ -143,7 +150,7 @@ class LessonAttempts(
 
     private fun write(a: LessonAttempt): JSONObject {
         val answers = JSONArray()
-        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct).put("slip", it.slip?.name ?: "")) }
+        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct).put("slip", it.slip?.name ?: "").put("p", it.part).also { o -> it.helped?.let { h -> o.put("h", h) } }) }
         return JSONObject()
             .put("id", a.id).put("item", a.itemId).put("rev", a.revision).put("steps", JSONArray(a.steps.map { it.name }))
             .put("seed", a.seed).put("t", a.updatedMs).put("step", a.step).put("answers", answers)
@@ -158,7 +165,7 @@ class LessonAttempts(
             (0 until answers.length()).map { i ->
                 val r = answers.getJSONObject(i)
                 StepAnswer(StepKind.valueOf(r.getString("k")), r.getString("s").takeIf { it.isNotEmpty() }?.let { Skill.valueOf(it) }, r.getBoolean("ok"),
-                    Slip.values().firstOrNull { it.name == r.optString("slip") })
+                    Slip.values().firstOrNull { it.name == r.optString("slip") }, r.optInt("p"), if (r.has("h")) r.getBoolean("h") else null)
             },
             kinds("hinted").toSet(), o.getBoolean("traced"), o.getBoolean("done"), o.optString("guess"),
         )

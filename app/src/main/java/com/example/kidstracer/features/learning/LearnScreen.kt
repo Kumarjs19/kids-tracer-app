@@ -283,7 +283,7 @@ private fun LessonScreen(
             else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() }
             else if (item.chain.isNotEmpty()) MeetChain(item.chain, voice) { next() }
             else if (item.experiment != null) MeetExperiment(item.experiment, item.symbol, voice) { next() }
-            else if (item.truths.isNotEmpty()) MeetTruths(voice) { next() }
+            else if (item.truths.isNotEmpty()) MeetTruths(journey.title, item.truths[0].text.isNotEmpty(), voice) { next() }
             else if (item.fresh.isNotEmpty()) MeetSoundingOut(voice, sounds["cat"].orEmpty()) { next() }
             else if (item.gap != null) MeetLittleWord(item.symbol, item.gap, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, sounds, onHelp = { change(attempt.hint(kind)) }) { next() } }
@@ -308,7 +308,7 @@ private fun LessonScreen(
                 val skill = remember(attempt.id) { if ((tracker.record(learner, item.id)?.attempts ?: 0) == 0) Skill.of(kind, item, false) else Skill.READING }
                 DecodeCard(
                     id = attempt.id, tasks = tasks, words = item.fresh, voice = voice,
-                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, skill, firstTry)) }, onNext = { next() },
+                    onHint = { change(attempt.hint(kind)) }, onResult = { part, right, slip, helped -> change(attempt.answer(kind, skill, right, slip, part, helped)) }, onNext = { next() },
                 )
             }
             StepKind.TRUTH -> {
@@ -317,7 +317,7 @@ private fun LessonScreen(
                 val skill = remember(attempt.id) { if ((tracker.record(learner, item.id)?.attempts ?: 0) == 0) Skill.of(kind, item, false) else Skill.SENTENCES }
                 TruthCard(
                     id = attempt.id, tasks = tasks, voice = voice,
-                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, skill, firstTry)) }, onNext = { next() },
+                    onHint = { change(attempt.hint(kind)) }, onResult = { part, right, slip, helped -> change(attempt.answer(kind, skill, right, slip, part, helped)) }, onNext = { next() },
                 )
             }
             StepKind.PREDICT -> item.experiment?.let { e ->

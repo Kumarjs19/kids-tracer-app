@@ -20,14 +20,19 @@ data class Experiment(
     val actors: List<Actor>,
     /** What is said at each moment. It never says what happens, because the child is asked. */
     val moments: List<String>,
+    /** What the picture shows at each moment, for a child who listens to it with a screen reader. */
+    val shows: List<String>,
     val guess: Choice, val explain: Choice, /** The reason in full. */ val because: String,
     val apply: Choice, val applied: String,
     /** The same thing for real, with an adult. */
     val home: String,
 )
 
-/** Three written sentences, one of them true. There is no picture and nothing is read aloud, so only reading helps. */
-data class Truth(val right: String, val wrong: List<String>)
+/**
+ * Three written sentences, one of them true. There is no picture and nothing is read aloud, so only reading helps.
+ * With a [text], what is true can only be found by reading it: none of the three is silly.
+ */
+data class Truth(val right: String, val wrong: List<String>, val text: String = "")
 
 object Experiments {
     val steps = listOf(StepKind.PREDICT, StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY)
@@ -58,6 +63,7 @@ object Experiments {
     fun problems(id: String, e: Experiment): List<String> = buildList {
         if (e.place !in listOf("water", "outside", "floor")) add("$id: unknown place ${e.place}")
         if (e.actors.isEmpty() || e.moments.size < 2) add("$id: needs something to watch")
+        if (e.shows.size != e.moments.size || e.shows.any { it.isBlank() }) add("$id: every moment needs its picture in words")
         for (a in e.actors) {
             if (a.at.size != e.moments.size) add("$id: ${a.name} needs one place for each moment")
             if (a.at.any { it.x !in 0f..1f || it.y !in 0f..1f || it.size < 0f }) add("$id: ${a.name} leaves the picture")
@@ -79,11 +85,14 @@ object Truths {
 
     fun ask(item: LearningItem, rnd: Random): List<Question> = item.truths.shuffled(rnd).take(ASKED).map { t ->
         val options = (t.wrong + t.right).shuffled(rnd)
-        Question(StepKind.TRUTH, PROMPT, "", options, options.indexOf(t.right), hint = "Read all the words in each sentence. Can that be?",
-            explanation = "Read each one again. Can that be?", praise = "Yes! ${t.right}", canSay = false)
+        val alone = t.text.isEmpty()
+        Question(StepKind.TRUTH, if (alone) PROMPT else FIND_OUT, t.text, options, options.indexOf(t.right),
+            hint = if (alone) "Read all the words in each sentence. Can that be?" else "Read the lines at the top again, one at a time. Who is it about?",
+            explanation = if (alone) "Read each one again. Can that be?" else "Read the lines at the top once more. What do they say?", praise = "Yes! ${t.right}", canSay = false)
     }
 
     const val PROMPT = "Read these. Which one is true?"
+    const val FIND_OUT = "Read the lines. Then find the sentence that is true."
 
     /** [known] is every word taught before this lesson. */
     fun problems(id: String, truths: List<Truth>, known: Set<String>): List<String> = buildList {
@@ -91,7 +100,8 @@ object Truths {
         for (t in truths) {
             val all = t.wrong + t.right
             if (all.toSet().size != 3 || all.any { !it.endsWith(".") || !it.first().isUpperCase() }) add("$id: \"${t.right}\" needs three different sentences")
-            all.flatMap { it.lowercase().split(Regex("[^a-z]+")) }.filter { it.isNotEmpty() && it !in known }.forEach { add("$id: \"$it\" has not been taught") }
+            if (t.text.isNotEmpty() && (t.right.dropLast(1) in t.text || !t.text.endsWith("."))) add("$id: \"${t.right}\" can be found by looking for the same words")
+            (all + t.text).flatMap { it.lowercase().split(Regex("[^a-z]+")) }.filter { it.isNotEmpty() && it !in known }.forEach { add("$id: \"$it\" has not been taught") }
         }
     }
 }

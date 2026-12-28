@@ -197,6 +197,45 @@ class WordsAndPlanTest {
         assertTrue(Truths.problems("x", List(3) { Truth("A cat can run.", listOf("A yak can run.", "A hat can run.")) }, setOf("a", "cat", "hat", "can", "run")).any { "\"yak\"" in it })
     }
 
+    @Test fun aTextHasToBeReadToFindWhatIsTrue() {
+        val find = content.journey("read_and_find_out")!!; assertEquals(12, find.items.sumOf { it.truths.size })
+        for (i in find.items) for (t in i.truths) { assertTrue(t.text.isNotEmpty()); assertFalse(t.right in t.text) }
+        val q = Truths.ask(find.items[0], Random(1)); assertTrue(q.all { x -> x.stimulus.isNotEmpty() && x.prompt == Truths.FIND_OUT })
+        assertTrue(Truths.problems("x", List(3) { Truth("A cat can run.", listOf("A hat can run.", "A can run."), "A cat can run.") }, setOf("a", "cat", "hat", "can", "run")).any { "the same words" in it })
+        assertEquals("a card of its own", 1, content.journeys.count { "Read and find out" in it.title + it.blurb })
+    }
+
+    @Test fun aWrongSentenceSaysWhatWasMissed() {
+        fun s(a: String, b: String) = Slip.ofSentence(a, b)
+        assertEquals(Slip.LOST_NOT, s("A cat is not a dog.", "A cat is a dog.")); assertEquals(Slip.WORD_ORDER, s("A dog can nap on a bed.", "A bed can nap on a dog."))
+        assertEquals(Slip.PART_SENTENCE, s("The ant is a bug.", "The ant is a bus.")); assertNull(s("A cat is not a dog.", "A cat is a bat.")); assertNull(s("A cat.", "A cat."))
+    }
+
+    @Test fun eachSentenceIsCountedWithItsOwnHelp() {
+        val s = Store(); val k = StepKind.TRUTH; val steps = listOf(k)
+        var a = LessonAttempts(s).open("ann", "truth:is", false, steps)
+        a = a.answer(k, Skill.NO_PICTURES, true, part = 0, helped = false).hint(k).answer(k, Skill.NO_PICTURES, true, part = 1, helped = true)
+            .answer(k, Skill.NO_PICTURES, false, Slip.LOST_NOT, 2, true).answer(k, Skill.NO_PICTURES, true, part = 2)
+        LessonAttempts(s).save("ann", a); val b = LessonAttempts(s).all("ann").single()
+        assertEquals(a.answers, b.answers); assertEquals("the first pick counts", listOf(true, true, false), b.answers.map { it.correct })
+        val r = MasteryTracker(s).apply("ann", b.outcome())
+        assertEquals("1 alone, 1 with a hint, 1 not yet", LessonSummary.of(content, mapOf(r.itemId to r), 0).skills.single().how)
+        assertEquals(1, r.mistakes[Slip.LOST_NOT.name])
+    }
+
+    @Test fun homeActivitiesFitTheKindOfMistakeAndAreFollowedUp() {
+        fun r(all: Int, right: Int, helped: Int = 0, slips: Int = 2) = rec("truth:is", Mastery.PRACTISING, 5, 5)
+            .copy(mistakes = mapOf("LOST_NOT" to slips), skills = mapOf(Skill.NO_PICTURES to SkillRecord(all, right, 0, 0, Mastery.PRACTISING, helped)))
+        fun of(x: ItemRecord, t: HomeBook.Tick? = null) = HomeActivities.of(content, mapOf(x.itemId to x), ticks = t?.let { mapOf(Skill.NO_PICTURES to it) } ?: emptyMap())
+        assertEquals("The not game", of(r(5, 3)).single().title); assertTrue("(2 times)" in of(r(5, 3)).single().because)
+        assertEquals("once is no pattern", "True or silly?", of(r(5, 3, slips = 1)).single().title)
+        val tick = HomeBook.Tick(0, 5, 3)
+        assertEquals("", of(r(5, 3), tick).single().since); assertEquals("Since you did this: 1 of 3 right alone.", of(r(8, 5, helped = 1), tick).single().since)
+        assertTrue("it goes well alone now", of(r(10, 7), tick).isEmpty())
+        val s = Store(); val b = HomeBook(s); b.tick("ann", Skill.LETTERS, true)
+        assertEquals(0, b.ticks("ann").getValue(Skill.LETTERS).attempts)
+    }
+
     @Test fun aHardExperimentIsDoneAtHome() {
         val r = rec("try:push", Mastery.PRACTISING, 5, 5).copy(skills = mapOf(Skill.EXPERIMENTS to SkillRecord(4, 1, 0, 0, Mastery.PRACTISING)))
         assertEquals(tries.items.single { it.id == "try:push" }.experiment!!.home, HomeActivities.of(content, mapOf(r.itemId to r)).single().how)
@@ -207,7 +246,7 @@ class WordsAndPlanTest {
         b.tick("ann", Skill.LETTERS, true); assertEquals(setOf(Skill.LETTERS), b.done("ann")); assertTrue(b.done("ben").isEmpty())
         t += 7 * day; assertTrue(b.done("ann").isEmpty()); t = 100 * day
         b.tick("ann", Skill.LETTERS, false); assertTrue(b.done("ann").isEmpty())
-        s.putString("home_done_v1_ann", "{{ broken"); assertTrue(b.done("ann").isEmpty()); b.forget("ann"); assertNull(s.getString("home_done_v1_ann"))
+        s.putString("home_done_v2_ann", "{{ broken"); assertTrue(b.done("ann").isEmpty()); b.forget("ann"); assertNull(s.getString("home_done_v2_ann"))
     }
 
     // ---- read-along ----

@@ -9,11 +9,26 @@ enum class Slip(/** For the parent. */ val label: String, /** Something to do to
     PART_SENTENCE("Reads only part of the sentence", "Put a finger under each word, up to the full stop.", "You found some of the sentence. Let's read all the words."),
     ONE_OFF("One too many or one too few", "Move or touch each thing while counting it.", "So close! Just one away."),
     OTHER_SIGN("Adds instead of taking away, or the other way round", "Tell the sum as a story first: do things come, or do they go?", "Think: do we put together, or take away?"),
-    COPIED("Picks a number that is in the question", "Ask what the question wants to know before looking at the answers.", "That number is part of the question. What do we need to find?");
+    COPIED("Picks a number that is in the question", "Ask what the question wants to know before looking at the answers.", "That number is part of the question. What do we need to find?"),
+    LOST_NOT("Misses the little word \"not\"", "Read a sentence with and without \"not\", and ask what changes.", "Look for the little word not."),
+    WORD_ORDER("Knows the words but mixes up who does what", "Ask after each sentence: who does it?", "The words are the same, but look at which one comes first.");
 
     companion object {
         /** Seen this often before a parent is told: once can be a slip of the finger. */
         const val ENOUGH = 2
+
+        /** What picking the sentence [picked] instead of [right] looks like. */
+        fun ofSentence(right: String, picked: String): Slip? {
+            fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+            val r = words(right); val p = words(picked)
+            return when {
+                r == p -> null
+                r - "not" == p - "not" -> LOST_NOT
+                r.sorted() == p.sorted() -> WORD_ORDER
+                r.size == p.size && r.indices.count { r[it] != p[it] } == 1 -> PART_SENTENCE
+                else -> null
+            }
+        }
 
         /** What picking option [picked] looks like, or null when nothing fits or more than one thing does. No guessing. */
         fun of(kind: StepKind, item: LearningItem, q: Question, picked: Int, lesson: Long): Slip? {

@@ -386,7 +386,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                 fun JSONArray.pose() = Pose(getDouble(0).toFloat(), getDouble(1).toFloat(), getDouble(2).toFloat(), getDouble(3).toFloat())
                 Actor(x.getString("name"), x.optString("emoji"), x.getJSONArray("at").let { p -> (0 until p.length()).map { p.getJSONArray(it).pose() } })
             },
-            o.words("moments"), choice(o.getJSONObject("guess")), choice(o.getJSONObject("explain")), o.getString("because"),
+            o.words("moments"), o.words("shows"), choice(o.getJSONObject("guess")), choice(o.getJSONObject("explain")), o.getString("because"),
             choice(o.getJSONObject("apply")), o.getString("applied"), o.getString("home"),
         )
 
@@ -437,7 +437,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             },
                             sorting = o.optJSONObject("sorting")?.let(::sorting),
                             experiment = o.optJSONObject("experiment")?.let(::experiment),
-                            truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong")) },
+                            truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong"), it.optString("text")) },
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
                                 SumRule(kinds, s.getInt("low"), s.getInt("high"), problems.filter { it.kind in kinds })

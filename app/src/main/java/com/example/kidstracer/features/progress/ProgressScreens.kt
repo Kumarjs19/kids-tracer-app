@@ -188,7 +188,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         if (content != null) {
             val home = HomeBook(SharedPrefsStore(ctx))
             var ticks by remember(version) { mutableStateOf(home.done(student.id)) }
-            val activities = remember(version, ticks) { HomeActivities.of(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), ticks) }
+            val activities = remember(version, ticks) { HomeActivities.of(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), ticks, home.ticks(student.id)) }
             if (activities.isNotEmpty()) {
                 Section("Do together this week")
                 activities.forEach { a ->
@@ -201,6 +201,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                             Text(a.title, fontWeight = FontWeight.Bold)
                             Text(a.how)
                             Text(a.because, style = MaterialTheme.typography.bodySmall)
+                            if (a.since.isNotEmpty()) Text(a.since, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

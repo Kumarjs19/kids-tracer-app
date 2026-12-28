@@ -103,8 +103,8 @@ class MasteryTracker(
         o.attempt?.answers?.filter { it.skill != null }?.groupBy { it.skill!! }?.forEach { (skill, list) ->
             // Understanding a story that was read aloud is listening, so it is not reading alone.
             val readAloud = skill == Skill.STORIES && StepKind.STORY in o.attempt.hinted
-            val alone = !readAloud && list.all { it.correct && it.kind !in o.attempt.hinted }
-            skills[skill] = SkillRecord.after(skills[skill], list.map { it.correct }, alone, t, list.count { it.correct && (readAloud || it.kind in o.attempt.hinted) })
+            val alone = !readAloud && list.all { it.correct && !o.attempt.helped(it) }
+            skills[skill] = SkillRecord.after(skills[skill], list.map { it.correct }, alone, t, list.count { it.correct && (readAloud || o.attempt.helped(it)) })
         }
         val unproven = o.needs != null && (skills[o.needs]?.level ?: Mastery.INTRODUCED) < Mastery.MASTERED
         val perfect = o.answers.isNotEmpty() && o.answers.all { it } && o.hints == 0

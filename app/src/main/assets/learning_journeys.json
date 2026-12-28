@@ -1,5 +1,5 @@
 {
- "schema_version": "1.16.0",
+ "schema_version": "1.17.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -223,7 +223,8 @@
     "new_words_alone",
     "read_and_think",
     "more_sentences",
-    "more_stories"
+    "more_stories",
+    "read_and_find_out"
    ]
   },
   {
@@ -4721,6 +4722,137 @@
    ]
   },
   {
+   "id": "read_and_find_out",
+   "title": "Read and find out",
+   "emoji": "🕵",
+   "blurb": "Read two or three lines, then work out what is true. Best after More stories.",
+   "steps": [
+    "MEET",
+    "TRUTH"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "find:who",
+     "symbol": "Who has it?",
+     "emoji": "🎒",
+     "truths": [
+      {
+       "text": "The man has a red hat. The kid has a red bag.",
+       "right": "The kid has a bag.",
+       "wrong": [
+        "The man has a bag.",
+        "The kid has a hat."
+       ]
+      },
+      {
+       "text": "The cat and the dog nap. The cat is in a bag. The dog is on a bed.",
+       "right": "The cat has a nap in the bag.",
+       "wrong": [
+        "The dog has a nap in the bag.",
+        "The cat has a nap on the bed."
+       ]
+      },
+      {
+       "text": "The hen is not in the bus. The pig is in it.",
+       "right": "The pig is in the bus.",
+       "wrong": [
+        "The hen is in the bus.",
+        "The bus is in the pig."
+       ]
+      },
+      {
+       "text": "My bag has a map and a cap in it.",
+       "right": "The cap is in my bag.",
+       "wrong": [
+        "My bag is in the cap.",
+        "The map is not in my bag."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:not",
+     "symbol": "Is it so, or not?",
+     "emoji": "🚦",
+     "truths": [
+      {
+       "text": "The kid can see a bug. The bug is on the man.",
+       "right": "The bug is not on the kid.",
+       "wrong": [
+        "The bug is on the kid.",
+        "The man is on the bug."
+       ]
+      },
+      {
+       "text": "The fox can see the hen. The hen can not see the fox.",
+       "right": "The fox can see a hen.",
+       "wrong": [
+        "The hen can see the fox.",
+        "The fox can not see the hen."
+       ]
+      },
+      {
+       "text": "She has a red cap. He has a red bag.",
+       "right": "The bag is red.",
+       "wrong": [
+        "She has the bag.",
+        "The cap is not red."
+       ]
+      },
+      {
+       "text": "The pig is sad. It can not see the sun.",
+       "right": "The sad pig can not see the sun.",
+       "wrong": [
+        "The sad pig can see the sun.",
+        "The pig is not sad."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:work",
+     "symbol": "Work it out",
+     "emoji": "🧠",
+     "truths": [
+      {
+       "text": "The sun is hot. The dog is in the sun. The cat is not in the sun.",
+       "right": "The dog is hot.",
+       "wrong": [
+        "The cat is in the sun.",
+        "The dog is not in the sun."
+       ]
+      },
+      {
+       "text": "The bin has a tin in it. The tin has a bug in it.",
+       "right": "The bug is in the bin.",
+       "wrong": [
+        "The bin is in the tin.",
+        "The tin is in the bug."
+       ]
+      },
+      {
+       "text": "The dot is red. The pin is on the dot.",
+       "right": "The pin is on a red dot.",
+       "wrong": [
+        "The dot is on the pin.",
+        "The dot is on a red pin."
+       ]
+      },
+      {
+       "text": "My dog can run and hop. My cat can hop.",
+       "right": "The cat and the dog can hop.",
+       "wrong": [
+        "My cat can not hop.",
+        "My dog can not hop."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "world_around_us",
    "title": "The world around us",
    "emoji": "🔬",
@@ -5672,6 +5804,10 @@
        "We hold them over the water.",
        "We let go. Watch closely!"
       ],
+      "shows": [
+       "The ball and the key are above the water.",
+       "The ball is on top of the water. The key is at the bottom."
+      ],
       "guess": {
        "ask": "We drop them in the water. What do you think will happen?",
        "right": "The key sinks and the ball floats",
@@ -5795,6 +5931,11 @@
        "The warm sun comes out. Watch closely!",
        "The sun stays all day."
       ],
+      "shows": [
+       "A big snowman and no sun.",
+       "The sun shines. The snowman is smaller, and there is a little water on the ground.",
+       "There is no snowman, only a big puddle of water."
+      ],
       "guess": {
        "ask": "The warm sun comes out. What do you think will happen to the snowman?",
        "right": "It turns into water",
@@ -5898,6 +6039,10 @@
       "moments": [
        "It is cloudy.",
        "The sun comes out on one side. Watch the ground!"
+      ],
+      "shows": [
+       "A tree under a grey sky. The ground has no dark place.",
+       "The sun is on the left. There is a dark place on the ground on the right of the tree."
       ],
       "guess": {
        "ask": "The sun shines from one side. Where will the tree's shadow be?",
@@ -6021,6 +6166,11 @@
        "Today both plants look the same.",
        "We water only the left one.",
        "A week goes by. Look at both plants!"
+      ],
+      "shows": [
+       "Two plants stand up straight.",
+       "Water falls on the left plant. The right plant hangs a little.",
+       "The left plant stands up straight. The right plant is bent down to the ground."
       ],
       "guess": {
        "ask": "A week goes by. What do you think will happen?",
@@ -6162,6 +6312,10 @@
        "The shirt is dripping.",
        "It hangs in the sun until the evening. Watch the drops!"
       ],
+      "shows": [
+       "A shirt in the sun, with drops of water under it.",
+       "The shirt in the sun. There are no more drops."
+      ],
       "guess": {
        "ask": "The wet shirt hangs in the sun all day. What do you think will happen?",
        "right": "It gets dry",
@@ -6247,6 +6401,10 @@
       "moments": [
        "Both cars start at the same place.",
        "Push! Watch how far they go."
+      ],
+      "shows": [
+       "Two cars next to each other on the right.",
+       "The top car moved a little way. The bottom car is far away on the left."
       ],
       "guess": {
        "ask": "Which car do you think will go further?",
