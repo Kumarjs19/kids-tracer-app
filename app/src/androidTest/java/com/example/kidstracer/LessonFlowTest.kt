@@ -15,8 +15,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -120,6 +122,31 @@ class LessonFlowTest {
         tap("pig", exact = true); tap("Next", exact = true)
         waitFor("The bus lesson done!")
         assertEquals(listOf(true, true), saved().answers.map { it.correct })
+    }
+
+    @Test fun aNumberIsMadeOnTheAbacus() {
+        openLesson("Numbers 11 to 20", "13")
+        waitFor("One ten and three more."); tap("Next", exact = true)
+        waitFor("How many dots are there?"); tap("13", exact = true); tap("Next", exact = true)
+        waitFor("Make 13 on the abacus."); tap("＋ a ten"); tap("Check", exact = true)
+        waitFor("You made 10.")
+        repeat(3) { tap("＋ a one") }
+        tap("Check", exact = true); tap("Next", exact = true)
+        assertEquals(StepKind.TRACE, saved().kind)
+        assertEquals("the first check counts", listOf(true, false), saved().answers.map { it.correct })
+    }
+
+    @Test fun aSumIsSeenHeardAndWorkedOut() {
+        openLesson("Add and take away", "Adding up to 5")
+        waitFor("put them together"); tap("Next", exact = true)
+        for (kind in listOf(StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING)) {
+            assertEquals(kind, saved().kind)
+            val sums = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("adding_and_taking_away")!!
+            val f = QuestionFactory.factFor(kind, sums.items[0].sums!!, saved().seed)
+            tap(if (kind == StepKind.MISSING) "${f.b}" else "${f.a + f.b}", exact = true); tap("Next", exact = true)
+        }
+        waitFor("Adding up to 5 lesson done!")
+        assertEquals(List(4) { true }, saved().answers.map { it.correct })
     }
 
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {

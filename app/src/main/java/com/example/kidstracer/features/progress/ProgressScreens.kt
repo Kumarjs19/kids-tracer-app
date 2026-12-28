@@ -261,6 +261,7 @@ private fun LessonsSection(l: LessonSummary) {
     if (l.skills.isNotEmpty()) {
         Section("By skill")
         l.skills.forEach { Text("${it.skill.label}: ${it.known} of ${it.practised} on their own  ·  right first time ${it.correct}/${it.attempts}", style = MaterialTheme.typography.bodyMedium) }
+        if (l.skills.any { it.skill == Skill.CALCULATING }) Text("Pictures and stories show whether your child understands what a sum means. Numbers only shows whether they can work it out.", style = MaterialTheme.typography.bodySmall)
         val listening = l.skills.any { it.skill == Skill.SOUNDS || it.skill == Skill.BLENDING }
         if (!listening) Text("Hearing and blending sounds appear here once the letter sounds are recorded.", style = MaterialTheme.typography.bodySmall)
     }

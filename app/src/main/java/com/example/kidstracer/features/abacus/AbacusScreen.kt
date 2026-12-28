@@ -153,7 +153,7 @@ fun AbacusScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun AbacusCanvas(abacus: Abacus, tick: Int, onChanged: () -> Unit, enabled: Boolean) {
+internal fun AbacusCanvas(abacus: Abacus, tick: Int, onChanged: () -> Unit, enabled: Boolean) {
     val height = if (abacus.kind == AbacusKind.COUNTING_FRAME) (abacus.rods * 70).dp else 260.dp
     Column {
         Canvas(

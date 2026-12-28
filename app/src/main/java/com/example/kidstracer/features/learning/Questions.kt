@@ -26,6 +26,13 @@ object QuestionFactory {
         if (item.quantity <= 0) return null
         val wrong = distractors(item, pool.filter { it.quantity > 0 }, 2, rnd).map { it.symbol }
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
+        if (item.quantity > 10) return Question(
+            StepKind.COUNT, "How many dots are there?", "", opts, ans,
+            hint = "The first frame is full, so that is ten. Count on from ten.",
+            explanation = "${tens(item.quantity)} That is ${item.symbol}.",
+            praise = "Excellent! ${tens(item.quantity)} That is ${item.symbol}.",
+            dots = Dots(item.quantity),
+        )
         return Question(
             StepKind.COUNT, "How many are there?", row(item.emoji, item.quantity), opts, ans,
             hint = "Touch each one as you count out loud. The last number you say is the answer.",
@@ -43,9 +50,13 @@ object QuestionFactory {
     /** Everything that could be a fair wrong answer for a question about the first sound of a word. */
     private fun fairPool(item: LearningItem, pool: List<LearningItem>) = pool.filter { it.id == item.id || !soundsLike(item, it) }
 
-    private val numberWords = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    private val numberWords = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
 
     private fun word(n: Int): String = numberWords.getOrElse(n) { n.toString() }
+
+    /** "One ten and three more." In words, so it never prints the number itself. For 11 to 20. */
+    fun tens(n: Int): String = if (n == 20) "Two tens." else "One ten and ${word(n - 10)} more."
 
     /**
      * FIND: pick the matching symbol. The answer is never printed: for a letter the child sees only the picture,
@@ -62,7 +73,8 @@ object QuestionFactory {
             speak = "${item.cue}. Which letter does ${item.cue} ${if (item.soundAtEnd) "end" else "start"} with?",
         ) else Question(
             StepKind.FIND, "Find the number ${word(item.quantity)}.", "", opts, ans,
-            hint = "Hold up ${word(item.quantity)} fingers and count them. Then look for that number.",
+            hint = if (item.quantity > 10) "${tens(item.quantity)} Look for the number that says that."
+            else "Hold up ${word(item.quantity)} fingers and count them. Then look for that number.",
             explanation = "This is the number ${item.symbol}.",
             praise = "Yes! This is the number ${item.symbol}.",
             canSay = false,
@@ -241,7 +253,103 @@ object QuestionFactory {
         return WordBuild(item.symbol, (word + wrong).shuffled(rnd))
     }
 
-    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? = when (kind) {
+    /** COMPARE: this number is the biggest or the smallest of three. */
+    fun compare(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val numbers = pool.filter { it.quantity > 0 }
+        val lower = numbers.filter { it.quantity < item.quantity }; val higher = numbers.filter { it.quantity > item.quantity }
+        if (item.quantity <= 0 || lower.size < 2 && higher.size < 2) return null
+        val biggest = higher.size < 2 || lower.size >= 2 && rnd.nextBoolean()
+        val (opts, ans) = shuffled(item.symbol, (if (biggest) lower else higher).shuffled(rnd).take(2).map { it.symbol }, rnd)
+        val end = if (biggest) "last" else "first"
+        return Question(
+            StepKind.COMPARE, "Which number is the ${if (biggest) "biggest" else "smallest"}?", "", opts, ans,
+            hint = "Count up out loud from one. Which of these numbers do you say $end?",
+            explanation = "When you count up, you say ${item.symbol} $end. So ${item.symbol} is the ${if (biggest) "biggest" else "smallest"}.",
+            praise = "Yes! ${item.symbol} is the ${if (biggest) "biggest" else "smallest"}.",
+        )
+    }
+
+    /** The steps that ask a sum, in the order they choose one. PROBLEM is first because fewer sums fit it. */
+    val sumSteps = listOf(StepKind.PROBLEM, StepKind.SHOW, StepKind.MISSING, StepKind.SUM)
+
+    /** "1 birds" is not English, so a word problem never uses one of anything. */
+    fun fitsAProblem(f: Fact): Boolean = f.a > 1 && f.b > 1
+
+    /** The sum for one step. Every step of a lesson has a different one, and another [lesson] has others. */
+    fun factFor(kind: StepKind, rule: SumRule, lesson: Long): Fact {
+        val all = rule.facts().shuffled(Random(lesson))
+        val problem = all.firstOrNull(::fitsAProblem)
+        if (kind == StepKind.PROBLEM && problem != null) return problem
+        val rest = if (rule.kind == SumKind.PARTS) all else all - setOfNotNull(problem)
+        // MEET takes the one after all the questions, so its example is not asked again when there are enough sums.
+        val place = (sumSteps - StepKind.PROBLEM).indexOf(kind).let { if (it < 0) sumSteps.size - 1 else it }
+        return rest[place % rest.size]
+    }
+
+    /** The sum in words, for the voice and for teaching: "5 take away 2 leaves 3." */
+    fun inWords(f: Fact): String = when (f.kind) {
+        SumKind.ADD -> "${f.a} and ${f.b} make ${f.answer}."
+        SumKind.TAKE_AWAY -> "${f.a} take away ${f.b} leaves ${f.answer}."
+        SumKind.PARTS -> "${f.b} and ${f.answer} make ${f.a}."
+    }
+
+    fun inSigns(f: Fact): String = when (f.kind) {
+        SumKind.ADD -> "${f.a} + ${f.b} = ${f.answer}"
+        SumKind.TAKE_AWAY -> "${f.a} − ${f.b} = ${f.answer}"
+        SumKind.PARTS -> "${f.b} + ${f.answer} = ${f.a}"
+    }
+
+    fun dotsFor(f: Fact): Dots = when (f.kind) {
+        SumKind.ADD -> Dots(f.a, orange = f.b)
+        SumKind.TAKE_AWAY -> Dots(f.a, crossed = f.b)
+        SumKind.PARTS -> Dots(f.b, orange = f.answer, boxes = f.a)
+    }
+
+    /** SHOW, PROBLEM, SUM and MISSING. The right answer is always worked out here, never read from the content. */
+    private fun sum(kind: StepKind, item: LearningItem, rnd: Random, lesson: Long): Question? {
+        val rule = item.sums ?: return null
+        val f = factFor(kind, rule, lesson)
+        val take = f.kind == SumKind.TAKE_AWAY
+        // The hidden number of "3 + ? = 5" and "5 − ? = 3" is the second one. A pair's other part is its answer already.
+        val answer = if (kind == StepKind.MISSING && f.kind != SumKind.PARTS) f.b else f.answer
+        // Near misses, and the number a child gets by adding instead of taking away or by copying one that is shown.
+        val slip = if (kind == StepKind.MISSING) f.a else if (take) f.a + f.b else kotlin.math.abs(f.a - f.b)
+        val wrong = listOf(answer - 2, answer - 1, answer + 1, answer + 2, slip).filter { it in 1..20 && it != answer }.distinct().shuffled(rnd).take(2)
+        val (opts, ans) = shuffled("$answer", wrong.map { "$it" }, rnd)
+        val all = Question(kind, "", "", opts, ans, hint = "", explanation = inWords(f), praise = "Yes! ${inWords(f)}")
+        return when (kind) {
+            StepKind.SHOW -> when (f.kind) {
+                SumKind.ADD -> all.copy(prompt = "${f.a} blue dots and ${f.b} orange dots. How many altogether?", hint = "Start with the blue dots. Then count on through the orange ones.", dots = dotsFor(f))
+                SumKind.TAKE_AWAY -> all.copy(prompt = "There were ${f.a} dots. ${f.b} are crossed out. How many are left?", hint = "Count only the dots that are not crossed out.", dots = dotsFor(f))
+                SumKind.PARTS -> all.copy(prompt = "Here are ${f.a} boxes. ${f.b} have a dot. How many more dots do we need?", hint = "Count the empty boxes.", dots = Dots(f.b, boxes = f.a))
+            }
+            StepKind.PROBLEM -> {
+                val p = rule.problems.filter { it.kind == f.kind }.ifEmpty { return null }.random(rnd)
+                all.copy(
+                    prompt = p.fill(f), stimulus = if (take) row(p.emoji, f.a) else row(p.emoji, f.a) + "\n" + row(p.emoji, f.b),
+                    hint = if (take) "Cover the ones that go away with your hand. Count the rest." else "Count the first row. Then keep counting on the next row.",
+                )
+            }
+            StepKind.SUM -> all.copy(
+                prompt = if (take) "How many are left?" else "How many altogether?",
+                stimulus = inSigns(f).substringBeforeLast(" ") + " ?",
+                speak = "${f.a} ${if (take) "take away" else "add"} ${f.b}. How many is that?",
+                hint = if (take) "Hold up that many fingers, or use small things. Take some away. Count what is left." else "Start with the bigger number. Count on from there.",
+            )
+            else -> all.copy(
+                prompt = "Which number is hiding?",
+                stimulus = if (take) "${f.a} − ? = ${f.answer}" else if (f.kind == SumKind.PARTS) "${f.b} + ? = ${f.a}" else "${f.a} + ? = ${f.answer}",
+                speak = if (take) "${f.a} take away something leaves ${f.answer}. Which number is hiding?"
+                else "${if (f.kind == SumKind.PARTS) f.b else f.a} and something make ${if (f.kind == SumKind.PARTS) f.a else f.answer}. Which number is hiding?",
+                hint = if (take) "Start at the first number. Count back until you reach the last one. How many steps?" else "Start at the first number. Count on until you reach the last one. How many steps?",
+            )
+        }
+    }
+
+    /** [lesson] picks the sums of a maths lesson; it stays the same for every step of one lesson. */
+    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random, lesson: Long = 0L): Question? = when (kind) {
+        StepKind.COMPARE -> compare(item, pool, rnd)
+        StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING -> sum(kind, item, rnd, lesson)
         StepKind.SOUND -> sound(item, pool, rnd)
         StepKind.BLEND -> blend(item, pool, rnd)
         StepKind.READ -> read(item, pool, rnd)
@@ -264,6 +372,10 @@ object QuestionFactory {
                 StepKind.SENTENCE -> item.sentence != null
                 StepKind.STORY -> item.story != null
                 StepKind.ANSWER -> item.isText
+                StepKind.COMPARE -> item.quantity > 0
+                StepKind.ABACUS -> item.quantity > 10
+                StepKind.SHOW, StepKind.SUM, StepKind.MISSING -> item.sums != null
+                StepKind.PROBLEM -> item.sums?.problems?.isNotEmpty() == true
                 else -> true
             }
         }

@@ -71,9 +71,9 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(6, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(9, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
-            assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isText }))
+            assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
             for (i in j.items) {
                 assertTrue("${i.id} symbol", i.symbol.isNotBlank()); assertTrue("${i.id} picture", i.emoji.isNotBlank())
@@ -101,6 +101,7 @@ class LearningEngineTest {
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
             val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
+            if (item.sums != null) { assertTrue(q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest
             val s = item.sentence
             val shown = when {
                 item.story != null -> (if (kind == StepKind.ANSWER) item.story!!.first else item.story!!.later).answer
@@ -140,6 +141,8 @@ class LearningEngineTest {
             for ((where, text) in listOf("prompt" to q.prompt, "stimulus" to q.stimulus, "quiet prompt" to q.quietPrompt, "quiet stimulus" to q.quietStimulus, "hint" to q.hint)) {
                 val at = "${item.id} $kind $where: '$text'"
                 // Finding the answer in the story is the task here; every line is in view, so none is singled out.
+                // The answer can be a number of the sum itself (4 take away 2), so only the hint is held to this.
+                if (item.sums != null && where != "hint") continue
                 if (item.story != null && kind == StepKind.ANSWER && where == "stimulus") { assertEquals(item.story!!.lines.joinToString("\n"), text); continue }
                 assertFalse(at, text.split(Regex("[^\\p{L}\\p{N}]+")).any { it.equals(right, ignoreCase = true) })
                 assertFalse(at, right in text && right.any { it.code > 0x2000 })

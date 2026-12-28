@@ -51,6 +51,12 @@ class Abacus(val kind: AbacusKind, val rods: Int) {
         frame[rod] = if (position < 10 - c) 10 - position else 9 - position
     }
 
+    /** Counting frame: slides one more bead over on [rod]. A full rod stays full. */
+    fun addBead(rod: Int) {
+        check(kind == AbacusKind.COUNTING_FRAME)
+        if (frame[rod] < 10) frame[rod]++
+    }
+
     fun tapHeaven(rod: Int) {
         check(kind == AbacusKind.SOROBAN)
         heaven[rod] = !heaven[rod]

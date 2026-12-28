@@ -11,6 +11,12 @@ import java.util.UUID
 enum class Skill(val label: String) {
     LETTERS("Knows letters"),
     NUMBERS("Knows numbers"),
+    COMPARING("Compares numbers"),
+    TENS("Knows tens and ones"),
+    /** Understanding: dots and little stories. Kept apart from [CALCULATING], because a child can do one without the other. */
+    MATHS_PICTURES("Understands sums with pictures"),
+    MATHS_STORIES("Understands maths stories"),
+    CALCULATING("Calculates with numbers only"),
     /** Only from a real recording of the sound. */
     SOUNDS("Hears letter sounds"),
     /** Only from real recordings, with the letters hidden. */
@@ -28,6 +34,11 @@ enum class Skill(val label: String) {
         fun of(kind: StepKind, item: LearningItem, heard: Boolean): Skill? = when (kind) {
             StepKind.COUNT -> NUMBERS
             StepKind.FIND, StepKind.RECALL -> if (item.story != null) STORIES else if (item.quantity > 0) NUMBERS else LETTERS
+            StepKind.COMPARE -> COMPARING
+            StepKind.ABACUS -> TENS
+            StepKind.SHOW -> MATHS_PICTURES
+            StepKind.PROBLEM -> MATHS_STORIES
+            StepKind.SUM, StepKind.MISSING -> CALCULATING
             StepKind.SOUND -> if (heard) SOUNDS else LETTERS
             StepKind.BLEND -> if (heard) BLENDING else READING
             StepKind.BUILD -> BUILDING

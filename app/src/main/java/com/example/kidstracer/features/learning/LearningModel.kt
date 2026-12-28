@@ -35,6 +35,18 @@ enum class StepKind(val label: String) {
     STORY("Read it"),
     /** Answer a question about the sentence or story. */
     ANSWER("Think"),
+    /** Pick the biggest or smallest of three numbers. */
+    COMPARE("Compare"),
+    /** Make the number with ten beads and one beads. */
+    ABACUS("Tens and ones"),
+    /** Adding, taking away or parts of a number, shown with dots before any signs. */
+    SHOW("See it"),
+    /** A little story with numbers in it. */
+    PROBLEM("Story"),
+    /** The same idea with numbers and signs only. */
+    SUM("Work it out"),
+    /** One number of the sum is hidden. */
+    MISSING("Find the missing one"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -74,6 +86,49 @@ data class StoryQuestion(val ask: String, val answer: String, val wrong: List<St
 /** A few lines made only of taught words. [first] is asked with the story in view, [later] with it hidden. */
 data class Story(val lines: List<String>, val first: StoryQuestion, val later: StoryQuestion)
 
+enum class SumKind { ADD, TAKE_AWAY, /** Two parts that make one number. */ PARTS }
+
+/** One sum. ADD: [a] and [b] make [answer]. TAKE_AWAY: [a] take away [b]. PARTS: [b] and [answer] make [a]. */
+data class Fact(val kind: SumKind, val a: Int, val b: Int) {
+    val answer: Int get() = if (kind == SumKind.ADD) a + b else a - b
+}
+
+/** A word problem from the content file. {a} and {b} are the two numbers of the sum, in that order. */
+data class WordProblem(val kind: SumKind, val emoji: String, val text: String) {
+    fun fill(f: Fact) = text.replace("{a}", "${f.a}").replace("{b}", "${f.b}")
+}
+
+/**
+ * Which sums a lesson may ask: the largest number in the sum is [low] to [high]. Every sum is listed by [facts] and the
+ * lesson picks from that list, so a question that is out of range or below one cannot come up.
+ */
+data class SumRule(val kind: SumKind, val low: Int, val high: Int, val problems: List<WordProblem> = emptyList()) {
+    /** 1: up to 5. 2: up to 10. 3: past ten. */
+    val level: Int get() = if (high <= 5) 1 else if (high <= 10) 2 else 3
+
+    fun facts(): List<Fact> = (low..high).flatMap { whole ->
+        (1 until whole).filter { it <= 10 && whole - it <= 10 }.map { if (kind == SumKind.ADD) Fact(kind, it, whole - it) else Fact(kind, whole, it) }
+    }
+}
+
+/** Dots in boxes, ten boxes to a frame and five to a row, so a child sees fives and tens instead of counting every time. */
+data class Dots(val blue: Int, val orange: Int = 0, /** How many of the last blue dots are crossed out. */ val crossed: Int = 0, /** 0 = as many full ten frames as needed. */ val boxes: Int = 0) {
+    enum class Cell { BLUE, ORANGE, CROSSED, EMPTY }
+
+    val cells: List<Cell> get() {
+        val size = if (boxes > 0) boxes else (blue + orange + 9) / 10 * 10
+        return List(size) { i -> if (i < blue - crossed) Cell.BLUE else if (i < blue) Cell.CROSSED else if (i < blue + orange) Cell.ORANGE else Cell.EMPTY }
+    }
+
+    /** For a screen reader: what is there, never the answer. */
+    val spoken: String get() = buildList {
+        if (blue > 10 && crossed == 0 && orange == 0) add("ten dots, then ${blue - 10} dots") else add("$blue blue dots")
+        if (orange > 0) add("$orange orange dots")
+        if (crossed > 0) add("$crossed of them crossed out")
+        if (boxes > 0) add("in $boxes boxes")
+    }.joinToString(", ")
+}
+
 /** One thing to learn: a letter, a number, a word, a sentence or a story. All wording comes from the content file, not from code. */
 data class LearningItem(
     val id: String,
@@ -96,13 +151,18 @@ data class LearningItem(
     val sentence: Sentence? = null,
     /** Set when the item is a story; [symbol] is then its title. */
     val story: Story? = null,
+    /** Set when the item is a group of sums, such as "Adding up to 5"; [symbol] is then its title. */
+    val sums: SumRule? = null,
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
         .flatMap { l -> l.lowercase().filter { it.isLetter() || it == ' ' }.split(" ") }.distinct()
 
-    /** True for whole text, which needs no tracing and takes a whole line in a list. */
+    /** True for whole text, which needs no tracing. */
     val isText: Boolean get() = sentence != null || story != null
+
+    /** Takes a whole line in a list. */
+    val isWide: Boolean get() = isText || sums != null
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -158,7 +218,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             }
         }
         for (j in journeys) {
-            if (!j.steps.contains(StepKind.MEET) || j.items.none { it.isText } && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
+            if (!j.steps.contains(StepKind.MEET) || j.items.none { it.isWide } && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
             if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
             for (i in j.items) {
                 if (i.symbol.isBlank()) add("${i.id}: blank symbol")
@@ -179,6 +239,21 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                 i.sentence?.let { s ->
                     if (listOf(s.who, s.link, s.where).any { it !in words }) add("${i.id}: the sentence does not match its parts")
                     if (s.who == s.where) add("${i.id}: needs two different words")
+                }
+                i.sums?.let { s ->
+                    if (s.low < 2 || s.high > 20 || s.low > s.high) add("${i.id}: sums must stay between 2 and 20")
+                    // Each step asks a different sum, so the last one cannot be answered from the first.
+                    val asked = j.steps.count { it in QuestionFactory.sumSteps }
+                    if (s.facts().size < asked) add("${i.id}: needs at least $asked different sums")
+                    if (StepKind.PROBLEM in j.steps && s.kind != SumKind.PARTS) {
+                        if (s.problems.isEmpty()) add("${i.id}: no word problem")
+                        if (s.facts().none(QuestionFactory::fitsAProblem)) add("${i.id}: no sum fits a word problem")
+                    }
+                    for (p in s.problems) {
+                        if (p.text.split("{a}").size != 2 || p.text.split("{b}").size != 2 || p.text.indexOf("{a}") > p.text.indexOf("{b}")) add("${i.id}: \"${p.text}\" needs {a}, then {b}, once each")
+                        if (!p.text.endsWith("?") || p.emoji.isBlank()) add("${i.id}: \"${p.text}\" needs a question and a picture")
+                        if (Regex("\\d").containsMatchIn(p.text)) add("${i.id}: \"${p.text}\" has a fixed number in it")
+                    }
                 }
                 if (i.emoji.isBlank()) add("${i.id}: no picture")
                 if (i.confusableWith.size != i.confusableWith.toSet().size) add("${i.id}: duplicate look-alikes")
@@ -206,6 +281,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                 val j = js.getJSONObject(ji)
                 val st = j.getJSONArray("steps")
                 val items = j.getJSONArray("items")
+                val problems = j.optJSONArray("problems")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+                    .map { WordProblem(SumKind.valueOf(it.getString("kind")), it.getString("emoji"), it.getString("text")) }
                 Journey(
                     id = j.getString("id"), title = j.getString("title"), emoji = j.optString("emoji"),
                     blurb = j.optString("blurb"),
@@ -227,6 +304,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             emoji = sentence?.let { it.whoEmoji + it.whereEmoji } ?: o.optString("emoji"),
                             sentence = sentence,
                             story = story,
+                            sums = o.optJSONObject("sums")?.let { s ->
+                                val kind = SumKind.valueOf(s.getString("kind"))
+                                SumRule(kind, s.getInt("low"), s.getInt("high"), problems.filter { it.kind == kind })
+                            },
                             confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                             quantity = o.optInt("quantity", 0),
                             sound = o.optString("sound"),
@@ -274,6 +355,8 @@ data class Question(
     /** Used instead of [prompt] and [stimulus] when the phone cannot speak, the sound is off, or a sound has no recording. */
     val quietPrompt: String = "",
     val quietStimulus: String = "",
+    /** Drawn above the options. */
+    val dots: Dots? = null,
 ) {
     /** The recordings this question needs to be asked by ear. */
     val sounds: List<String> get() = script.filterIsInstance<Say.Sound>().map { it.phoneme }

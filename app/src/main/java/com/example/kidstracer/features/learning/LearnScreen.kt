@@ -6,10 +6,13 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -18,13 +21,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.kidstracer.features.abacus.Abacus
+import com.example.kidstracer.features.abacus.AbacusCanvas
+import com.example.kidstracer.features.abacus.AbacusKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.LessonStageIndicator
@@ -126,8 +135,8 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
         } else {
             Text(journey.blurb)
             // Rows of five tiles; colour shows the level.
-            // A sentence needs a whole line.
-            val (sentences, tiles) = journey.items.partition { it.isText }
+            // A sentence or a group of sums needs a whole line.
+            val (sentences, tiles) = journey.items.partition { it.isWide }
             sentences.forEach {
                 Text(
                     it.symbol, fontSize = 22.sp,
@@ -237,7 +246,8 @@ private fun LessonScreen(
 
         val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
         when (kind) {
-            StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() } else Meet(item, voice) { next() }
+            StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() }
+            else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
                 if (library == null) {
@@ -250,6 +260,10 @@ private fun LessonScreen(
                     }
                 }
             }
+            StepKind.ABACUS -> AbacusCard(
+                item, voice,
+                onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, Skill.of(kind, item, false), firstTry)) }, onNext = { next() },
+            )
             StepKind.BUILD -> {
                 val start = remember(attempt.id) { QuestionFactory.build(item, journey.items, rnd) }
                 if (start == null) LaunchedEffect(kind) { next() } else BuildCard(
@@ -258,7 +272,7 @@ private fun LessonScreen(
                 )
             }
             else -> {
-                val q = remember(attempt.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
+                val q = remember(attempt.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd, attempt.seed) }
                 if (q == null) LaunchedEffect(kind) { next() } else QuestionCard(
                     q = q, voice = voice,
                     onHint = { change(attempt.hint(kind)) },
@@ -309,6 +323,7 @@ private fun MeetLittleWords(item: LearningItem, little: List<String>, voice: Les
 private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
     val isWord = item.blend.isNotEmpty()
     val said = when {
+        item.quantity > 10 -> "This is the number ${item.symbol}. ${QuestionFactory.tens(item.quantity)}"
         item.quantity > 0 -> "This is the number ${item.symbol}. It means ${item.quantity}."
         isWord -> "This word says ${item.symbol}. Say it slowly with me: ${item.symbol}!"
         item.sound.isNotBlank() -> "The letter ${item.link(item.symbol.uppercase())}. Listen to the ${if (item.soundAtEnd) "end" else "start"} of ${item.cue}. ${item.cue}!"
@@ -329,7 +344,10 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
     LaunchedEffect(item.id, voice.ready) { speak() }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(item.symbol, fontSize = if (item.symbol.length > 1) 88.sp else 120.sp)
-        if (item.quantity > 0) {
+        if (item.quantity > 10) {
+            TenFrames(Dots(item.quantity))
+            Text("${QuestionFactory.tens(item.quantity)} That is ${item.symbol}.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        } else if (item.quantity > 0) {
             Text(QuestionFactory.row(item.emoji, item.quantity), fontSize = 36.sp, textAlign = TextAlign.Center)
             Text("This is the number ${item.symbol}. It means ${item.quantity}.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         } else if (isWord) {
@@ -347,6 +365,119 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
         Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+/** Shows what the lesson is about with one example: first the dots, then words, and the signs last. */
+@Composable
+private fun MeetSums(rule: SumRule, title: String, lesson: Long, voice: LessonVoice, onNext: () -> Unit) {
+    val examples = remember(title, lesson) {
+        // For the parts of a number every pair belongs to the idea: 1 and 4, 2 and 3.
+        if (rule.kind == SumKind.PARTS) rule.facts().filter { it.b <= it.answer } else listOf(QuestionFactory.factFor(StepKind.MEET, rule, lesson))
+    }
+    val sign = when (rule.kind) {
+        SumKind.ADD -> "The sign + means: put them together."
+        SumKind.TAKE_AWAY -> "The sign − means: take away."
+        SumKind.PARTS -> "Different parts can make the same number."
+    }
+    fun speak(slow: Boolean = false) = voice.say("$title. ${examples.joinToString(" ") { QuestionFactory.inWords(it) }} $sign", slow)
+    LaunchedEffect(title, voice.ready) { speak() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        examples.forEach { f ->
+            TenFrames(QuestionFactory.dotsFor(f), small = examples.size > 1)
+            Text(QuestionFactory.inWords(f), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            if (rule.kind != SumKind.PARTS) Text(QuestionFactory.inSigns(f), fontSize = 40.sp)
+        }
+        Text(sign, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
+        }
+        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+/** Rows of five boxes, ten to a frame. */
+@Composable
+private fun TenFrames(dots: Dots, small: Boolean = false) {
+    val size = if (small) 28.dp else 44.dp
+    Column(
+        Modifier.semantics(mergeDescendants = true) { contentDescription = dots.spoken },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        dots.cells.chunked(10).forEach { frame ->
+            Column {
+                frame.chunked(5).forEach { row ->
+                    Row {
+                        row.forEach { c ->
+                            Box(Modifier.size(size).border(1.dp, Color(0xFF5D4037)).background(Color.White).padding(5.dp), contentAlignment = Alignment.Center) {
+                                when (c) {
+                                    Dots.Cell.EMPTY -> Unit
+                                    Dots.Cell.BLUE -> Box(Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFF1565C0)))
+                                    Dots.Cell.ORANGE -> Box(Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFFFFB74D)).border(2.dp, Color(0xFFE65100), CircleShape))
+                                    // Drawn, not written, so it looks the same with every font size.
+                                    Dots.Cell.CROSSED -> Canvas(Modifier.fillMaxSize()) {
+                                        drawCircle(Color(0xFFBBDEFB))
+                                        drawLine(Color(0xFFB71C1C), Offset.Zero, Offset(this.size.width, this.size.height), 6f)
+                                        drawLine(Color(0xFFB71C1C), Offset(this.size.width, 0f), Offset(0f, this.size.height), 6f)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The child makes the number on the abacus, by sliding beads or with the two buttons. */
+@Composable
+private fun AbacusCard(item: LearningItem, voice: LessonVoice, onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit) {
+    val abacus = remember(item.id) { Abacus(AbacusKind.COUNTING_FRAME, 2) }
+    var tick by remember(item.id) { mutableIntStateOf(0) }
+    var misses by remember(item.id) { mutableIntStateOf(0) }
+    var solved by remember(item.id) { mutableStateOf(false) }
+    var note by remember(item.id) { mutableStateOf("") }
+    var showHint by remember(item.id) { mutableStateOf(false) }
+    val tens = QuestionFactory.tens(item.quantity)
+    fun ask(slow: Boolean = false) = voice.say("Make ${item.symbol} on the abacus. The top beads are tens. The bottom beads are ones.", slow)
+
+    fun check() {
+        if (abacus.value == item.quantity) {
+            if (misses == 0) onResult(true)
+            solved = true; voice.say("Yes! $tens That is ${item.symbol}.")
+        } else {
+            if (misses == 0) onResult(false)
+            misses++; note = "Good try! You made ${abacus.value}. Look at the tens, then the ones."; voice.say(note)
+        }
+    }
+
+    LaunchedEffect(item.id, voice.ready) { ask() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Make ${item.symbol} on the abacus.", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
+            OutlinedButton(onClick = { ask(slow = true) }) { Text("🐢 Slowly") }
+        }
+        Text("Top row: tens. Bottom row: ones. Slide beads to the right.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        val state = tick.let { "${abacus.frameCount(0)} tens and ${abacus.frameCount(1)} ones" }
+        Box(Modifier.semantics { contentDescription = state }) { AbacusCanvas(abacus, tick, onChanged = { tick++ }, enabled = !solved) }
+        if (!solved) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { abacus.addBead(0); tick++ }) { Text("＋ a ten") }
+                OutlinedButton(onClick = { abacus.addBead(1); tick++ }) { Text("＋ a one") }
+                TextButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
+            }
+            if (note.isNotEmpty()) MascotFeedback(note)
+            PrimaryActionButton("Check", { check() }, Modifier.fillMaxWidth())
+            TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
+            if (showHint) Text("$tens One bead in the top row is a whole ten.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        } else {
+            MascotFeedback("⭐ $tens That is ${item.symbol}!", cheer = true)
+            PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+        }
     }
 }
 
@@ -485,7 +616,13 @@ private fun QuestionCard(
             ) { Text(if (voice.listening) "👂 Listening…" else "🎤 Say it") }
         }
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
+        q.dots?.let { TenFrames(it) }
+        // A story to read is small, up to twenty pictures are a little bigger, anything else is large.
+        val story = q.kind == StepKind.ANSWER && '\n' in stimulus
+        if (stimulus.isNotEmpty()) Text(
+            stimulus, fontSize = if (story) 22.sp else if (q.kind == StepKind.PROBLEM) 28.sp else 40.sp,
+            lineHeight = if (story) 32.sp else if (q.kind == StepKind.PROBLEM) 40.sp else TextUnit.Unspecified, textAlign = TextAlign.Center,
+        )
         q.options.forEachIndexed { i, o ->
             val isRight = i == q.answerIndex
             Button(
