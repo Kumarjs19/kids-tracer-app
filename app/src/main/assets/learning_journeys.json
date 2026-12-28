@@ -267,7 +267,6 @@
      "emoji": "🍎",
      "quantity": 1,
      "confusable": [
-      "2",
       "2"
      ]
     },
@@ -322,7 +321,6 @@
      "emoji": "🎈",
      "quantity": 6,
      "confusable": [
-      "6",
       "9"
      ]
     },
@@ -355,8 +353,7 @@
      "emoji": "🦋",
      "quantity": 9,
      "confusable": [
-      "6",
-      "9"
+      "6"
      ]
     },
     {
@@ -366,7 +363,6 @@
      "emoji": "🐟",
      "quantity": 10,
      "confusable": [
-      "9",
       "9"
      ]
     }

@@ -2,6 +2,10 @@
 
 package com.example.kidstracer.features.learning
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
@@ -140,6 +145,8 @@ private fun LessonScreen(
     onExit: () -> Unit, onNext: (String?) -> Unit,
 ) {
     val library = rememberStrokeLibrary()
+    val voice = rememberLessonVoice()
+    val cueWords = remember(journey.id) { VoiceAnswers.cueWords(journey.items) }
     val rnd = remember(item.id) { Random(System.nanoTime()) }
     // Revision starts with remembering, not with being shown the answer again.
     val steps = remember(item.id, revision) {
@@ -160,6 +167,7 @@ private fun LessonScreen(
     if (kind == null) {
         LaunchedEffect(item.id) { finish() }
         val rec = outcome
+        LaunchedEffect(rec != null, voice.ready) { if (rec != null) voice.say("Well done! The ${item.symbol} lesson is finished.") }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -185,12 +193,15 @@ private fun LessonScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onExit) { Text("‹ Stop") }
             Spacer(Modifier.weight(1f))
+            if (voice.ready) TextButton(onClick = { voice.soundOn = !voice.soundOn; if (!voice.soundOn) voice.stopSpeaking() }) {
+                Text(if (voice.soundOn) "🔊 Sound on" else "🔇 Sound off")
+            }
             Text("Step ${stepIdx + 1} of ${steps.size}  ·  ${kind.label}")
         }
         LinearProgressIndicator(progress = (stepIdx + 1f) / steps.size, modifier = Modifier.fillMaxWidth())
 
         when (kind) {
-            StepKind.MEET -> Meet(item) { stepIdx++ }
+            StepKind.MEET -> Meet(item, voice) { stepIdx++ }
             StepKind.TRACE -> {
                 if (library == null) Text("Tracing is not available.") else {
                     val spec = remember(item.id) { AssignmentSpec(title = item.symbol, input = item.symbol, repeats = 1, showNameLine = false) }
@@ -202,7 +213,7 @@ private fun LessonScreen(
             else -> {
                 val q = remember(item.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
                 if (q == null) LaunchedEffect(kind) { stepIdx++ } else QuestionCard(
-                    q = q,
+                    q = q, voice = voice, cueWords = cueWords,
                     onHint = { hints++ },
                     onResult = { firstTryCorrect -> answers.add(firstTryCorrect) },
                     onNext = { stepIdx++ },
@@ -213,7 +224,10 @@ private fun LessonScreen(
 }
 
 @Composable
-private fun Meet(item: LearningItem, onNext: () -> Unit) {
+private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
+    val said = if (item.quantity > 0) "This is the number ${item.symbol}. It means ${item.quantity}."
+    else "The letter ${item.symbol} is for ${item.cue}. Say it with me: ${item.cue}!"
+    LaunchedEffect(item.id, voice.ready) { voice.say(said) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(item.symbol, fontSize = 120.sp)
         if (item.quantity > 0) {
@@ -224,33 +238,80 @@ private fun Meet(item: LearningItem, onNext: () -> Unit) {
             Text("${item.symbol} is for ${item.cue}", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text("Say it out loud: ${item.cue}! Listen to the first sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { voice.say(said) }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { voice.say(said, slow = true) }) { Text("🐢 Slowly") }
+        }
         Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
     }
 }
 
 @Composable
-private fun QuestionCard(q: Question, onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit) {
+private fun QuestionCard(
+    q: Question, voice: LessonVoice, cueWords: Map<String, String>,
+    onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit,
+) {
     var wrongPicks by remember(q) { mutableStateOf(setOf<Int>()) }
     var solved by remember(q) { mutableStateOf(false) }
     var showHint by remember(q) { mutableStateOf(false) }
     var reported by remember(q) { mutableStateOf(false) }
+    var heardNote by remember(q) { mutableStateOf("") }
+    val ctx = LocalContext.current
+    var micOk by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
+
+    // One place decides what an answer means, whether it was tapped or spoken, so both are marked the same way.
+    fun pick(i: Int) {
+        if (solved || i in wrongPicks) return
+        val isRight = i == q.answerIndex
+        val firstTry = wrongPicks.isEmpty()
+        if (isRight) {
+            if (!reported) { onResult(firstTry); reported = true }
+            solved = true
+        } else {
+            if (!reported && firstTry) { onResult(false); reported = true }
+            wrongPicks = wrongPicks + i
+        }
+        voice.say(VoiceAnswers.feedback(q, isRight, firstTry))
+    }
+
+    fun startListening() {
+        voice.listen { heard, err ->
+            when (val r = VoiceAnswers.match(q, heard, cueWords)) {
+                is VoiceAnswers.Result.Picked -> { heardNote = "I heard: ${r.heard}"; pick(r.index) }
+                VoiceAnswers.Result.NotSure -> {
+                    // Not understanding is never a wrong answer.
+                    heardNote = if (err != null || heard.isEmpty()) "I couldn't hear anything. Tap 🎤 and try again, or tap an answer."
+                    else "I wasn't sure what you said. Try again, or tap an answer."
+                    voice.say("I didn't catch that. Please try again.")
+                }
+            }
+        }
+    }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        micOk = ok
+        if (ok) startListening()
+    }
+
+    LaunchedEffect(q, voice.ready) { voice.say(VoiceAnswers.spoken(q)) }
+    DisposableEffect(q) { onDispose { voice.cancelListening() } }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q)) }) { Text("🔊 Hear it") }
+            OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q), slow = true) }) { Text("🐢 Slowly") }
+            if (voice.canListen) Button(
+                enabled = !solved && !voice.listening,
+                onClick = { if (micOk) startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+            ) { Text(if (voice.listening) "👂 Listening…" else "🎤 Say it") }
+        }
+        if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
             val isRight = i == q.answerIndex
             Button(
                 enabled = !solved && i !in wrongPicks,
-                onClick = {
-                    if (isRight) {
-                        if (!reported) { onResult(wrongPicks.isEmpty()); reported = true }
-                        solved = true
-                    } else {
-                        if (!reported && wrongPicks.isEmpty()) { onResult(false); reported = true }
-                        wrongPicks = wrongPicks + i
-                    }
-                },
+                onClick = { pick(i) },
                 modifier = Modifier.fillMaxWidth().height(64.dp),
                 colors = if (solved && isRight) ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)) else ButtonDefaults.buttonColors(),
             ) { Text(o, fontSize = 28.sp) }

@@ -48,6 +48,21 @@ data class Journey(
 data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
+    /** Content defects as readable messages; an empty list means the content is valid. Run by a unit test. */
+    fun problems(): List<String> = buildList {
+        for (j in journeys) {
+            if (!j.steps.contains(StepKind.MEET) || !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
+            if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
+            for (i in j.items) {
+                if (i.symbol.isBlank()) add("${i.id}: blank symbol")
+                if (i.emoji.isBlank()) add("${i.id}: no picture")
+                if (i.confusableWith.size != i.confusableWith.toSet().size) add("${i.id}: duplicate look-alikes")
+                if (i.symbol in i.confusableWith) add("${i.id}: lists itself as a look-alike")
+                if (i.confusableWith.any { c -> j.items.none { it.symbol == c } }) add("${i.id}: look-alike not in this journey")
+            }
+        }
+    }
+
     companion object {
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
@@ -93,4 +108,6 @@ data class Question(
     val hint: String,
     /** Said after a wrong answer: teaches the next step rather than just saying "wrong". */
     val explanation: String,
+    /** Said after a right answer, so the child hears the fact again: "Wonderful! B is for Ball." */
+    val praise: String = "",
 )

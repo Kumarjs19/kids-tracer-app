@@ -56,3 +56,10 @@ Revision gaps: 1, 3, 7, 14, 30 days. Forgetting after a gap steps back one level
 `journeys[]`: `id`, `title`, `emoji`, `blurb`, `steps[]` (MEET, COUNT, TRACE, FIND, RECALL), `items[]`.
 `items[]`: `id`, `symbol`, `cue`, `emoji`, `quantity` (numbers), `confusable[]`.
 All wording is draft and needs review by an early-years educator before release.
+
+## Voice in guided lessons (not yet committed)
+- **What it does:** each lesson question is read aloud, with "Hear it" and "Slowly" buttons. The child can tap "Say it" and answer by voice, or tap an answer. Spoken and tapped answers are marked the same way. Feedback is spoken: praise for a right answer, the explanation plus "Try again" for a wrong one.
+- **Matching** (`VoiceAnswers.kt`, pure Kotlin, 8 tests): letters are accepted as "b", "bee", "the letter b", "B for ball" or "ball". Numbers are accepted as words or digits. If the heard words fit more than one option, or none, the app asks again. Not understanding is never marked wrong. The answer check stays deterministic; no LLM is involved.
+- **Privacy:** the microphone opens only after a tap, offline recognition is preferred, and neither audio nor the heard words are stored.
+- **Limits:** English only, because all journey content is English. Kannada voice questions need Kannada content reviewed by an educator first. Recognition of single letters is unreliable on some phones; that needs checking on real devices. Pronunciation practice and open conversation are not built.
+- **Content validation:** the test now fails on duplicate look-alikes, a symbol listed as its own look-alike, or a look-alike outside its journey. It caught the two duplicates in the review and a third defect (the number 6 listed itself).

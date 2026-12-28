@@ -46,6 +46,21 @@ class LearningEngineTest {
     private fun bad(id: String) = LessonOutcome(id, listOf(true, false, true), 1, true)
 
     // ---- content ----
+    @Test fun shippedContentHasNoProblems() { assertEquals(emptyList<String>(), content.problems()) }
+
+    @Test fun validatorCatchesTheDefectsFoundInReview() {
+        fun item(id: String, sym: String, bad: String) =
+            """{"id":"$id","symbol":"$sym","cue":"","emoji":"x","quantity":1,"confusable":[$bad]}"""
+        fun parse(vararg items: String) = Content.parse(
+            """{"schema_version":"1","review_status":"draft","journeys":[{"id":"j","title":"t","emoji":"","blurb":"","trace_prefix":"","steps":["MEET","TRACE"],"items":[${items.joinToString(",")}]}]}"""
+        ).problems()
+        assertTrue(parse(item("n:1", "1", "\"2\",\"2\""), item("n:2", "2", "")).any { it.contains("duplicate look-alikes") })
+        assertTrue(parse(item("n:6", "6", "\"6\",\"9\""), item("n:9", "9", "")).any { it.contains("lists itself") })
+        assertTrue(parse(item("n:1", "1", "\"7\"")).any { it.contains("not in this journey") })
+        assertTrue(parse(item("n:1", "1", ""), item("n:1", "2", "")).any { it.contains("duplicate item ids") })
+        assertEquals(emptyList<String>(), parse(item("n:1", "1", "\"2\""), item("n:2", "2", "\"1\"")))
+    }
+
     @Test fun contentIsValid() {
         assertEquals(2, content.journeys.size)
         for (j in content.journeys) {
@@ -53,6 +68,9 @@ class LearningEngineTest {
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
             for (i in j.items) {
                 assertTrue("${i.id} symbol", i.symbol.isNotBlank()); assertTrue("${i.id} picture", i.emoji.isNotBlank())
+                assertEquals("${i.id} has duplicate look-alikes", i.confusableWith.size, i.confusableWith.toSet().size)
+                assertTrue("${i.id} lists itself as a look-alike", i.symbol !in i.confusableWith)
+                assertTrue("${i.id} look-alike not in this journey", i.confusableWith.all { c -> j.items.any { it.symbol == c } })
             }
         }
         assertEquals(26, content.journey("letters_to_reading")!!.items.size)

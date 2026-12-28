@@ -1,0 +1,87 @@
+package com.example.kidstracer.features
+
+import com.example.kidstracer.features.learning.Question
+import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.VoiceAnswers
+import com.example.kidstracer.features.learning.VoiceAnswers.Result
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class VoiceAnswersTest {
+    private fun q(options: List<String>, answer: Int) =
+        Question(StepKind.FIND, "Which one?", "", options, answer, "hint", "Because.", "Wonderful! B is for Ball.")
+
+    private fun picked(r: Result) = (r as? Result.Picked)?.index
+    private val letters = q(listOf("D", "B", "P"), 1)
+    private val numbers = q(listOf("5", "8", "3"), 1)
+    private val cues = mapOf("ball" to "B", "dog" to "D")
+
+    @Test fun lettersAreAcceptedHowChildrenAndRecognisersSayThem() {
+        for (said in listOf("b", "B", "bee", "be", "the letter b", "it is bee", "B for ball", "ball")) {
+            assertEquals("said '$said'", 1, picked(VoiceAnswers.match(letters, listOf(said), cues)))
+        }
+        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("dee"), cues)))
+        assertEquals(2, picked(VoiceAnswers.match(letters, listOf("pee"), cues)))
+    }
+
+    @Test fun numbersAreAcceptedAsWordsOrDigits() {
+        for (said in listOf("eight", "8", "it is eight", "Eight!")) {
+            assertEquals("said '$said'", 1, picked(VoiceAnswers.match(numbers, listOf(said))))
+        }
+        assertEquals(0, picked(VoiceAnswers.match(numbers, listOf("five"))))
+    }
+
+    @Test fun doesNotGuessWhenUnsureAndNeverCountsThatAsWrong() {
+        assertTrue(VoiceAnswers.match(letters, emptyList()) is Result.NotSure)
+        assertTrue(VoiceAnswers.match(letters, listOf("")) is Result.NotSure)
+        assertTrue(VoiceAnswers.match(letters, listOf("banana")) is Result.NotSure)
+        assertTrue("two options fit", VoiceAnswers.match(letters, listOf("b or d")) is Result.NotSure)
+        assertTrue(VoiceAnswers.match(numbers, listOf("seven")) is Result.NotSure)
+    }
+
+    @Test fun laterAlternativesAreUsedWhenTheFirstIsUnclear() {
+        assertEquals(1, picked(VoiceAnswers.match(letters, listOf("hmm", "b d", "bee"), cues)))
+    }
+
+    @Test fun aWrongSpokenAnswerIsStillAnOption() {
+        // Saying D is a real (wrong) answer, so it is graded like tapping D.
+        assertEquals(0, picked(VoiceAnswers.match(letters, listOf("d"), cues)))
+    }
+
+    @Test fun feedbackPraisesTheRightAnswerAndTeachesAfterAWrongOne() {
+        assertEquals("Wonderful! B is for Ball.", VoiceAnswers.feedback(letters, true, true))
+        assertTrue(VoiceAnswers.feedback(letters, false, true).contains("Because."))
+        assertTrue(VoiceAnswers.feedback(letters, false, true).endsWith("Try again!"))
+        assertTrue(VoiceAnswers.feedback(letters, true, false).startsWith("That's it!"))
+    }
+
+    @Test fun spokenQuestionDoesNotLeakTheAnswerAndEveryFactoryQuestionHasPraise() {
+        val content = com.example.kidstracer.features.learning.Content.parse(
+            listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json")
+                .map { java.io.File(it) }.first { it.exists() }.readText()
+        )
+        val rnd = Random(7)
+        for (j in content.journeys) for (item in j.items) for (k in QuestionFactory.lessonSteps(j, item)) {
+            val qq = QuestionFactory.forStep(k, item, j.items, rnd) ?: continue
+            assertTrue("${item.id} $k needs praise", qq.praise.isNotBlank())
+            val said = VoiceAnswers.spoken(qq)
+            assertTrue(said.isNotBlank())
+            // The right answer is always understood when spoken.
+            val right = qq.options[qq.answerIndex]
+            val heard = if (right.toIntOrNull() != null) right else right
+            assertEquals("${item.id} $k said '$heard'", qq.answerIndex, picked(VoiceAnswers.match(qq, listOf(heard), VoiceAnswers.cueWords(j.items))))
+        }
+    }
+
+    @Test fun letterNamesDoNotCollide() {
+        // Every letter's name must pick only itself among all 26 options, so no letter is ambiguous with another.
+        val all = ('A'..'Z').map { it.toString() }
+        for (c in all) {
+            val r = VoiceAnswers.match(q(all, 0), listOf(c.lowercase()))
+            assertEquals(c, all[picked(r)!!])
+        }
+    }
+}

@@ -30,6 +30,7 @@ object QuestionFactory {
             StepKind.COUNT, "How many are there?", row(item.emoji, item.quantity), opts, ans,
             hint = "Touch each one and count out loud: 1, 2, 3...",
             explanation = "Let's count them together. There are ${item.quantity}. The number ${item.quantity} is written ${item.symbol}.",
+            praise = "Excellent! There are ${item.quantity}.",
         )
     }
 
@@ -41,10 +42,12 @@ object QuestionFactory {
             StepKind.FIND, "Which letter is for ${item.cue}?", item.emoji, opts, ans,
             hint = "Say \"${item.cue}\" slowly. Which letter does it start with?",
             explanation = "${item.cue} starts with ${item.symbol}. ${item.symbol} is for ${item.cue}.",
+            praise = "Wonderful! ${item.symbol} is for ${item.cue}.",
         ) else Question(
             StepKind.FIND, "Which one is ${item.symbol}?", row(item.emoji, item.quantity.coerceAtLeast(1)), opts, ans,
             hint = "Look at the picture. Count the objects.",
             explanation = "This is the number ${item.symbol}.",
+            praise = "Yes! This is the number ${item.symbol}.",
         )
     }
 
@@ -56,10 +59,12 @@ object QuestionFactory {
             StepKind.RECALL, "Remember! Which letter does \"${item.cue}\" start with?", "", opts, ans,
             hint = "Say \"${item.cue}\" slowly and listen to the first sound.",
             explanation = "${item.cue} starts with ${item.symbol}. Try saying it again: ${item.cue}, ${item.symbol}.",
+            praise = "Great remembering! ${item.cue} starts with ${item.symbol}.",
         ) else Question(
             StepKind.RECALL, "Remember! Which number is ${item.quantity}?", "", opts, ans,
             hint = "Count on your fingers to ${item.quantity}.",
             explanation = "${item.quantity} is written ${item.symbol}.",
+            praise = "Great remembering! ${item.quantity} is written ${item.symbol}.",
         )
     }
 

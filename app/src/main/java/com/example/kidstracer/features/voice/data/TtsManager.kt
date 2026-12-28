@@ -37,10 +37,10 @@ class TtsManager(private val context: Context) {
 
     private fun TextToSpeech.isLanguage(locale: Locale) = isLanguageAvailable(locale)
 
-    fun speak(text: String, lang: PilotLanguage, onDone: () -> Unit = {}) {
+    fun speak(text: String, lang: PilotLanguage, rate: Float = 0.85f, onDone: () -> Unit = {}) {
         val engine = tts ?: return
         engine.language = Locale.forLanguageTag(lang.tag)
-        engine.setSpeechRate(0.85f) // slightly slow for young children
+        engine.setSpeechRate(rate) // default is slightly slow for young children
         val id = UUID.randomUUID().toString()
         callbacks[id] = onDone
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
