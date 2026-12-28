@@ -26,6 +26,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.ui.LessonStageIndicator
+import com.example.kidstracer.ui.MascotFeedback
+import com.example.kidstracer.ui.PrimaryActionButton
+import com.example.kidstracer.ui.StarRow
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.TracingScreen
 import com.example.kidstracer.features.worksheet.ui.rememberStrokeLibrary
@@ -174,6 +178,7 @@ private fun LessonScreen(
         ) {
             Text("🎉", fontSize = 64.sp)
             Text("${item.symbol} lesson done!", style = MaterialTheme.typography.headlineMedium)
+            StarRow(Stars.forLesson(answers.toList(), hints))
             if (rec != null) {
                 Text("Level: ${rec.level.label}", style = MaterialTheme.typography.titleLarge)
                 Text(rec.level.blurb)
@@ -198,7 +203,7 @@ private fun LessonScreen(
             }
             Text("Step ${stepIdx + 1} of ${steps.size}  ·  ${kind.label}")
         }
-        LinearProgressIndicator(progress = (stepIdx + 1f) / steps.size, modifier = Modifier.fillMaxWidth())
+        LessonStageIndicator(stages = steps.map { it.label }, current = stepIdx)
 
         when (kind) {
             StepKind.MEET -> Meet(item, voice) { stepIdx++ }
@@ -317,15 +322,14 @@ private fun QuestionCard(
             ) { Text(o, fontSize = 28.sp) }
         }
         if (wrongPicks.isNotEmpty() && !solved) {
-            Text(q.explanation, style = MaterialTheme.typography.bodyLarge, color = Color(0xFFE65100), textAlign = TextAlign.Center)
-            Text("Try again!", style = MaterialTheme.typography.bodyMedium)
+            MascotFeedback("Good try! Let's look again. ${q.explanation}")
         }
         if (!solved) {
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text(q.hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         } else {
-            Text(if (wrongPicks.isEmpty()) "⭐ Yes! Well done!" else "✔ That's it! Now you know.", style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+            MascotFeedback(if (wrongPicks.isEmpty()) "⭐ ${q.praise.ifBlank { "Yes! Well done!" }}" else "✔ That's it! Now you know.", cheer = true)
+            PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
         }
     }
 }

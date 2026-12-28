@@ -73,7 +73,7 @@ object VoiceAnswers {
     fun feedback(q: Question, correct: Boolean, firstTry: Boolean): String = when {
         correct && q.praise.isNotBlank() -> if (firstTry) q.praise else "That's it! " + q.praise.substringAfter("! ", q.praise)
         correct -> if (firstTry) "Well done!" else "That's it!"
-        else -> q.explanation + " Try again!"
+        else -> "Good try! Let's look again. " + q.explanation
     }
 
     /** For letters: spoken word (e.g. "ball") -> symbol. Numbers have no cue words. */

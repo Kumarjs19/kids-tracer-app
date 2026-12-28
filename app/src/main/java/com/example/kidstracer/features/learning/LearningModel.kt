@@ -111,3 +111,12 @@ data class Question(
     /** Said after a right answer, so the child hears the fact again: "Wonderful! B is for Ball." */
     val praise: String = "",
 )
+
+/** Stars for a finished lesson. Effort always earns one; doing it alone earns more. Never based on speed. */
+object Stars {
+    fun forLesson(answers: List<Boolean>, hints: Int): Int = when {
+        answers.isNotEmpty() && answers.all { it } && hints == 0 -> 3
+        answers.isNotEmpty() && answers.count { it } * 2 >= answers.size -> 2
+        else -> 1
+    }
+}

@@ -54,7 +54,7 @@ class VoiceAnswersTest {
     @Test fun feedbackPraisesTheRightAnswerAndTeachesAfterAWrongOne() {
         assertEquals("Wonderful! B is for Ball.", VoiceAnswers.feedback(letters, true, true))
         assertTrue(VoiceAnswers.feedback(letters, false, true).contains("Because."))
-        assertTrue(VoiceAnswers.feedback(letters, false, true).endsWith("Try again!"))
+        assertTrue(VoiceAnswers.feedback(letters, false, true).startsWith("Good try!"))
         assertTrue(VoiceAnswers.feedback(letters, true, false).startsWith("That's it!"))
     }
 

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import com.example.kidstracer.ui.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,8 +37,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface {
+            KidsTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
                     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                     when (screen) {
@@ -85,21 +86,31 @@ private fun Home(
 ) {
     val repo = rememberProgressRepository()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
         Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge)
+        MascotFeedback("Hello! Let's learn something new today.")
         StudentChip(repo)
-        Button(onClick = onLearn, Modifier.fillMaxWidth().height(76.dp)) { Text("🌱  Learn  (letters, numbers — guided lessons)") }
-        Button(onClick = onMyWork, Modifier.fillMaxWidth().height(68.dp)) { Text("📚  My assignments") }
-        Button(onClick = onWorksheets, Modifier.fillMaxWidth().height(68.dp)) { Text("✍  Worksheets & tracing") }
-        Button(onClick = onFreeTrace, Modifier.fillMaxWidth().height(68.dp)) { Text("📷  Trace a picture, PDF or photo") }
-        Button(onClick = onArithmetic, Modifier.fillMaxWidth().height(68.dp)) { Text("➕  Maths quiz (voice)") }
-        Button(onClick = onAbacus, Modifier.fillMaxWidth().height(68.dp)) { Text("🧮  Abacus") }
-        OutlinedButton(onClick = onTeacher, Modifier.fillMaxWidth().height(60.dp)) { Text("🎓  Ask the Maths Teacher (AI)") }
-        OutlinedButton(onClick = onTeacherDesk, Modifier.fillMaxWidth().height(60.dp)) { Text("🎓  Teacher desk (assign & review)") }
-        OutlinedButton(onClick = onDashboard, Modifier.fillMaxWidth().height(60.dp)) { Text("📊  Parent dashboard") }
+        PrimaryActionButton("▶  Continue learning", onLearn, Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SubjectCard(Subject.READING, "🔤", "Reading", "Letters & words", Modifier.weight(1f), onClick = onLearn)
+            SubjectCard(Subject.MATHS, "🔢", "Maths", "Quiz by voice", Modifier.weight(1f), onClick = onArithmetic)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SubjectCard(Subject.SCIENCE, "🔬", "Science", "", Modifier.weight(1f), comingSoon = true, onClick = {})
+            SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
+        }
+        Text("More to do", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        SoftCard(onClick = onWorksheets) { Text("✍  Worksheets & tracing", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onAbacus) { Text("🧮  Abacus", style = MaterialTheme.typography.titleMedium) }
+        Text("For grown-ups", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onTeacher) { Text("🎓  Ask the Maths Teacher (AI)", style = MaterialTheme.typography.titleMedium) }
         TextButton(onClick = onQuiz) { Text("🎤  Voice test (pilot)") }
     }
 }
