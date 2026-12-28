@@ -79,7 +79,7 @@ fun DailyAdventure(done: Int, celebrate: Boolean = false, modifier: Modifier = M
 
 /** Home card: one clear next step plus today's progress, so a child never meets a menu first. */
 @Composable
-fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
+fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: () -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     val store = remember { SharedPrefsStore(context) }
@@ -100,6 +100,8 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onStickers: 
                 if (pick.why.isNotEmpty()) Text(pick.why, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
             }
+            val checkUp = remember(content) { content != null && CheckUp.ready(content, MasteryTracker(store).all(learner), CheckUpBook(store).last(learner), System.currentTimeMillis()) }
+            if (checkUp) OutlinedButton(onClick = onCheckUp, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🏅  Show what you know") }
             if (isNew) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val count = remember { rewards.stickers(learner).size }
             OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌟  My sticker book ($count)") }

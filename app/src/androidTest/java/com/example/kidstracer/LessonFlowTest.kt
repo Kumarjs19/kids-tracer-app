@@ -15,8 +15,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonAttempts
+import com.example.kidstracer.features.learning.LessonOutcome
+import com.example.kidstracer.features.learning.Mastery
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.NumberIdeas
 import com.example.kidstracer.features.learning.Placement
@@ -178,6 +181,21 @@ class LessonFlowTest {
         assertEquals(mapOf("maths" to "numbers_to_maths"), Placement(store).all(child()))
         assertTrue("nothing is counted as learned", MasteryTracker(store).all(child()).isEmpty())
         tap("Finish"); waitFor("▶  Play")
+    }
+
+    @Test fun newQuestionsShowWhatAChildKnows() {
+        // Two clean lessons on two days for a few sums, so there is something to ask about.
+        for (day in 1L..2L) for (id in listOf("sums:add-5", "sums:take-5", "bond:5", "line:10"))
+            MasteryTracker(store) { day * MasteryTracker.DAY_MS }.apply(child(), LessonOutcome(id, listOf(true, true), 0, false))
+        app.recreate()
+        tap("Show what you know")
+        val total = Regex("1 of (\\d+)").let { r -> await(hasText("1 of ", substring = true)); ui.onNode(hasText("1 of ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text.let { r.find(it)!!.groupValues[1].toInt() } }
+        repeat(total) { n -> waitFor("${n + 1} of $total"); tap("I don't know this yet") }
+        waitFor("We will practise the others together.")
+        val e = CheckUpBook(store).all(child())
+        assertEquals(total, e.values.sumOf { it.asked }); assertEquals(0, e.values.sumOf { it.right })
+        assertTrue("levels stay", MasteryTracker(store).all(child()).values.all { it.level == Mastery.DEVELOPING })
+        tap("Finish"); waitFor("Let's remember")
     }
 
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {

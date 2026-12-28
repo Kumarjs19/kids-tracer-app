@@ -192,7 +192,10 @@ data class Journey(
     val littleWords: List<String> = emptyList(),
 )
 
-data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList(), val paths: List<LearningPath> = emptyList()) {
+data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList(), val paths: List<LearningPath> = emptyList(),
+    /** Words no lesson has, made of taught sounds, to see whether a child can read and not only remember. */
+    val newWords: List<LearningItem> = emptyList(),
+) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
     /** Titles of everything no teacher has approved yet, for the parent dashboard. */
@@ -213,7 +216,13 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         signed.forEach { (id, review, by) -> if (review != ContentReview.DRAFT && by.isBlank()) add("$id: $review needs the name of the reviewer") }
         // Which sound each letter was taught with, so a word cannot ask for a sound the child has not met.
         val taught = journeys.flatMap { it.items }.filter { it.sound.isNotBlank() }.associate { it.symbol to it.sound }
-        for (i in journeys.flatMap { it.items }) {
+        val lessonWords = journeys.flatMap { it.items }.map { it.symbol }
+        for (w in newWords) {
+            if (w.symbol in lessonWords) add("${w.id}: is in a lesson, so it is not new")
+            if (w.symbol.any { it.toString() !in taught }) add("${w.id}: has a letter that was not taught")
+            if (w.emoji.isBlank() || (journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() } + newWords).count { it.emoji == w.emoji } != 1) add("${w.id}: needs a picture of its own")
+        }
+        for (i in journeys.flatMap { it.items } + newWords) {
             if (i.sound.isNotBlank() && i.sound !in known) add("${i.id}: unknown sound ${i.sound}")
             if (i.blend.isNotEmpty() && i.blend.size != i.symbol.length) add("${i.id}: needs one sound for each letter")
             i.blend.forEachIndexed { n, s ->
@@ -340,6 +349,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes,
                 root.optJSONArray("paths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { p ->
                     LearningPath(p.getString("id"), p.getString("title"), p.optString("emoji"), p.getJSONArray("journeys").let { a -> (0 until a.length()).map { a.getString(it) } })
+                },
+                root.optJSONArray("new_words")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { w ->
+                    LearningItem("new:${w.getString("symbol")}", w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,
+                        blend = w.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } })
                 })
         }
     }

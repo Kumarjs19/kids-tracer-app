@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.accounts.ChildData
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
+import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.common.GrownUpGate
@@ -161,6 +162,12 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
 
         if (lessons != null && lessons.started) LessonsSection(lessons)
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
+        val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).all(student.id) }
+        if (proved.isNotEmpty()) {
+            Section("Shown on new questions")
+            proved.forEach { (skill, e) -> Text("${skill.label}: ${e.right} of ${e.asked} alone, ${DateFormat.getDateInstance(DateFormat.SHORT).format(Date(e.atMs))}", style = MaterialTheme.typography.bodyMedium) }
+            Text("These words, sentences and sums were not in any lesson, so they show understanding better than a repeated lesson does. A few questions are still only a sign, not proof.", style = MaterialTheme.typography.bodySmall)
+        }
         if (content != null) {
             Section("What comes next")
             val next = remember(version) { NextUp.pick(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis(), starts) }

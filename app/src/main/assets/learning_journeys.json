@@ -1,5 +1,5 @@
 {
- "schema_version": "1.7.0",
+ "schema_version": "1.8.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -2028,6 +2028,80 @@
       }
      }
     }
+   ]
+  }
+ ],
+ "new_words": [
+  {
+   "symbol": "rat",
+   "emoji": "🐀",
+   "blend": [
+    "r",
+    "a",
+    "t"
+   ]
+  },
+  {
+   "symbol": "van",
+   "emoji": "🚐",
+   "blend": [
+    "v",
+    "a",
+    "n"
+   ]
+  },
+  {
+   "symbol": "web",
+   "emoji": "🕸️",
+   "blend": [
+    "w",
+    "e",
+    "b"
+   ]
+  },
+  {
+   "symbol": "box",
+   "emoji": "📦",
+   "blend": [
+    "b",
+    "o",
+    "ks"
+   ]
+  },
+  {
+   "symbol": "pen",
+   "emoji": "🖊️",
+   "blend": [
+    "p",
+    "e",
+    "n"
+   ]
+  },
+  {
+   "symbol": "tub",
+   "emoji": "🛁",
+   "blend": [
+    "t",
+    "u",
+    "b"
+   ]
+  },
+  {
+   "symbol": "ram",
+   "emoji": "🐏",
+   "blend": [
+    "r",
+    "a",
+    "m"
+   ]
+  },
+  {
+   "symbol": "jet",
+   "emoji": "🛩️",
+   "blend": [
+    "j",
+    "e",
+    "t"
    ]
   }
  ]

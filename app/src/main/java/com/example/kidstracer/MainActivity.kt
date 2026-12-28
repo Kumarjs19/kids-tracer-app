@@ -20,6 +20,7 @@ import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
+import com.example.kidstracer.features.learning.CheckUpScreen
 import com.example.kidstracer.features.learning.LearnScreen
 import com.example.kidstracer.features.learning.NextUp
 import com.example.kidstracer.features.learning.NextUpCard
@@ -32,7 +33,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
                             onStart = { startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
                             onStickers = { screen = Screen.STICKERS },
                             onCheck = { screen = Screen.START_CHECK },
+                            onCheckUp = { screen = Screen.CHECK_UP },
                             onTeacher = { screen = Screen.MATH_TEACHER },
                             onWorksheets = { screen = Screen.WORKSHEETS },
                             onArithmetic = { screen = Screen.ARITHMETIC },
@@ -75,6 +77,7 @@ class MainActivity : ComponentActivity() {
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
                         Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME }, startJourney = startJourney, startItem = startItem, startRevision = startRevision, onCheck = { screen = Screen.START_CHECK })
+                        Screen.CHECK_UP -> CheckUpScreen(onBack = { screen = Screen.HOME })
                         Screen.START_CHECK -> StartCheckScreen(onBack = { screen = Screen.HOME })
                         Screen.STICKERS -> StickerBookScreen(onBack = { screen = Screen.HOME })
                     }
@@ -90,6 +93,7 @@ private fun Home(
     onStart: (NextUp.Pick) -> Unit,
     onStickers: () -> Unit,
     onCheck: () -> Unit,
+    onCheckUp: () -> Unit,
     onTeacher: () -> Unit,
     onWorksheets: () -> Unit,
     onArithmetic: () -> Unit,
@@ -111,7 +115,7 @@ private fun Home(
         // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
         var childChanges by remember { mutableIntStateOf(0) }
         StudentChip(repo, onChanged = { childChanges++ })
-        key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onStickers = onStickers) }
+        key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp, onStickers = onStickers) }
         PrimaryActionButton("✍  Worksheets & tracing", onWorksheets, Modifier.fillMaxWidth())
         OutlinedButton(onClick = onLearn, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("📖  All lessons") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

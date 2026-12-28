@@ -168,6 +168,12 @@ class MasteryTracker(
         return rec
     }
 
+    /** Makes these ready for revision at once. Levels stay as they are. */
+    fun practiseNow(learner: String, ids: Set<String>) {
+        if (ids.isEmpty()) return
+        write(learner, read(learner).mapValues { (id, r) -> if (id in ids) r.copy(dueMs = now()) else r })
+    }
+
     /** Deletes everything known about a learner. */
     fun forget(learner: String) = store.remove(key(learner))
 

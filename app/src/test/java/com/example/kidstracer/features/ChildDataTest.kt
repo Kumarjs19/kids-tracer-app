@@ -11,7 +11,11 @@ import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.CheckQuestion
+import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Placement
+import com.example.kidstracer.features.learning.Question
+import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.Activity
@@ -51,6 +55,7 @@ class ChildDataTest {
         MasteryTracker(store).apply(id, LessonOutcome("letter:A", listOf(true, true, false), 1, true))
         RewardBook(store).lessonFinished(id, "letter:A", "attempt-1")
         Placement(store).save(id, "maths", "number_bonds")
+        CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
         SavedWork(store).savePosition(id, spec, TracePosition(0, 1, 0))
@@ -90,7 +95,7 @@ class ChildDataTest {
         val id = repo.current().id
         fill(id)
         ChildData(store).clearHistory(id)
-        assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty())
+        assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty())
         assertEquals(1, RewardBook(store).stickers(id).size); assertEquals(1, SavedWork(store).list(id).size)
     }
 

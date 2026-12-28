@@ -155,7 +155,7 @@ class MathsLessonsTest {
     }
 
     @Test fun theValidatorCatchesBadSums() {
-        fun with(low: Int, high: Int, vararg p: WordProblem) = content.copy(paths = emptyList(), journeys = listOf(sums.copy(items = listOf(sums.items[0].let { i ->
+        fun with(low: Int, high: Int, vararg p: WordProblem) = content.copy(paths = emptyList(), newWords = emptyList(), journeys = listOf(sums.copy(items = listOf(sums.items[0].let { i ->
             i.copy(sums = i.sums!!.copy(low = low, high = high, problems = p.toList()))
         })))).problems()
         val ok = WordProblem(SumKind.ADD, "🐦", "{a} birds and {b} birds. How many?")

@@ -66,18 +66,70 @@ fun StartCheckScreen(onBack: () -> Unit) {
                 PrimaryActionButton("Finish", onBack, Modifier.fillMaxWidth())
                 OutlinedButton(onClick = { pathId = null }, Modifier.fillMaxWidth()) { Text("Look at something else") }
             } else {
-                fun ask(slow: Boolean = false) = voice.say(VoiceAnswers.spoken(q), slow)
-                LaunchedEffect(q, voice.ready) { ask() }
-                Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                if (voice.ready) OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
-                q.dots?.let { TenFrames(it) }
-                q.line?.let { NumberLineView(it) }
-                if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, lineHeight = 48.sp, textAlign = TextAlign.Center)
-                q.options.forEachIndexed { i, o ->
-                    Button(onClick = { answered(i == q.answerIndex) }, Modifier.fillMaxWidth().height(64.dp)) { Text(o, fontSize = 28.sp) }
+                PlainQuestion(q, voice) { answered(it) }
+            }
+        }
+    }
+}
+
+/** A question with no hint and no "right" or "wrong", for finding out what a child can do alone. */
+@Composable
+private fun PlainQuestion(q: Question, voice: LessonVoice, onAnswer: (right: Boolean) -> Unit) {
+    fun ask() = voice.say(VoiceAnswers.spoken(q))
+    LaunchedEffect(q, voice.ready) { ask() }
+    Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    if (voice.ready) OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
+    q.dots?.let { TenFrames(it) }
+    q.line?.let { NumberLineView(it) }
+    if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, lineHeight = 48.sp, textAlign = TextAlign.Center)
+    q.options.forEachIndexed { i, o ->
+        Button(onClick = { onAnswer(i == q.answerIndex) }, Modifier.fillMaxWidth().height(64.dp)) { Text(o, fontSize = 28.sp) }
+    }
+    // Better than a guess, which would make the child look further on than they are.
+    OutlinedButton(onClick = { onAnswer(false) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("I don't know this yet") }
+}
+
+/** New questions about things already practised. See [CheckUp]. */
+@Composable
+fun CheckUpScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val store = remember { SharedPrefsStore(context) }
+    val learner = remember { ProgressRepository(store).current().id }
+    val voice = rememberLessonVoice()
+    val seed by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
+    // One letter for each answer, so turning the phone keeps them: r right, n not yet.
+    var answers by rememberSaveable { mutableStateOf("") }
+    // Taken once: saving the results changes the records, and must not change the questions.
+    val questions = remember { content?.let { CheckUp.questions(it, MasteryTracker(store).all(learner), seed) }.orEmpty() }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            Text("Show what you know", style = MaterialTheme.typography.titleLarge)
+        }
+        val q = questions.getOrNull(answers.length)
+        when {
+            questions.isEmpty() -> MascotFeedback("Do a few more lessons first. Then come back and show what you know!")
+            q != null -> {
+                Text("${answers.length + 1} of ${questions.size}", style = MaterialTheme.typography.bodyMedium)
+                key(answers.length) {
+                    PlainQuestion(q.question, voice) { right ->
+                        answers += if (right) "r" else "n"
+                        if (answers.length == questions.size) CheckUpBook(store).finish(learner, questions, answers.map { it == 'r' })
+                    }
                 }
-                // Better than a guess, which would put the child too far on.
-                OutlinedButton(onClick = { answered(false) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("I don't know this yet") }
+            }
+            else -> {
+                val right = answers.count { it == 'r' }
+                val words = if (right == questions.size) "You did all $right by yourself!" else "You did $right new ones by yourself. We will practise the others together."
+                LaunchedEffect(voice.ready) { voice.say("Well done! $words") }
+                Text("🏅", fontSize = 64.sp)
+                MascotFeedback("Well done! $words", cheer = true)
+                PrimaryActionButton("Finish", onBack, Modifier.fillMaxWidth())
             }
         }
     }
