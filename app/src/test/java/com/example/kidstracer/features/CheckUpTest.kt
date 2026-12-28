@@ -49,7 +49,7 @@ class CheckUpTest {
     @Test fun newSentencesUseTaughtWordsAndKeepInAndOnWhereTheyBelong() {
         val old = content.journey("first_sentences")!!
         val all = CheckUp.newSentences(content)
-        assertTrue("${all.size}", all.size >= 20); assertEquals(all.size, all.map { it.id }.toSet().size)
+        assertTrue("${all.size}", all.size >= 20); assertTrue(all.none { it.sentence!!.who == "sun" || it.sentence!!.where in listOf("hat", "map", "pig", "dog") }); assertEquals(all.size, all.map { it.id }.toSet().size)
         for (i in all) {
             assertTrue(i.symbol, old.items.any { it.sentence!!.link == i.sentence!!.link && it.sentence!!.where == i.sentence!!.where })
             assertTrue(i.symbol, old.items.none { it.symbol == i.symbol })
@@ -88,6 +88,9 @@ class CheckUpTest {
         assertEquals(listOf(qs[0].itemId), MasteryTracker(s) { t }.due("kid").map { it.itemId })
         assertEquals(before.mapValues { it.value.level }, MasteryTracker(s).all("kid").mapValues { it.value.level })
         assertEquals(Evidence(qs.size - 1, qs.size, t), CheckUpBook(s).all("kid").getValue(Skill.CALCULATING))
+        repeat(10) { t++; CheckUpBook(s) { t }.finish("kid", qs.take(1), listOf(it == 9)) }
+        val h = CheckUpBook(s).history("kid").getValue(Skill.CALCULATING)
+        assertEquals("the newest are kept, oldest first", CheckUpBook.KEPT, h.size); assertEquals(Evidence(1, 1, t), h.last()); assertEquals(h.sortedBy { it.atMs }, h)
         assertEquals(t, CheckUpBook(s).last("kid")); assertEquals(0L, CheckUpBook(s).last("other"))
     }
 
@@ -95,5 +98,6 @@ class CheckUpTest {
         val cat = content.journey("blend_and_read")!!.items[0]
         assertTrue(content.copy(newWords = listOf(cat)).problems().any { "not new" in it })
         assertTrue(content.copy(newWords = listOf(content.newWords[0].copy(emoji = cat.emoji))).problems().any { "picture of its own" in it })
+        assertTrue(content.copy(newWho = listOf("cow")).problems().any { "cow" in it })
     }
 }

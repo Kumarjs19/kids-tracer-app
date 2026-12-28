@@ -162,10 +162,13 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
 
         if (lessons != null && lessons.started) LessonsSection(lessons)
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
-        val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).all(student.id) }
+        val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).history(student.id) }
         if (proved.isNotEmpty()) {
             Section("Shown on new questions")
-            proved.forEach { (skill, e) -> Text("${skill.label}: ${e.right} of ${e.asked} alone, ${DateFormat.getDateInstance(DateFormat.SHORT).format(Date(e.atMs))}", style = MaterialTheme.typography.bodyMedium) }
+            proved.forEach { (skill, l) ->
+                val days = DateFormat.getDateInstance(DateFormat.SHORT)
+                Text("${skill.label}: " + l.takeLast(4).joinToString("  →  ") { "${it.right} of ${it.asked} (${days.format(Date(it.atMs))})" }, style = MaterialTheme.typography.bodyMedium)
+            }
             Text("These words, sentences and sums were not in any lesson, so they show understanding better than a repeated lesson does. A few questions are still only a sign, not proof.", style = MaterialTheme.typography.bodySmall)
         }
         if (content != null) {

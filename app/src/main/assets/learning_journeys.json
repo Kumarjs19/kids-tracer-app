@@ -2087,15 +2087,6 @@
    ]
   },
   {
-   "symbol": "ram",
-   "emoji": "🐏",
-   "blend": [
-    "r",
-    "a",
-    "m"
-   ]
-  },
-  {
    "symbol": "jet",
    "emoji": "🛩️",
    "blend": [
@@ -2104,5 +2095,22 @@
     "t"
    ]
   }
- ]
+ ],
+ "new_sentences": {
+  "who": [
+   "bug",
+   "cap",
+   "cat",
+   "dog",
+   "fox",
+   "hat",
+   "hen",
+   "map",
+   "pig"
+  ],
+  "where": [
+   "bed",
+   "bus"
+  ]
+ }
 }

@@ -195,6 +195,8 @@ data class Journey(
 data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList(), val paths: List<LearningPath> = emptyList(),
     /** Words no lesson has, made of taught sounds, to see whether a child can read and not only remember. */
     val newWords: List<LearningItem> = emptyList(),
+    /** Who and where fit together in any new sentence. "The sun is in the bed" can be read, but makes no sense. */
+    val newWho: List<String> = emptyList(), val newWhere: List<String> = emptyList(),
 ) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
@@ -221,6 +223,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             if (w.symbol in lessonWords) add("${w.id}: is in a lesson, so it is not new")
             if (w.symbol.any { it.toString() !in taught }) add("${w.id}: has a letter that was not taught")
             if (w.emoji.isBlank() || (journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() } + newWords).count { it.emoji == w.emoji } != 1) add("${w.id}: needs a picture of its own")
+        }
+        journeys.flatMap { it.items }.mapNotNull { it.sentence }.let { s ->
+            (newWho - s.map { it.who }.toSet()).forEach { add("new sentences: nothing is said about \"$it\" in a lesson") }
+            (newWhere - s.map { it.where }.toSet()).forEach { add("new sentences: \"$it\" is not a place in a lesson") }
         }
         for (i in journeys.flatMap { it.items } + newWords) {
             if (i.sound.isNotBlank() && i.sound !in known) add("${i.id}: unknown sound ${i.sound}")
@@ -280,6 +286,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
     }
 
     companion object {
+        private fun JSONObject?.words(name: String): List<String> = this?.optJSONArray(name)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
          * A broken file throws, so tests catch it before a child does.
@@ -353,7 +361,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                 root.optJSONArray("new_words")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { w ->
                     LearningItem("new:${w.getString("symbol")}", w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,
                         blend = w.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } })
-                })
+                },
+                root.optJSONObject("new_sentences").words("who"), root.optJSONObject("new_sentences").words("where"))
         }
     }
 }

@@ -27,8 +27,8 @@ object CheckUp {
     /** Sentences made of taught words that no lesson has. A place keeps the "in" or "on" it already has somewhere, so each one makes sense. */
     fun newSentences(content: Content): List<LearningItem> {
         val old = content.journeys.flatMap { it.items }.mapNotNull { it.sentence }
-        val whos = old.map { it.who to it.whoEmoji }.distinct()
-        val places = old.map { Triple(it.link, it.where, it.whereEmoji) }.distinct()
+        val whos = old.map { it.who to it.whoEmoji }.distinct().filter { it.first in content.newWho }
+        val places = old.map { Triple(it.link, it.where, it.whereEmoji) }.distinct().filter { it.second in content.newWhere }
         return whos.flatMap { (who, emoji) -> places.map { (link, where, whereEmoji) -> Sentence(who, emoji, link, where, whereEmoji) } }
             .filter { s -> s.who != s.where && old.none { it.who == s.who && it.where == s.where } }
             .map { LearningItem("new:${it.who}-${it.link}-${it.where}", "The ${it.who} is ${it.link} the ${it.where}.", "", it.whoEmoji + it.whereEmoji, emptyList(), 0, sentence = it) }
@@ -62,13 +62,17 @@ object CheckUp {
         (last == 0L || now - last >= GAP_MS || now < last) && questions(content, records, 1L).isNotEmpty()
 }
 
-/** Keeps the newest result of each skill, for each child. */
+/** Keeps the last results of each skill, for each child, so a parent can see change. */
 class CheckUpBook(private val store: KeyValueStore, private val now: () -> Long = { System.currentTimeMillis() }) {
-    fun all(learner: String): Map<Skill, Evidence> {
+    /** The newest result of each skill. */
+    fun all(learner: String): Map<Skill, Evidence> = history(learner).mapValues { it.value.last() }
+
+    /** Oldest first, at most [KEPT] for each skill. */
+    fun history(learner: String): Map<Skill, List<Evidence>> {
         val o = runCatching { JSONObject(store.getString(key(learner)) ?: return emptyMap()) }.getOrNull() ?: return emptyMap()
         return Skill.values().mapNotNull { s ->
-            runCatching { o.optJSONArray(s.name)?.let { a -> s to Evidence(a.getInt(0), a.getInt(1), a.getLong(2)) } }.getOrNull()
-        }.toMap()
+            runCatching { o.optJSONArray(s.name)?.let { l -> s to (0 until l.length()).map { l.getJSONArray(it) }.map { a -> Evidence(a.getInt(0), a.getInt(1), a.getLong(2)) } } }.getOrNull()
+        }.filter { it.second.isNotEmpty() }.toMap()
     }
 
     fun last(learner: String): Long = all(learner).values.maxOfOrNull { it.atMs } ?: 0L
@@ -76,12 +80,15 @@ class CheckUpBook(private val store: KeyValueStore, private val now: () -> Long 
     /** Saves the results in one go. What went wrong is ready to practise at once, but no level goes down because of one new question. */
     fun finish(learner: String, asked: List<CheckQuestion>, right: List<Boolean>) = store.together { s ->
         val results = asked.zip(right)
-        val merged = all(learner) + results.groupBy { it.first.skill }.mapValues { (_, l) -> Evidence(l.count { it.second }, l.size, now()) }
-        s.putString(key(learner), JSONObject().also { o -> merged.forEach { (k, e) -> o.put(k.name, JSONArray(listOf(e.right, e.asked, e.atMs))) } }.toString())
+        val old = history(learner)
+        val merged = old + results.groupBy { it.first.skill }.mapValues { (skill, l) -> (old[skill].orEmpty() + Evidence(l.count { it.second }, l.size, now())).takeLast(KEPT) }
+        s.putString(key(learner), JSONObject().also { o -> merged.forEach { (k, l) -> o.put(k.name, JSONArray(l.map { e -> JSONArray(listOf(e.right, e.asked, e.atMs)) })) } }.toString())
         MasteryTracker(s, now).practiseNow(learner, results.filter { !it.second }.map { it.first.itemId }.toSet())
     }
 
     fun forget(learner: String) = store.remove(key(learner))
 
     private fun key(learner: String) = "checkup_v1_$learner"
+
+    companion object { const val KEPT = 8 }
 }
