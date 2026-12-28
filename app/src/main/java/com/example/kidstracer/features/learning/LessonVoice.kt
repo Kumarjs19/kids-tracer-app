@@ -58,7 +58,7 @@ class LessonVoice(context: Context) {
 
     /** Speaks words and plays letter sounds one after another. */
     fun perform(script: List<Say>, slow: Boolean = false) {
-        quieten()
+        stopSpeaking() // a script can open with a recording, which does not interrupt the voice by itself
         if (!ready || !soundOn) return
         val mine = turn
         fun step(i: Int) {
