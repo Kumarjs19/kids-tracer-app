@@ -178,7 +178,9 @@ class LearningModesTest {
         assertTrue(r.deleteStudent(a.id))
         assertEquals(1, r.students().size)
         assertEquals(1, r.records().size)           // deleted student's records are gone
-        assertFalse(r.deleteStudent(first.id))      // last one stays
+        assertFalse(r.deleteStudent("nobody"))
+        assertTrue(r.deleteStudent(first.id))       // the last one can go too
+        assertEquals(1, r.students().size); assertFalse(r.current().id == first.id); assertTrue(r.records().isEmpty())
     }
 
     @Test fun recordsCapAndSurviveBadJson() {

@@ -21,10 +21,11 @@ class RewardBook(
 
     fun stickers(learner: String): Map<String, Sticker> {
         val json = store.getString("stickers_v1_$learner") ?: return emptyMap()
-        return try {
-            val a = JSONArray(json)
-            (0 until a.length()).associate { i -> a.getJSONObject(i).let { it.getString("id") to Sticker(it.getString("id"), it.optLong("t")) } }
-        } catch (e: Exception) { emptyMap() }
+        val a = try { JSONArray(json) } catch (e: Exception) { return emptyMap() }
+        // One damaged sticker must not lose the others.
+        return (0 until a.length()).mapNotNull { i ->
+            runCatching { a.getJSONObject(i).let { it.getString("id") to Sticker(it.getString("id"), it.optLong("t")) } }.getOrNull()
+        }.toMap()
     }
 
     fun doneToday(learner: String): Int =
@@ -32,7 +33,12 @@ class RewardBook(
 
     fun daysPlayed(learner: String): Int = store.getInt("rw_days_$learner", 0)
 
-    fun lessonFinished(learner: String, itemId: String): Earned {
+    /** [attemptId] names the lesson, so the same one is never rewarded twice. */
+    fun lessonFinished(learner: String, itemId: String, attemptId: String = ""): Earned {
+        if (attemptId.isNotEmpty()) {
+            if (store.getString("rw_last_$learner") == attemptId) return Earned(false, doneToday(learner), false, false)
+            store.putString("rw_last_$learner", attemptId)
+        }
         val map = stickers(learner).toMutableMap()
         val isNew = itemId !in map
         if (isNew) {
@@ -51,7 +57,7 @@ class RewardBook(
 
     /** Deletes a learner's stickers and day counts. */
     fun forget(learner: String) =
-        listOf("stickers_v1_", "rw_day_", "rw_today_", "rw_days_").forEach { store.remove(it + learner) }
+        listOf("stickers_v1_", "rw_day_", "rw_today_", "rw_days_", "rw_last_").forEach { store.remove(it + learner) }
 
     private fun today(): Int { val t = now(); return ((t + zoneOffsetMs(t)) / MasteryTracker.DAY_MS).toInt() }
 

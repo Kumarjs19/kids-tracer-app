@@ -54,11 +54,6 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
 
     val recognizerAvailable: Boolean get() = stt.isAvailable()
 
-    /** CSV of every spoken answer ever heard, for analysis. Empty list gives header only. */
-    fun voiceLogCsv(): String = voiceLog.toCsv()
-    fun voiceLogCount(): Int = voiceLog.count()
-    fun clearVoiceLog() = voiceLog.clear()
-
     fun setLanguage(l: PilotLanguage) = _ui.update { it.copy(language = l) }
     fun setLevel(l: Level) = _ui.update { it.copy(level = l) }
     fun setCount(n: Int) = _ui.update { it.copy(count = n) }
@@ -107,7 +102,7 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
                 val parsed = heard.alternatives.map { NumberParser.parse(it) }
                 val top = heard.alternatives.firstOrNull().orEmpty()
                 if (q != null) {
-                    // Log every spoken answer, matched or not, so mis-hearings can be analysed later.
+                    // Kept only when a parent has turned the voice log on.
                     voiceLog.add(
                         VoiceAttempt(
                             timestampMs = System.currentTimeMillis(), device = device, language = l.tag,

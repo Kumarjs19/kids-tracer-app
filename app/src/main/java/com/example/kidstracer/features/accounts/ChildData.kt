@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.accounts
 
+import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
+import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
@@ -9,13 +11,16 @@ import com.example.kidstracer.features.worksheet.engine.SavedWork
 /**
  * The one place that knows everything stored about a child, so "delete" really deletes.
  * Anything new that is saved per child must be added here; ChildDataTest checks that no key or value keeps the id.
- * The voice log is not included: it is shared by the whole phone and does not say which child spoke.
+ * The voice log is shared by the whole phone and does not say which child spoke, so it is cleared only with the last child.
  */
 class ChildData(private val store: KeyValueStore) {
 
-    /** Removes the child and every record about them. False when they are the only child, who cannot be removed. */
+    /** Removes the child and every record about them. False when there is no such child. */
     fun delete(studentId: String): Boolean {
+        val last = ProgressRepository(store).students().size == 1
         if (!ProgressRepository(store).deleteStudent(studentId)) return false
+        if (last) VoiceAttemptLog(store).clear()
+        LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
         MasteryTracker(store).forget(studentId)
         RewardBook(store).forget(studentId)
@@ -27,5 +32,6 @@ class ChildData(private val store: KeyValueStore) {
     fun clearHistory(studentId: String) {
         ProgressRepository(store).clearRecords(studentId)
         MasteryTracker(store).forget(studentId)
+        LessonAttempts(store).forget(studentId)
     }
 }

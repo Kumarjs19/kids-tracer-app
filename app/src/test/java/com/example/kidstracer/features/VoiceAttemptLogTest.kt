@@ -33,7 +33,7 @@ class VoiceAttemptLogTest {
     }
 
     @Test fun mismatchesAreStoredWithWhatWasHeard() {
-        val log = VoiceAttemptLog(LogStore())
+        val log = VoiceAttemptLog(LogStore()).apply { enabled = true }
         log.add(attempt(heard = "sevan", parsed = null))
         log.add(attempt(1, heard = "six", parsed = 6, status = HeardStatus.WRONG))
         val rows = log.all()
@@ -46,7 +46,7 @@ class VoiceAttemptLogTest {
 
     @Test fun persistsAcrossInstances() {
         val store = LogStore()
-        VoiceAttemptLog(store).add(attempt(err = 7))
+        VoiceAttemptLog(store).apply { enabled = true }.add(attempt(err = 7))
         val again = VoiceAttemptLog(store).all()
         assertEquals(1, again.size)
         assertEquals(7, again[0].errorCode)
@@ -54,7 +54,7 @@ class VoiceAttemptLogTest {
     }
 
     @Test fun csvQuotesAndHasHeaderAndStatus() {
-        val log = VoiceAttemptLog(LogStore())
+        val log = VoiceAttemptLog(LogStore()).apply { enabled = true }
         assertTrue(log.toCsv().startsWith("timestamp,device,language,question,expected,heardTop,heardAll,parsedTop,status"))
         log.add(attempt(heard = "say \"seven\"\nplease"))
         val lines = log.toCsv().lines()
@@ -64,7 +64,7 @@ class VoiceAttemptLogTest {
     }
 
     @Test fun cappedAtMaxKeepingNewest() {
-        val log = VoiceAttemptLog(LogStore())
+        val log = VoiceAttemptLog(LogStore()).apply { enabled = true }
         repeat(VoiceAttemptLog.MAX + 5) { log.add(attempt(it)) }
         val rows = log.all()
         assertEquals(VoiceAttemptLog.MAX, rows.size)
@@ -79,5 +79,12 @@ class VoiceAttemptLogTest {
         assertEquals(0, log.count())
         store.putString("voice_attempt_log", "not json")
         assertEquals(0, log.count())
+    }
+
+    @Test fun nothingIsKeptUntilAParentTurnsItOn() {
+        val log = VoiceAttemptLog(LogStore())
+        log.add(attempt(err = 7)); assertEquals(0, log.count())
+        log.enabled = true; log.add(attempt(err = 7)); assertEquals(1, log.count())
+        log.enabled = false; log.add(attempt(err = 7)); assertEquals("turning it off keeps no more", 1, log.count())
     }
 }

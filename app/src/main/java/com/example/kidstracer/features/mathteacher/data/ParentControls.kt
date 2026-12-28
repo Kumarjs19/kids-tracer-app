@@ -50,6 +50,16 @@ class UsageLimiter(
     }
 }
 
+/** A sum that is easy with a pen and hard for a 5 to 8 year old. Beyond anything the app teaches (tables up to 10). */
+data class GrownUpCheck(val a: Int, val b: Int) {
+    val question: String get() = "What is $a × $b?"
+    fun passes(answer: String): Boolean = answer.trim().toIntOrNull() == a * b
+
+    companion object {
+        fun next(random: kotlin.random.Random = kotlin.random.Random.Default) = GrownUpCheck(random.nextInt(13, 30), random.nextInt(6, 10))
+    }
+}
+
 /** 4-digit parent PIN: salted SHA-256, with a lockout so a child cannot brute-force it. */
 class ParentPin(
     private val store: KeyValueStore,
@@ -64,6 +74,23 @@ class ParentPin(
         store.putString(K_SALT, salt)
         store.putString(K_HASH, hash(salt, pin))
         store.putInt(K_FAILS, 0)
+        store.remove(K_RESET_AT)
+        return true
+    }
+
+    /**
+     * For a forgotten PIN. The wait is what protects it: a child cannot get in now, and a parent who still knows the PIN
+     * cancels the reset simply by using it. Nothing about the children is deleted.
+     */
+    fun requestReset() { if (resetWaitMs() == null) store.putLong(K_RESET_AT, now() + RESET_WAIT_MS) }
+
+    /** Time left until the PIN may be chosen again, 0 when it may, null when no reset was asked for. */
+    fun resetWaitMs(): Long? = store.getLong(K_RESET_AT, 0L).takeIf { it > 0 }?.let { (it - now()).coerceAtLeast(0L) }
+
+    /** Forgets the old PIN once the wait is over. */
+    fun finishReset(): Boolean {
+        if (resetWaitMs() != 0L) return false
+        listOf(K_HASH, K_SALT, K_RESET_AT, K_LOCK_UNTIL, K_FAILS).forEach { store.remove(it) }
         return true
     }
 
@@ -75,6 +102,7 @@ class ParentPin(
         val ok = valid(pin) && hash(salt, pin) == store.getString(K_HASH)
         if (ok) {
             store.putInt(K_FAILS, 0)
+            store.remove(K_RESET_AT)
         } else {
             val fails = store.getInt(K_FAILS, 0) + 1
             if (fails >= MAX_FAILS) {
@@ -94,6 +122,8 @@ class ParentPin(
     companion object {
         const val MAX_FAILS = 5
         const val LOCK_MS = 5 * 60 * 1000L
+        const val RESET_WAIT_MS = 24 * 60 * 60 * 1000L
+        private const val K_RESET_AT = "parent_pin_reset_at"
         private const val K_SALT = "parent_pin_salt"
         private const val K_HASH = "parent_pin_hash"
         private const val K_FAILS = "parent_pin_fails"

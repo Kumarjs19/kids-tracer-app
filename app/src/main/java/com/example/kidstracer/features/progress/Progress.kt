@@ -93,10 +93,10 @@ class ProgressRepository(
         return ProfileResult(clean, null)
     }
 
-    /** Removes a student and their records. The last student cannot be removed. */
+    /** Removes a student and their records. After the last one, the phone starts again with a new, empty student. */
     fun deleteStudent(id: String): Boolean {
         val all = students()
-        if (all.size <= 1 || all.none { it.id == id }) return false
+        if (all.none { it.id == id }) return false
         store.putString(K_STUDENTS, encodeStudents(all.filterNot { it.id == id }))
         store.putString(K_RECORDS, encodeRecords(records().filterNot { it.studentId == id }))
         if (store.getString(K_CURRENT) == id) store.putString(K_CURRENT, students().first().id)

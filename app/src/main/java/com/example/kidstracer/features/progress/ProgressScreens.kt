@@ -27,7 +27,9 @@ import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
+import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import java.text.DateFormat
@@ -80,12 +82,27 @@ fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
 fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val pin = remember { ParentPin(SharedPrefsStore(ctx), now = { System.currentTimeMillis() }) }
-    val setting = remember { !pin.isSet() }
+    var setting by remember { mutableStateOf(!pin.isSet()) }
+    var adult by remember { mutableStateOf(!setting) }
+    var forgot by remember { mutableStateOf(false) }
+    var resetWait by remember { mutableStateOf(pin.resetWaitMs()) }
     var entry by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("🔒 Teacher / parent area", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
+        if (!adult) {
+            GrownUpGate("To choose the PIN, answer this first.") { adult = true }
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            return@Column
+        }
+        if (forgot) {
+            GrownUpGate("The PIN can be chosen again after 24 hours. Nothing about your children is deleted.") {
+                pin.requestReset(); resetWait = pin.resetWaitMs(); forgot = false
+            }
+            TextButton(onClick = { forgot = false }) { Text("Cancel") }
+            return@Column
+        }
         Text(if (setting) "Choose a 4-digit PIN. You will need it to see progress." else "Enter your PIN.")
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
@@ -105,6 +122,11 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
             }
             entry = ""
         }) { Text(if (setting) "Set PIN" else "Unlock") }
+        if (!setting) when (val w = resetWait) {
+            null -> TextButton(onClick = { forgot = true }) { Text("Forgot PIN?") }
+            0L -> TextButton(onClick = { if (pin.finishReset()) { setting = true; adult = false; error = "" } }) { Text("Choose a new PIN") }
+            else -> Text("A new PIN can be chosen in about ${w / 3600000 + 1} h. Using the old PIN cancels this.", style = MaterialTheme.typography.bodySmall)
+        }
         TextButton(onClick = onBack) { Text("‹ Back") }
     }
 }
@@ -123,9 +145,9 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
     val summary = remember(version) {
         ProgressSummarizer.summarize(repo.records(student.id), System.currentTimeMillis()) { TimeZone.getDefault().getOffset(it) }
     }
+    val content = remember { runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     val lessons = remember(version) {
-        runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
-            ?.let { LessonSummary.of(it, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis()) }
+        content?.let { LessonSummary.of(it, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis()) }
     }
     val opNames = mapOf("ADD" to "Addition  +", "SUB" to "Subtraction  −", "MUL" to "Multiplication  ×", "DIV" to "Division  ÷")
 
@@ -138,6 +160,9 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
         if (lessons != null && lessons.started) LessonsSection(lessons)
+        content?.waitingForReview()?.takeIf { it.isNotEmpty() }?.let {
+            Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
+        }
         if (summary.totalSessions == 0) {
             if (lessons?.started != true) Text("Nothing recorded yet. Finish a lesson, tracing, quiz or abacus round and it appears here.")
         } else {
@@ -198,17 +223,23 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 enabled = voiceCount > 0,
             ) { Text("Clear voice log") }
         }
+        var logOn by remember { mutableStateOf(voiceLog.enabled) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Switch(checked = logOn, onCheckedChange = { voiceLog.enabled = it; logOn = it })
+            Text("Keep what the maths quiz hears, as text, to study mishearings. Shared by all children on this phone.", style = MaterialTheme.typography.bodySmall)
+        }
         Button(onClick = onRecordSounds, modifier = Modifier.fillMaxWidth()) { Text("🎙 Record letter sounds") }
         OutlinedButton(onClick = onVoiceTest) { Text("🎤 Voice test (pilot)") }
-        Text("Data stays on this phone.", style = MaterialTheme.typography.bodySmall)
+        Text("Progress stays on this phone. When a child answers by voice, the phone\u0027s own speech service may use the internet to understand it.", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { confirmClear = true }) { Text("Clear history") }
-            if (repo.students().size > 1) OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
+            OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
         }
     }
     if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records and lesson levels for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
         onYes = { ChildData(SharedPrefsStore(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
-    if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. The voice log is shared by everyone on this phone, so clear it separately.",
+    if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
+            if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",
         onYes = { ChildData(SharedPrefsStore(ctx)).delete(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
 }
 
@@ -229,6 +260,12 @@ private fun LessonsSection(l: LessonSummary) {
         }
     }
     if (l.answered > 0) Text("Right first time: ${l.percent}%  (${l.correct}/${l.answered})  ·  hints used: ${l.hints}", style = MaterialTheme.typography.bodyMedium)
+    if (l.skills.isNotEmpty()) {
+        Section("By skill")
+        l.skills.forEach { Text("${it.skill.label}: ${it.known} of ${it.practised} on their own  ·  right first time ${it.correct}/${it.attempts}", style = MaterialTheme.typography.bodyMedium) }
+        val listening = l.skills.any { it.skill == Skill.SOUNDS || it.skill == Skill.BLENDING }
+        if (!listening) Text("Hearing and blending sounds appear here once the letter sounds are recorded.", style = MaterialTheme.typography.bodySmall)
+    }
     if (l.needsHelp.isNotEmpty()) Text("Practise together: ${l.needsHelp.joinToString("   ")}")
     if (l.dueNow > 0) Text("${l.dueNow} ready to revise now", style = MaterialTheme.typography.bodySmall)
 }

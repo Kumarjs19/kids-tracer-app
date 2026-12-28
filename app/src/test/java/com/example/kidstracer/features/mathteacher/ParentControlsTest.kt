@@ -1,10 +1,12 @@
 package com.example.kidstracer.features.mathteacher
 
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
+import com.example.kidstracer.features.mathteacher.data.GrownUpCheck
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.UsageLimiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,5 +84,30 @@ class ParentPinTest {
         assertFalse(p.verify("4821"))            // correct PIN refused while locked
         t += ParentPin.LOCK_MS + 1
         assertTrue(p.verify("4821"))
+    }
+
+    @Test fun aForgottenPinCanBeReplacedOnlyAfterAWait() {
+        var t = 1_000L
+        val p = ParentPin(FakeStore(), { t })
+        assertTrue(p.set("1234")); assertNull(p.resetWaitMs()); assertFalse(p.finishReset())
+        p.requestReset(); assertFalse("not at once", p.finishReset())
+        t += ParentPin.RESET_WAIT_MS / 2; p.requestReset()
+        assertEquals("asking again does not move the date", ParentPin.RESET_WAIT_MS / 2, p.resetWaitMs())
+        t += ParentPin.RESET_WAIT_MS / 2
+        assertTrue(p.finishReset()); assertFalse(p.isSet()); assertTrue(p.set("5678")); assertNull(p.resetWaitMs())
+    }
+
+    @Test fun usingTheOldPinCancelsAReset() {
+        var t = 1_000L
+        val p = ParentPin(FakeStore(), { t })
+        p.set("1234"); p.requestReset(); assertTrue(p.verify("1234")); assertNull(p.resetWaitMs())
+        t += ParentPin.RESET_WAIT_MS * 2; assertFalse(p.finishReset()); assertTrue(p.verify("1234"))
+    }
+
+    @Test fun theGrownUpSumIsBeyondWhatTheAppTeaches() {
+        repeat(200) {
+            val c = GrownUpCheck.next(kotlin.random.Random(it))
+            assertTrue(c.question, c.a > 12 && c.b > 5); assertTrue(c.passes(" ${c.a * c.b} ")); assertFalse(c.passes("${c.a * c.b + 1}")); assertFalse(c.passes(""))
+        }
     }
 }

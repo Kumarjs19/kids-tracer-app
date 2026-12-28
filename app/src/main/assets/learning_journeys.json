@@ -1,5 +1,5 @@
 {
- "schema_version": "1.1.0",
+ "schema_version": "1.2.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -7,175 +7,200 @@
    "ipa": "æ",
    "kind": "VOWEL",
    "example": "apple",
-   "guide": "Short, mouth wide open, as in apple and cat. Not \"ah\" as in father."
+   "guide": "Short, mouth wide open, as in apple and cat. Not \"ah\" as in father.",
+   "review": "DRAFT"
   },
   {
    "id": "b",
    "ipa": "b",
    "kind": "STOP",
    "example": "ball",
-   "guide": "Lips together, then a quick pop. Stop before any \"uh\"."
+   "guide": "Lips together, then a quick pop. Stop before any \"uh\".",
+   "review": "DRAFT"
   },
   {
    "id": "k",
    "ipa": "k",
    "kind": "STOP",
    "example": "cat, kite",
-   "guide": "A quick click at the back of the mouth. No voice after it."
+   "guide": "A quick click at the back of the mouth. No voice after it.",
+   "review": "DRAFT"
   },
   {
    "id": "d",
    "ipa": "d",
    "kind": "STOP",
    "example": "dog",
-   "guide": "Tongue behind the top teeth, then a quick tap. Stop before any \"uh\"."
+   "guide": "Tongue behind the top teeth, then a quick tap. Stop before any \"uh\".",
+   "review": "DRAFT"
   },
   {
    "id": "e",
    "ipa": "ɛ",
    "kind": "VOWEL",
    "example": "egg",
-   "guide": "Short, as in egg and bed."
+   "guide": "Short, as in egg and bed.",
+   "review": "DRAFT"
   },
   {
    "id": "f",
    "ipa": "f",
    "kind": "HOLD",
    "example": "fish",
-   "guide": "Top teeth on the lip and blow for about a second. No voice."
+   "guide": "Top teeth on the lip and blow for about a second. No voice.",
+   "review": "DRAFT"
   },
   {
    "id": "g",
    "ipa": "ɡ",
    "kind": "STOP",
    "example": "goat",
-   "guide": "Quick, from the back of the mouth. Stop before any \"uh\"."
+   "guide": "Quick, from the back of the mouth. Stop before any \"uh\".",
+   "review": "DRAFT"
   },
   {
    "id": "h",
    "ipa": "h",
    "kind": "GLIDE",
    "example": "house",
-   "guide": "A soft breath out. No voice after it."
+   "guide": "A soft breath out. No voice after it.",
+   "review": "DRAFT"
   },
   {
    "id": "i",
    "ipa": "ɪ",
    "kind": "VOWEL",
    "example": "idli",
-   "guide": "Short, as in idli and pig. Not \"ee\"."
+   "guide": "Short, as in idli and pig. Not \"ee\".",
+   "review": "DRAFT"
   },
   {
    "id": "j",
    "ipa": "dʒ",
    "kind": "GLIDE",
    "example": "jug",
-   "guide": "Short, as at the start of jug. Stop before any \"uh\"."
+   "guide": "Short, as at the start of jug. Stop before any \"uh\".",
+   "review": "DRAFT"
   },
   {
    "id": "l",
    "ipa": "l",
    "kind": "HOLD",
    "example": "leaf",
-   "guide": "Tongue behind the top teeth and hold the sound."
+   "guide": "Tongue behind the top teeth and hold the sound.",
+   "review": "DRAFT"
   },
   {
    "id": "m",
    "ipa": "m",
    "kind": "HOLD",
    "example": "mango",
-   "guide": "Lips closed and hum for about a second. Do not open the mouth at the end."
+   "guide": "Lips closed and hum for about a second. Do not open the mouth at the end.",
+   "review": "DRAFT"
   },
   {
    "id": "n",
    "ipa": "n",
    "kind": "HOLD",
    "example": "nest",
-   "guide": "Tongue behind the top teeth and hum for about a second."
+   "guide": "Tongue behind the top teeth and hum for about a second.",
+   "review": "DRAFT"
   },
   {
    "id": "o",
    "ipa": "ɒ",
    "kind": "VOWEL",
    "example": "orange",
-   "guide": "Short, as in orange and dog. Not \"aw\" and not \"oh\"."
+   "guide": "Short, as in orange and dog. Not \"aw\" and not \"oh\".",
+   "review": "DRAFT"
   },
   {
    "id": "p",
    "ipa": "p",
    "kind": "STOP",
    "example": "peacock",
-   "guide": "Lips together, then a quick puff of air. No voice after it."
+   "guide": "Lips together, then a quick puff of air. No voice after it.",
+   "review": "DRAFT"
   },
   {
    "id": "kw",
    "ipa": "kw",
    "kind": "GLIDE",
    "example": "queen",
-   "guide": "Two quick sounds together, k and w, as at the start of queen."
+   "guide": "Two quick sounds together, k and w, as at the start of queen.",
+   "review": "DRAFT"
   },
   {
    "id": "r",
    "ipa": "r",
    "kind": "HOLD",
    "example": "rose",
-   "guide": "Hold the sound at the start of rose."
+   "guide": "Hold the sound at the start of rose.",
+   "review": "DRAFT"
   },
   {
    "id": "s",
    "ipa": "s",
    "kind": "HOLD",
    "example": "sun",
-   "guide": "Hiss for about a second. No voice."
+   "guide": "Hiss for about a second. No voice.",
+   "review": "DRAFT"
   },
   {
    "id": "t",
    "ipa": "t",
    "kind": "STOP",
    "example": "tiger",
-   "guide": "A quick tap behind the top teeth. No voice after it."
+   "guide": "A quick tap behind the top teeth. No voice after it.",
+   "review": "DRAFT"
   },
   {
    "id": "u",
    "ipa": "ʌ",
    "kind": "VOWEL",
    "example": "umbrella",
-   "guide": "Short, as in umbrella and sun. Not \"oo\"."
+   "guide": "Short, as in umbrella and sun. Not \"oo\".",
+   "review": "DRAFT"
   },
   {
    "id": "v",
    "ipa": "v",
    "kind": "HOLD",
    "example": "van",
-   "guide": "Like f, but with your voice on. Hold it."
+   "guide": "Like f, but with your voice on. Hold it.",
+   "review": "DRAFT"
   },
   {
    "id": "w",
    "ipa": "w",
    "kind": "GLIDE",
    "example": "water",
-   "guide": "Round lips, very short, as at the start of water."
+   "guide": "Round lips, very short, as at the start of water.",
+   "review": "DRAFT"
   },
   {
    "id": "ks",
    "ipa": "ks",
    "kind": "GLIDE",
    "example": "fox (at the end)",
-   "guide": "Two quick sounds together, k and s, as at the end of fox. No voice."
+   "guide": "Two quick sounds together, k and s, as at the end of fox. No voice.",
+   "review": "DRAFT"
   },
   {
    "id": "y",
    "ipa": "j",
    "kind": "GLIDE",
    "example": "yak",
-   "guide": "Very short, as at the start of yak."
+   "guide": "Very short, as at the start of yak.",
+   "review": "DRAFT"
   },
   {
    "id": "z",
    "ipa": "z",
    "kind": "HOLD",
    "example": "zebra",
-   "guide": "Like s, but with your voice on. Hold it."
+   "guide": "Like s, but with your voice on. Hold it.",
+   "review": "DRAFT"
   }
  ],
  "journeys": [
@@ -191,6 +216,7 @@
     "RECALL"
    ],
    "trace_prefix": "",
+   "review": "DRAFT",
    "items": [
     {
      "id": "letter:A",
@@ -436,6 +462,7 @@
     "RECALL"
    ],
    "trace_prefix": "",
+   "review": "DRAFT",
    "items": [
     {
      "id": "number:1",
@@ -558,6 +585,7 @@
     "RECALL"
    ],
    "trace_prefix": "",
+   "review": "DRAFT",
    "items": [
     {
      "id": "sound:a",
@@ -835,6 +863,7 @@
     "READ"
    ],
    "trace_prefix": "",
+   "review": "DRAFT",
    "items": [
     {
      "id": "word:cat",

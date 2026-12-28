@@ -2,7 +2,12 @@ package com.example.kidstracer.features
 
 import com.example.kidstracer.features.accounts.ChildData
 import com.example.kidstracer.features.accounts.ClassRepository
+import com.example.kidstracer.features.arithmetic.HeardStatus
+import com.example.kidstracer.features.arithmetic.VoiceAttempt
+import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.learning.Content
+import com.example.kidstracer.features.learning.LessonAttempts
+import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.learning.MasteryTracker
@@ -43,7 +48,8 @@ class ChildDataTest {
     private fun fill(id: String) {
         repo.record(Activity.LESSON, "letter:A", 2, 3, id)
         MasteryTracker(store).apply(id, LessonOutcome("letter:A", listOf(true, true, false), 1, true))
-        RewardBook(store).lessonFinished(id, "letter:A")
+        RewardBook(store).lessonFinished(id, "letter:A", "attempt-1")
+        LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
         SavedWork(store).savePosition(id, spec, TracePosition(0, 1, 0))
         val a = ClassRepository(store).assign(spec, "", listOf(id), "")!!
@@ -65,12 +71,17 @@ class ChildDataTest {
         assertEquals(1, SavedWork(store).list(stays).size)
     }
 
-    @Test fun theOnlyChildKeepsEverything() {
+    @Test fun theOnlyChildCanBeDeletedAndAnEmptyProfileTakesTheirPlace() {
         val id = repo.current().id
         fill(id)
-        val before = store.m.toMap()
-        assertFalse(ChildData(store).delete(id))
-        assertEquals(before, store.m.toMap())
+        VoiceAttemptLog(store).apply { enabled = true }.add(VoiceAttempt(1L, "d", "en-IN", "2 + 2", 4, "four", "four", 4, HeardStatus.MATCH, 1L, null))
+        assertTrue(ChildData(store).delete(id))
+        assertEquals("still stored about the deleted child", emptySet<String>(), mentions(id))
+        assertEquals("what they said is gone too", 0, VoiceAttemptLog(store).count())
+        assertEquals(1, repo.students().size)
+        val fresh = repo.current().id
+        assertTrue(repo.records(fresh).isEmpty()); assertTrue(MasteryTracker(store).all(fresh).isEmpty())
+        assertFalse(ChildData(store).delete("nobody"))
     }
 
     @Test fun clearingHistoryKeepsStickersAndSavedWork() {

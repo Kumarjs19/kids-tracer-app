@@ -391,7 +391,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
                 if (s.email.isNotBlank()) Text(s.email, style = MaterialTheme.typography.bodySmall)
                 Row {
                     TextButton(onClick = { editing = s }) { Text("Edit") }
-                    if (students.size > 1) TextButton(onClick = { remove = s }) { Text("Remove") }
+                    TextButton(onClick = { remove = s }) { Text("Remove") }
                 }
             }
         }
@@ -413,7 +413,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
             confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx)).delete(s.id); remove = null; onChanged() }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
             title = { Text("Remove ${s.name}?") },
-            text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone.") },
+            text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone." + if (students.size == 1) " A new, empty profile takes their place." else "") },
         )
     }
     Divider()

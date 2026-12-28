@@ -151,28 +151,31 @@ private fun LessonScreen(
 ) {
     val library = rememberStrokeLibrary()
     val voice = rememberLessonVoice()
-    val rnd = remember(item.id) { Random(System.nanoTime()) }
     // Revision starts with remembering, not with being shown the answer again.
     val steps = remember(item.id, revision) {
         QuestionFactory.lessonSteps(journey, item).let { s -> if (revision) s.filter { it != StepKind.MEET } else s }
     }
-    var stepIdx by rememberSaveable(item.id) { mutableIntStateOf(0) }
-    val answers = remember(item.id) { mutableStateListOf<Boolean>() }
-    var hints by remember(item.id) { mutableIntStateOf(0) }
-    var traced by remember(item.id) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val store = remember { SharedPrefsStore(context) }
+    val attempts = remember { LessonAttempts(store) }
+    // The whole lesson is on disk after every answer. Only its id is kept with the screen, to know it again after a restart.
+    var onScreen by rememberSaveable(item.id) { mutableStateOf("") }
+    var attempt by remember(item.id) { mutableStateOf(attempts.open(learner, item.id, revision, steps, onScreen)) }
+    LaunchedEffect(attempt.id) { onScreen = attempt.id }
+    val resumed = remember(item.id) { attempt.step > 0 && !attempt.done }
+    fun change(a: LessonAttempt) { attempt = a; attempts.save(learner, a) }
+    fun next() = change(attempt.next())
+    val stepIdx = attempt.step
     var outcome by remember(item.id) { mutableStateOf<ItemRecord?>(null) }
     val nextItem = journey.items.getOrNull(journey.items.indexOfFirst { it.id == item.id } + 1)
 
-    val context = LocalContext.current
-    val rewards = remember { RewardBook(SharedPrefsStore(context)) }
-    val history = remember { ProgressRepository(SharedPrefsStore(context)) }
+    val history = remember { ProgressRepository(store) }
     var earned by remember(item.id) { mutableStateOf<RewardBook.Earned?>(null) }
 
     fun finish() {
         if (outcome == null) {
-            outcome = tracker.apply(learner, LessonOutcome(item.id, answers.toList(), hints, traced))
-            earned = rewards.lessonFinished(learner, item.id)
-            history.record(Activity.LESSON, item.id, answers.count { it }, answers.size, learner)
+            val f = LessonRecorder(store).finish(learner, attempt) { correct, total -> history.record(Activity.LESSON, item.id, correct, total, learner) }
+            attempt = f.attempt; outcome = f.record; earned = f.earned
         }
     }
 
@@ -190,7 +193,7 @@ private fun LessonScreen(
                 Text("🎉", fontSize = 64.sp)
             }
             Text("${item.symbol} lesson done!", style = MaterialTheme.typography.headlineMedium)
-            StarRow(Stars.forLesson(answers.toList(), hints))
+            StarRow(Stars.forLesson(attempt.answers.map { it.correct }, attempt.hinted.size))
             earned?.let { e ->
                 if (e.newSticker) NewStickerCard(item)
                 DailyAdventure(e.doneToday, celebrate = e.goalReachedNow)
@@ -202,7 +205,7 @@ private fun LessonScreen(
                     val d = daysUntil(rec.dueMs, System.currentTimeMillis())
                     Text(if (d == 0) "We'll practise it again very soon." else "We'll practise it again in $d day(s).", style = MaterialTheme.typography.bodyMedium)
                 }
-                if (hints > 0 || answers.any { !it }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
+                if (attempt.hinted.isNotEmpty() || attempt.answers.any { !it.correct }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
             }
             if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.symbol}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
@@ -220,31 +223,36 @@ private fun LessonScreen(
             Text("Step ${stepIdx + 1} of ${steps.size}  ·  ${kind.label}")
         }
         LessonStageIndicator(stages = steps.map { it.label }, current = stepIdx)
+        if (resumed) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
 
+        val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
         when (kind) {
-            StepKind.MEET -> Meet(item, voice) { stepIdx++ }
+            StepKind.MEET -> Meet(item, voice) { next() }
             StepKind.TRACE -> {
-                if (library == null) Text("Tracing is not available.") else {
+                if (library == null) {
+                    Text("Tracing is not available.")
+                    PrimaryActionButton("Next", { next() }, Modifier.fillMaxWidth())
+                } else {
                     val spec = remember(item.id) { AssignmentSpec(title = item.symbol, input = item.symbol, repeats = 1, showNameLine = false) }
                     Box(Modifier.height(640.dp)) {
-                        TracingScreen(spec = spec, library = library, onBack = { stepIdx++ }, saveProgress = false, onDone = { all -> traced = all; stepIdx++ })
+                        TracingScreen(spec = spec, library = library, onBack = onExit, saveProgress = false, onDone = { all -> change(attempt.copy(traced = all).next()) })
                     }
                 }
             }
             StepKind.BUILD -> {
-                val start = remember(item.id) { QuestionFactory.build(item, journey.items, rnd) }
-                if (start == null) LaunchedEffect(kind) { stepIdx++ } else BuildCard(
+                val start = remember(attempt.id) { QuestionFactory.build(item, journey.items, rnd) }
+                if (start == null) LaunchedEffect(kind) { next() } else BuildCard(
                     item = item, start = start, voice = voice,
-                    onHint = { hints++ }, onResult = { firstTry -> answers.add(firstTry) }, onNext = { stepIdx++ },
+                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, Skill.of(kind, item, false), firstTry)) }, onNext = { next() },
                 )
             }
             else -> {
-                val q = remember(item.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
-                if (q == null) LaunchedEffect(kind) { stepIdx++ } else QuestionCard(
+                val q = remember(attempt.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
+                if (q == null) LaunchedEffect(kind) { next() } else QuestionCard(
                     q = q, voice = voice,
-                    onHint = { hints++ },
-                    onResult = { firstTryCorrect -> answers.add(firstTryCorrect) },
-                    onNext = { stepIdx++ },
+                    onHint = { change(attempt.hint(kind)) },
+                    onResult = { firstTryCorrect, heard -> change(attempt.answer(kind, Skill.of(kind, item, heard), firstTryCorrect)) },
+                    onNext = { next() },
                 )
             }
         }
@@ -367,8 +375,13 @@ private fun BuildCard(
 @Composable
 private fun QuestionCard(
     q: Question, voice: LessonVoice,
-    onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit,
+    /** The second value is true only when the child was asked with real recordings and never saw the version for no sound. */
+    onHint: () -> Unit, onResult: (firstTry: Boolean, heard: Boolean) -> Unit, onNext: () -> Unit,
 ) {
+    val quiet = !voice.canPlay(q.sounds)
+    var sawQuiet by remember(q) { mutableStateOf(false) }
+    if (quiet) SideEffect { sawQuiet = true }
+    val heard = q.sounds.isNotEmpty() && !quiet && !sawQuiet
     var wrongPicks by remember(q) { mutableStateOf(setOf<Int>()) }
     var solved by remember(q) { mutableStateOf(false) }
     var showHint by remember(q) { mutableStateOf(false) }
@@ -383,22 +396,22 @@ private fun QuestionCard(
         val isRight = i == q.answerIndex
         val firstTry = wrongPicks.isEmpty()
         if (isRight) {
-            if (!reported) { onResult(firstTry); reported = true }
+            if (!reported) { onResult(firstTry, heard); reported = true }
             solved = true
         } else {
-            if (!reported && firstTry) { onResult(false); reported = true }
+            if (!reported && firstTry) { onResult(false, heard); reported = true }
             wrongPicks = wrongPicks + i
         }
         voice.say(VoiceAnswers.feedback(q, isRight, firstTry))
     }
 
     fun startListening() {
-        voice.listen { heard, err ->
-            when (val r = VoiceAnswers.match(q, heard)) {
+        voice.listen { words, err ->
+            when (val r = VoiceAnswers.match(q, words)) {
                 is VoiceAnswers.Result.Picked -> { heardNote = "I heard: ${r.heard}"; pick(r.index) }
                 VoiceAnswers.Result.NotSure -> {
                     // Not understanding is never a wrong answer.
-                    heardNote = if (err != null || heard.isEmpty()) "I couldn't hear anything. Tap 🎤 and try again, or tap an answer."
+                    heardNote = if (err != null || words.isEmpty()) "I couldn't hear anything. Tap 🎤 and try again, or tap an answer."
                     else "I wasn't sure what you said. Try again, or tap an answer."
                     voice.say("I didn't catch that. Please try again.")
                 }
@@ -415,7 +428,6 @@ private fun QuestionCard(
     DisposableEffect(q) { onDispose { voice.cancelListening() } }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val quiet = !voice.canPlay(q.sounds)
         val stimulus = if (quiet && q.quietStimulus.isNotEmpty()) q.quietStimulus else q.stimulus
         Text(if (quiet && q.quietPrompt.isNotEmpty()) q.quietPrompt else q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

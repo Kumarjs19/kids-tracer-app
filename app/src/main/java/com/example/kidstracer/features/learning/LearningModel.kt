@@ -28,6 +28,9 @@ enum class StepKind(val label: String) {
     READ("Read it"),
 }
 
+/** Who has checked a piece of content. Only a named person can move it past DRAFT. */
+enum class ContentReview { DRAFT, REVIEWED, APPROVED, PUBLISHED }
+
 /** How a sound is made, which decides what a good recording of it is like. */
 enum class PhonemeKind { /** A quick burst: b, t, k. */ STOP, /** Can be held: m, s, f. */ HOLD, VOWEL, /** Short and moving: w, y, h, and pairs such as x. */ GLIDE }
 
@@ -35,7 +38,9 @@ enum class PhonemeKind { /** A quick burst: b, t, k. */ STOP, /** Can be held: m
  * One speech sound. [ipa] says which sound it is; [guide] tells an adult how to record it. Neither is ever given to the
  * phone's voice, which can only read spellings and would turn b into "buh".
  */
-data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val example: String, val guide: String)
+data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val example: String, val guide: String,
+    val review: ContentReview = ContentReview.DRAFT, val reviewedBy: String = "",
+)
 
 /** Something to play aloud: words by the phone's voice, or a real recording of one sound. */
 sealed class Say {
@@ -77,10 +82,17 @@ data class Journey(
     val items: List<LearningItem>,
     /** What to type into the worksheet/tracing engine for one item. */
     val traceInputPrefix: String,
+    val review: ContentReview = ContentReview.DRAFT,
+    val reviewedBy: String = "",
 )
 
 data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList()) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
+
+    /** Titles of everything no teacher has approved yet, for the parent dashboard. */
+    fun waitingForReview(): List<String> =
+        journeys.filter { it.review < ContentReview.APPROVED }.map { it.title } +
+            phonemes.count { it.review < ContentReview.APPROVED }.let { n -> if (n == 0) emptyList() else listOf("$n letter sounds") }
 
     /** Content defects as readable messages; an empty list means the content is valid. Run by a unit test. */
     fun problems(): List<String> = buildList {
@@ -90,6 +102,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             if (p.ipa.isBlank() || p.example.isBlank() || p.guide.isBlank()) add("sound ${p.id}: needs ipa, example and guide")
             if (p.ipa.endsWith("ə") || p.ipa.endsWith("ʌ") && p.kind != PhonemeKind.VOWEL) add("sound ${p.id}: has an extra vowel")
         }
+        val signed = journeys.map { Triple(it.id, it.review, it.reviewedBy) } + phonemes.map { Triple("sound ${it.id}", it.review, it.reviewedBy) }
+        signed.forEach { (id, review, by) -> if (review != ContentReview.DRAFT && by.isBlank()) add("$id: $review needs the name of the reviewer") }
         // Which sound each letter was taught with, so a word cannot ask for a sound the child has not met.
         val taught = journeys.flatMap { it.items }.filter { it.sound.isNotBlank() }.associate { it.symbol to it.sound }
         for (i in journeys.flatMap { it.items }) {
@@ -121,6 +135,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
          */
         fun parse(json: String): Content {
             val root = JSONObject(json)
+            // Anything unclear counts as not reviewed.
+            fun review(o: JSONObject) = runCatching { ContentReview.valueOf(o.getString("review")) }.getOrDefault(ContentReview.DRAFT)
             val js = root.getJSONArray("journeys")
             val journeys = (0 until js.length()).map { ji ->
                 val j = js.getJSONObject(ji)
@@ -144,12 +160,14 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                         )
                     },
                     traceInputPrefix = j.optString("trace_prefix"),
+                    review = review(j), reviewedBy = j.optString("reviewed_by"),
                 )
             }
             val ph = root.optJSONArray("phonemes")
             val phonemes = (0 until (ph?.length() ?: 0)).map { n ->
                 val o = ph!!.getJSONObject(n)
-                Phoneme(o.getString("id"), o.getString("ipa"), PhonemeKind.valueOf(o.getString("kind")), o.getString("example"), o.getString("guide"))
+                Phoneme(o.getString("id"), o.getString("ipa"), PhonemeKind.valueOf(o.getString("kind")), o.getString("example"), o.getString("guide"),
+                    review(o), o.optString("reviewed_by"))
             }
             return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes)
         }

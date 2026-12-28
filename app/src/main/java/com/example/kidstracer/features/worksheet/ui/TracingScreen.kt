@@ -77,7 +77,7 @@ fun TracingScreen(
     onSubmit: ((List<ItemResult>) -> Unit)? = null,
     /** False inside guided lessons, which keep their own record and should not show up as "saved work". */
     saveProgress: Boolean = true,
-    /** Called instead of [onBack] when every item is finished; true only if nothing was skipped. */
+    /** For a lesson step: called when every item is finished, or with false when the child chooses to skip. [onBack] then means leaving. */
     onDone: ((allTraced: Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -200,7 +200,8 @@ fun TracingScreen(
                 if (tick >= 0 && progress.scribbled) {
                     Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
                 }
-                TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
+                if (onDone != null) TextButton(onClick = { onDone(false) }) { Text("Skip tracing ›") }
+                else TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
             }
         }
         if (finished) {

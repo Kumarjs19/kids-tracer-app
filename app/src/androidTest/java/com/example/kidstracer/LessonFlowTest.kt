@@ -1,0 +1,117 @@
+package com.example.kidstracer
+
+import android.content.Context
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.learning.LessonAttempts
+import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.ProgressRepository
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Opens the real app on a device and checks what only a screen can get wrong. Rules and scores are covered by the unit tests. */
+@RunWith(AndroidJUnit4::class)
+class LessonFlowTest {
+    @get:Rule val ui = createEmptyComposeRule()
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val store = SharedPrefsStore(context)
+    private lateinit var app: ActivityScenario<MainActivity>
+
+    private fun child() = ProgressRepository(store).current().id
+    private fun saved() = LessonAttempts(store).load(child())!!
+
+    @Before fun start() {
+        context.getSharedPreferences("math_teacher", Context.MODE_PRIVATE).edit().clear().commit()
+        app = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After fun stop() = app.close()
+
+    private fun shown(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+    private fun waitFor(text: String) = ui.waitUntil(15_000) { shown(hasText(text, substring = true)) }
+    private fun tap(text: String, exact: Boolean = false) {
+        val m = hasText(text, substring = !exact) and hasClickAction()
+        ui.waitUntil(15_000) { shown(m) }
+        ui.onNode(m).performScrollTo().performClick()
+        ui.waitForIdle()
+    }
+
+    /** Dialog buttons are not inside anything that scrolls. */
+    private fun tapInDialog(text: String) { waitFor(text); ui.onNode(hasText(text) and hasClickAction()).performClick(); ui.waitForIdle() }
+
+    private fun openLesson(journey: String, symbol: String) { tap("All lessons"); tap(journey); tap(symbol, exact = true) }
+
+    @Test fun aMistakeSurvivesARestartAndLeavingTheLesson() {
+        openLesson("Numbers to maths", "1")
+        tap("Next", exact = true)
+        tap("2", exact = true)                       // there is one, so this is wrong
+        waitFor("Good try!")
+        app.recreate()
+        waitFor("How many are there?")
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+        tap("Stop"); tap("1", exact = true)
+        waitFor("Carrying on where you stopped.")
+        tap("1", exact = true)                       // right this time, but the first answer stands
+        assertEquals(StepKind.COUNT, saved().kind)
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+    }
+
+    @Test fun backInTracingLeavesTheLessonAndSkipMovesOn() {
+        openLesson("Letters to reading", "A")
+        tap("Next", exact = true)
+        waitFor("Skip tracing")
+        tap("Back")
+        waitFor("See it, say it, trace it")          // the list of letters
+        assertEquals(StepKind.TRACE, saved().kind)
+        assertTrue(MasteryTracker(store).all(child()).isEmpty())
+        tap("A", exact = true)
+        tap("Skip tracing")
+        waitFor("Which letter does this start with?")
+        assertEquals(StepKind.FIND, saved().kind); assertFalse(saved().traced)
+    }
+
+    @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
+        val before = child()
+        tap("Parent dashboard")
+        waitFor("What is ")
+        val sum = ui.onNode(hasText("What is ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        val (a, b) = Regex("(\\d+) × (\\d+)").find(sum)!!.destructured
+        ui.onNode(hasSetTextAction()).performTextInput("1"); tapInDialog("Continue")
+        waitFor("Not quite")
+        val next = ui.onNode(hasText("What is ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        val (c, d) = Regex("(\\d+) × (\\d+)").find(next)!!.destructured
+        assertTrue("$a × $b", a.toInt() * b.toInt() != 1)
+        ui.onNode(hasSetTextAction()).performTextInput("${c.toInt() * d.toInt()}"); tapInDialog("Continue")
+        waitFor("Choose a 4-digit PIN")
+        ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Set PIN")
+        tap("Remove student")
+        tapInDialog("Delete")
+        assertNotEquals(before, child())
+        assertEquals(1, ProgressRepository(store).students().size)
+        ui.onNodeWithTextShown("Progress – Student 1")
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeTestRule.onNodeWithTextShown(text: String) {
+        waitFor(text); onNode(hasText(text)).performScrollTo().assertIsDisplayed()
+    }
+}

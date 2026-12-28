@@ -3,6 +3,9 @@ package com.example.kidstracer.features.learning
 /** How far a child has got in one journey. */
 data class JourneyProgress(val title: String, val emoji: String, val met: Int, val mastered: Int, val total: Int, val traced: Int)
 
+/** One skill across everything a child has practised. [known] counts things at Mastered or better. */
+data class SkillProgress(val skill: Skill, val known: Int, val practised: Int, val correct: Int, val attempts: Int)
+
 /** What the guided lessons show about a child, for the parent dashboard. */
 data class LessonSummary(
     val journeys: List<JourneyProgress>,
@@ -14,6 +17,7 @@ data class LessonSummary(
     val needsHelp: List<String>,
     /** How many things are ready to be revised now. */
     val dueNow: Int,
+    val skills: List<SkillProgress> = emptyList(),
 ) {
     val started: Boolean get() = journeys.any { it.met > 0 }
     val percent: Int get() = if (answered == 0) 0 else 100 * correct / answered
@@ -36,6 +40,10 @@ data class LessonSummary(
                     .sortedByDescending { it.attempts - it.correct + it.hintsUsed }
                     .map { items.getValue(it.itemId).symbol }.distinct().take(MAX_HELP),
                 dueNow = known.count { it.dueMs in 1..now },
+                skills = Skill.values().mapNotNull { s ->
+                    val r = known.mapNotNull { it.skills[s] }
+                    if (r.isEmpty()) null else SkillProgress(s, r.count { it.level >= Mastery.MASTERED }, r.size, r.sumOf { it.correct }, r.sumOf { it.attempts })
+                },
             )
         }
     }

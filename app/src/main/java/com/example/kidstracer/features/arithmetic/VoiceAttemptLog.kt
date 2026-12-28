@@ -41,13 +41,19 @@ object VoiceAttemptClassifier {
 }
 
 /**
- * Keeps every spoken answer on this phone (never uploaded) so mismatches can be analysed later.
+ * Keeps what the phone heard, as text and never as sound, so mishearings can be studied. Off until a parent turns it on.
  * Persisted as JSON in [store] and capped at [MAX] rows, oldest dropped first.
  */
 class VoiceAttemptLog(private val store: KeyValueStore) {
     fun all(): List<VoiceAttempt> = decode(store.getString(KEY))
 
+    var enabled: Boolean
+        get() = store.getInt(KEY_ON, 0) == 1
+        set(v) = store.putInt(KEY_ON, if (v) 1 else 0)
+
+    /** Does nothing unless a parent has turned the log on. */
     fun add(a: VoiceAttempt) {
+        if (!enabled) return
         store.putString(KEY, encode((all() + a).takeLast(MAX)))
     }
 
@@ -104,6 +110,7 @@ class VoiceAttemptLog(private val store: KeyValueStore) {
 
     companion object {
         private const val KEY = "voice_attempt_log"
+        private const val KEY_ON = "voice_attempt_log_on"
         const val MAX = 2000
     }
 }

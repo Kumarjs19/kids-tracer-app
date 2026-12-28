@@ -8,6 +8,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.UsageLimiter
 import com.example.kidstracer.features.mathteacher.data.MathTeacherApi
@@ -25,11 +26,13 @@ fun ParentControlsDialog(
     var entry by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     val settingPin = !pin.isSet()
+    var adult by remember { mutableStateOf(!settingPin) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            if (!unlocked) {
+            if (!adult) Unit
+            else if (!unlocked) {
                 TextButton(onClick = {
                     if (settingPin) {
                         if (pin.set(entry)) { unlocked = true; error = "" } else error = "Use exactly 4 digits."
@@ -47,7 +50,8 @@ fun ParentControlsDialog(
         title = { Text("For parents") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!unlocked) {
+                if (!adult) GrownUpGate("To choose the parent PIN, answer this first.") { adult = true }
+                else if (!unlocked) {
                     Text(if (settingPin) "Choose a 4-digit PIN to protect these settings." else "Enter your PIN.")
                     OutlinedTextField(
                         value = entry, onValueChange = { if (it.length <= 4) entry = it.filter(Char::isDigit) },
