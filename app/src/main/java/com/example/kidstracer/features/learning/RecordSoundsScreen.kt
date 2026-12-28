@@ -30,6 +30,9 @@ import java.util.zip.ZipOutputStream
 
 private const val MAX_MS = 2500
 
+/** With these six a child can already blend words such as "sat", "pan" and "map", so they are recorded first. */
+private val FIRST = listOf("s", "m", "n", "a", "t", "p")
+
 /** Records until [keepGoing] is false or [MAX_MS] has passed. Null when the microphone cannot be opened. */
 @SuppressLint("MissingPermission") // The screen asks for the permission before it calls this.
 private fun recordClip(keepGoing: () -> Boolean): ShortArray? {
@@ -72,6 +75,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val phonemes = remember {
         runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }).phonemes }.getOrDefault(emptyList())
+            .sortedBy { p -> FIRST.indexOf(p.id).let { if (it < 0) FIRST.size else it } }
     }
     val sounds = remember { PhonemeSounds(ctx.applicationContext) }
     DisposableEffect(sounds) { onDispose { sounds.stop() } }
@@ -83,6 +87,11 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { micOk = it }
     val done = remember(version) { phonemes.filter { sounds.has(it.id) }.map { it.id }.toSet() }
     val here = remember(version) { sounds.files() }
+    val ready = here.filter { sounds.checked(it.nameWithoutExtension) }
+    // Looked at again every time, so recordings made with an older version are found too.
+    val concerns by produceState(emptyMap<String, String>(), version) {
+        value = withContext(Dispatchers.Default) { phonemes.mapNotNull { p -> sounds.clip(p.id)?.let { SoundClip.concern(p.kind, it, p.word) }?.let { p.id to it } }.toMap() }
+    }
 
     fun record(p: Phoneme) {
         sounds.stop()
@@ -95,7 +104,6 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                 notes = notes + (p.id to if (raw == null) "The microphone could not be used." else "Too quiet. Hold the phone closer and try again.")
             } else {
                 withContext(Dispatchers.IO) { sounds.save(p.id, SoundClip.wav(clip)) }
-                SoundClip.advice(p.kind, SoundClip.millis(clip))?.let { notes = notes + (p.id to it) }
                 sounds.play(p.id, unchecked = true)
             }
             if (recording == p.id) recording = null
@@ -111,25 +119,31 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                     Text("Record letter sounds", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("${done.size} of ${phonemes.size} sounds ready", style = MaterialTheme.typography.titleMedium)
-                Text("Best done by an early-years teacher, in a quiet room. Say only the sound, never the whole word: for b, just the very start of \"ball\", and not \"buh\". Until a sound is recorded, lessons use whole words instead.")
+                Text("Best done by an early-years teacher, in a quiet room. Say what the big letters show, never the whole word: \"sssss\", not \"sun\". Start with s, m, n, a, t and p. Until a sound is recorded, lessons use whole words instead.")
                 val waiting = here.count { !sounds.checked(it.nameWithoutExtension) }
                 if (waiting > 0) Text("$waiting recording(s) need checking below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
                 Text("An adult's voice only. Recordings stay on this phone unless you share them.", style = MaterialTheme.typography.bodySmall)
                 if (!micOk) Button(onClick = { ask.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow the microphone") }
-                if (here.isNotEmpty()) OutlinedButton(onClick = { shareSounds(ctx, here) }) { Text("📤 Share recordings (${here.size})") }
+                if (ready.isNotEmpty()) OutlinedButton(onClick = { shareSounds(ctx, ready) }) { Text("📤 Share recordings (${ready.size})") }
             }
         }
         items(phonemes, key = { it.id }) { p ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("/${p.ipa}/  ${p.part}" + if (p.id in done) "  ✓" else "", style = MaterialTheme.typography.titleMedium)
+                    Text(p.say + if (p.id in done) "  ✓" else "", style = MaterialTheme.typography.displaySmall)
+                    Text(p.how, style = MaterialTheme.typography.titleMedium)
                     Text(p.guide, style = MaterialTheme.typography.bodyMedium)
+                    Text("It is ${p.part}. Do not say \"${p.word}\".  /${p.ipa}/", style = MaterialTheme.typography.bodySmall)
                     notes[p.id]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
                     val unchecked = remember(version, p.id) { sounds.recordedHere(p.id) && !sounds.checked(p.id) }
                     if (unchecked && recording == null) {
-                        Text("Play it. Do you hear only the sound, or the word \"${p.word}\"?", style = MaterialTheme.typography.bodyMedium)
+                        fun use() { sounds.confirm(p.id); notes = notes - p.id; version++ }
+                        val concern = concerns[p.id]
+                        if (concern != null) Text("⚠ $concern Please record it again.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        else Text("Play it. Do you hear only the sound, or the word \"${p.word}\"?", style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = { sounds.play(p.id, unchecked = true) }) { Text("▶ Play") }
-                        Button(onClick = { sounds.confirm(p.id); notes = notes - p.id; version++ }) { Text("Only the sound: use it") }
+                        if (concern != null) TextButton(onClick = ::use) { Text("I listened: it is only the sound") }
+                        else Button(onClick = ::use) { Text("Only the sound: use it") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (recording == p.id) Button(onClick = { recording = null }) { Text("■ Stop") }

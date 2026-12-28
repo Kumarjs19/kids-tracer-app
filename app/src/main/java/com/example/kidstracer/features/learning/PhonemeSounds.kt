@@ -22,14 +22,16 @@ class PhonemeSounds(private val context: Context) {
     private fun mark(id: String) = File(dir, "$id.checked")
 
     fun recordedHere(id: String): Boolean = file(id).exists()
-    fun checked(id: String): Boolean = recordedHere(id) && mark(id).exists()
+    fun checked(id: String): Boolean = recordedHere(id) && mark(id).length() > 0 // an empty mark is from before the app looked for whole words, so it is asked again
     /** Ready for lessons. */
     fun has(id: String): Boolean = checked(id) || id in shipped
 
     /** A new recording waits for [confirm]. */
     fun save(id: String, wav: ByteArray) { dir.mkdirs(); mark(id).delete(); file(id).writeBytes(wav) }
-    fun confirm(id: String) { if (recordedHere(id)) mark(id).createNewFile() }
+    fun confirm(id: String) { if (recordedHere(id)) mark(id).writeText("heard") }
     fun delete(id: String) { mark(id).delete(); file(id).delete() }
+    /** The recorded clip, to look at again. Null when there is none. */
+    fun clip(id: String): ShortArray? = if (recordedHere(id)) runCatching { SoundClip.samples(file(id).readBytes()) }.getOrNull() else null
     fun files(): List<File> = dir.listFiles()?.filter { it.extension == "wav" }?.sortedBy { it.name } ?: emptyList()
 
     /** Plays one sound. [unchecked] also allows a recording nobody has confirmed yet, for the recording screen. [onDone] runs when it ends or cannot be played, but not after [stop]. */

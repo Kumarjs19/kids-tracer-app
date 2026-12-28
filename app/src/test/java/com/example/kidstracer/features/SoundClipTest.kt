@@ -3,14 +3,16 @@ package com.example.kidstracer.features
 import com.example.kidstracer.features.learning.PhonemeKind
 import com.example.kidstracer.features.learning.SoundClip
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlin.random.Random
 
 class SoundClipTest {
     private val rate = SoundClip.RATE
@@ -28,11 +30,23 @@ class SoundClipTest {
         assertNull(SoundClip.tidy(ShortArray(0))); assertNull(SoundClip.tidy(ShortArray(rate))); assertNull(SoundClip.tidy(quiet(500)))
     }
 
-    @Test fun adviceMatchesTheKindOfSound() {
-        assertTrue(SoundClip.advice(PhonemeKind.STOP, 400)!!.contains("uh")); assertNull(SoundClip.advice(PhonemeKind.STOP, 120))
-        assertNotNull(SoundClip.advice(PhonemeKind.HOLD, 100)); assertNull(SoundClip.advice(PhonemeKind.HOLD, 900))
-        assertNull(SoundClip.advice(PhonemeKind.VOWEL, 300)); assertNotNull(SoundClip.advice(PhonemeKind.GLIDE, 1200))
+    /** A buzz like a voice: many harmonics, some of them stronger, as the mouth makes them. */
+    private fun voice(ms: Int, strong: Int) = ShortArray(rate * ms / 1000) { i -> (1..40).sumOf { h -> sin(2 * PI * 120 * h * i / rate) * (if (abs(h * 120 - strong) < 200) 3000 else 60) }.toInt().coerceIn(-32000, 32000).toShort() }
+    private fun hiss(ms: Int) = Random(3).let { r -> var last = 0; ShortArray(rate * ms / 1000) { val x = r.nextInt(-9000, 9000); val y = x - last; last = x; y.toShort() } }
+    private fun concern(k: PhonemeKind, clip: ShortArray) = SoundClip.concern(k, SoundClip.tidy(clip)!!, "sun")
+
+    @Test fun oneSteadySoundIsAccepted() {
+        assertNull(concern(PhonemeKind.HOLD, hiss(1000))); assertNull(concern(PhonemeKind.HOLD, voice(900, 300)))
+        assertNull(concern(PhonemeKind.VOWEL, voice(450, 800))); assertNull(concern(PhonemeKind.STOP, hiss(90))); assertNull(concern(PhonemeKind.GLIDE, voice(150, 500)))
     }
+
+    @Test fun aWholeWordIsNoticed() {
+        val sun = hiss(250) + voice(250, 900) + voice(200, 250)
+        for (k in PhonemeKind.values()) assertTrue("$k", concern(k, sun)!!.contains("whole word \"sun\""))
+        assertTrue("a held sound that is too short", concern(PhonemeKind.HOLD, hiss(300))!!.startsWith("Too short"))
+    }
+
+    @Test fun aSavedFileGivesItsSamplesBack() { val c = hiss(50); assertArrayEquals(c, SoundClip.samples(SoundClip.wav(c))) }
 
     @Test fun theFileIsARealWav() {
         val clip = tone(100)

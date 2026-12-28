@@ -1,7 +1,11 @@
 package com.example.kidstracer.features.learning
 
 import java.io.ByteArrayOutputStream
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 /** Tidies a recorded letter sound and turns it into a WAV file. Pure Kotlin, 16-bit mono. */
@@ -44,13 +48,63 @@ object SoundClip {
 
     fun millis(clip: ShortArray): Int = (clip.size * 1000L / RATE).toInt()
 
-    /** A nudge for the adult recording, or null. It judges only the length; an ear still has to decide. */
-    fun advice(kind: PhonemeKind, ms: Int): String? = when {
-        kind == PhonemeKind.STOP && ms > 250 -> "This is long for a quick sound. Is it a whole word, or is there an extra \"uh\" at the end?"
-        kind == PhonemeKind.HOLD && ms < 300 -> "Try holding this sound a little longer."
-        kind != PhonemeKind.HOLD && ms > 700 -> "Try making this sound shorter."
-        else -> null
+    /**
+     * What seems wrong with a recording, or null. Adults who are asked for a letter sound often say the whole word, so this
+     * looks for that: a quick sound that goes on too long, or a held sound that turns into other sounds. It can miss a short
+     * word such as "egg", and it can be wrong, so an ear still decides.
+     */
+    fun concern(kind: PhonemeKind, clip: ShortArray, word: String): String? {
+        val (ms, change) = shape(clip)
+        val whole = "This sounds like the whole word \"$word\"."
+        return when (kind) {
+            PhonemeKind.STOP -> if (ms > 180) "$whole Say one quick sound and stop." else null
+            PhonemeKind.GLIDE -> if (ms > 260) "$whole Say only the short sound." else null
+            PhonemeKind.VOWEL -> if (change > 0.08) "$whole Keep your mouth still, so the sound does not change." else null
+            PhonemeKind.HOLD -> if (change > 0.12) "$whole Hold one sound, the same from start to end." else if (ms < 600) "Too short. Hold the sound for about a second." else null
+        }
     }
+
+    /**
+     * How long the loud part lasts, and how much the sound changes on the way: 0 is one steady sound, and words are mostly
+     * above 0.1. It compares the balance of low and high tones in ten bands, 60 ms at a time.
+     */
+    internal fun shape(clip: ShortArray): Pair<Int, Double> {
+        val n = RATE / 50
+        val loud = (0 until clip.size / n).map { f -> var s = 0.0; for (i in f * n until (f + 1) * n) s += clip[i].toDouble() * clip[i]; sqrt(s / n) }
+        val top = loud.maxOrNull() ?: 0.0
+        if (top == 0.0) return 0 to 0.0
+        val heard = loud.indices.filter { loud[it] >= top * 0.12 }
+        val frames = heard.map { f -> bands(clip, f * n, n) }
+        val lines = frames.chunked(if (frames.size >= 6) 3 else 1).filter { it.size == 3 || frames.size < 6 }.map { part ->
+            val v = DoubleArray(BANDS) { b -> ln(part.sumOf { it[b] } / part.size + 0.003) }
+            val mean = v.average(); for (b in v.indices) v[b] -= mean
+            val size = sqrt(v.sumOf { it * it }).coerceAtLeast(1e-9)
+            DoubleArray(BANDS) { v[it] / size }
+        }
+        val middle = DoubleArray(BANDS) { b -> lines.sumOf { it[b] } / lines.size }
+        return (heard.last() - heard.first() + 1) * 20 to 1 - middle.sumOf { it * it }
+    }
+
+    /** The share of the sound in each band from 150 Hz to 8 kHz, for [n] samples from [at] (Goertzel's method). */
+    private fun bands(clip: ShortArray, at: Int, n: Int): DoubleArray {
+        val out = DoubleArray(BANDS) { b ->
+            val low = 150 * (8000 / 150.0).pow(b.toDouble() / BANDS); val high = 150 * (8000 / 150.0).pow((b + 1.0) / BANDS)
+            (0 until 6).sumOf { k ->
+                val c = 2 * cos(2 * PI * (low + (high - low) * k / 6) / RATE)
+                var s1 = 0.0; var s2 = 0.0
+                for (i in 0 until n) { val s = clip[at + i] * window[i] + c * s1 - s2; s2 = s1; s1 = s }
+                s1 * s1 + s2 * s2 - c * s1 * s2
+            }
+        }
+        val all = out.sum().coerceAtLeast(1e-9)
+        return DoubleArray(BANDS) { out[it] / all }
+    }
+
+    private const val BANDS = 10
+    private val window by lazy { DoubleArray(RATE / 50) { 0.5 - 0.5 * cos(2 * PI * it / (RATE / 50 - 1)) } }
+
+    /** The samples of a file made by [wav]. */
+    fun samples(wav: ByteArray): ShortArray = ShortArray(((wav.size - 44) / 2).coerceAtLeast(0)) { i -> ((wav[44 + 2 * i].toInt() and 0xFF) or (wav[45 + 2 * i].toInt() shl 8)).toShort() }
 
     fun wav(clip: ShortArray): ByteArray {
         val out = ByteArrayOutputStream(44 + clip.size * 2)

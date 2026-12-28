@@ -10,12 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -24,6 +26,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonTrail
+import com.example.kidstracer.features.learning.PhonemeSounds
+import com.example.kidstracer.features.learning.RecordSoundsScreen
+import com.example.kidstracer.features.learning.SoundClip
 import com.example.kidstracer.features.learning.TrailStop
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
 import org.junit.Assert.assertFalse
@@ -62,6 +67,20 @@ class SmallScreenTest {
 
     @Test fun trailTitlesFitOnANarrowPhone() = titlesFit(1f)
     @Test fun trailTitlesFitWithLargeText() = titlesFit(2f)
+
+    @Test fun aRecordingThatLooksWrongHasToBeListenedToBeforeItIsShared() {
+        val sounds = PhonemeSounds(context)
+        try {
+            sounds.save("s", SoundClip.wav(ShortArray(4410) { (it % 100 * 100).toShort() }))
+            ui.setContent { RecordSoundsScreen(onBack = {}) }
+            fun find(text: String) { ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text, substring = true)) }
+            ui.onNodeWithText("Share recordings", substring = true).assertDoesNotExist()
+            ui.waitUntil(15_000) { runCatching { find("Too short") }.isSuccess }
+            find("I listened"); ui.onNodeWithText("I listened", substring = true).performClick()
+            assertTrue(sounds.has("s"))
+            find("Share recordings (1)")
+        } finally { sounds.delete("s") }
+    }
 
     @Test fun aCursiveWordIsTypedAndTracedAsOneWord() {
         ui.setContent { WorksheetScreen(onBack = {}) }
