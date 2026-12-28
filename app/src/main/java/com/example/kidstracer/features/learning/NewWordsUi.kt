@@ -48,7 +48,7 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id) { mutableStateOf(false) }
     var helped by rememberSaveable(id, at) { mutableStateOf(false) }
-    var wrong by remember(id, at) { mutableStateOf(setOf<Int>()) }
+    var wrong by rememberSaveable(id, at) { mutableStateOf(setOf<Int>()) }
     val q = tasks[at]; val w = words[at]
     val last = at == tasks.lastIndex
     val soundsOut = w.blend.map { Say.Sound(it) }

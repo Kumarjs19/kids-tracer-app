@@ -11,7 +11,8 @@ enum class Slip(/** For the parent. */ val label: String, /** Something to do to
     OTHER_SIGN("Adds instead of taking away, or the other way round", "Tell the sum as a story first: do things come, or do they go?", "Think: do we put together, or take away?"),
     COPIED("Picks a number that is in the question", "Ask what the question wants to know before looking at the answers.", "That number is part of the question. What do we need to find?"),
     LOST_NOT("Misses the little word \"not\"", "Read a sentence with and without \"not\", and ask what changes.", "Look for the little word not."),
-    WORD_ORDER("Knows the words but mixes up who does what", "Ask after each sentence: who does it?", "The words are the same, but look at which one comes first.");
+    WORD_ORDER("Knows the words but mixes up who does what", "Ask after each sentence: who does it?", "The words are the same, but look at which one comes first."),
+    ONE_WORD("Takes one word for another", "Find the word that is different in two sentences, and read it letter by letter.", "Nearly! One word is different. Look at every letter.");
 
     companion object {
         /** Seen this often before a parent is told: once can be a slip of the finger. */
@@ -25,7 +26,7 @@ enum class Slip(/** For the parent. */ val label: String, /** Something to do to
                 r == p -> null
                 r - "not" == p - "not" -> LOST_NOT
                 r.sorted() == p.sorted() -> WORD_ORDER
-                r.size == p.size && r.indices.count { r[it] != p[it] } == 1 -> PART_SENTENCE
+                r.size == p.size && r.indices.count { r[it] != p[it] } == 1 -> ONE_WORD
                 else -> null
             }
         }

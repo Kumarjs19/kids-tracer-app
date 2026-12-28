@@ -216,7 +216,7 @@ class LessonFlowTest {
         waitFor(q[0].stimulus.substringBefore("."))
         tap("💡 Hint"); tap(q[0].options[q[0].answerIndex], exact = true); tap("Next one")
         waitFor("2 of 3"); tap(q[1].options[(q[1].answerIndex + 1) % 3], exact = true); waitFor("Good try!")
-        app.recreate(); waitFor("2 of 3"); tap(q[1].options[q[1].answerIndex], exact = true); tap("Next one")
+        app.recreate(); waitFor("2 of 3"); waitFor("Good try!"); tap(q[1].options[q[1].answerIndex], exact = true); tap("Next one")
         waitFor("3 of 3"); tap(q[2].options[q[2].answerIndex], exact = true); tap("Next", exact = true)
         waitFor("lesson done!")
         assertEquals("each on its own", listOf(true to true, false to false, true to false), saved().answers.map { it.correct to it.helped!! })

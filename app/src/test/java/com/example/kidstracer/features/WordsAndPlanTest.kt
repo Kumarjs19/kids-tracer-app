@@ -208,7 +208,7 @@ class WordsAndPlanTest {
     @Test fun aWrongSentenceSaysWhatWasMissed() {
         fun s(a: String, b: String) = Slip.ofSentence(a, b)
         assertEquals(Slip.LOST_NOT, s("A cat is not a dog.", "A cat is a dog.")); assertEquals(Slip.WORD_ORDER, s("A dog can nap on a bed.", "A bed can nap on a dog."))
-        assertEquals(Slip.PART_SENTENCE, s("The ant is a bug.", "The ant is a bus.")); assertNull(s("A cat is not a dog.", "A cat is a bat.")); assertNull(s("A cat.", "A cat."))
+        assertEquals(Slip.ONE_WORD, s("The ant is a bug.", "The ant is a bus.")); assertNull(s("A cat is not a dog.", "A cat is a bat.")); assertNull(s("A cat.", "A cat."))
     }
 
     @Test fun eachSentenceIsCountedWithItsOwnHelp() {

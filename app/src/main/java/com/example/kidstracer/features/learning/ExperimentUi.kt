@@ -158,8 +158,8 @@ internal fun TruthCard(id: String, tasks: List<Question>, voice: LessonVoice, on
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id) { mutableStateOf(false) }
     var helped by rememberSaveable(id, at) { mutableStateOf(false) }
-    var wrong by remember(id, at) { mutableStateOf(setOf<Int>()) }
-    var slip by remember(id, at) { mutableStateOf<Slip?>(null) }
+    var wrong by rememberSaveable(id, at) { mutableStateOf(setOf<Int>()) }
+    var slip by rememberSaveable(id, at) { mutableStateOf<Slip?>(null) }
     val q = tasks[at]; val last = at == tasks.lastIndex
     fun again() = listOfNotNull("Good try!", slip?.say, q.explanation).joinToString(" ")
     fun help() { helped = true; onHint() }

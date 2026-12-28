@@ -4778,11 +4778,11 @@
      "emoji": "🚦",
      "truths": [
       {
-       "text": "The kid can see a bug. The bug is on the man.",
-       "right": "The bug is not on the kid.",
+       "text": "The bug is not on the man. It is on the kid.",
+       "right": "The bug is on the kid.",
        "wrong": [
-        "The bug is on the kid.",
-        "The man is on the bug."
+        "The bug is on the man.",
+        "The kid is on the bug."
        ]
       },
       {
@@ -4817,11 +4817,11 @@
      "emoji": "🧠",
      "truths": [
       {
-       "text": "The sun is hot. The dog is in the sun. The cat is not in the sun.",
-       "right": "The dog is hot.",
+       "text": "The dog can dig. The pig can dig. The hen can not.",
+       "right": "The pig and the dog can dig.",
        "wrong": [
-        "The cat is in the sun.",
-        "The dog is not in the sun."
+        "The hen can dig.",
+        "The dog can not dig."
        ]
       },
       {

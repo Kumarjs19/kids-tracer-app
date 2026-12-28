@@ -45,8 +45,8 @@ object HomeActivities {
     private fun seenIn(p: Slip): Set<Skill> = when (p) {
         Slip.LOOK_ALIKE -> setOf(Skill.LETTERS, Skill.SOUNDS, Skill.NUMBERS)
         Slip.FIRST_LETTER -> setOf(Skill.READING, Skill.NEW_WORDS, Skill.BLENDING)
-        Slip.PART_SENTENCE -> setOf(Skill.SENTENCES, Skill.NO_PICTURES)
-        Slip.LOST_NOT, Slip.WORD_ORDER -> setOf(Skill.NO_PICTURES, Skill.SENTENCES)
+        Slip.PART_SENTENCE -> setOf(Skill.SENTENCES)
+        Slip.LOST_NOT, Slip.WORD_ORDER, Slip.ONE_WORD -> setOf(Skill.NO_PICTURES, Skill.SENTENCES)
         Slip.ONE_OFF -> setOf(Skill.NUMBERS, Skill.MATHS_PICTURES, Skill.CALCULATING, Skill.NUMBER_LINE)
         Slip.OTHER_SIGN, Slip.COPIED -> setOf(Skill.MATHS_PICTURES, Skill.MATHS_STORIES, Skill.CALCULATING)
     }
@@ -57,6 +57,7 @@ object HomeActivities {
         Slip.PART_SENTENCE -> "A finger under every word" to "Write a short sentence. Your child points at each word up to the full stop, and then tells you what it says."
         Slip.LOST_NOT -> "The not game" to "Say: Touch your nose. Do not touch your nose. Then write: The cup is hot. The cup is not hot. Ask what changed."
         Slip.WORD_ORDER -> "Swap two words" to "Write the words of \"The cat is on the bed\" on bits of paper. Read it, swap cat and bed, and read it again. Draw both."
+        Slip.ONE_WORD -> "Find the change" to "Write two sentences with one word changed: The ant is a bug. The ant is a bus. Your child finds the word and reads both."
         Slip.ONE_OFF -> "Move and count" to "Put some small things in a row. Your child moves each one while counting it. The last number is how many there are."
         Slip.OTHER_SIGN -> "More or fewer?" to "Tell a story with real snacks: some come, or some are eaten. Ask first if there will be more or fewer. Then count."
         Slip.COPIED -> "What do we want to know?" to "Tell a short number story. Before counting, your child says in their own words what we want to find out."
