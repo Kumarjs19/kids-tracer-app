@@ -721,7 +721,9 @@
      "emoji": "🍀",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 3,
       "high": 3
      }
@@ -733,7 +735,9 @@
      "emoji": "🧦",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 4,
       "high": 4
      }
@@ -745,7 +749,9 @@
      "emoji": "🖐️",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 5,
       "high": 5
      }
@@ -757,7 +763,9 @@
      "emoji": "🎲",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 6,
       "high": 6
      }
@@ -769,7 +777,9 @@
      "emoji": "🎨",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 7,
       "high": 7
      }
@@ -781,7 +791,9 @@
      "emoji": "🐙",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 8,
       "high": 8
      }
@@ -793,7 +805,9 @@
      "emoji": "🎳",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 9,
       "high": 9
      }
@@ -805,7 +819,9 @@
      "emoji": "🙌",
      "confusable": [],
      "sums": {
-      "kind": "PARTS",
+      "kinds": [
+       "PARTS"
+      ],
       "low": 10,
       "high": 10
      }
@@ -876,7 +892,9 @@
      "emoji": "🐣",
      "confusable": [],
      "sums": {
-      "kind": "ADD",
+      "kinds": [
+       "ADD"
+      ],
       "low": 2,
       "high": 5
      }
@@ -888,7 +906,9 @@
      "emoji": "🍌",
      "confusable": [],
      "sums": {
-      "kind": "TAKE_AWAY",
+      "kinds": [
+       "TAKE_AWAY"
+      ],
       "low": 2,
       "high": 5
      }
@@ -900,7 +920,9 @@
      "emoji": "🐦",
      "confusable": [],
      "sums": {
-      "kind": "ADD",
+      "kinds": [
+       "ADD"
+      ],
       "low": 6,
       "high": 10
      }
@@ -912,8 +934,25 @@
      "emoji": "🎈",
      "confusable": [],
      "sums": {
-      "kind": "TAKE_AWAY",
+      "kinds": [
+       "TAKE_AWAY"
+      ],
       "low": 6,
+      "high": 10
+     }
+    },
+    {
+     "id": "sums:mixed-10",
+     "symbol": "Add or take away, up to 10",
+     "cue": "",
+     "emoji": "🦊",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD",
+       "TAKE_AWAY"
+      ],
+      "low": 2,
       "high": 10
      }
     },
@@ -924,7 +963,9 @@
      "emoji": "🥭",
      "confusable": [],
      "sums": {
-      "kind": "ADD",
+      "kinds": [
+       "ADD"
+      ],
       "low": 11,
       "high": 20
      }
@@ -936,7 +977,24 @@
      "emoji": "🦆",
      "confusable": [],
      "sums": {
-      "kind": "TAKE_AWAY",
+      "kinds": [
+       "TAKE_AWAY"
+      ],
+      "low": 11,
+      "high": 20
+     }
+    },
+    {
+     "id": "sums:mixed-20",
+     "symbol": "Add or take away, up to 20",
+     "cue": "",
+     "emoji": "🦉",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD",
+       "TAKE_AWAY"
+      ],
       "low": 11,
       "high": 20
      }

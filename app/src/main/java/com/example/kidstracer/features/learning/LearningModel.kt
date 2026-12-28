@@ -102,11 +102,13 @@ data class WordProblem(val kind: SumKind, val emoji: String, val text: String) {
  * Which sums a lesson may ask: the largest number in the sum is [low] to [high]. Every sum is listed by [facts] and the
  * lesson picks from that list, so a question that is out of range or below one cannot come up.
  */
-data class SumRule(val kind: SumKind, val low: Int, val high: Int, val problems: List<WordProblem> = emptyList()) {
+data class SumRule(/** More than one: the child has to decide which it is. */ val kinds: List<SumKind>, val low: Int, val high: Int, val problems: List<WordProblem> = emptyList()) {
     /** 1: up to 5. 2: up to 10. 3: past ten. */
     val level: Int get() = if (high <= 5) 1 else if (high <= 10) 2 else 3
 
-    fun facts(): List<Fact> = (low..high).flatMap { whole ->
+    fun facts(): List<Fact> = kinds.flatMap(::facts)
+
+    fun facts(kind: SumKind): List<Fact> = (low..high).flatMap { whole ->
         (1 until whole).filter { it <= 10 && whole - it <= 10 }.map { if (kind == SumKind.ADD) Fact(kind, it, whole - it) else Fact(kind, whole, it) }
     }
 }
@@ -245,9 +247,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     // Each step asks a different sum, so the last one cannot be answered from the first.
                     val asked = j.steps.count { it in QuestionFactory.sumSteps }
                     if (s.facts().size < asked) add("${i.id}: needs at least $asked different sums")
-                    if (StepKind.PROBLEM in j.steps && s.kind != SumKind.PARTS) {
-                        if (s.problems.isEmpty()) add("${i.id}: no word problem")
-                        if (s.facts().none(QuestionFactory::fitsAProblem)) add("${i.id}: no sum fits a word problem")
+                    if (s.kinds.isEmpty() || SumKind.PARTS in s.kinds && s.kinds.size > 1) add("${i.id}: these kinds of sum do not go together")
+                    if (StepKind.PROBLEM in j.steps) for (k in s.kinds) {
+                        if (s.problems.none { it.kind == k }) add("${i.id}: no word problem for $k")
+                        if (s.facts(k).none(QuestionFactory::fitsAProblem)) add("${i.id}: no sum fits a word problem for $k")
                     }
                     for (p in s.problems) {
                         if (p.text.split("{a}").size != 2 || p.text.split("{b}").size != 2 || p.text.indexOf("{a}") > p.text.indexOf("{b}")) add("${i.id}: \"${p.text}\" needs {a}, then {b}, once each")
@@ -305,8 +308,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             sentence = sentence,
                             story = story,
                             sums = o.optJSONObject("sums")?.let { s ->
-                                val kind = SumKind.valueOf(s.getString("kind"))
-                                SumRule(kind, s.getInt("low"), s.getInt("high"), problems.filter { it.kind == kind })
+                                val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
+                                SumRule(kinds, s.getInt("low"), s.getInt("high"), problems.filter { it.kind in kinds })
                             },
                             confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                             quantity = o.optInt("quantity", 0),
@@ -355,6 +358,8 @@ data class Question(
     /** Used instead of [prompt] and [stimulus] when the phone cannot speak, the sound is off, or a sound has no recording. */
     val quietPrompt: String = "",
     val quietStimulus: String = "",
+    /** Pictures that would give the answer to anyone who can count. Shown only with the hint or after a wrong answer. */
+    val hintPicture: String = "",
     /** Drawn above the options. */
     val dots: Dots? = null,
 ) {

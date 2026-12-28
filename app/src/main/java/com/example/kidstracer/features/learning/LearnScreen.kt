@@ -371,14 +371,13 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
 /** Shows what the lesson is about with one example: first the dots, then words, and the signs last. */
 @Composable
 private fun MeetSums(rule: SumRule, title: String, lesson: Long, voice: LessonVoice, onNext: () -> Unit) {
-    val examples = remember(title, lesson) {
-        // For the parts of a number every pair belongs to the idea: 1 and 4, 2 and 3.
-        if (rule.kind == SumKind.PARTS) rule.facts().filter { it.b <= it.answer } else listOf(QuestionFactory.factFor(StepKind.MEET, rule, lesson))
-    }
-    val sign = when (rule.kind) {
-        SumKind.ADD -> "The sign + means: put them together."
-        SumKind.TAKE_AWAY -> "The sign − means: take away."
-        SumKind.PARTS -> "Different parts can make the same number."
+    val examples = remember(title, lesson) { QuestionFactory.examples(rule, lesson) }
+    val sign = rule.kinds.joinToString(" ") {
+        when (it) {
+            SumKind.ADD -> "The sign + means: put them together."
+            SumKind.TAKE_AWAY -> "The sign − means: take away."
+            SumKind.PARTS -> "Different parts can make the same number."
+        }
     }
     fun speak(slow: Boolean = false) = voice.say("$title. ${examples.joinToString(" ") { QuestionFactory.inWords(it) }} $sign", slow)
     LaunchedEffect(title, voice.ready) { speak() }
@@ -387,7 +386,7 @@ private fun MeetSums(rule: SumRule, title: String, lesson: Long, voice: LessonVo
         examples.forEach { f ->
             TenFrames(QuestionFactory.dotsFor(f), small = examples.size > 1)
             Text(QuestionFactory.inWords(f), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            if (rule.kind != SumKind.PARTS) Text(QuestionFactory.inSigns(f), fontSize = 40.sp)
+            if (f.kind != SumKind.PARTS) Text(QuestionFactory.inSigns(f), fontSize = 40.sp)
         }
         Text(sign, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -617,12 +616,8 @@ private fun QuestionCard(
         }
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         q.dots?.let { TenFrames(it) }
-        // A story to read is small, up to twenty pictures are a little bigger, anything else is large.
-        val story = q.kind == StepKind.ANSWER && '\n' in stimulus
-        if (stimulus.isNotEmpty()) Text(
-            stimulus, fontSize = if (story) 22.sp else if (q.kind == StepKind.PROBLEM) 28.sp else 40.sp,
-            lineHeight = if (story) 32.sp else if (q.kind == StepKind.PROBLEM) 40.sp else TextUnit.Unspecified, textAlign = TextAlign.Center,
-        )
+        if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
+        if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
             val isRight = i == q.answerIndex
             Button(

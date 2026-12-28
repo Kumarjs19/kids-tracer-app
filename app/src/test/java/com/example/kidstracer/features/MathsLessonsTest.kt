@@ -40,7 +40,7 @@ class MathsLessonsTest {
                 if (Dots.Cell.EMPTY in c && "more dots" in q.prompt) c.count { it == Dots.Cell.EMPTY }
                 else c.count { it == Dots.Cell.BLUE || it == Dots.Cell.ORANGE }
             }
-            StepKind.PROBLEM -> q.stimulus.split("\n").map { it.split(" ").size }.let { rows -> if (rows.size == 2) rows.sum() else rows[0] - n[1] }
+            StepKind.PROBLEM -> q.hintPicture.split("\n").map { it.split(" ").size }.let { rows -> if (rows.size == 2) rows.sum() else rows[0] - n[1] }
             StepKind.SUM -> if ("+" in q.stimulus) n[0] + n[1] else n[0] - n[1]
             else -> if ("+" in q.stimulus) n[1] - n[0] else n[0] - n[1]
         }
@@ -73,9 +73,13 @@ class MathsLessonsTest {
 
     @Test fun oneLessonNeverAsksTheSameSumTwiceAndTheNextLessonHasOthers() {
         for (j in listOf(bonds, sums)) for (item in j.items) {
-            val kinds = QuestionFactory.lessonSteps(j, item).filter { it in QuestionFactory.sumSteps || it == StepKind.MEET && j === sums }
+            val kinds = QuestionFactory.lessonSteps(j, item).filter { it in QuestionFactory.sumSteps }
             val lessons = (1L..50L).map { l -> kinds.map { QuestionFactory.factFor(it, item.sums!!, l) } }
             lessons.forEach { assertEquals("${item.id} $it", it.size, it.toSet().size) }
+            if (j === sums) for (l in 1L..50L) {
+                val shown = QuestionFactory.examples(item.sums!!, l)
+                assertEquals("one example of each kind", item.sums!!.kinds, shown.map { it.kind }); assertTrue(shown.none { it in lessons[l.toInt() - 1] })
+            }
             assertTrue("${item.id} changes", lessons.toSet().size > 1)
         }
         assertEquals("the same lesson reopened is the same", ask(StepKind.SUM, sums.items[2], 9), ask(StepKind.SUM, sums.items[2], 9))
@@ -90,10 +94,18 @@ class MathsLessonsTest {
         for (item in sums.items) for (lesson in 1L..100L) {
             val q = ask(StepKind.PROBLEM, item, lesson)
             assertFalse(q.prompt, "{" in q.prompt || Regex("\\b1\\b").containsMatchIn(q.prompt))
-            val shown = q.stimulus.split(" ", "\n").toSet()
+            assertEquals("the picture would give the sum away, so it waits for the hint", 1, item.sums!!.problems.map { it.emoji }.distinct().count { it == q.stimulus })
+            val shown = q.hintPicture.split(" ", "\n").toSet()
             assertEquals("one kind of thing", 1, shown.size)
             assertEquals("the picture is of the story", 1, item.sums!!.problems.count { it.emoji in shown && it.text.substringAfterLast("}").take(12) in q.prompt })
         }
+    }
+
+    @Test fun mixedLessonsAlwaysHaveBothKindsAndThePartsHaveEveryPair() {
+        val mixed = sums.items.filter { it.sums!!.kinds.size == 2 }
+        assertEquals(2, mixed.size)
+        for (i in mixed) for (l in 1L..100L) assertEquals(i.id, 2, QuestionFactory.sumSteps.map { QuestionFactory.factFor(it, i.sums!!, l).kind }.toSet().size)
+        assertEquals(listOf("1 and 4 make 5.", "2 and 3 make 5."), QuestionFactory.examples(bonds.items[2].sums!!, 1).map(QuestionFactory::inWords))
     }
 
     @Test fun dotsAreShownAsFivesAndTens() {

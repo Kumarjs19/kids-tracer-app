@@ -275,15 +275,27 @@ object QuestionFactory {
     /** "1 birds" is not English, so a word problem never uses one of anything. */
     fun fitsAProblem(f: Fact): Boolean = f.a > 1 && f.b > 1
 
+    /** Every sum of the rule in the order one lesson uses them. Mixed kinds take turns, so both come up. */
+    private fun order(rule: SumRule, lesson: Long): List<Fact> {
+        val rnd = Random(lesson)
+        val lists = rule.kinds.shuffled(rnd).map { rule.facts(it).shuffled(rnd) }
+        return (0 until lists.maxOf { it.size }).flatMap { n -> lists.mapNotNull { it.getOrNull(n) } }
+    }
+
     /** The sum for one step. Every step of a lesson has a different one, and another [lesson] has others. */
     fun factFor(kind: StepKind, rule: SumRule, lesson: Long): Fact {
-        val all = rule.facts().shuffled(Random(lesson))
-        val problem = all.firstOrNull(::fitsAProblem)
+        val all = order(rule, lesson)
+        val problem = if (SumKind.PARTS in rule.kinds) null else all.firstOrNull(::fitsAProblem)
         if (kind == StepKind.PROBLEM && problem != null) return problem
-        val rest = if (rule.kind == SumKind.PARTS) all else all - setOfNotNull(problem)
-        // MEET takes the one after all the questions, so its example is not asked again when there are enough sums.
-        val place = (sumSteps - StepKind.PROBLEM).indexOf(kind).let { if (it < 0) sumSteps.size - 1 else it }
-        return rest[place % rest.size]
+        val rest = all - setOfNotNull(problem)
+        return rest[(sumSteps.indexOf(kind) - 1).coerceAtLeast(0) % rest.size]
+    }
+
+    /** What the lesson shows before it asks: every pair for the parts of a number, else one sum of each kind that is not asked later. */
+    fun examples(rule: SumRule, lesson: Long): List<Fact> {
+        if (SumKind.PARTS in rule.kinds) return rule.facts().filter { it.b <= it.answer }
+        val asked = sumSteps.map { factFor(it, rule, lesson) }
+        return rule.kinds.mapNotNull { k -> order(rule, lesson).firstOrNull { it.kind == k && it !in asked } }
     }
 
     /** The sum in words, for the voice and for teaching: "5 take away 2 leaves 3." */
@@ -326,8 +338,8 @@ object QuestionFactory {
             StepKind.PROBLEM -> {
                 val p = rule.problems.filter { it.kind == f.kind }.ifEmpty { return null }.random(rnd)
                 all.copy(
-                    prompt = p.fill(f), stimulus = if (take) row(p.emoji, f.a) else row(p.emoji, f.a) + "\n" + row(p.emoji, f.b),
-                    hint = if (take) "Cover the ones that go away with your hand. Count the rest." else "Count the first row. Then keep counting on the next row.",
+                    prompt = p.fill(f), stimulus = p.emoji, hintPicture = if (take) row(p.emoji, f.a) else row(p.emoji, f.a) + "\n" + row(p.emoji, f.b),
+                    hint = if (take) "Here is the picture. Cover the ones that go away with your hand. Count the rest." else "Here is the picture. Count the first row. Then keep counting on the next row.",
                 )
             }
             StepKind.SUM -> all.copy(
