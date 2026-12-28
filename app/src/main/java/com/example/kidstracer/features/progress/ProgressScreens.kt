@@ -94,40 +94,38 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
         if (!adult) {
             GrownUpGate("To choose the PIN, answer this first.") { adult = true }
             TextButton(onClick = onBack) { Text("‹ Back") }
-            return@Column
-        }
-        if (forgot) {
+        } else if (forgot) {
             GrownUpGate("The PIN can be chosen again after 24 hours. Nothing about your children is deleted.") {
                 pin.requestReset(); resetWait = pin.resetWaitMs(); forgot = false
             }
             TextButton(onClick = { forgot = false }) { Text("Cancel") }
-            return@Column
-        }
-        Text(if (setting) "Choose a 4-digit PIN. You will need it to see progress." else "Enter your PIN.")
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = entry, onValueChange = { if (it.length <= 4) entry = it.filter(Char::isDigit) },
-            label = { Text("PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        )
-        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = {
-            val wait = pin.lockedForMs()
-            when {
-                setting -> if (pin.set(entry)) onUnlocked() else error = "Use exactly 4 digits."
-                wait > 0 -> error = "Too many tries. Wait ${wait / 60000 + 1} min."
-                pin.verify(entry) -> onUnlocked()
-                else -> error = if (pin.lockedForMs() > 0) "Too many tries. Locked for 5 minutes." else "Wrong PIN."
+        } else {
+            Text(if (setting) "Choose a 4-digit PIN. You will need it to see progress." else "Enter your PIN.")
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                value = entry, onValueChange = { if (it.length <= 4) entry = it.filter(Char::isDigit) },
+                label = { Text("PIN") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            )
+            if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = {
+                val wait = pin.lockedForMs()
+                when {
+                    setting -> if (pin.set(entry)) onUnlocked() else error = "Use exactly 4 digits."
+                    wait > 0 -> error = "Too many tries. Wait ${wait / 60000 + 1} min."
+                    pin.verify(entry) -> onUnlocked()
+                    else -> error = if (pin.lockedForMs() > 0) "Too many tries. Locked for 5 minutes." else "Wrong PIN."
+                }
+                entry = ""
+            }) { Text(if (setting) "Set PIN" else "Unlock") }
+            if (!setting) when (val w = resetWait) {
+                null -> TextButton(onClick = { forgot = true }) { Text("Forgot PIN?") }
+                0L -> TextButton(onClick = { if (pin.finishReset()) { setting = true; adult = false; error = "" } }) { Text("Choose a new PIN") }
+                else -> Text("A new PIN can be chosen in about ${w / 3600000 + 1} h. Using the old PIN cancels this.", style = MaterialTheme.typography.bodySmall)
             }
-            entry = ""
-        }) { Text(if (setting) "Set PIN" else "Unlock") }
-        if (!setting) when (val w = resetWait) {
-            null -> TextButton(onClick = { forgot = true }) { Text("Forgot PIN?") }
-            0L -> TextButton(onClick = { if (pin.finishReset()) { setting = true; adult = false; error = "" } }) { Text("Choose a new PIN") }
-            else -> Text("A new PIN can be chosen in about ${w / 3600000 + 1} h. Using the old PIN cancels this.", style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = onBack) { Text("‹ Back") }
         }
-        TextButton(onClick = onBack) { Text("‹ Back") }
     }
 }
 

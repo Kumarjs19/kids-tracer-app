@@ -1,6 +1,7 @@
 package com.example.kidstracer
 
 import android.content.Context
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -48,10 +49,17 @@ class LessonFlowTest {
     @After fun stop() = app.close()
 
     private fun shown(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
-    private fun waitFor(text: String) = ui.waitUntil(15_000) { shown(hasText(text, substring = true)) }
+    private fun await(m: SemanticsMatcher) = try {
+        ui.waitUntil(15_000) { shown(m) }
+    } catch (e: ComposeTimeoutException) {
+        val seen = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .flatMap { n -> n.config[SemanticsProperties.Text].map { it.text } }
+        throw AssertionError("Never saw ${m.description}. On screen: $seen", e)
+    }
+    private fun waitFor(text: String) = await(hasText(text, substring = true))
     private fun tap(text: String, exact: Boolean = false) {
         val m = hasText(text, substring = !exact) and hasClickAction()
-        ui.waitUntil(15_000) { shown(m) }
+        await(m)
         ui.onNode(m).performScrollTo().performClick()
         ui.waitForIdle()
     }

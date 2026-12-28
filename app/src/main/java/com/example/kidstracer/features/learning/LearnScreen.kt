@@ -213,7 +213,9 @@ private fun LessonScreen(
         return
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Tracing scrolls by itself. Inside a second scrolling page its lower buttons end up off a small screen.
+    val page = if (kind == StepKind.TRACE) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+    Column(page.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onExit) { Text("‹ Stop") }
             Spacer(Modifier.weight(1f))
@@ -234,7 +236,7 @@ private fun LessonScreen(
                     PrimaryActionButton("Next", { next() }, Modifier.fillMaxWidth())
                 } else {
                     val spec = remember(item.id) { AssignmentSpec(title = item.symbol, input = item.symbol, repeats = 1, showNameLine = false) }
-                    Box(Modifier.height(640.dp)) {
+                    Box(Modifier.weight(1f)) {
                         TracingScreen(spec = spec, library = library, onBack = onExit, saveProgress = false, onDone = { all -> change(attempt.copy(traced = all).next()) })
                     }
                 }
