@@ -110,7 +110,7 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}) {
+fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSounds: () -> Unit = {}) {
     var unlocked by rememberSaveable { mutableStateOf(false) }
     if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
 
@@ -198,6 +198,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}) {
                 enabled = voiceCount > 0,
             ) { Text("Clear voice log") }
         }
+        Button(onClick = onRecordSounds, modifier = Modifier.fillMaxWidth()) { Text("🎙 Record letter sounds") }
         OutlinedButton(onClick = onVoiceTest) { Text("🎤 Voice test (pilot)") }
         Text("Data stays on this phone.", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

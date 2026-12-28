@@ -5,7 +5,9 @@ import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.Mastery
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.Say
 import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.VoiceAnswers
 import com.example.kidstracer.features.learning.WordBuild
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.sketch.Sketch
@@ -132,7 +134,6 @@ class LearningEngineTest {
                 // Letter answers: neither the picture's word nor the spelled sound may be on screen, both show the letter.
                 if (item.cue.isNotBlank() && kind != StepKind.RECALL) {
                     assertFalse(at, text.split(Regex("[^\\p{L}\\p{N}]+")).any { it.equals(item.cue, ignoreCase = true) })
-                    if (item.sound.isNotBlank()) assertFalse(at, text.contains("\"${item.sound}\"", ignoreCase = true))
                 }
             }
         }
@@ -157,6 +158,62 @@ class LearningEngineTest {
         assertEquals("Remember! Which number comes just after six?", QuestionFactory.recall(j.items[6], j.items, Random(1)).prompt)
         assertEquals("Remember! Which number comes just before two?", QuestionFactory.recall(j.items[0], j.items, Random(1)).prompt)
         assertFalse("the question says the number aloud", QuestionFactory.find(j.items[6], j.items, Random(1)).canSay)
+    }
+
+    /** Everything the app can print or give to the phone's voice for a question. */
+    private fun allText(q: com.example.kidstracer.features.learning.Question) =
+        listOf(q.prompt, q.stimulus, q.hint, q.explanation, q.praise, q.speak, q.quietPrompt) + q.script.filterIsInstance<Say.Words>().map { it.text }
+
+    @Test fun noMadeUpSoundIsEverPrintedOrSpoken() {
+        val fake = Regex("\\b([b-df-hj-np-tv-z]+(uh|eh|ah|aw)|ah|aw|uh|eh|ih|ks)\\b", RegexOption.IGNORE_CASE)
+        assertTrue(fake.containsMatchIn("say buh now")); assertFalse(fake.containsMatchIn("the sun is up"))
+        for (j in content.journeys) for (item in j.items) for (kind in QuestionFactory.lessonSteps(j, item)) {
+            val q = QuestionFactory.forStep(kind, item, j.items, Random(4)) ?: continue
+            for (text in allText(q)) assertFalse("${item.id} $kind: $text", fake.containsMatchIn(text))
+        }
+    }
+
+    @Test fun everySoundIsARealPhonemeAndWordsUseTheSoundsAlreadyTaught() {
+        val byId = content.phonemes.associateBy { it.id }
+        val taught = content.journey("letter_sounds")!!.items.associate { it.symbol to it.sound }
+        assertEquals(26, taught.size)
+        assertEquals("every sound listed is taught", byId.keys, taught.values.toSet())
+        assertEquals("c and k share one sound", taught["c"], taught["k"])
+        fun ipa(word: String) = content.journey("blend_and_read")!!.items.first { it.symbol == word }.blend.joinToString("") { byId.getValue(it).ipa }
+        assertEquals(
+            listOf("kæt", "dɒɡ", "pɪɡ", "sʌn", "bʌs", "hæt", "bɛd", "fɒks", "bʌɡ", "hɛn", "kæp", "mæp"),
+            content.journey("blend_and_read")!!.items.map { ipa(it.symbol) },
+        )
+    }
+
+    @Test fun theValidatorCatchesBadSounds() {
+        fun withWord(blend: String, ipa: String = "k") = Content.parse(
+            """{"schema_version":"1","phonemes":[{"id":"k","ipa":"$ipa","kind":"STOP","example":"cat","guide":"g"},{"id":"a","ipa":"æ","kind":"VOWEL","example":"a","guide":"g"}],
+            "journeys":[{"id":"j","title":"t","steps":["MEET","TRACE"],"items":[
+            {"id":"s:c","symbol":"c","emoji":"x","sound":"k"},{"id":"w:ca","symbol":"ca","emoji":"y","blend":[$blend]}]}]}""").problems()
+        assertEquals(emptyList<String>(), withWord("\"k\",\"a\""))
+        assertTrue(withWord("\"k\"").any { "one sound for each letter" in it })
+        assertTrue(withWord("\"kuh\",\"a\"").any { "unknown sound" in it })
+        assertTrue(withWord("\"a\",\"a\"").any { "was taught as" in it })
+        assertTrue(withWord("\"k\",\"a\"", ipa = "kə").any { "extra vowel" in it })
+    }
+
+    @Test fun soundsArePlayedOnlyWhenEveryRecordingExists() {
+        val words = content.journey("blend_and_read")!!
+        val q = QuestionFactory.blend(words.items[0], words.items, Random(1))!!
+        assertEquals(listOf("k", "a", "t"), q.sounds)
+        assertEquals(q.script, VoiceAnswers.script(q) { true })
+        val partly = VoiceAnswers.script(q) { it != "t" }
+        assertTrue("one missing sound means words only", partly.all { it is Say.Words })
+        assertFalse("the word is not given away", partly.any { "cat" in (it as Say.Words).text })
+    }
+
+    @Test fun xIsTaughtAtTheEndOfAWordAndNeverClashesWithF() {
+        val j = content.journey("letter_sounds")!!
+        val x = j.items.first { it.symbol == "x" }; val f = j.items.first { it.symbol == "f" }
+        assertEquals("Which letter does this end with?", QuestionFactory.find(x, j.items, Random(1)).prompt)
+        assertTrue(QuestionFactory.recall(x, j.items, Random(1)).prompt.contains("ends with x"))
+        for (seed in 1..60) assertFalse("fox also starts with f", x.emoji in QuestionFactory.recall(f, j.items, Random(seed)).options)
     }
 
     @Test fun blendingIsByEarWheneverTheVoiceWorks() {

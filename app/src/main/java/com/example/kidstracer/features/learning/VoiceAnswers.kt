@@ -70,6 +70,10 @@ object VoiceAnswers {
         return found
     }
 
+    /** What to play for a question: real sounds when [canPlay] says all of them are recorded, else words only. */
+    fun script(q: Question, canPlay: (String) -> Boolean): List<Say> =
+        if (q.sounds.isNotEmpty() && q.sounds.all(canPlay)) q.script else listOf(Say.Words(spoken(q)))
+
     /** Words the app says aloud for a question. Never reads the answer out. */
     fun spoken(q: Question): String = q.speak.ifBlank { q.prompt.replace("\"", "") }
 

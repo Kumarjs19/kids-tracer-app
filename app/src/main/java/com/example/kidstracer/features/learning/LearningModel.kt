@@ -28,6 +28,21 @@ enum class StepKind(val label: String) {
     READ("Read it"),
 }
 
+/** How a sound is made, which decides what a good recording of it is like. */
+enum class PhonemeKind { /** A quick burst: b, t, k. */ STOP, /** Can be held: m, s, f. */ HOLD, VOWEL, /** Short and moving: w, y, h, and pairs such as x. */ GLIDE }
+
+/**
+ * One speech sound. [ipa] says which sound it is; [guide] tells an adult how to record it. Neither is ever given to the
+ * phone's voice, which can only read spellings and would turn b into "buh".
+ */
+data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val example: String, val guide: String)
+
+/** Something to play aloud: words by the phone's voice, or a real recording of one sound. */
+sealed class Say {
+    data class Words(val text: String) : Say()
+    data class Sound(val phoneme: String) : Say()
+}
+
 /** One thing to learn: a letter, a number. All wording comes from the content file, not from code. */
 data class LearningItem(
     val id: String,
@@ -40,11 +55,18 @@ data class LearningItem(
     val confusableWith: List<String>,
     /** How many objects to show and count (numbers only, else 0). */
     val quantity: Int,
-    /** How the letter sound is spoken by the voice, e.g. "buh". An approximation that needs checking on a phone and by a teacher. */
+    /** The [Phoneme] this letter teaches, e.g. "k" for the letter c. Empty when the item is not about sounds. */
     val sound: String = "",
-    /** For a word: the sounds of its letters in order, spoken one by one, e.g. kuh, ah, tuh. */
+    /** For a word: the [Phoneme] of each letter in order, e.g. k, a, t. */
     val blend: List<String> = emptyList(),
-)
+    /** True when the sound is at the end of [cue]. Only x: no simple word starts with its usual sound. */
+    val soundAtEnd: Boolean = false,
+) {
+    val startsOrEnds: String get() = if (soundAtEnd) "ends" else "starts"
+
+    /** "b is for Ball", "x is at the end of Fox". */
+    fun link(letter: String = symbol): String = if (soundAtEnd) "$letter is at the end of $cue" else "$letter is for $cue"
+}
 
 data class Journey(
     val id: String,
@@ -57,11 +79,28 @@ data class Journey(
     val traceInputPrefix: String,
 )
 
-data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>) {
+data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList()) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
     /** Content defects as readable messages; an empty list means the content is valid. Run by a unit test. */
     fun problems(): List<String> = buildList {
+        val known = phonemes.map { it.id }
+        if (known.size != known.toSet().size) add("duplicate phoneme ids")
+        for (p in phonemes) {
+            if (p.ipa.isBlank() || p.example.isBlank() || p.guide.isBlank()) add("sound ${p.id}: needs ipa, example and guide")
+            if (p.ipa.endsWith("ə") || p.ipa.endsWith("ʌ") && p.kind != PhonemeKind.VOWEL) add("sound ${p.id}: has an extra vowel")
+        }
+        // Which sound each letter was taught with, so a word cannot ask for a sound the child has not met.
+        val taught = journeys.flatMap { it.items }.filter { it.sound.isNotBlank() }.associate { it.symbol to it.sound }
+        for (i in journeys.flatMap { it.items }) {
+            if (i.sound.isNotBlank() && i.sound !in known) add("${i.id}: unknown sound ${i.sound}")
+            if (i.blend.isNotEmpty() && i.blend.size != i.symbol.length) add("${i.id}: needs one sound for each letter")
+            i.blend.forEachIndexed { n, s ->
+                if (s !in known) add("${i.id}: unknown sound $s")
+                val letter = i.symbol.getOrNull(n)?.toString()
+                if (letter in taught && taught[letter] != s) add("${i.id}: $letter was taught as ${taught[letter]}, not $s")
+            }
+        }
         for (j in journeys) {
             if (!j.steps.contains(StepKind.MEET) || !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
             if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
@@ -101,12 +140,18 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             quantity = o.optInt("quantity", 0),
                             sound = o.optString("sound"),
                             blend = if (o.has("blend")) o.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } } else emptyList(),
+                            soundAtEnd = o.optString("sound_at") == "end",
                         )
                     },
                     traceInputPrefix = j.optString("trace_prefix"),
                 )
             }
-            return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys)
+            val ph = root.optJSONArray("phonemes")
+            val phonemes = (0 until (ph?.length() ?: 0)).map { n ->
+                val o = ph!!.getJSONObject(n)
+                Phoneme(o.getString("id"), o.getString("ipa"), PhonemeKind.valueOf(o.getString("kind")), o.getString("example"), o.getString("guide"))
+            }
+            return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes)
         }
     }
 }
@@ -124,16 +169,21 @@ data class Question(
     val explanation: String,
     /** Said after a right answer, so the child hears the fact again: "Wonderful! B is for Ball." */
     val praise: String = "",
-    /** What the voice says when it differs from [prompt] (for example the sound to listen to). Never contains the answer. */
+    /** What the voice says when it differs from [prompt]. Words only, and never the answer. */
     val speak: String = "",
+    /** Used instead of [speak] when every sound in it has a real recording. */
+    val script: List<Say> = emptyList(),
     /** For picture options: the word a child would say for each one, in the same order as [options]. */
     val said: List<String> = emptyList(),
     /** False when the question itself names the answer aloud, so repeating it would prove nothing. */
     val canSay: Boolean = true,
-    /** Used instead of [prompt] and [stimulus] when the phone cannot speak or the sound is off. */
+    /** Used instead of [prompt] and [stimulus] when the phone cannot speak, the sound is off, or a sound has no recording. */
     val quietPrompt: String = "",
     val quietStimulus: String = "",
-)
+) {
+    /** The recordings this question needs to be asked by ear. */
+    val sounds: List<String> get() = script.filterIsInstance<Say.Sound>().map { it.phoneme }
+}
 
 /** Stars for a finished lesson. Effort always earns one; doing it alone earns more. Never based on speed. */
 object Stars {

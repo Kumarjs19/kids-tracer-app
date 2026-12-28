@@ -55,11 +55,11 @@ object QuestionFactory {
         val wrong = distractors(item, if (item.cue.isNotBlank()) fairPool(item, pool) else pool, 2, rnd).map { it.symbol }
         val (opts, ans) = shuffled(item.symbol, wrong, rnd)
         return if (item.cue.isNotBlank()) Question(
-            StepKind.FIND, "Which letter does this start with?", item.emoji, opts, ans,
-            hint = "Say the name of the picture slowly. What is the first sound?",
-            explanation = "${item.cue} starts with ${item.symbol}. ${item.symbol} is for ${item.cue}.",
-            praise = "Wonderful! ${item.symbol} is for ${item.cue}.",
-            speak = "${item.cue}. Which letter does ${item.cue} start with?",
+            StepKind.FIND, "Which letter does this ${if (item.soundAtEnd) "end" else "start"} with?", item.emoji, opts, ans,
+            hint = "Say the name of the picture slowly. What is the ${if (item.soundAtEnd) "last" else "first"} sound?",
+            explanation = "${item.cue} ${item.startsOrEnds} with ${item.symbol}. ${item.link()}.",
+            praise = "Wonderful! ${item.link()}.",
+            speak = "${item.cue}. Which letter does ${item.cue} ${if (item.soundAtEnd) "end" else "start"} with?",
         ) else Question(
             StepKind.FIND, "Find the number ${word(item.quantity)}.", "", opts, ans,
             hint = "Hold up ${word(item.quantity)} fingers and count them. Then look for that number.",
@@ -75,13 +75,13 @@ object QuestionFactory {
      */
     fun recall(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question {
         if (item.cue.isNotBlank()) {
-            val wrong = distractors(item, fairPool(item, pool), 2, rnd).filter { it.emoji != item.emoji }.distinctBy { it.emoji }
+            val wrong = distractors(item, fairPool(item, pool).filter { !it.soundAtEnd }, 2, rnd).filter { it.emoji != item.emoji }.distinctBy { it.emoji }
             val choices = (wrong + item).shuffled(rnd)
             return Question(
-                StepKind.RECALL, "Remember! Which picture starts with ${item.symbol}?", "", choices.map { it.emoji }, choices.indexOf(item),
-                hint = "Say each name and listen to the first sound: ${choices.joinToString(", ") { it.cue }}.",
-                explanation = "${item.cue} starts with ${item.symbol}. Try saying it again: ${item.cue}, ${item.symbol}.",
-                praise = "Great remembering! ${item.cue} starts with ${item.symbol}.",
+                StepKind.RECALL, "Remember! Which picture ${item.startsOrEnds} with ${item.symbol}?", "", choices.map { it.emoji }, choices.indexOf(item),
+                hint = "Say each name and listen to the ${if (item.soundAtEnd) "last" else "first"} sound: ${choices.joinToString(", ") { it.cue }}.",
+                explanation = "${item.cue} ${item.startsOrEnds} with ${item.symbol}. Try saying it again: ${item.cue}, ${item.symbol}.",
+                praise = "Great remembering! ${item.cue} ${item.startsOrEnds} with ${item.symbol}.",
                 said = choices.map { it.cue },
             )
         }
@@ -99,7 +99,8 @@ object QuestionFactory {
 
     /**
      * SOUND: hear a letter sound, pick the letter. Letters that make the same sound (c and k) are never offered together.
-     * The sound is spoken, not printed, because "buh" on screen shows the b. With no voice the picture is used instead.
+     * The sound is only ever a real recording. Until there is one, the child finds the first letter of a spoken word instead,
+     * because the phone's voice would say "buh" and teach the wrong sound.
      */
     fun sound(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
         if (item.sound.isBlank()) return null
@@ -108,10 +109,11 @@ object QuestionFactory {
         return Question(
             StepKind.SOUND, "Listen! Which letter makes this sound?", "🔊", opts, ans,
             hint = "Think of this picture and say its name slowly: ${item.emoji}",
-            explanation = "The sound \"${item.sound}\" is made by ${item.symbol}. ${item.symbol} is for ${item.cue}.",
-            praise = "Yes! ${item.symbol} says \"${item.sound}\", like ${item.cue}.",
-            speak = "Listen. ${item.sound}. ${item.sound}. Which letter makes this sound?",
-            quietPrompt = "Which letter does this start with?", quietStimulus = item.emoji,
+            explanation = "It is the sound at the ${if (item.soundAtEnd) "end" else "start"} of ${item.cue}. ${item.link()}.",
+            praise = "Yes! ${item.link()}.",
+            speak = "${item.cue}. Which letter does ${item.cue} ${if (item.soundAtEnd) "end" else "start"} with?",
+            script = listOf(Say.Words("Listen."), Say.Sound(item.sound), Say.Sound(item.sound), Say.Words("Which letter makes this sound?")),
+            quietPrompt = "Which letter does this ${if (item.soundAtEnd) "end" else "start"} with?", quietStimulus = item.emoji,
         )
     }
 
@@ -124,16 +126,16 @@ object QuestionFactory {
         return (wrong + item).shuffled(rnd)
     }
 
-    /** BLEND: hear the separate sounds (never the whole word), pick the picture. The letters show only when there is no voice. */
+    /** BLEND: hear the separate sounds (never the whole word), pick the picture. The letters show only when the sounds cannot be heard. */
     fun blend(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
         val choices = pictures(item, pool, rnd) ?: return null
-        val sounds = item.blend.joinToString(". ")
         return Question(
             StepKind.BLEND, "Listen! Put the sounds together. Which picture is it?", "🔊", choices.map { it.emoji }, choices.indexOf(item),
-            hint = "Say each sound, then say them faster and faster: ${item.blend.joinToString(" ")}.",
-            explanation = "${item.blend.joinToString(", ")} makes ${item.symbol}.",
-            praise = "Yes! ${item.blend.joinToString(", ")} makes ${item.symbol}.",
-            speak = "Listen. $sounds. Put the sounds together. Which picture is it?",
+            hint = "Say the sounds one after another, then faster and faster until they join up.",
+            explanation = "The sounds join up to make ${item.symbol}.",
+            praise = "Yes! The sounds make ${item.symbol}.",
+            speak = "Say the sound of each letter. Put the sounds together. Which picture is it?",
+            script = listOf(Say.Words("Listen.")) + item.blend.map { Say.Sound(it) } + Say.Words("Put the sounds together. Which picture is it?"),
             quietPrompt = "Put the sounds together. Which picture is it?", quietStimulus = item.symbol.toList().joinToString(" · "),
             said = choices.map { it.symbol },
         )
@@ -144,8 +146,8 @@ object QuestionFactory {
         val choices = pictures(item, pool, rnd) ?: return null
         return Question(
             StepKind.READ, "Read the word. Which picture is it?", item.symbol, choices.map { it.emoji }, choices.indexOf(item),
-            hint = "Say each sound: ${item.blend.joinToString(" ")}. Now say them together.",
-            explanation = "The word says ${item.symbol}: ${item.blend.joinToString(", ")}.",
+            hint = "Point to each letter and say its sound. Now say them together.",
+            explanation = "The word says ${item.symbol}.",
             praise = "Great reading! The word says ${item.symbol}.",
             speak = "Read the word. Which picture is it?",
             said = choices.map { it.symbol },

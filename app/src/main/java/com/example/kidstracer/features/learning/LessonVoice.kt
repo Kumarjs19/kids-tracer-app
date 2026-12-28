@@ -1,6 +1,8 @@
 package com.example.kidstracer.features.learning
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +26,11 @@ class LessonVoice(context: Context) {
     private val tts = TtsManager(context)
     private val stt = SpeechRecognizerManager(context)
     private val lang = PilotLanguage.ENGLISH
+    private val sounds = PhonemeSounds(context)
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Changes with every new thing to say, so an older sequence stops instead of talking over it. */
+    private var turn = 0
 
     /** True once a voice that can speak English is ready. */
     var ready by mutableStateOf(false)
@@ -39,15 +46,38 @@ class LessonVoice(context: Context) {
     }
 
     fun say(text: String, slow: Boolean = false, onDone: () -> Unit = {}) {
+        quieten()
         if (!ready || !soundOn || text.isBlank()) return
         tts.speak(text, lang, if (slow) SLOW else NORMAL, onDone)
     }
 
-    fun stopSpeaking() = tts.stop()
+    /** True when every one of these letter sounds has a real recording and can be heard now. */
+    fun canPlay(ids: List<String>): Boolean = ready && soundOn && ids.all { sounds.has(it) }
+
+    fun hasSound(id: String): Boolean = sounds.has(id)
+
+    /** Speaks words and plays letter sounds one after another. */
+    fun perform(script: List<Say>, slow: Boolean = false) {
+        quieten()
+        if (!ready || !soundOn) return
+        val mine = turn
+        fun step(i: Int) {
+            if (mine != turn || i >= script.size) return
+            when (val s = script[i]) {
+                is Say.Words -> tts.speak(s.text, lang, if (slow) SLOW else NORMAL) { step(i + 1) }
+                is Say.Sound -> sounds.play(s.phoneme) { main.postDelayed({ step(i + 1) }, if (slow) SLOW_GAP_MS else GAP_MS) }
+            }
+        }
+        step(0)
+    }
+
+    private fun quieten() { turn++; sounds.stop() }
+
+    fun stopSpeaking() { quieten(); tts.stop() }
 
     /** Opens the microphone once. [onHeard] gets what was heard (best first) and an error code, or null. */
     fun listen(onHeard: (List<String>, Int?) -> Unit) {
-        tts.stop()
+        stopSpeaking()
         listening = true
         stt.listen(lang, preferOffline = true, onListening = { listening = true }) { heard ->
             listening = false
@@ -63,6 +93,7 @@ class LessonVoice(context: Context) {
 
     fun close() {
         listening = false
+        quieten()
         stt.cancel()
         tts.shutdown()
     }
@@ -70,6 +101,8 @@ class LessonVoice(context: Context) {
     private companion object {
         const val NORMAL = 0.85f
         const val SLOW = 0.55f
+        const val GAP_MS = 200L
+        const val SLOW_GAP_MS = 700L
     }
 }
 

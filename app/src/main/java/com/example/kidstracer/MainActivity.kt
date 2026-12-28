@@ -23,6 +23,7 @@ import com.example.kidstracer.features.accounts.TeacherDeskScreen
 import com.example.kidstracer.features.learning.LearnScreen
 import com.example.kidstracer.features.learning.NextUp
 import com.example.kidstracer.features.learning.NextUpCard
+import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.StickerBookScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
@@ -30,7 +31,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -66,7 +67,8 @@ class MainActivity : ComponentActivity() {
                         Screen.WORKSHEETS -> WorksheetScreen(onBack = { screen = Screen.HOME })
                         Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = { screen = Screen.HOME })
                         Screen.ABACUS -> AbacusScreen(onBack = { screen = Screen.HOME })
-                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME }, onVoiceTest = { screen = Screen.VOICE_QUIZ })
+                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME }, onVoiceTest = { screen = Screen.VOICE_QUIZ }, onRecordSounds = { screen = Screen.RECORD_SOUNDS })
+                        Screen.RECORD_SOUNDS -> RecordSoundsScreen(onBack = { screen = Screen.HOME })
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })

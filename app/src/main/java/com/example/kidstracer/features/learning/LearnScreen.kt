@@ -256,11 +256,23 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
     val isWord = item.blend.isNotEmpty()
     val said = when {
         item.quantity > 0 -> "This is the number ${item.symbol}. It means ${item.quantity}."
-        isWord -> item.blend.joinToString(". ") + ". Together, it says ${item.symbol}!"
-        item.sound.isNotBlank() -> "The letter ${item.symbol} is for ${item.cue}. It makes the sound ${item.sound}. Say it with me: ${item.sound}!"
+        isWord -> "This word says ${item.symbol}. Say it slowly with me: ${item.symbol}!"
+        item.sound.isNotBlank() -> "The letter ${item.link(item.symbol.uppercase())}. Listen to the ${if (item.soundAtEnd) "end" else "start"} of ${item.cue}. ${item.cue}!"
         else -> "The letter ${item.symbol} is for ${item.cue}. Say it with me: ${item.cue}!"
     }
-    LaunchedEffect(item.id, voice.ready) { voice.say(said) }
+    val real = when {
+        isWord -> item.blend.map { Say.Sound(it) } + Say.Words("Together, it says ${item.symbol}!")
+        item.sound.isNotBlank() -> listOf(
+            Say.Words("The letter ${item.link(item.symbol.uppercase())}. This is its sound."), Say.Sound(item.sound),
+            Say.Words("Say it with me."), Say.Sound(item.sound),
+        )
+        else -> emptyList()
+    }
+    fun speak(slow: Boolean = false) {
+        val sounds = real.filterIsInstance<Say.Sound>().map { it.phoneme }
+        if (sounds.isNotEmpty() && voice.canPlay(sounds)) voice.perform(real, slow) else voice.say(said, slow)
+    }
+    LaunchedEffect(item.id, voice.ready) { speak() }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(item.symbol, fontSize = if (item.symbol.length > 1) 88.sp else 120.sp)
         if (item.quantity > 0) {
@@ -272,13 +284,13 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
             Text("Say each sound, then say them together fast.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         } else {
             Text(item.emoji, fontSize = 72.sp)
-            Text("${item.symbol} is for ${item.cue}", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            if (item.sound.isNotBlank()) Text("It says \"${item.sound}\"", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Text("Say it out loud: ${item.cue}! Listen to the first sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(item.link(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            if (item.sound.isNotBlank()) Text("Listen to the ${if (item.soundAtEnd) "end" else "start"} of ${item.cue}", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text("Say it out loud: ${item.cue}!", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { voice.say(said) }) { Text("🔊 Hear it again") }
-            OutlinedButton(onClick = { voice.say(said, slow = true) }) { Text("🐢 Slowly") }
+            OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
         Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
     }
@@ -292,8 +304,11 @@ private fun BuildCard(
 ) {
     var build by remember(item.id) { mutableStateOf(start) }
     var showHint by remember(item.id) { mutableStateOf(false) }
-    val sounds = item.blend.joinToString(". ")
-    val ask = "Listen. $sounds. Tap the letters to build the word."
+    fun ask(before: String = "", slow: Boolean = false) {
+        val words = "${before}Build the word ${item.symbol}."
+        if (voice.canPlay(item.blend)) voice.perform(listOf(Say.Words(words)) + item.blend.map { Say.Sound(it) }, slow)
+        else voice.say("$words Say it slowly and listen for each sound.", slow)
+    }
 
     fun tap(tile: Int) {
         val next = build.place(tile)
@@ -301,18 +316,18 @@ private fun BuildCard(
         val firstFull = build.misses == 0
         build = next.settle()
         when {
-            next.solved -> { if (firstFull) onResult(true); voice.say("Yes! $sounds. You built ${item.symbol}!") }
-            next.full -> { if (firstFull) onResult(false); voice.say("Good try! Listen again. $sounds.") }
+            next.solved -> { if (firstFull) onResult(true); voice.say("Yes! You built ${item.symbol}!") }
+            next.full -> { if (firstFull) onResult(false); ask(before = "Good try! Listen again. ") }
         }
     }
 
-    LaunchedEffect(item.id, voice.ready) { voice.say(ask) }
+    LaunchedEffect(item.id, voice.ready) { ask() }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Tap the letters to build the word.", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(item.emoji, fontSize = 72.sp)
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { voice.say(ask) }) { Text("🔊 Hear it") }
-            OutlinedButton(onClick = { voice.say(ask, slow = true) }) { Text("🐢 Slowly") }
+            OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
+            OutlinedButton(onClick = { ask(slow = true) }) { Text("🐢 Slowly") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             build.slots.indices.forEach { i ->
@@ -395,16 +410,17 @@ private fun QuestionCard(
         if (ok) startListening()
     }
 
-    LaunchedEffect(q, voice.ready) { voice.say(VoiceAnswers.spoken(q)) }
+    fun ask(slow: Boolean = false) = voice.perform(VoiceAnswers.script(q, voice::hasSound), slow)
+    LaunchedEffect(q, voice.ready) { ask() }
     DisposableEffect(q) { onDispose { voice.cancelListening() } }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val quiet = !voice.ready || !voice.soundOn
+        val quiet = !voice.canPlay(q.sounds)
         val stimulus = if (quiet && q.quietStimulus.isNotEmpty()) q.quietStimulus else q.stimulus
         Text(if (quiet && q.quietPrompt.isNotEmpty()) q.quietPrompt else q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q)) }) { Text("🔊 Hear it") }
-            OutlinedButton(onClick = { voice.say(VoiceAnswers.spoken(q), slow = true) }) { Text("🐢 Slowly") }
+            OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
+            OutlinedButton(onClick = { ask(slow = true) }) { Text("🐢 Slowly") }
             if (voice.canListen && q.canSay) Button(
                 enabled = !solved && !voice.listening,
                 onClick = { if (micOk) startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO) },

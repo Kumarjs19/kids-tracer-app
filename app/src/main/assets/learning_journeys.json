@@ -1,6 +1,183 @@
 {
- "schema_version": "1.0.0",
+ "schema_version": "1.1.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
+ "phonemes": [
+  {
+   "id": "a",
+   "ipa": "æ",
+   "kind": "VOWEL",
+   "example": "apple",
+   "guide": "Short, mouth wide open, as in apple and cat. Not \"ah\" as in father."
+  },
+  {
+   "id": "b",
+   "ipa": "b",
+   "kind": "STOP",
+   "example": "ball",
+   "guide": "Lips together, then a quick pop. Stop before any \"uh\"."
+  },
+  {
+   "id": "k",
+   "ipa": "k",
+   "kind": "STOP",
+   "example": "cat, kite",
+   "guide": "A quick click at the back of the mouth. No voice after it."
+  },
+  {
+   "id": "d",
+   "ipa": "d",
+   "kind": "STOP",
+   "example": "dog",
+   "guide": "Tongue behind the top teeth, then a quick tap. Stop before any \"uh\"."
+  },
+  {
+   "id": "e",
+   "ipa": "ɛ",
+   "kind": "VOWEL",
+   "example": "egg",
+   "guide": "Short, as in egg and bed."
+  },
+  {
+   "id": "f",
+   "ipa": "f",
+   "kind": "HOLD",
+   "example": "fish",
+   "guide": "Top teeth on the lip and blow for about a second. No voice."
+  },
+  {
+   "id": "g",
+   "ipa": "ɡ",
+   "kind": "STOP",
+   "example": "goat",
+   "guide": "Quick, from the back of the mouth. Stop before any \"uh\"."
+  },
+  {
+   "id": "h",
+   "ipa": "h",
+   "kind": "GLIDE",
+   "example": "house",
+   "guide": "A soft breath out. No voice after it."
+  },
+  {
+   "id": "i",
+   "ipa": "ɪ",
+   "kind": "VOWEL",
+   "example": "idli",
+   "guide": "Short, as in idli and pig. Not \"ee\"."
+  },
+  {
+   "id": "j",
+   "ipa": "dʒ",
+   "kind": "GLIDE",
+   "example": "jug",
+   "guide": "Short, as at the start of jug. Stop before any \"uh\"."
+  },
+  {
+   "id": "l",
+   "ipa": "l",
+   "kind": "HOLD",
+   "example": "leaf",
+   "guide": "Tongue behind the top teeth and hold the sound."
+  },
+  {
+   "id": "m",
+   "ipa": "m",
+   "kind": "HOLD",
+   "example": "mango",
+   "guide": "Lips closed and hum for about a second. Do not open the mouth at the end."
+  },
+  {
+   "id": "n",
+   "ipa": "n",
+   "kind": "HOLD",
+   "example": "nest",
+   "guide": "Tongue behind the top teeth and hum for about a second."
+  },
+  {
+   "id": "o",
+   "ipa": "ɒ",
+   "kind": "VOWEL",
+   "example": "orange",
+   "guide": "Short, as in orange and dog. Not \"aw\" and not \"oh\"."
+  },
+  {
+   "id": "p",
+   "ipa": "p",
+   "kind": "STOP",
+   "example": "peacock",
+   "guide": "Lips together, then a quick puff of air. No voice after it."
+  },
+  {
+   "id": "kw",
+   "ipa": "kw",
+   "kind": "GLIDE",
+   "example": "queen",
+   "guide": "Two quick sounds together, k and w, as at the start of queen."
+  },
+  {
+   "id": "r",
+   "ipa": "r",
+   "kind": "HOLD",
+   "example": "rose",
+   "guide": "Hold the sound at the start of rose."
+  },
+  {
+   "id": "s",
+   "ipa": "s",
+   "kind": "HOLD",
+   "example": "sun",
+   "guide": "Hiss for about a second. No voice."
+  },
+  {
+   "id": "t",
+   "ipa": "t",
+   "kind": "STOP",
+   "example": "tiger",
+   "guide": "A quick tap behind the top teeth. No voice after it."
+  },
+  {
+   "id": "u",
+   "ipa": "ʌ",
+   "kind": "VOWEL",
+   "example": "umbrella",
+   "guide": "Short, as in umbrella and sun. Not \"oo\"."
+  },
+  {
+   "id": "v",
+   "ipa": "v",
+   "kind": "HOLD",
+   "example": "van",
+   "guide": "Like f, but with your voice on. Hold it."
+  },
+  {
+   "id": "w",
+   "ipa": "w",
+   "kind": "GLIDE",
+   "example": "water",
+   "guide": "Round lips, very short, as at the start of water."
+  },
+  {
+   "id": "ks",
+   "ipa": "ks",
+   "kind": "GLIDE",
+   "example": "fox (at the end)",
+   "guide": "Two quick sounds together, k and s, as at the end of fox. No voice."
+  },
+  {
+   "id": "y",
+   "ipa": "j",
+   "kind": "GLIDE",
+   "example": "yak",
+   "guide": "Very short, as at the start of yak."
+  },
+  {
+   "id": "z",
+   "ipa": "z",
+   "kind": "HOLD",
+   "example": "zebra",
+   "guide": "Like s, but with your voice on. Hold it."
+  }
+ ],
  "journeys": [
   {
    "id": "letters_to_reading",
@@ -162,7 +339,7 @@
      "id": "letter:Q",
      "symbol": "Q",
      "cue": "Queen",
-     "emoji": "👑",
+     "emoji": "👸",
      "confusable": [
       "O",
       "G"
@@ -388,7 +565,7 @@
      "cue": "Apple",
      "emoji": "🍎",
      "quantity": 0,
-     "sound": "ah",
+     "sound": "a",
      "confusable": []
     },
     {
@@ -397,7 +574,7 @@
      "cue": "Ball",
      "emoji": "⚽",
      "quantity": 0,
-     "sound": "buh",
+     "sound": "b",
      "confusable": [
       "d",
       "p"
@@ -409,16 +586,16 @@
      "cue": "Cat",
      "emoji": "🐱",
      "quantity": 0,
-     "sound": "kuh",
+     "sound": "k",
      "confusable": []
     },
     {
      "id": "sound:d",
      "symbol": "d",
-     "cue": "Drum",
-     "emoji": "🥁",
+     "cue": "Dog",
+     "emoji": "🐶",
      "quantity": 0,
-     "sound": "duh",
+     "sound": "d",
      "confusable": [
       "b",
       "p"
@@ -430,25 +607,25 @@
      "cue": "Egg",
      "emoji": "🥚",
      "quantity": 0,
-     "sound": "eh",
+     "sound": "e",
      "confusable": []
     },
     {
      "id": "sound:f",
      "symbol": "f",
-     "cue": "Flower",
-     "emoji": "🌸",
+     "cue": "Fish",
+     "emoji": "🐟",
      "quantity": 0,
-     "sound": "fuh",
+     "sound": "f",
      "confusable": []
     },
     {
      "id": "sound:g",
      "symbol": "g",
-     "cue": "Grapes",
-     "emoji": "🍇",
+     "cue": "Goat",
+     "emoji": "🐐",
      "quantity": 0,
-     "sound": "guh",
+     "sound": "g",
      "confusable": [
       "q"
      ]
@@ -459,7 +636,7 @@
      "cue": "House",
      "emoji": "🏠",
      "quantity": 0,
-     "sound": "huh",
+     "sound": "h",
      "confusable": []
     },
     {
@@ -468,7 +645,7 @@
      "cue": "Idli",
      "emoji": "🍚",
      "quantity": 0,
-     "sound": "ih",
+     "sound": "i",
      "confusable": [
       "l"
      ]
@@ -479,7 +656,7 @@
      "cue": "Jug",
      "emoji": "🏺",
      "quantity": 0,
-     "sound": "juh",
+     "sound": "j",
      "confusable": []
     },
     {
@@ -488,7 +665,7 @@
      "cue": "Kite",
      "emoji": "🪁",
      "quantity": 0,
-     "sound": "kuh",
+     "sound": "k",
      "confusable": []
     },
     {
@@ -497,7 +674,7 @@
      "cue": "Leaf",
      "emoji": "🍃",
      "quantity": 0,
-     "sound": "luh",
+     "sound": "l",
      "confusable": [
       "i"
      ]
@@ -508,7 +685,7 @@
      "cue": "Mango",
      "emoji": "🥭",
      "quantity": 0,
-     "sound": "muh",
+     "sound": "m",
      "confusable": [
       "n"
      ]
@@ -519,7 +696,7 @@
      "cue": "Nest",
      "emoji": "🪺",
      "quantity": 0,
-     "sound": "nuh",
+     "sound": "n",
      "confusable": [
       "m"
      ]
@@ -530,7 +707,7 @@
      "cue": "Orange",
      "emoji": "🍊",
      "quantity": 0,
-     "sound": "aw",
+     "sound": "o",
      "confusable": []
     },
     {
@@ -539,7 +716,7 @@
      "cue": "Peacock",
      "emoji": "🦚",
      "quantity": 0,
-     "sound": "puh",
+     "sound": "p",
      "confusable": [
       "b",
       "q"
@@ -549,9 +726,9 @@
      "id": "sound:q",
      "symbol": "q",
      "cue": "Queen",
-     "emoji": "👑",
+     "emoji": "👸",
      "quantity": 0,
-     "sound": "kwuh",
+     "sound": "kw",
      "confusable": [
       "p",
       "g"
@@ -563,25 +740,25 @@
      "cue": "Rose",
      "emoji": "🌹",
      "quantity": 0,
-     "sound": "ruh",
+     "sound": "r",
      "confusable": []
     },
     {
      "id": "sound:s",
      "symbol": "s",
-     "cue": "Star",
-     "emoji": "⭐",
+     "cue": "Sun",
+     "emoji": "☀️",
      "quantity": 0,
-     "sound": "suh",
+     "sound": "s",
      "confusable": []
     },
     {
      "id": "sound:t",
      "symbol": "t",
-     "cue": "Tree",
-     "emoji": "🌳",
+     "cue": "Tiger",
+     "emoji": "🐯",
      "quantity": 0,
-     "sound": "tuh",
+     "sound": "t",
      "confusable": []
     },
     {
@@ -590,7 +767,7 @@
      "cue": "Umbrella",
      "emoji": "☂️",
      "quantity": 0,
-     "sound": "uh",
+     "sound": "u",
      "confusable": [
       "v"
      ]
@@ -601,7 +778,7 @@
      "cue": "Van",
      "emoji": "🚐",
      "quantity": 0,
-     "sound": "vuh",
+     "sound": "v",
      "confusable": [
       "u"
      ]
@@ -612,17 +789,18 @@
      "cue": "Water",
      "emoji": "💧",
      "quantity": 0,
-     "sound": "wuh",
+     "sound": "w",
      "confusable": []
     },
     {
      "id": "sound:x",
      "symbol": "x",
-     "cue": "Xylophone",
-     "emoji": "🎵",
+     "cue": "Fox",
+     "emoji": "🦊",
      "quantity": 0,
      "sound": "ks",
-     "confusable": []
+     "confusable": [],
+     "sound_at": "end"
     },
     {
      "id": "sound:y",
@@ -630,7 +808,7 @@
      "cue": "Yak",
      "emoji": "🐂",
      "quantity": 0,
-     "sound": "yuh",
+     "sound": "y",
      "confusable": []
     },
     {
@@ -639,7 +817,7 @@
      "cue": "Zebra",
      "emoji": "🦓",
      "quantity": 0,
-     "sound": "zuh",
+     "sound": "z",
      "confusable": []
     }
    ]
@@ -665,9 +843,9 @@
      "emoji": "🐱",
      "quantity": 0,
      "blend": [
-      "kuh",
-      "ah",
-      "tuh"
+      "k",
+      "a",
+      "t"
      ],
      "confusable": []
     },
@@ -678,9 +856,9 @@
      "emoji": "🐶",
      "quantity": 0,
      "blend": [
-      "duh",
-      "aw",
-      "guh"
+      "d",
+      "o",
+      "g"
      ],
      "confusable": []
     },
@@ -691,9 +869,9 @@
      "emoji": "🐷",
      "quantity": 0,
      "blend": [
-      "puh",
-      "ih",
-      "guh"
+      "p",
+      "i",
+      "g"
      ],
      "confusable": []
     },
@@ -704,9 +882,9 @@
      "emoji": "☀️",
      "quantity": 0,
      "blend": [
-      "suh",
-      "uh",
-      "nuh"
+      "s",
+      "u",
+      "n"
      ],
      "confusable": []
     },
@@ -717,9 +895,9 @@
      "emoji": "🚌",
      "quantity": 0,
      "blend": [
-      "buh",
-      "uh",
-      "suh"
+      "b",
+      "u",
+      "s"
      ],
      "confusable": []
     },
@@ -730,9 +908,9 @@
      "emoji": "🎩",
      "quantity": 0,
      "blend": [
-      "huh",
-      "ah",
-      "tuh"
+      "h",
+      "a",
+      "t"
      ],
      "confusable": []
     },
@@ -743,9 +921,9 @@
      "emoji": "🛏️",
      "quantity": 0,
      "blend": [
-      "buh",
-      "eh",
-      "duh"
+      "b",
+      "e",
+      "d"
      ],
      "confusable": []
     },
@@ -756,8 +934,8 @@
      "emoji": "🦊",
      "quantity": 0,
      "blend": [
-      "fuh",
-      "aw",
+      "f",
+      "o",
       "ks"
      ],
      "confusable": []
@@ -769,9 +947,9 @@
      "emoji": "🐛",
      "quantity": 0,
      "blend": [
-      "buh",
-      "uh",
-      "guh"
+      "b",
+      "u",
+      "g"
      ],
      "confusable": []
     },
@@ -782,9 +960,9 @@
      "emoji": "🐔",
      "quantity": 0,
      "blend": [
-      "huh",
-      "eh",
-      "nuh"
+      "h",
+      "e",
+      "n"
      ],
      "confusable": []
     },
@@ -795,9 +973,9 @@
      "emoji": "🧢",
      "quantity": 0,
      "blend": [
-      "kuh",
-      "ah",
-      "puh"
+      "k",
+      "a",
+      "p"
      ],
      "confusable": []
     },
@@ -808,9 +986,9 @@
      "emoji": "🗺️",
      "quantity": 0,
      "blend": [
-      "muh",
-      "ah",
-      "puh"
+      "m",
+      "a",
+      "p"
      ],
      "confusable": []
     }
