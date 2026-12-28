@@ -3,6 +3,7 @@ package com.example.kidstracer.features.accounts
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -23,6 +24,7 @@ class ChildData(private val store: KeyValueStore) {
         LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
         MasteryTracker(store).forget(studentId)
+        Placement(store).forget(studentId)
         RewardBook(store).forget(studentId)
         SavedWork(store).forget(studentId)
         return true
@@ -32,6 +34,7 @@ class ChildData(private val store: KeyValueStore) {
     fun clearHistory(studentId: String) {
         ProgressRepository(store).clearRecords(studentId)
         MasteryTracker(store).forget(studentId)
+        Placement(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
     }
 }

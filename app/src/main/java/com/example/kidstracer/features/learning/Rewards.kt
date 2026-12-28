@@ -63,22 +63,3 @@ class RewardBook(
 
     companion object { const val DAILY_GOAL = 3 }
 }
-
-/** Picks the one thing to do next, so a child never has to choose from a menu. */
-object NextUp {
-    data class Pick(val journey: Journey, val item: LearningItem, val revision: Boolean)
-
-    fun pick(content: Content, records: Map<String, ItemRecord>, now: Long): Pick? {
-        fun find(id: String) = content.journeys.firstNotNullOfOrNull { j -> j.items.firstOrNull { it.id == id }?.let { j to it } }
-        // 1. Something ready to be remembered again.
-        records.values.filter { it.dueMs in 1..now }.sortedBy { it.dueMs }.firstNotNullOfOrNull { find(it.itemId) }
-            ?.let { return Pick(it.first, it.second, true) }
-        // 2. The next new item in the journey they used last, else the first journey with something new.
-        val lastJourney = records.values.maxByOrNull { it.lastSeenMs }?.let { find(it.itemId)?.first }
-        val order = listOfNotNull(lastJourney) + content.journeys.filter { it != lastJourney }
-        for (j in order) j.items.firstOrNull { it.id !in records }?.let { return Pick(j, it, false) }
-        // 3. Everything has been met: practise the weakest.
-        return content.journeys.flatMap { j -> j.items.map { j to it } }
-            .minByOrNull { (_, i) -> records[i.id]?.level?.ordinal ?: -1 }?.let { Pick(it.first, it.second, false) }
-    }
-}

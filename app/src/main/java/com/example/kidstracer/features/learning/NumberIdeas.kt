@@ -77,8 +77,8 @@ object NumberIdeas {
                 Case("$n", near(n, n + 3).filter { it != "${n - 1}" && it != "${n + 1}" }, question(kind, "Which number is between ${n - 1} and ${n + 1}?", "Start at the first number and count one more.", "${n - 1}, $n, ${n + 1}. So $n is in between."))
             }
             else -> (i.low..i.high - 3).map { n ->
-                Case("$n", near(n, n + 4), question(kind, "Count back. Which number is next?", "Think of the number line. Go one mark back from the last number.",
-                    "${n + 2}, ${n + 1}, $n. One less than ${n + 1} is $n.", stimulus = "${n + 3}, ${n + 2}, ${n + 1}, ?", speak = "Count back. ${n + 3}, ${n + 2}, ${n + 1}. Which number is next?"))
+                Case("$n", near(n, n + 4), question(kind, "Keep counting back. What comes next?", "Think of the number line. Go one mark back from the last number.",
+                    "${n + 2}, ${n + 1}, $n. One less than ${n + 1} is $n.", stimulus = "${n + 3}, ${n + 2}, ${n + 1}, ?", speak = "Keep counting back. ${n + 3}, ${n + 2}, ${n + 1}. What comes next?"))
             }
         }
         IdeaKind.FORWARD, IdeaKind.BACK -> hops(i).map { (a, b) ->

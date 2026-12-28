@@ -1,5 +1,5 @@
 {
- "schema_version": "1.6.0",
+ "schema_version": "1.7.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -201,6 +201,33 @@
    "example": "zebra",
    "guide": "Like s, but with your voice on. Hold it.",
    "review": "DRAFT"
+  }
+ ],
+ "paths": [
+  {
+   "id": "reading",
+   "title": "Reading",
+   "emoji": "📖",
+   "journeys": [
+    "letters_to_reading",
+    "letter_sounds",
+    "blend_and_read",
+    "first_sentences",
+    "first_stories"
+   ]
+  },
+  {
+   "id": "maths",
+   "title": "Maths",
+   "emoji": "🔢",
+   "journeys": [
+    "numbers_to_maths",
+    "numbers_to_20",
+    "number_line",
+    "number_bonds",
+    "adding_and_taking_away",
+    "number_patterns"
+   ]
   }
  ],
  "journeys": [

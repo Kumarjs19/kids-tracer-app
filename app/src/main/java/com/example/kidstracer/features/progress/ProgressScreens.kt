@@ -29,6 +29,8 @@ import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.NextUp
+import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -158,6 +160,15 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
         if (lessons != null && lessons.started) LessonsSection(lessons)
+        val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
+        if (content != null) {
+            Section("What comes next")
+            val next = remember(version) { NextUp.pick(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis(), starts) }
+            if (next != null) Text("${next.journey.title}: ${next.item.name}. Why: ${next.why}")
+            content.paths.forEach { p ->
+                starts[p.id]?.let(content::journey)?.let { Text("${p.title}: the starting check pointed to \"${it.title}\". Easier lessons stay open.", style = MaterialTheme.typography.bodySmall) }
+            }
+        }
         content?.waitingForReview()?.takeIf { it.isNotEmpty() }?.let {
             Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
         }
@@ -260,7 +271,7 @@ private fun LessonsSection(l: LessonSummary) {
     if (l.answered > 0) Text("Right first time: ${l.percent}%  (${l.correct}/${l.answered})  ·  hints used: ${l.hints}", style = MaterialTheme.typography.bodyMedium)
     if (l.skills.isNotEmpty()) {
         Section("By skill")
-        l.skills.forEach { Text("${it.skill.label}: ${it.known} of ${it.practised} on their own  ·  right first time ${it.correct}/${it.attempts}", style = MaterialTheme.typography.bodyMedium) }
+        l.skills.forEach { Text("${it.skill.label}: ${it.known} of ${it.practised} known  ·  questions: ${it.how}", style = MaterialTheme.typography.bodyMedium) }
         if (l.skills.any { it.skill == Skill.CALCULATING }) Text("Pictures and stories show whether your child understands what a sum means. Numbers only shows whether they can work it out.", style = MaterialTheme.typography.bodySmall)
         val listening = l.skills.any { it.skill == Skill.SOUNDS || it.skill == Skill.BLENDING }
         if (!listening) Text("Hearing and blending sounds appear here once the letter sounds are recorded.", style = MaterialTheme.typography.bodySmall)

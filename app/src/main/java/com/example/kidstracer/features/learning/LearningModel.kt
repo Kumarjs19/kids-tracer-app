@@ -192,7 +192,7 @@ data class Journey(
     val littleWords: List<String> = emptyList(),
 )
 
-data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList()) {
+data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList(), val paths: List<LearningPath> = emptyList()) {
     fun journey(id: String): Journey? = journeys.firstOrNull { it.id == id }
 
     /** Titles of everything no teacher has approved yet, for the parent dashboard. */
@@ -202,6 +202,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
     /** Content defects as readable messages; an empty list means the content is valid. Run by a unit test. */
     fun problems(): List<String> = buildList {
+        if (paths.isNotEmpty() && paths.flatMap { it.journeys }.sorted() != journeys.map { it.id }.sorted()) add("every journey must be on one path")
         val known = phonemes.map { it.id }
         if (known.size != known.toSet().size) add("duplicate phoneme ids")
         for (p in phonemes) {
@@ -336,7 +337,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                 Phoneme(o.getString("id"), o.getString("ipa"), PhonemeKind.valueOf(o.getString("kind")), o.getString("example"), o.getString("guide"),
                     review(o), o.optString("reviewed_by"))
             }
-            return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes)
+            return Content(root.getString("schema_version"), root.optString("review_status", "draft"), journeys, phonemes,
+                root.optJSONArray("paths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { p ->
+                    LearningPath(p.getString("id"), p.getString("title"), p.optString("emoji"), p.getJSONArray("journeys").let { a -> (0 until a.length()).map { a.getString(it) } })
+                })
         }
     }
 }

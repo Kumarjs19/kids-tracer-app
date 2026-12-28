@@ -79,12 +79,14 @@ fun DailyAdventure(done: Int, celebrate: Boolean = false, modifier: Modifier = M
 
 /** Home card: one clear next step plus today's progress, so a child never meets a menu first. */
 @Composable
-fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
+fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
-    val pick = remember(content) { content?.let { NextUp.pick(it, MasteryTracker(store).all(learner), System.currentTimeMillis()) } }
+    val pick = remember(content) { content?.let { NextUp.pick(it, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner)) } }
+    // Offered while a child is new. Later it stays on the list of lessons.
+    val isNew = remember { MasteryTracker(store).all(learner).size < 3 && Placement(store).all(learner).isEmpty() }
     val rewards = remember { RewardBook(store) }
     Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -95,8 +97,10 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onStickers: () -> Unit, modifier:
                     if (pick.revision) "Let's remember ${pick.item.name}!" else "Next: ${pick.journey.title} – ${pick.item.name}",
                     style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                 )
+                if (pick.why.isNotEmpty()) Text(pick.why, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
             }
+            if (isNew) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val count = remember { rewards.stickers(learner).size }
             OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌟  My sticker book ($count)") }
         }

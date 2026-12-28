@@ -68,7 +68,7 @@ private fun daysUntil(ms: Long, now: Long): Int = (((ms - now) + MasteryTracker.
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, onCheck: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -125,6 +125,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                     }
                 }
             }
+            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             content.journeys.forEach { j ->
                 val mastered = j.items.count { (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED }
                 Card(Modifier.fillMaxWidth().clickable { journeyId = j.id }) {
@@ -431,7 +432,7 @@ private fun MeetIdea(idea: NumberIdea, title: String, voice: LessonVoice, onNext
 
 /** A line with marks, some numbers under it, jumps above it and maybe an arrow. */
 @Composable
-private fun NumberLineView(line: NumberLine) {
+internal fun NumberLineView(line: NumberLine) {
     val measurer = rememberTextMeasurer()
     Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = line.spoken }) {
         val pad = 16.dp.toPx(); val y = size.height * 0.53f; val unit = (size.width - 2 * pad) / line.max
@@ -470,7 +471,7 @@ private fun NumberLineView(line: NumberLine) {
 
 /** Rows of five boxes, ten to a frame. */
 @Composable
-private fun TenFrames(dots: Dots, small: Boolean = false) {
+internal fun TenFrames(dots: Dots, small: Boolean = false) {
     val size = if (small) 28.dp else 44.dp
     Column(
         Modifier.semantics(mergeDescendants = true) { contentDescription = dots.spoken },

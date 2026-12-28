@@ -19,6 +19,7 @@ import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.NumberIdeas
+import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -166,6 +167,17 @@ class LessonFlowTest {
             assertTrue(saved().answers.size == item.idea!!.steps.size && saved().answers.all { it.correct })
             tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
         }
+    }
+
+    @Test fun theStartingCheckChoosesTheNextLesson() {
+        tap("Find my starting place"); tap("🔢  Maths")
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        waitFor("I don't know this yet")
+        tap("I don't know this yet")
+        waitFor("Your starting place is ${content.journeys.first { it.id == "numbers_to_maths" }.title}.")
+        assertEquals(mapOf("maths" to "numbers_to_maths"), Placement(store).all(child()))
+        assertTrue("nothing is counted as learned", MasteryTracker(store).all(child()).isEmpty())
+        tap("Finish"); waitFor("▶  Play")
     }
 
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {

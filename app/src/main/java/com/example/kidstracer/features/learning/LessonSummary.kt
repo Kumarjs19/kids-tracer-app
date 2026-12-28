@@ -4,7 +4,10 @@ package com.example.kidstracer.features.learning
 data class JourneyProgress(val title: String, val emoji: String, val met: Int, val mastered: Int, val total: Int, val traced: Int)
 
 /** One skill across everything a child has practised. [known] counts things at Mastered or better. */
-data class SkillProgress(val skill: Skill, val known: Int, val practised: Int, val correct: Int, val attempts: Int)
+data class SkillProgress(val skill: Skill, val known: Int, val practised: Int, val correct: Int, val attempts: Int, val helped: Int = 0) {
+    /** "6 alone, 2 with a hint, 1 not yet": how each question was answered the first time. */
+    val how: String get() = listOf(correct - helped to "alone", helped to "with a hint", attempts - correct to "not yet").filter { it.first > 0 }.joinToString(", ") { "${it.first} ${it.second}" }
+}
 
 /** What the guided lessons show about a child, for the parent dashboard. */
 data class LessonSummary(
@@ -42,7 +45,7 @@ data class LessonSummary(
                 dueNow = known.count { it.dueMs in 1..now },
                 skills = Skill.values().mapNotNull { s ->
                     val r = known.mapNotNull { it.skills[s] }
-                    if (r.isEmpty()) null else SkillProgress(s, r.count { it.level >= Mastery.MASTERED }, r.size, r.sumOf { it.correct }, r.sumOf { it.attempts })
+                    if (r.isEmpty()) null else SkillProgress(s, r.count { it.level >= Mastery.MASTERED }, r.size, r.sumOf { it.correct }, r.sumOf { it.attempts }, r.sumOf { it.helped })
                 },
             )
         }

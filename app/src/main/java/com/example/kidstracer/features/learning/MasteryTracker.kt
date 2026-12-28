@@ -31,13 +31,16 @@ data class ItemRecord(
 )
 
 /** How one skill is going for one item. */
-data class SkillRecord(val attempts: Int, val correct: Int, val streak: Int, val creditMs: Long, val level: Mastery) {
+data class SkillRecord(val attempts: Int, val correct: Int, val streak: Int, val creditMs: Long, val level: Mastery,
+    /** Of [correct]: right, but only after a hint or after having it read aloud. */
+    val helped: Int = 0,
+) {
     companion object {
         /** Right again this long after the last time counts as remembered. */
         const val RETAIN_MS = 3 * MasteryTracker.DAY_MS
 
         /** The same ladder as a whole item: alone three times, on different occasions, is Mastered. */
-        fun after(old: SkillRecord?, answers: List<Boolean>, alone: Boolean, now: Long): SkillRecord {
+        fun after(old: SkillRecord?, answers: List<Boolean>, alone: Boolean, now: Long, helped: Int = 0): SkillRecord {
             val gap = if (old == null) 0L else now - old.creditMs
             val same = old != null && old.streak > 0 && gap in 0 until MasteryTracker.SITTING_MS
             val streak = if (!alone) 0 else if (old != null && same) old.streak else (old?.streak ?: 0) + 1
@@ -50,7 +53,7 @@ data class SkillRecord(val attempts: Int, val correct: Int, val streak: Int, val
                 else -> old.level
             }
             val credit = if (alone && !same) now else old?.creditMs ?: 0L
-            return SkillRecord((old?.attempts ?: 0) + answers.size, (old?.correct ?: 0) + answers.count { it }, streak, credit, level)
+            return SkillRecord((old?.attempts ?: 0) + answers.size, (old?.correct ?: 0) + answers.count { it }, streak, credit, level, (old?.helped ?: 0) + helped)
         }
     }
 }
@@ -101,7 +104,7 @@ class MasteryTracker(
             // Understanding a story that was read aloud is listening, so it is not reading alone.
             val readAloud = skill == Skill.STORIES && StepKind.STORY in o.attempt.hinted
             val alone = !readAloud && list.all { it.correct && it.kind !in o.attempt.hinted }
-            skills[skill] = SkillRecord.after(skills[skill], list.map { it.correct }, alone, t)
+            skills[skill] = SkillRecord.after(skills[skill], list.map { it.correct }, alone, t, list.count { it.correct && (readAloud || it.kind in o.attempt.hinted) })
         }
         val unproven = o.needs != null && (skills[o.needs]?.level ?: Mastery.INTRODUCED) < Mastery.MASTERED
         val perfect = o.answers.isNotEmpty() && o.answers.all { it } && o.hints == 0
@@ -191,7 +194,7 @@ class MasteryTracker(
     private fun readSkills(o: JSONObject?): Map<Skill, SkillRecord> = if (o == null) emptyMap() else Skill.values().mapNotNull { s ->
         runCatching {
             val a = o.optJSONArray(s.name) ?: return@mapNotNull null
-            s to SkillRecord(a.getInt(0), a.getInt(1), a.getInt(2), a.getLong(3), Mastery.valueOf(a.getString(4)))
+            s to SkillRecord(a.getInt(0), a.getInt(1), a.getInt(2), a.getLong(3), Mastery.valueOf(a.getString(4)), a.optInt(5))
         }.getOrNull()
     }.toMap()
 
@@ -204,7 +207,7 @@ class MasteryTracker(
                 put("mk_answer", r.mistakes["answer"] ?: 0); put("cr", r.creditMs); put("tr", r.traced)
                 put("la", r.lastAttempt)
                 if (r.skills.isNotEmpty()) put("sk", JSONObject().also { sk ->
-                    r.skills.forEach { (s, k) -> sk.put(s.name, JSONArray(listOf(k.attempts, k.correct, k.streak, k.creditMs, k.level.name))) }
+                    r.skills.forEach { (s, k) -> sk.put(s.name, JSONArray(listOf(k.attempts, k.correct, k.streak, k.creditMs, k.level.name, k.helped))) }
                 })
             })
         }
