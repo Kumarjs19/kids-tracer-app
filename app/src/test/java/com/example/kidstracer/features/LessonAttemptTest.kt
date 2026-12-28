@@ -164,6 +164,21 @@ class LessonAttemptTest {
         assertEquals(Mastery.RETAINED, after(kept, true).level); assertEquals(Mastery.DEVELOPING, after(kept, false).level)
     }
 
+    @Test fun aStoryReadAloudIsNotReadingAlone() {
+        val i = item("first_stories", "The bus"); val s = steps("first_stories", "The bus")
+        fun day(help: Boolean): ItemRecord {
+            var a = attempts().open(kid, i.id, false, s)
+            if (help) a = a.hint(StepKind.STORY)
+            a = a.answer(StepKind.ANSWER, Skill.STORIES, true).answer(StepKind.RECALL, Skill.STORIES, true)
+            return finish(a).record.also { t += MasteryTracker.DAY_MS }
+        }
+        repeat(4) { day(help = true) }
+        val helped = tracker().record(kid, i.id)!!
+        assertEquals(Mastery.PRACTISING, helped.skills.getValue(Skill.STORIES).level); assertTrue(helped.level < Mastery.MASTERED)
+        repeat(3) { day(help = false) }
+        assertEquals(Mastery.MASTERED, tracker().record(kid, i.id)!!.skills.getValue(Skill.STORIES).level)
+    }
+
     @Test fun oneDamagedRecordDoesNotLoseTheOthers() {
         play("letters_to_reading", "A", heard = false); play("letters_to_reading", "B", heard = false)
         fun damage(key: String) = store.putString(key, store.getString(key)!!.replaceFirst("[", "[{\"oops\":1},7,"))

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -126,7 +127,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             Text(journey.blurb)
             // Rows of five tiles; colour shows the level.
             // A sentence needs a whole line.
-            val (sentences, tiles) = journey.items.partition { it.sentence != null }
+            val (sentences, tiles) = journey.items.partition { it.isText }
             sentences.forEach {
                 Text(
                     it.symbol, fontSize = 22.sp,
@@ -236,7 +237,8 @@ private fun LessonScreen(
 
         val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
         when (kind) {
-            StepKind.MEET -> if (item.sentence != null) MeetLittleWords(item, journey.littleWords, voice) { next() } else Meet(item, voice) { next() }
+            StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() } else Meet(item, voice) { next() }
+            StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
                 if (library == null) {
                     Text("Tracing is not available.")
@@ -268,10 +270,28 @@ private fun LessonScreen(
     }
 }
 
+/** One line at a time and no pictures, so the words are all the child has. Having a line read aloud is fine, and counts as help. */
+@Composable
+private fun ReadStory(story: Story, title: String, voice: LessonVoice, onHelp: () -> Unit, onNext: () -> Unit) {
+    var line by rememberSaveable(title) { mutableIntStateOf(0) }
+    val last = line >= story.lines.lastIndex
+    LaunchedEffect(title, voice.ready) { voice.say("Read the story on your own, one line at a time.") }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Text("Line ${line + 1} of ${story.lines.size}", style = MaterialTheme.typography.bodyMedium)
+        Text(story.lines[line], fontSize = 36.sp, lineHeight = 48.sp, textAlign = TextAlign.Center, modifier = Modifier.heightIn(min = 150.dp))
+        PrimaryActionButton(if (last) "I read the story" else "I read it", { voice.stopSpeaking(); if (last) onNext() else line++ }, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (line > 0) OutlinedButton(onClick = { voice.stopSpeaking(); line-- }) { Text("‹ Line before") }
+            if (voice.ready && voice.soundOn) OutlinedButton(onClick = { onHelp(); voice.say(story.lines[line], slow = true) }) { Text("🔊 Read it to me") }
+        }
+    }
+}
+
 /** Before a sentence: the little words that cannot be sounded out yet. The sentence itself stays hidden, so reading it is the child's own work. */
 @Composable
 private fun MeetLittleWords(item: LearningItem, little: List<String>, voice: LessonVoice, onNext: () -> Unit) {
-    val here = remember(item.id) { item.symbol.lowercase().filter { it.isLetter() || it == ' ' }.split(" ").distinct().filter { it in little } }
+    val here = remember(item.id) { item.words.filter { it in little } }
     fun speak(slow: Boolean = false) = voice.say("Here are some little words. ${here.joinToString(". ")}. You know the other words already.", slow)
     LaunchedEffect(item.id, voice.ready) { speak() }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -465,7 +485,7 @@ private fun QuestionCard(
             ) { Text(if (voice.listening) "👂 Listening…" else "🎤 Say it") }
         }
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        if (stimulus.isNotEmpty()) Text(stimulus, fontSize = 40.sp, textAlign = TextAlign.Center)
+        if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
             val isRight = i == q.answerIndex
             Button(

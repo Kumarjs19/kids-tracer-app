@@ -109,6 +109,19 @@ class LessonFlowTest {
         assertEquals(listOf(true, true), saved().answers.map { it.correct }); assertTrue(saved().done)
     }
 
+    @Test fun aStoryIsReadLineByLineThenRemembered() {
+        openLesson("First stories", "The bus")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        repeat(4) { tap("I read it", exact = true) }
+        waitFor("The hen is on the bus!"); tap("I read the story", exact = true)
+        waitFor("Who is on top?"); tap("hen", exact = true); tap("Next", exact = true)
+        waitFor("Who was in there with the cat and the dog?")
+        assertFalse("the story is hidden now", shown(hasText("The pig is in the bus.", substring = true)))
+        tap("pig", exact = true); tap("Next", exact = true)
+        waitFor("The bus lesson done!")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct })
+    }
+
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
         val before = child()
         tap("Parent dashboard")

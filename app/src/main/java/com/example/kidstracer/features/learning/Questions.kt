@@ -215,6 +215,19 @@ object QuestionFactory {
         )
     }
 
+    /** A story question. The answers are written words, so they have to be read too. */
+    private fun about(kind: StepKind, story: Story, q: StoryQuestion, shown: Boolean, rnd: Random): Question {
+        val (opts, ans) = shuffled(q.answer, q.wrong, rnd)
+        val line = story.lines[q.line]
+        return Question(
+            kind, q.ask, if (shown) story.lines.joinToString("\n") else "", opts, ans,
+            hint = if (shown) "Read the story again, one line at a time." else "Close your eyes and tell yourself the story from the start.",
+            explanation = "The story says: $line",
+            praise = "Yes! $line",
+            said = opts,
+        )
+    }
+
     /** BUILD: the letters of the word plus two fair wrong ones, shuffled. Null for anything that is not a word. */
     fun build(item: LearningItem, pool: List<LearningItem>, rnd: Random): WordBuild? {
         if (item.blend.isEmpty()) return null
@@ -234,10 +247,10 @@ object QuestionFactory {
         StepKind.READ -> read(item, pool, rnd)
         StepKind.HEAR -> hear(item, pool, rnd)
         StepKind.SENTENCE -> sentence(item, pool, rnd)
-        StepKind.ANSWER -> answer(item, pool, rnd)
+        StepKind.ANSWER -> item.story?.let { about(kind, it, it.first, shown = true, rnd) } ?: answer(item, pool, rnd)
         StepKind.COUNT -> count(item, pool, rnd)
         StepKind.FIND -> find(item, pool, rnd)
-        StepKind.RECALL -> recall(item, pool, rnd)
+        StepKind.RECALL -> item.story?.let { about(kind, it, it.later, shown = false, rnd) } ?: recall(item, pool, rnd)
         else -> null
     }
 
@@ -248,7 +261,9 @@ object QuestionFactory {
                 StepKind.COUNT -> item.quantity > 0
                 StepKind.SOUND -> item.sound.isNotBlank()
                 StepKind.BLEND, StepKind.BUILD, StepKind.HEAR, StepKind.READ -> item.blend.isNotEmpty()
-                StepKind.SENTENCE, StepKind.ANSWER -> item.sentence != null
+                StepKind.SENTENCE -> item.sentence != null
+                StepKind.STORY -> item.story != null
+                StepKind.ANSWER -> item.isText
                 else -> true
             }
         }

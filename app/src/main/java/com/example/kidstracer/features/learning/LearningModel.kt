@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** How well a child knows one thing. Never speed: only understanding, independence and recall after a gap. */
@@ -30,7 +31,9 @@ enum class StepKind(val label: String) {
     READ("Read it"),
     /** Read a sentence alone and pick the picture of it. */
     SENTENCE("Read it"),
-    /** Answer a question about the sentence. */
+    /** Read a story line by line, without pictures. Nothing is scored here: the questions after it show what was understood. */
+    STORY("Read it"),
+    /** Answer a question about the sentence or story. */
     ANSWER("Think"),
 }
 
@@ -65,7 +68,13 @@ sealed class Say {
 /** A sentence that says where something is: "The cat is on the bed." Both words come from lessons the child has already had. */
 data class Sentence(val who: String, val whoEmoji: String, val link: String, val where: String, val whereEmoji: String)
 
-/** One thing to learn: a letter, a number, a word or a sentence. All wording comes from the content file, not from code. */
+/** A question about a story. [line] is where the answer can be found; both kinds of wrong answer are words the child can read. */
+data class StoryQuestion(val ask: String, val answer: String, val wrong: List<String>, val line: Int)
+
+/** A few lines made only of taught words. [first] is asked with the story in view, [later] with it hidden. */
+data class Story(val lines: List<String>, val first: StoryQuestion, val later: StoryQuestion)
+
+/** One thing to learn: a letter, a number, a word, a sentence or a story. All wording comes from the content file, not from code. */
 data class LearningItem(
     val id: String,
     /** What is shown and traced, e.g. "B" or "8". */
@@ -85,7 +94,16 @@ data class LearningItem(
     val soundAtEnd: Boolean = false,
     /** Set when [symbol] is a sentence to read. */
     val sentence: Sentence? = null,
+    /** Set when the item is a story; [symbol] is then its title. */
+    val story: Story? = null,
 ) {
+    /** Every word the child has to read here, in lower case. */
+    val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
+        .flatMap { l -> l.lowercase().filter { it.isLetter() || it == ' ' }.split(" ") }.distinct()
+
+    /** True for whole text, which needs no tracing and takes a whole line in a list. */
+    val isText: Boolean get() = sentence != null || story != null
+
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
 
@@ -140,16 +158,25 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             }
         }
         for (j in journeys) {
-            val sentences = j.items.any { it.sentence != null }
-            if (!j.steps.contains(StepKind.MEET) || !sentences && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
+            if (!j.steps.contains(StepKind.MEET) || j.items.none { it.isText } && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
             if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
             for (i in j.items) {
                 if (i.symbol.isBlank()) add("${i.id}: blank symbol")
+                // Every word to read must be one the child has built and read, or a little word shown first.
+                val met = journeys.takeWhile { it.id != j.id }.flatMap { it.items }.filter { it.blend.isNotEmpty() }.map { it.symbol }
+                val words = i.words
+                if (i.isText) words.filter { it !in met && it !in j.littleWords }.forEach { add("${i.id}: \"$it\" has not been taught") }
+                i.story?.let { s ->
+                    if (s.lines.size < 3) add("${i.id}: a story needs at least three lines")
+                    for (q in listOf(s.first, s.later)) {
+                        val said = q.ask.lowercase().split(Regex("[^a-z]+"))
+                        if (q.answer in said) add("${i.id}: the question gives the answer away")
+                        if (q.wrong.size != 2 || (q.wrong + q.answer).toSet().size != 3) add("${i.id}: a question needs three different answers")
+                        (q.wrong + q.answer).filter { it !in met }.forEach { add("${i.id}: \"$it\" has not been taught") }
+                        if (q.answer !in s.lines.getOrElse(q.line) { "" }.lowercase().split(Regex("[^a-z]+"))) add("${i.id}: line ${q.line} does not hold the answer")
+                    }
+                }
                 i.sentence?.let { s ->
-                    // Every word must be one the child has built and read, or a little word shown before the sentence.
-                    val met = journeys.takeWhile { it.id != j.id }.flatMap { it.items }.filter { it.blend.isNotEmpty() }.map { it.symbol }
-                    val words = i.symbol.lowercase().filter { it.isLetter() || it == ' ' }.split(" ")
-                    words.filter { it !in met && it !in j.littleWords }.forEach { add("${i.id}: \"$it\" has not been taught") }
                     if (listOf(s.who, s.link, s.where).any { it !in words }) add("${i.id}: the sentence does not match its parts")
                     if (s.who == s.where) add("${i.id}: needs two different words")
                 }
@@ -190,10 +217,16 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             val who = s.getString("who"); val where = s.getString("where")
                             Sentence(who, pictures.getValue(who), s.getString("link"), where, pictures.getValue(where))
                         }
+                        val story = o.optJSONObject("story")?.let { s ->
+                            fun texts(a: JSONArray) = (0 until a.length()).map { a.getString(it) }
+                            fun question(name: String) = s.getJSONObject(name).let { StoryQuestion(it.getString("ask"), it.getString("answer"), texts(it.getJSONArray("wrong")), it.getInt("line")) }
+                            Story(texts(s.getJSONArray("lines")), question("first"), question("later"))
+                        }
                         LearningItem(
                             id = o.getString("id"), symbol = o.getString("symbol"), cue = o.optString("cue"),
                             emoji = sentence?.let { it.whoEmoji + it.whereEmoji } ?: o.optString("emoji"),
                             sentence = sentence,
+                            story = story,
                             confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                             quantity = o.optInt("quantity", 0),
                             sound = o.optString("sound"),

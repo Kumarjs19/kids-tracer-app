@@ -17,7 +17,8 @@ enum class Skill(val label: String) {
     BLENDING("Blends sounds"),
     BUILDING("Builds words"),
     READING("Reads words"),
-    SENTENCES("Understands sentences");
+    SENTENCES("Understands sentences"),
+    STORIES("Understands stories");
 
     companion object {
         /**
@@ -26,13 +27,14 @@ enum class Skill(val label: String) {
          */
         fun of(kind: StepKind, item: LearningItem, heard: Boolean): Skill? = when (kind) {
             StepKind.COUNT -> NUMBERS
-            StepKind.FIND, StepKind.RECALL -> if (item.quantity > 0) NUMBERS else LETTERS
+            StepKind.FIND, StepKind.RECALL -> if (item.story != null) STORIES else if (item.quantity > 0) NUMBERS else LETTERS
             StepKind.SOUND -> if (heard) SOUNDS else LETTERS
             StepKind.BLEND -> if (heard) BLENDING else READING
             StepKind.BUILD -> BUILDING
             StepKind.READ, StepKind.HEAR -> READING
-            StepKind.SENTENCE, StepKind.ANSWER -> SENTENCES
-            StepKind.MEET, StepKind.TRACE -> null
+            StepKind.SENTENCE -> SENTENCES
+            StepKind.ANSWER -> if (item.story != null) STORIES else SENTENCES
+            StepKind.MEET, StepKind.TRACE, StepKind.STORY -> null
         }
 
         /** The skill a lesson is really about. Its item cannot be Mastered until this one is. */

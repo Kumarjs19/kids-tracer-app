@@ -1,5 +1,5 @@
 {
- "schema_version": "1.3.0",
+ "schema_version": "1.4.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -1131,6 +1131,187 @@
       "who": "sun",
       "link": "on",
       "where": "map"
+     }
+    }
+   ]
+  },
+  {
+   "id": "first_stories",
+   "title": "First stories",
+   "emoji": "📗",
+   "blurb": "Read a little story all by yourself. Best after First sentences.",
+   "steps": [
+    "MEET",
+    "STORY",
+    "ANSWER",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in",
+    "not"
+   ],
+   "items": [
+    {
+     "id": "story:bus",
+     "symbol": "The bus",
+     "emoji": "🚌",
+     "story": {
+      "lines": [
+       "The cat is in the bus.",
+       "The dog is in the bus.",
+       "The pig is in the bus.",
+       "The hen is not in the bus.",
+       "The hen is on the bus!"
+      ],
+      "first": {
+       "ask": "Who is on top?",
+       "answer": "hen",
+       "wrong": [
+        "cat",
+        "dog"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who was in there with the cat and the dog?",
+       "answer": "pig",
+       "wrong": [
+        "hen",
+        "fox"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:bug",
+     "symbol": "The bug",
+     "emoji": "🐛",
+     "story": {
+      "lines": [
+       "The pig is in the bed.",
+       "The hen is in the bed.",
+       "The fox is in the bed.",
+       "The bug is not in the bed.",
+       "The bug is in the hat!"
+      ],
+      "first": {
+       "ask": "Where is the bug?",
+       "answer": "hat",
+       "wrong": [
+        "bed",
+        "bus"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who was in the bed with the pig and the hen?",
+       "answer": "fox",
+       "wrong": [
+        "bug",
+        "dog"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:hat",
+     "symbol": "The hat",
+     "emoji": "🎩",
+     "story": {
+      "lines": [
+       "The hat is on the dog.",
+       "The dog is on the bed.",
+       "The cat is on the bed.",
+       "The hat is not on the dog.",
+       "The hat is on the cat!"
+      ],
+      "first": {
+       "ask": "Who has the hat at the end?",
+       "answer": "cat",
+       "wrong": [
+        "dog",
+        "pig"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who had the hat first?",
+       "answer": "dog",
+       "wrong": [
+        "cat",
+        "fox"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:map",
+     "symbol": "The map",
+     "emoji": "🗺️",
+     "story": {
+      "lines": [
+       "The map is on the bed.",
+       "The cap is on the map.",
+       "The bug is in the cap.",
+       "The sun is on the bug."
+      ],
+      "first": {
+       "ask": "What is on the map?",
+       "answer": "cap",
+       "wrong": [
+        "hat",
+        "pig"
+       ],
+       "line": 1
+      },
+      "later": {
+       "ask": "What was under the cap?",
+       "answer": "map",
+       "wrong": [
+        "hat",
+        "bus"
+       ],
+       "line": 1
+      }
+     }
+    },
+    {
+     "id": "story:sun",
+     "symbol": "In the sun",
+     "emoji": "🌞",
+     "story": {
+      "lines": [
+       "The hen is in the sun.",
+       "The pig is in the sun.",
+       "The dog is not in the sun.",
+       "The dog is in the bus."
+      ],
+      "first": {
+       "ask": "Who is not in the sun?",
+       "answer": "dog",
+       "wrong": [
+        "hen",
+        "pig"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "Where did the dog go?",
+       "answer": "bus",
+       "wrong": [
+        "bed",
+        "hat"
+       ],
+       "line": 3
+      }
      }
     }
    ]
