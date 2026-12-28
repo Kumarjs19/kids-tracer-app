@@ -293,12 +293,15 @@ class LearningEngineTest {
         for (i in j.items) for (seed in 1..20) {
             val s = i.sentence!!
             val q = QuestionFactory.sentence(i, j.items, Random(seed))!!
-            assertEquals(3, q.options.toSet().size)
+            assertEquals(4, q.options.toSet().size)
+            assertTrue("no picture stands out", q.options.flatMap { it.split(" ") }.groupingBy { it }.eachCount().values.all { it == 2 })
             assertEquals("two pictures have the first word", 2, q.options.count { it.startsWith(s.whoEmoji + " ") })
             assertEquals("two pictures have the last word", 2, q.options.count { it.endsWith(" " + s.whereEmoji) })
             assertFalse("the voice does not read it for the child", s.who in q.speak || s.where in q.speak)
             val a = QuestionFactory.answer(i, j.items, Random(seed))!!
             assertTrue("both words are offered", s.whoEmoji in a.options && s.whereEmoji in a.options)
+            val fits = j.items.map { if (a.prompt.startsWith("What")) it.sentence!!.who else it.sentence!!.where }
+            assertTrue("the third choice fits the question", a.said.first { it != s.who && it != s.where } in fits)
             assertFalse("the question does not name the answer", a.said[a.answerIndex] in a.prompt.lowercase().split(" ", "?"))
         }
         assertEquals("both questions are asked", 2, (1..20).map { QuestionFactory.answer(j.items[0], j.items, Random(it))!!.prompt }.toSet().size)

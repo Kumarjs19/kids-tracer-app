@@ -176,16 +176,16 @@ object QuestionFactory {
         from.distinct().filter { it.first != s.who && it.first != s.where }.shuffled(rnd).firstOrNull()
 
     /**
-     * SENTENCE: read alone, then pick the picture. Each wrong picture has one of the two words right, so a child who reads
-     * only the first or only the last word cannot be sure. The voice never reads the sentence before the answer.
+     * SENTENCE: read alone, then pick the picture. Two people and two places give four pictures, so reading only the first or
+     * only the last word leaves two, and no picture stands out as the one that shares most with the others. The voice never reads the sentence before the answer.
      */
     fun sentence(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
         val s = item.sentence ?: return null
         val all = pool.mapNotNull { it.sentence }
         val who = other(s, all.map { it.who to it.whoEmoji }, rnd) ?: return null
-        val where = other(s, all.map { it.where to it.whereEmoji }, rnd) ?: return null
+        val where = other(s, all.map { it.where to it.whereEmoji }.filter { it != who }, rnd) ?: return null
         val right = "${s.whoEmoji} ${s.whereEmoji}"
-        val (opts, ans) = shuffled(right, listOf("${who.second} ${s.whereEmoji}", "${s.whoEmoji} ${where.second}"), rnd)
+        val (opts, ans) = shuffled(right, listOf("${who.second} ${s.whereEmoji}", "${s.whoEmoji} ${where.second}", "${who.second} ${where.second}"), rnd)
         return Question(
             StepKind.SENTENCE, "Read the sentence. Which picture goes with it?", item.symbol, opts, ans,
             hint = "Put your finger under each word. Say it, then go on to the next one.",
@@ -202,7 +202,8 @@ object QuestionFactory {
         val askWho = rnd.nextBoolean()
         val who = s.who to s.whoEmoji; val where = s.where to s.whereEmoji
         val right = if (askWho) who else where
-        val third = other(s, pool.mapNotNull { it.sentence }.flatMap { listOf(it.who to it.whoEmoji, it.where to it.whereEmoji) }, rnd) ?: return null
+        // A place for a "where" question and a thing for a "what" question, so it cannot be ruled out without reading.
+        val third = other(s, pool.mapNotNull { it.sentence }.map { if (askWho) it.who to it.whoEmoji else it.where to it.whereEmoji }, rnd) ?: return null
         val choices = listOf(who, where, third).shuffled(rnd)
         val ask = if (askWho) "What is ${s.link} the ${s.where}?" else "Where is the ${s.who}?"
         return Question(
