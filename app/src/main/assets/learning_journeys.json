@@ -1819,8 +1819,8 @@
         ],
         "new": [
          [
-          "flag",
-          "🚩"
+          "set square",
+          "📐"
          ]
         ]
        },
@@ -1980,7 +1980,7 @@
         "emoji": "",
         "ask": "Which one is shaped like a box?",
         "fact": "The {it} is shaped like a box.",
-        "why": "It has flat sides, so it does not roll.",
+        "why": "It has flat sides and edges. It can tumble, but it does not roll like a ball.",
         "things": [
          [
           "parcel",
@@ -2165,7 +2165,7 @@
           "📺"
          ],
          [
-          "full backpack",
+          "backpack full of books",
           "🎒"
          ]
         ],
