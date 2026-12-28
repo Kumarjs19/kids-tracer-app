@@ -46,6 +46,42 @@ object SoundClip {
         }
     }
 
+    /**
+     * Only the start of a quick sound: the puff of t before the voice comes in, or the pop of b with a trace of voice. People
+     * can hardly say these alone, so "tuh" or even "tiger" is cut down here. [clip] comes from [tidy].
+     */
+    fun quick(clip: ShortArray, voiced: Boolean): ShortArray {
+        val step = RATE / 200                     // 5 ms
+        val steps = clip.size / step
+        if (steps < 8) return clip
+        val loud = DoubleArray(steps) { f -> var s = 0.0; for (i in f * step until (f + 1) * step) s += clip[i].toDouble() * clip[i]; sqrt(s / step) }
+        val top = loud.max()
+        val from: Int; val to: Int; val fade: Int
+        if (voiced) {
+            val pop = loud.indexOfFirst { it >= top * 0.6 }
+            from = (pop - 16).coerceAtLeast(0) * step; to = (pop + 14) * step; fade = 10 * step
+        } else {
+            val voice = (0 until steps).firstOrNull { loud[it] >= top * 0.1 && hums(clip, it * step) } ?: steps
+            from = 0; to = voice.coerceIn(8, 30) * step; fade = 2 * step
+        }
+        val cut = clip.copyOfRange(from, to.coerceAtMost(clip.size))
+        val gain = TARGET_PEAK.toDouble() / cut.maxOf { abs(it.toInt()) }.coerceAtLeast(1)
+        return ShortArray(cut.size) { i -> (cut[i] * gain * minOf(1.0, (cut.size - 1 - i).toDouble() / fade)).toInt().toShort() }
+    }
+
+    /** True when 30 ms from [at] repeat themselves 75 to 400 times a second, as a voice does and a puff of air does not. */
+    private fun hums(clip: ShortArray, at: Int): Boolean {
+        val n = RATE * 3 / 100 / 4
+        if (at + 4 * n > clip.size) return false
+        val x = DoubleArray(n) { i -> (0 until 4).sumOf { clip[at + 4 * i + it].toDouble() } }
+        val rate = RATE / 4
+        return (rate / 400..rate / 75).any { lag ->
+            var ab = 0.0; var a = 1.0; var b = 1.0
+            for (i in 0 until n - lag) { ab += x[i] * x[i + lag]; a += x[i] * x[i]; b += x[i + lag] * x[i + lag] }
+            n - lag > lag / 2 && ab / sqrt(a * b) > 0.75
+        }
+    }
+
     fun millis(clip: ShortArray): Int = (clip.size * 1000L / RATE).toInt()
 
     /**
@@ -53,11 +89,12 @@ object SoundClip {
      * looks for that: a quick sound that goes on too long, or a held sound that turns into other sounds. It can miss a short
      * word such as "egg", and it can be wrong, so an ear still decides.
      */
-    fun concern(kind: PhonemeKind, clip: ShortArray, word: String): String? {
+    fun concern(p: Phoneme, clip: ShortArray): String? {
         val (ms, change) = shape(clip)
-        val whole = "This sounds like the whole word \"$word\"."
-        return when (kind) {
-            PhonemeKind.STOP -> if (ms > 180) "$whole Say one quick sound and stop." else null
+        val whole = "This sounds like the whole word \"${p.word}\"."
+        return when (p.kind) {
+            PhonemeKind.STOP -> if (ms > 180) "$whole Say one quick sound and stop."
+                else if (!p.voiced && millis(clip) < 60) "There is hardly any puff of air. Whisper it, so that no voice comes after it." else null
             PhonemeKind.GLIDE -> if (ms > 260) "$whole Say only the short sound." else null
             PhonemeKind.VOWEL -> if (change > 0.08) "$whole Keep your mouth still, so the sound does not change." else null
             PhonemeKind.HOLD -> if (change > 0.12) "$whole Hold one sound, the same from start to end." else if (ms < 600) "Too short. Hold the sound for about a second." else null
@@ -65,7 +102,7 @@ object SoundClip {
     }
 
     /**
-     * How long the loud part lasts, and how much the sound changes on the way: 0 is one steady sound, and words are mostly
+     * How long there is something to hear, and how much the sound changes on the way: 0 is one steady sound, and words are mostly
      * above 0.1. It compares the balance of low and high tones in ten bands, 60 ms at a time.
      */
     internal fun shape(clip: ShortArray): Pair<Int, Double> {
@@ -82,7 +119,7 @@ object SoundClip {
             DoubleArray(BANDS) { v[it] / size }
         }
         val middle = DoubleArray(BANDS) { b -> lines.sumOf { it[b] } / lines.size }
-        return (heard.last() - heard.first() + 1) * 20 to 1 - middle.sumOf { it * it }
+        return heard.size * 20 to 1 - middle.sumOf { it * it }
     }
 
     /** The share of the sound in each band from 150 Hz to 8 kHz, for [n] samples from [at] (Goertzel's method). */

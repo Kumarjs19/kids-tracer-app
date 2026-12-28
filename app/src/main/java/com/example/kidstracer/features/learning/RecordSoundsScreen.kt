@@ -90,7 +90,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
     val ready = here.filter { sounds.checked(it.nameWithoutExtension) }
     // Looked at again every time, so recordings made with an older version are found too.
     val concerns by produceState(emptyMap<String, String>(), version) {
-        value = withContext(Dispatchers.Default) { phonemes.mapNotNull { p -> sounds.clip(p.id)?.let { SoundClip.concern(p.kind, it, p.word) }?.let { p.id to it } }.toMap() }
+        value = withContext(Dispatchers.Default) { phonemes.mapNotNull { p -> sounds.clip(p.id)?.let { SoundClip.concern(p, it) }?.let { p.id to it } }.toMap() }
     }
 
     fun record(p: Phoneme) {
@@ -99,7 +99,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
         notes = notes - p.id
         scope.launch {
             val raw = withContext(Dispatchers.IO) { runCatching { recordClip { recording == p.id } }.getOrNull() }
-            val clip = raw?.let { SoundClip.tidy(it) }
+            val clip = withContext(Dispatchers.Default) { raw?.let { SoundClip.tidy(it) }?.let { if (p.kind == PhonemeKind.STOP) SoundClip.quick(it, p.voiced) else it } }
             if (clip == null) {
                 notes = notes + (p.id to if (raw == null) "The microphone could not be used." else "Too quiet. Hold the phone closer and try again.")
             } else {

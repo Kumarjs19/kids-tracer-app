@@ -71,12 +71,15 @@ data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val e
     /** What to say when recording it: "only the start of ball". Naming just the word led adults to record the whole word. */
     val part: String get() = if (example.endsWith(AT_END)) "only the end of ${example.removeSuffix(AT_END)}" else "only the start of ${example.replace(", ", " or ")}"
 
+    /** For quick sounds: b, d and g use the voice, and p, t and k are only air. */
+    val voiced: Boolean get() = id !in setOf("p", "t", "k")
+
     /** What to say, as an adult would write it down: "sssss". Never given to the phone's voice. */
     val say: String get() = when (kind) { PhonemeKind.HOLD -> id.repeat(5); PhonemeKind.VOWEL -> id.repeat(3); else -> id }
     val how: String get() = when (kind) {
         PhonemeKind.HOLD -> "Hold it for about a second."
         PhonemeKind.VOWEL -> "Hold it for half a second. Keep your mouth still."
-        PhonemeKind.STOP -> "One quick sound, then stop."
+        PhonemeKind.STOP -> if (voiced) "One quick sound. The app cuts off anything after it." else "Whisper it: one quick puff, no voice."
         PhonemeKind.GLIDE -> "Very short, then stop."
     }
 
