@@ -58,6 +58,7 @@ import com.example.kidstracer.ui.art.StoryArt
 import com.example.kidstracer.ui.art.StoryStage
 import com.example.kidstracer.ui.art.TutuOwl
 import com.example.kidstracer.ui.PrimaryActionButton
+import com.example.kidstracer.ui.SoftCard
 import com.example.kidstracer.ui.StarRow
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.TracingScreen
@@ -251,6 +252,7 @@ private fun LessonScreen(
             }
             // The sentence as a picture, once the child has worked it out alone.
             if (item.sentence != null) remember(item.id) { StoryArt.of(item.symbol) }?.let { StoryStage(it, Modifier.widthIn(max = 520.dp)) }
+            item.experiment?.let { SoftCard { Text("🏠  Try it for real", style = MaterialTheme.typography.titleMedium); Text(it.home) } }
             item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice, sounds) }
             PrimaryActionButton("Back to today's plan", onHome, Modifier.fillMaxWidth())
             if (nextItem != null) OutlinedButton(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Next: ${nextItem.name}") }
@@ -280,6 +282,8 @@ private fun LessonScreen(
             else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() }
             else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() }
             else if (item.chain.isNotEmpty()) MeetChain(item.chain, voice) { next() }
+            else if (item.experiment != null) MeetExperiment(item.experiment, item.symbol, voice) { next() }
+            else if (item.truths.isNotEmpty()) MeetTruths(voice) { next() }
             else if (item.fresh.isNotEmpty()) MeetSoundingOut(voice, sounds["cat"].orEmpty()) { next() }
             else if (item.gap != null) MeetLittleWord(item.symbol, item.gap, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, sounds, onHelp = { change(attempt.hint(kind)) }) { next() } }
@@ -307,6 +311,19 @@ private fun LessonScreen(
                     onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, skill, firstTry)) }, onNext = { next() },
                 )
             }
+            StepKind.TRUTH -> {
+                val tasks = remember(attempt.id) { Truths.ask(item, rnd) }
+                // The second time round a sentence could be remembered instead of read.
+                val skill = remember(attempt.id) { if ((tracker.record(learner, item.id)?.attempts ?: 0) == 0) Skill.of(kind, item, false) else Skill.SENTENCES }
+                TruthCard(
+                    id = attempt.id, tasks = tasks, voice = voice,
+                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, skill, firstTry)) }, onNext = { next() },
+                )
+            }
+            StepKind.PREDICT -> item.experiment?.let { e ->
+                val q = remember(attempt.id) { Experiments.ask(kind, e, rnd)!! }
+                GuessCard(e, q, voice) { g -> change(attempt.copy(guess = g).next()) }
+            }
             StepKind.CHANGE -> {
                 val changes = remember(attempt.id) { WordChain.changes(item.chain, sounds.keys.flatMap { it.toList() }.toSet(), rnd) }
                 ChangeCard(
@@ -323,13 +340,19 @@ private fun LessonScreen(
             }
             else -> {
                 val q = remember(attempt.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd, attempt.seed) }
-                if (q == null) LaunchedEffect(kind) { next() } else QuestionCard(
+                val ask: @Composable () -> Unit = { if (q == null) LaunchedEffect(kind) { next() } else QuestionCard(
                     q = q, voice = voice,
                     onHint = { change(attempt.hint(kind)) },
                     slipOf = { Slip.of(kind, item, q, it, attempt.seed) },
                     onResult = { firstTryCorrect, heard, slip -> change(attempt.answer(kind, Skill.of(kind, item, heard), firstTryCorrect, slip)) },
                     onNext = { next() },
-                )
+                ) }
+                val e = item.experiment
+                if (kind == StepKind.WATCH && e != null) {
+                    WatchCard(attempt.id, e, attempt.guess, voice, ask)
+                    // Only once the question is answered, so it does not give the answer away.
+                    if (attempt.guess.isNotEmpty() && attempt.answers.any { it.kind == kind }) Text(Experiments.afterGuess(e, attempt.guess), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                } else ask()
             }
         }
     }

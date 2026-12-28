@@ -17,12 +17,15 @@ object HomeActivities {
 
     fun of(content: Content, records: Map<String, ItemRecord>, done: Set<Skill> = emptySet()): List<HomeActivity> {
         val names = content.journeys.flatMap { it.items }.associate { it.id to it.name }
+        val homes = content.journeys.flatMap { it.items }.mapNotNull { i -> i.experiment?.let { i.id to it.home } }.toMap()
         fun help(r: SkillRecord) = r.attempts - r.correct + r.helped
         return Skill.values().mapNotNull { s ->
             val hard = records.values.filter { it.itemId in names }.mapNotNull { r -> r.skills[s]?.let { r to help(it) } }.filter { it.second > 0 }
             if (hard.sumOf { it.second } < ENOUGH) return@mapNotNull null
             val items = hard.sortedByDescending { it.second }.map { names.getValue(it.first.itemId) }.distinct().take(3)
-            val (title, how) = idea(s)
+            val (title, idea) = idea(s)
+            // An experiment that was hard is worth doing for real.
+            val how = if (s != Skill.EXPERIMENTS) idea else hard.sortedByDescending { it.second }.firstNotNullOfOrNull { homes[it.first.itemId] } ?: idea
             hard.sumOf { it.second } to HomeActivity(s, title, how, "Needed help with: ${items.joinToString(", ")}.", s in done)
         }.sortedByDescending { it.first }.map { it.second }.take(MAX)
     }
@@ -48,6 +51,8 @@ object HomeActivities {
         Skill.LITTLE_WORDS -> "Word spotting" to "Choose one little word. Count how often you find it on one page of a book."
         Skill.NEW_WORDS -> "Silly words" to "Write three-letter words that mean nothing, such as mub. Your child sounds them out."
         Skill.SHAPES -> "Shape walk" to "Find circles, triangles and rectangles at home. Then compare two things: which is longer, and which is heavier?"
+        Skill.NO_PICTURES -> "True or silly?" to "Write two short sentences, such as: A dog can run. A bed can run. Your child reads both and finds the true one."
+        Skill.EXPERIMENTS -> "Guess, try, look" to "Before you do something at home, ask: what will happen? Look together, then ask why."
     }
 }
 

@@ -33,6 +33,7 @@ import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
 import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.Truths
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.After
@@ -181,6 +182,32 @@ class LessonFlowTest {
         assertEquals(listOf(Triple(StepKind.DECODE, Skill.NEW_WORDS, true)), saved().answers.map { Triple(it.kind, it.skill, it.correct) })
     }
 
+    @Test fun anExperimentIsGuessedWatchedAndExplained() {
+        val e = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("try_and_see")!!.items[0].experiment!!
+        openLesson("Try it and see", "Does it float?")
+        waitFor("First you guess."); tap("Next", exact = true)
+        waitFor("Any guess is a good guess."); tap("They both sink", exact = true)
+        waitFor("You guessed: They both sink."); tap("Try it!")
+        app.recreate(); waitFor("We let go."); tap("I saw it")
+        waitFor("What did you see?"); tap(e.guess.right, exact = true); waitFor("That is not what you guessed."); tap("Next", exact = true)
+        waitFor(e.explain.ask); tap("It is round", exact = true); waitFor("A round stone sinks"); tap(e.explain.right, exact = true); tap("Next", exact = true)
+        waitFor(e.apply.ask); tap(e.apply.right, exact = true); tap("Next", exact = true)
+        waitFor("Try it for real")
+        assertEquals("the guess is not marked", listOf(StepKind.WATCH to true, StepKind.EXPLAIN to false, StepKind.APPLY to true), saved().answers.map { it.kind to it.correct })
+    }
+
+    @Test fun trueSentencesAreFoundWithoutPictures() {
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("read_and_think")!!.items[0]
+        openLesson("True or silly?", item.symbol)
+        waitFor("There are no pictures to help you"); tap("Next", exact = true)
+        Truths.ask(item, Random(saved().seed * 31 + StepKind.TRUTH.ordinal)).forEachIndexed { n, q ->
+            waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); waitFor("You read it, and it is true.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!")
+        assertEquals(listOf(Triple(StepKind.TRUTH, Skill.NO_PICTURES, true)), saved().answers.map { Triple(it.kind, it.skill, it.correct) })
+    }
+
     @Test fun shapesOpenFromTheHomeScreen() {
         tap("Shapes, size, weight & time"); tap("Shapes and measuring"); tap("How many corners?")
         waitFor("It is round all the way."); tap("Next", exact = true)
@@ -252,7 +279,7 @@ class LessonFlowTest {
     }
 
     @Test fun eachSubjectOnTheHomeScreenOpensItsOwnLessons() {
-        tap("Look & sort"); waitFor("The world around us")
+        tap("Sort & try things"); waitFor("The world around us")
         assertFalse(shown(hasText("Numbers to maths", substring = true)))
         tap("‹ Back"); tap("Numbers & sums"); waitFor("Numbers to maths")
         assertFalse(shown(hasText("The world around us", substring = true)))

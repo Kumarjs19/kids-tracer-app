@@ -61,6 +61,15 @@ enum class StepKind(val label: String) {
     DECODE("Sound it out"),
     /** Hear a word and find the letter at its start, middle or end. */
     SPLIT("Listen inside"),
+    /** Pick the true one of three written sentences. No pictures. */
+    TRUTH("Read and think"),
+    /** Guess what an experiment will do. Never marked. */
+    PREDICT("Guess"),
+    WATCH("Watch"),
+    /** Say why it happened. */
+    EXPLAIN("Say why"),
+    /** Use the same idea somewhere new. */
+    APPLY("Use it"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -197,6 +206,10 @@ data class LearningItem(
     val chain: List<LearningItem> = emptyList(),
     /** Set when the item is a few words the child has never been told, made only of taught letters. */
     val fresh: List<LearningItem> = emptyList(),
+    /** Set when the item is something to try out; [symbol] is then its question. */
+    val experiment: Experiment? = null,
+    /** Set when the item is about telling true sentences from silly ones. */
+    val truths: List<Truth> = emptyList(),
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -206,7 +219,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty()
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty()
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -304,6 +317,11 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     }
                 }
                 val little = journeys.takeWhile { it.id != j.id }.plus(j).flatMap { it.items }.filter { it.gap != null }.map { it.symbol }
+                i.experiment?.let { addAll(Experiments.problems(i.id, it)) }
+                if (i.truths.isNotEmpty()) {
+                    val before = journeys.takeWhile { it.id != j.id }.flatMap { it.items }
+                    addAll(Truths.problems(i.id, i.truths, (met + little + before.flatMap { it.fresh }.map { it.symbol }).toSet()))
+                }
                 i.gap?.let { g ->
                     if (g.text.split(Gap.HOLE).size != 2) add("${i.id}: the sentence needs one gap")
                     if (g.wrong.size != 2 || (g.wrong + i.symbol).toSet().size != 3) add("${i.id}: a gap needs three different words")
@@ -360,6 +378,18 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
         }, o.optBoolean("listen"), o.optJSONObject("beats")?.let { b -> b.keys().asSequence().associateWith { w -> Beats(w, b.getString(w).split("-")) } } ?: emptyMap(), o.optBoolean("measures"))
 
+        private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))
+
+        private fun experiment(o: JSONObject) = Experiment(
+            o.getString("setup"), o.getString("place"),
+            o.getJSONArray("actors").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { x ->
+                fun JSONArray.pose() = Pose(getDouble(0).toFloat(), getDouble(1).toFloat(), getDouble(2).toFloat(), getDouble(3).toFloat())
+                Actor(x.getString("name"), x.optString("emoji"), x.getJSONArray("at").let { p -> (0 until p.length()).map { p.getJSONArray(it).pose() } })
+            },
+            o.words("moments"), choice(o.getJSONObject("guess")), choice(o.getJSONObject("explain")), o.getString("because"),
+            choice(o.getJSONObject("apply")), o.getString("applied"), o.getString("home"),
+        )
+
         /**
          * Reads learning_journeys.json. Content is data: adding a journey or item needs no code.
          * A broken file throws, so tests catch it before a child does.
@@ -406,6 +436,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                                     s.getJSONArray("example").let { a -> (0 until a.length()).map { a.getInt(it) } }, s.optString("story"), s.optString("story_emoji"))
                             },
                             sorting = o.optJSONObject("sorting")?.let(::sorting),
+                            experiment = o.optJSONObject("experiment")?.let(::experiment),
+                            truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong")) },
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
                                 SumRule(kinds, s.getInt("low"), s.getInt("high"), problems.filter { it.kind in kinds })

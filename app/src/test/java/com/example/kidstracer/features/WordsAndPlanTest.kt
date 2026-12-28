@@ -145,6 +145,63 @@ class WordsAndPlanTest {
         assertEquals("each skill has its own", Skill.values().size, every.map { it.title }.toSet().size)
     }
 
+    // ---- experiments and sentences without pictures ----
+    private val tries = content.journey("try_and_see")!!
+    private val truths = content.journey("read_and_think")!!
+
+    @Test fun anExperimentIsGuessedWatchedAndExplained() {
+        assertEquals(6, tries.items.size)
+        for (i in tries.items) {
+            val e = i.experiment!!
+            assertEquals(listOf(StepKind.MEET) + Experiments.steps, QuestionFactory.lessonSteps(tries, i))
+            for (seed in 1..20) for (k in Experiments.steps) {
+                val q = QuestionFactory.forStep(k, i, tries.items, Random(seed))!!
+                assertEquals(3, q.options.toSet().size); assertTrue(q.options.all { it in q.speak })
+                assertEquals(when (k) { StepKind.EXPLAIN -> e.explain.right; StepKind.APPLY -> e.apply.right; else -> e.guess.right }, q.options[q.answerIndex])
+                assertEquals("the right answer has no reason against it", "", q.why[q.answerIndex])
+                if (k == StepKind.EXPLAIN || k == StepKind.APPLY) assertEquals(2, q.why.count { it.isNotEmpty() })
+                assertFalse("the hint does not name the answer", q.options[q.answerIndex].lowercase() in q.hint.lowercase())
+            }
+            assertTrue("a wrong guess is welcome", "new" in Experiments.afterGuess(e, e.guess.wrong[0])); assertEquals("", Experiments.afterGuess(e, ""))
+        }
+        assertNull("a guess is not marked", Skill.of(StepKind.PREDICT, tries.items[0], false)); assertEquals(Skill.EXPERIMENTS, Skill.of(StepKind.EXPLAIN, tries.items[0], false))
+    }
+
+    @Test fun aGuessIsKeptWhenTheAppCloses() {
+        val s = Store(); val a = LessonAttempts(s).open("ann", "try:float", false, Experiments.steps)
+        LessonAttempts(s).save("ann", a.copy(guess = "They both sink").next())
+        val b = LessonAttempts(s).open("ann", "try:float", false, Experiments.steps)
+        assertEquals("They both sink", b.guess); assertEquals(1, b.step); assertTrue(b.answers.isEmpty())
+    }
+
+    @Test fun trueSentencesTakeReadingAndNoPictures() {
+        val seen = truths.items.flatMap { it.truths }.flatMap { it.wrong + it.right }
+        assertEquals("no sentence is used twice", seen.size, seen.toSet().size)
+        val elsewhere = content.journeys.flatMap { it.items }.flatMap { listOf(it.symbol) + it.story?.lines.orEmpty() }.toSet()
+        assertTrue(seen.none { it in elsewhere })
+        for (i in truths.items) for (seed in 1..20) {
+            val q = Truths.ask(i, Random(seed)); assertEquals(Truths.ASKED, q.toSet().size)
+            for (x in q) {
+                assertTrue(i.truths.any { it.right == x.options[x.answerIndex] }); assertEquals("nothing gives it away", "", x.stimulus + x.speak)
+                assertTrue("only letters", x.options.all { o -> o.all { it.isLetter() || it in " ." } })
+            }
+        }
+        assertEquals(setOf(0, 1, 2), (1..40).map { Truths.ask(truths.items[0], Random(it))[0].answerIndex }.toSet())
+    }
+
+    @Test fun aBrokenExperimentOrSentenceIsFound() {
+        val e = tries.items[0].experiment!!
+        assertTrue(Experiments.problems("x", e.copy(moments = listOf("Look.", "${e.guess.right}."))).any { "before the child is asked" in it })
+        assertTrue(Experiments.problems("x", e.copy(actors = e.actors.map { it.copy(at = List(2) { _ -> it.at[0] }) })).any { "nothing happens" in it })
+        assertTrue(Experiments.problems("x", e.copy(explain = e.explain.copy(whyNot = emptyList()))).any { "a reason for each" in it })
+        assertTrue(Truths.problems("x", List(3) { Truth("A cat can run.", listOf("A yak can run.", "A hat can run.")) }, setOf("a", "cat", "hat", "can", "run")).any { "\"yak\"" in it })
+    }
+
+    @Test fun aHardExperimentIsDoneAtHome() {
+        val r = rec("try:push", Mastery.PRACTISING, 5, 5).copy(skills = mapOf(Skill.EXPERIMENTS to SkillRecord(4, 1, 0, 0, Mastery.PRACTISING)))
+        assertEquals(tries.items.single { it.id == "try:push" }.experiment!!.home, HomeActivities.of(content, mapOf(r.itemId to r)).single().how)
+    }
+
     @Test fun aTickLastsAWeekAndIsKeptPerChild() {
         val s = Store(); var t = 100 * day; val b = HomeBook(s) { t }
         b.tick("ann", Skill.LETTERS, true); assertEquals(setOf(Skill.LETTERS), b.done("ann")); assertTrue(b.done("ben").isEmpty())

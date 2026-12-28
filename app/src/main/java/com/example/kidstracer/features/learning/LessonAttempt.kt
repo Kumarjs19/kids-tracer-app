@@ -34,7 +34,10 @@ enum class Skill(val label: String) {
     LITTLE_WORDS("Knows little words"),
     /** Only the first time a word is met. Afterwards it is [READING], since it could be known by heart. */
     NEW_WORDS("Reads words never seen before"),
-    SHAPES("Knows shapes and measures");
+    SHAPES("Knows shapes and measures"),
+    /** Only the first time, and only without a picture. Afterwards it is [SENTENCES]. */
+    NO_PICTURES("Reads sentences without picture clues"),
+    EXPERIMENTS("Finds out and says why");
 
     companion object {
         /**
@@ -54,11 +57,13 @@ enum class Skill(val label: String) {
             StepKind.BUILD, StepKind.CHANGE, StepKind.SPLIT -> BUILDING
             StepKind.DECODE -> NEW_WORDS
             StepKind.GAP -> LITTLE_WORDS
+            StepKind.TRUTH -> NO_PICTURES
+            StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> EXPERIMENTS
             StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING
             StepKind.SENTENCE -> SENTENCES
             StepKind.ANSWER -> if (item.story != null) STORIES else SENTENCES
             StepKind.SORT, StepKind.ODD_ONE, StepKind.PLACE -> item.sorting?.skill ?: SORTING
-            StepKind.MEET, StepKind.TRACE, StepKind.STORY -> null
+            StepKind.MEET, StepKind.TRACE, StepKind.STORY, StepKind.PREDICT -> null
         }
 
         /** The skill a lesson is really about. Its item cannot be Mastered until this one is. */
@@ -89,6 +94,8 @@ data class LessonAttempt(
     val traced: Boolean = false,
     /** Already counted. */
     val done: Boolean = false,
+    /** What the child guessed before an experiment. Shown again afterwards, and never marked. */
+    val guess: String = "",
 ) {
     val kind: StepKind? get() = steps.getOrNull(step)
 
@@ -140,7 +147,7 @@ class LessonAttempts(
         return JSONObject()
             .put("id", a.id).put("item", a.itemId).put("rev", a.revision).put("steps", JSONArray(a.steps.map { it.name }))
             .put("seed", a.seed).put("t", a.updatedMs).put("step", a.step).put("answers", answers)
-            .put("hinted", JSONArray(a.hinted.map { it.name })).put("traced", a.traced).put("done", a.done)
+            .put("hinted", JSONArray(a.hinted.map { it.name })).put("traced", a.traced).put("done", a.done).put("guess", a.guess)
     }
 
     private fun read(o: JSONObject): LessonAttempt {
@@ -153,7 +160,7 @@ class LessonAttempts(
                 StepAnswer(StepKind.valueOf(r.getString("k")), r.getString("s").takeIf { it.isNotEmpty() }?.let { Skill.valueOf(it) }, r.getBoolean("ok"),
                     Slip.values().firstOrNull { it.name == r.optString("slip") })
             },
-            kinds("hinted").toSet(), o.getBoolean("traced"), o.getBoolean("done"),
+            kinds("hinted").toSet(), o.getBoolean("traced"), o.getBoolean("done"), o.optString("guess"),
         )
     }
 

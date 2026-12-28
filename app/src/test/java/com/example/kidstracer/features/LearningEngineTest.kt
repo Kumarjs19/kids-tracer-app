@@ -73,7 +73,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(22, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(24, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -103,7 +103,7 @@ class LearningEngineTest {
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
             val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
-            if (item.sums != null || item.idea != null || item.sorting != null) { assertTrue(q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest, NumberIdeasTest and SortingTest
+            if (item.sums != null || item.idea != null || item.sorting != null || item.experiment != null) { assertTrue(kind == StepKind.PREDICT || q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest, NumberIdeasTest , SortingTest and WordsAndPlanTest
             if (item.fresh.isNotEmpty()) { assertTrue(item.fresh.any { it.emoji == q.stimulus && q.options[q.answerIndex] in it.symbol }); continue }
             if (item.chain.isNotEmpty()) { assertTrue(q.options[q.answerIndex] in item.chain.dropLast(1).map { it.emoji }); continue }
             val s = item.sentence

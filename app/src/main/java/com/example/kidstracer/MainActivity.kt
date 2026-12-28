@@ -135,7 +135,7 @@ private fun Home(
             SubjectCard(Subject.MATHS, "🔢", "Maths", "Numbers & sums", Modifier.weight(1f), onClick = { onLearn("maths") })
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubjectCard(Subject.SCIENCE, "🔬", "Science", "Look & sort", Modifier.weight(1f), onClick = { onLearn("science") })
+            SubjectCard(Subject.SCIENCE, "🔬", "Science", "Sort & try things", Modifier.weight(1f), onClick = { onLearn("science") })
             SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
         }
         SubjectCard(Subject.MATHS, "📐", "Shapes", "Shapes, size, weight & time", Modifier.fillMaxWidth(), onClick = { onLearn("shapes") })

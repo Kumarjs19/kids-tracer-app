@@ -1,5 +1,5 @@
 {
- "schema_version": "1.15.0",
+ "schema_version": "1.16.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -221,6 +221,7 @@
     "word_changes",
     "more_little_words",
     "new_words_alone",
+    "read_and_think",
     "more_sentences",
     "more_stories"
    ]
@@ -244,7 +245,8 @@
    "emoji": "🔬",
    "turn": 1,
    "journeys": [
-    "world_around_us"
+    "world_around_us",
+    "try_and_see"
    ]
   },
   {
@@ -4206,6 +4208,188 @@
    ]
   },
   {
+   "id": "read_and_think",
+   "title": "True or silly?",
+   "emoji": "🤔",
+   "blurb": "Read with no pictures to help. Best after Read new words.",
+   "steps": [
+    "MEET",
+    "TRUTH"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "truth:can",
+     "symbol": "Who can do it?",
+     "emoji": "🏃",
+     "truths": [
+      {
+       "right": "A dog can run.",
+       "wrong": [
+        "A bed can run.",
+        "A map can run."
+       ]
+      },
+      {
+       "right": "A dog can dig.",
+       "wrong": [
+        "A mug can dig.",
+        "A hat can dig."
+       ]
+      },
+      {
+       "right": "A hen can see.",
+       "wrong": [
+        "A pin can see.",
+        "A bag can see."
+       ]
+      },
+      {
+       "right": "A man can hug.",
+       "wrong": [
+        "A bin can hug.",
+        "A nut can hug."
+       ]
+      },
+      {
+       "right": "A kid can hop.",
+       "wrong": [
+        "A cap can hop.",
+        "A mug can hop."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:is",
+     "symbol": "What is it?",
+     "emoji": "🐜",
+     "truths": [
+      {
+       "right": "The sun is hot.",
+       "wrong": [
+        "The sun is wet.",
+        "The sun is sad."
+       ]
+      },
+      {
+       "right": "The ant is a bug.",
+       "wrong": [
+        "The ant is a bus.",
+        "The ant is a bag."
+       ]
+      },
+      {
+       "right": "A cat is not a dog.",
+       "wrong": [
+        "A cat is a dog.",
+        "A cat is a bat."
+       ]
+      },
+      {
+       "right": "A bus is not a man.",
+       "wrong": [
+        "A bus is a man.",
+        "A bus is a map."
+       ]
+      },
+      {
+       "right": "A fox is not a hen.",
+       "wrong": [
+        "A fox is a hen.",
+        "A fox is a hat."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:order",
+     "symbol": "Look at every word",
+     "emoji": "🔎",
+     "truths": [
+      {
+       "right": "A man can nap in a bed.",
+       "wrong": [
+        "A man can nap in a mug.",
+        "A man can nap in a hat."
+       ]
+      },
+      {
+       "right": "We can zip a bag.",
+       "wrong": [
+        "We can zip a nut.",
+        "We can zip a pig."
+       ]
+      },
+      {
+       "right": "A pig can see a hen.",
+       "wrong": [
+        "A pin can see a hen.",
+        "A mug can see a hen."
+       ]
+      },
+      {
+       "right": "A dog has a nap on a bed.",
+       "wrong": [
+        "A bed has a nap on a dog.",
+        "A bed has a nap on a hat."
+       ]
+      },
+      {
+       "right": "A man can run in the sun.",
+       "wrong": [
+        "The sun can run in a man.",
+        "The sun can run in a bag."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:long",
+     "symbol": "Longer sentences",
+     "emoji": "📜",
+     "truths": [
+      {
+       "right": "Ten is not six.",
+       "wrong": [
+        "Ten is six.",
+        "Six is ten."
+       ]
+      },
+      {
+       "right": "The man can hug the kid.",
+       "wrong": [
+        "The map can hug the kid.",
+        "The man can hug the sun."
+       ]
+      },
+      {
+       "right": "The sun is not in my bag.",
+       "wrong": [
+        "The sun is in my bag.",
+        "The sun is in my mug."
+       ]
+      },
+      {
+       "right": "A fox can run and dig.",
+       "wrong": [
+        "A nut can run and dig.",
+        "A pin can run and dig."
+       ]
+      },
+      {
+       "right": "It is hot in the sun.",
+       "wrong": [
+        "The sun is in the bin.",
+        "The sun is in my cap."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "more_sentences",
    "title": "More sentences",
    "emoji": "📝",
@@ -5420,6 +5604,685 @@
         ]
        }
       ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try_and_see",
+   "title": "Try it and see",
+   "emoji": "💡",
+   "blurb": "Guess first, watch what happens, then say why. No reading needed.",
+   "steps": [
+    "MEET",
+    "PREDICT",
+    "WATCH",
+    "EXPLAIN",
+    "APPLY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "try:float",
+     "symbol": "Does it float?",
+     "emoji": "⚽",
+     "experiment": {
+      "setup": "We have a ball full of air, a metal key and some water.",
+      "place": "water",
+      "actors": [
+       {
+        "name": "ball",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.3,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.3,
+          0.44,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "key",
+        "emoji": "🔑",
+        "at": [
+         [
+          0.7,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.7,
+          0.84,
+          1,
+          40
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold them over the water.",
+       "We let go. Watch closely!"
+      ],
+      "guess": {
+       "ask": "We drop them in the water. What do you think will happen?",
+       "right": "The key sinks and the ball floats",
+       "wrong": [
+        "They both sink",
+        "They both float"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the ball float?",
+       "right": "It is full of air",
+       "wrong": [
+        "It is round",
+        "It is a toy"
+       ],
+       "why_not": [
+        "A round stone sinks, so being round is not the reason.",
+        "A metal toy sinks, so being a toy is not the reason."
+       ]
+      },
+      "because": "The ball is full of air, so it is light for its size. The key is solid metal, so it is heavy for its size.",
+      "apply": {
+       "ask": "Which one of these will float?",
+       "right": "An empty bottle with its lid on",
+       "wrong": [
+        "A stone",
+        "A metal spoon"
+       ],
+       "why_not": [
+        "A stone is heavy for its size, so it sinks.",
+        "A metal spoon is heavy for its size, like the key."
+       ]
+      },
+      "applied": "The closed bottle is full of air, just like the ball.",
+      "home": "With a grown-up, fill a bowl with water. Guess first, then try a spoon, a leaf and a closed empty bottle. Empty the bowl when you finish."
+     }
+    },
+    {
+     "id": "try:melt",
+     "symbol": "What does warm sun do to snow?",
+     "emoji": "⛄",
+     "experiment": {
+      "setup": "We have a snowman made of snow. It is a cold day.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.15,
+          0.2,
+          0,
+          0
+         ],
+         [
+          0.5,
+          0.17,
+          1,
+          0
+         ],
+         [
+          0.5,
+          0.17,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "puddle",
+        "emoji": "",
+        "at": [
+         [
+          0.5,
+          0.86,
+          0,
+          0
+         ],
+         [
+          0.5,
+          0.86,
+          0.8,
+          0
+         ],
+         [
+          0.5,
+          0.86,
+          1.8,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "snowman",
+        "emoji": "⛄",
+        "at": [
+         [
+          0.5,
+          0.62,
+          1.3,
+          0
+         ],
+         [
+          0.5,
+          0.68,
+          0.9,
+          0
+         ],
+         [
+          0.5,
+          0.82,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "It is cold.",
+       "The warm sun comes out. Watch closely!",
+       "The sun stays all day."
+      ],
+      "guess": {
+       "ask": "The warm sun comes out. What do you think will happen to the snowman?",
+       "right": "It turns into water",
+       "wrong": [
+        "It grows bigger",
+        "It stays the same"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the snowman change?",
+       "right": "The sun made it warm",
+       "wrong": [
+        "It was too heavy",
+        "The rain washed it away"
+       ],
+       "why_not": [
+        "It was just as heavy in the cold, and then it did not melt.",
+        "There was no rain. Only the sun came out."
+       ]
+      },
+      "because": "Snow is frozen water. When it gets warm, it melts and is water again.",
+      "apply": {
+       "ask": "Where will an ice cube stay frozen the longest?",
+       "right": "In the freezer",
+       "wrong": [
+        "On a sunny window",
+        "In your warm hand"
+       ],
+       "why_not": [
+        "The sun warms it there, so it melts.",
+        "Your hand is warm, so it melts."
+       ]
+      },
+      "applied": "It is very cold in the freezer, so the ice does not melt.",
+      "home": "With a grown-up, put one ice cube in the sun and one in the shade. Guess which melts first, then look."
+     }
+    },
+    {
+     "id": "try:shadow",
+     "symbol": "Where is the shadow?",
+     "emoji": "🌳",
+     "experiment": {
+      "setup": "We have a tree. It is cloudy, so there is no shadow.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "shadow",
+        "emoji": "",
+        "at": [
+         [
+          0.75,
+          0.82,
+          0,
+          0
+         ],
+         [
+          0.75,
+          0.82,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "tree",
+        "emoji": "🌳",
+        "at": [
+         [
+          0.5,
+          0.6,
+          1.6,
+          0
+         ],
+         [
+          0.5,
+          0.6,
+          1.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.13,
+          0.2,
+          0,
+          0
+         ],
+         [
+          0.13,
+          0.2,
+          1.1,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "It is cloudy.",
+       "The sun comes out on one side. Watch the ground!"
+      ],
+      "guess": {
+       "ask": "The sun shines from one side. Where will the tree's shadow be?",
+       "right": "On the side away from the sun",
+       "wrong": [
+        "On the side next to the sun",
+        "All around the tree"
+       ]
+      },
+      "explain": {
+       "ask": "Why is there a shadow?",
+       "right": "The tree blocks the light",
+       "wrong": [
+        "The tree is painted on the ground",
+        "The ground is wet there"
+       ],
+       "why_not": [
+        "Nothing is painted. The dark place moves when the sun moves.",
+        "A shadow can be on dry ground too."
+       ]
+      },
+      "because": "Light cannot go through the tree. Behind it, the ground gets less light, so it looks dark.",
+      "apply": {
+       "ask": "Later the sun is on the other side of the tree. What does the shadow do?",
+       "right": "It changes sides too",
+       "wrong": [
+        "It stays where it was",
+        "It moves next to the sun"
+       ],
+       "why_not": [
+        "Light comes from a new side now, so the dark place moves.",
+        "The tree blocks the light behind it, not in front."
+       ]
+      },
+      "applied": "The shadow is always on the side away from the sun.",
+      "home": "Shine a torch on a toy in a dark room. Move the torch and watch the shadow. Outside, never look straight at the sun."
+     }
+    },
+    {
+     "id": "try:water",
+     "symbol": "What if a plant gets no water?",
+     "emoji": "🌻",
+     "experiment": {
+      "setup": "We have two plants in the same sunny place. Only the left one will get water.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "left plant",
+        "emoji": "🌻",
+        "at": [
+         [
+          0.25,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.25,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.25,
+          0.56,
+          1.3,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "right plant",
+        "emoji": "🌻",
+        "at": [
+         [
+          0.75,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.75,
+          0.6,
+          1.1,
+          20
+         ],
+         [
+          0.75,
+          0.7,
+          0.9,
+          80
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.25,
+          0.14,
+          0,
+          0
+         ],
+         [
+          0.25,
+          0.14,
+          0.7,
+          0
+         ],
+         [
+          0.25,
+          0.3,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Today both plants look the same.",
+       "We water only the left one.",
+       "A week goes by. Look at both plants!"
+      ],
+      "guess": {
+       "ask": "A week goes by. What do you think will happen?",
+       "right": "The plant without water droops",
+       "wrong": [
+        "The plant with water droops",
+        "Both plants stay the same"
+       ]
+      },
+      "explain": {
+       "ask": "Why did one plant droop?",
+       "right": "It had no water",
+       "wrong": [
+        "It had no sun",
+        "It was angry"
+       ],
+       "why_not": [
+        "Both plants stood in the same sun.",
+        "A plant droops when it is dry, not because of feelings."
+       ]
+      },
+      "because": "Both plants had the same sun. Only the water was different, so the water made the difference.",
+      "apply": {
+       "ask": "You want to find out if plants need light. What do you do?",
+       "right": "Put one in the light and one in the dark",
+       "wrong": [
+        "Put both in the light",
+        "Water only one of them"
+       ],
+       "why_not": [
+        "Then both are the same, and you learn nothing about light.",
+        "Then you test water and not light."
+       ]
+      },
+      "applied": "Change only one thing, the light. Then you know what made the difference.",
+      "home": "Put a few dry beans on two pieces of cotton wool. Keep only one wet, and look every day."
+     }
+    },
+    {
+     "id": "try:dry",
+     "symbol": "Where does the water go?",
+     "emoji": "👕",
+     "experiment": {
+      "setup": "We have a wet shirt on a sunny day.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.85,
+          0.18,
+          1,
+          0
+         ],
+         [
+          0.85,
+          0.18,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "shirt",
+        "emoji": "👕",
+        "at": [
+         [
+          0.4,
+          0.45,
+          1.6,
+          0
+         ],
+         [
+          0.4,
+          0.45,
+          1.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.3,
+          0.72,
+          0.5,
+          0
+         ],
+         [
+          0.25,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.42,
+          0.76,
+          0.5,
+          0
+         ],
+         [
+          0.42,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.52,
+          0.72,
+          0.5,
+          0
+         ],
+         [
+          0.58,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "The shirt is dripping.",
+       "It hangs in the sun until the evening. Watch the drops!"
+      ],
+      "guess": {
+       "ask": "The wet shirt hangs in the sun all day. What do you think will happen?",
+       "right": "It gets dry",
+       "wrong": [
+        "It gets wetter",
+        "It stays just as wet"
+       ]
+      },
+      "explain": {
+       "ask": "Where did the water go?",
+       "right": "Into the air",
+       "wrong": [
+        "It is still in the shirt",
+        "The sun drank it"
+       ],
+       "why_not": [
+        "Then the shirt would still be wet.",
+        "The sun is far away and cannot drink. It only makes the water warm."
+       ]
+      },
+      "because": "Warm water turns into a gas and mixes with the air. We cannot see it.",
+      "apply": {
+       "ask": "The floor is wet. What helps it dry faster?",
+       "right": "Warm air from an open window",
+       "wrong": [
+        "More water",
+        "A cold and closed room"
+       ],
+       "why_not": [
+        "Then there is even more water to dry.",
+        "Water dries slowly in cold, still air."
+       ]
+      },
+      "applied": "Warm, moving air takes the water away faster.",
+      "home": "Draw around a small puddle with chalk. Look again every hour, and see if it got smaller."
+     }
+    },
+    {
+     "id": "try:push",
+     "symbol": "Which car goes further?",
+     "emoji": "🚗",
+     "experiment": {
+      "setup": "We have two toy cars that are just the same. The top one gets a small push. The bottom one gets a big push.",
+      "place": "floor",
+      "actors": [
+       {
+        "name": "top car",
+        "emoji": "🚗",
+        "at": [
+         [
+          0.85,
+          0.28,
+          1,
+          0
+         ],
+         [
+          0.65,
+          0.28,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "bottom car",
+        "emoji": "🚗",
+        "at": [
+         [
+          0.85,
+          0.72,
+          1,
+          0
+         ],
+         [
+          0.13,
+          0.72,
+          1,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Both cars start at the same place.",
+       "Push! Watch how far they go."
+      ],
+      "guess": {
+       "ask": "Which car do you think will go further?",
+       "right": "The car with the big push",
+       "wrong": [
+        "The car with the small push",
+        "Both go just as far"
+       ]
+      },
+      "explain": {
+       "ask": "Why did that car go further?",
+       "right": "It got a stronger push",
+       "wrong": [
+        "It is a better car",
+        "It wanted to win"
+       ],
+       "why_not": [
+        "The cars are just the same.",
+        "A toy car cannot want anything."
+       ]
+      },
+      "because": "The cars were the same. Only the push was different, and a stronger push sends a car further.",
+      "apply": {
+       "ask": "You want a ball to roll only a little way. What do you do?",
+       "right": "Push it gently",
+       "wrong": [
+        "Kick it hard",
+        "Throw it with all your strength"
+       ],
+       "why_not": [
+        "A hard kick is a strong push, so it goes far.",
+        "A strong throw sends it far."
+       ]
+      },
+      "applied": "A gentle push moves it only a little way.",
+      "home": "Roll a toy car with a small push, then with a big push. Count your steps to see how far it went."
      }
     }
    ]
