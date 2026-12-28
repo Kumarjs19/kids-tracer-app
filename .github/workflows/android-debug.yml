@@ -25,11 +25,29 @@ jobs:
         with:
           gradle-version: 8.2.1   # AGP 8.1.0 needs Gradle 8.0+
 
+      # Android only installs an update signed with the same key. Without this every build has a new key,
+      # and testers must uninstall, which deletes the child's progress. This is a test key, never a release key.
+      - name: Keep the same debug signing key between builds
+        id: debug-key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - name: Create the debug signing key once
+        if: steps.debug-key.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Unit tests
         run: gradle --no-daemon :app:testDebugUnitTest
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
+
+      - name: Show which key signed the APK
+        run: $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
