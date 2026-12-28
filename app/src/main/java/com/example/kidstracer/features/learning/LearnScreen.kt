@@ -4,6 +4,7 @@ package com.example.kidstracer.features.learning
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.core.spring
@@ -328,14 +329,26 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
         return
     }
     val pop = remember { Animatable(1f) }
+    val run = remember { Animatable(0f) }
     LaunchedEffect(at) {
+        run.snapTo(if (scene.runs) -1f else 0f)
         voice.say(scene.line)
         pop.snapTo(0.6f); pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
+        if (scene.runs) { run.animateTo(1f, tween(900)); run.animateTo(0f, tween(500)) }
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The words are written below, so a screen reader does not need the pictures too.
-            Text(scene.pictures.joinToString(" "), fontSize = 56.sp, lineHeight = 68.sp, textAlign = TextAlign.Center, modifier = Modifier.scale(pop.value).clearAndSetSemantics { })
+            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFE3F2FD)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+                val moving = Modifier.offset(x = (run.value * 90).dp).scale(pop.value)
+                val p = scene.place
+                if (p == null) Text(scene.pictures.joinToString(" "), fontSize = 56.sp, lineHeight = 68.sp, textAlign = TextAlign.Center, modifier = moving)
+                else {
+                    Text(p.where, fontSize = 84.sp, modifier = Modifier.offset(x = if (p.spot == StoryScene.Spot.BESIDE) 60.dp else 0.dp, y = if (p.spot == StoryScene.Spot.ON) 32.dp else 0.dp))
+                    val (x, y) = when (p.spot) { StoryScene.Spot.ON -> 0.dp to (-42).dp; StoryScene.Spot.IN -> 0.dp to 10.dp; StoryScene.Spot.BESIDE -> (-70).dp to 16.dp }
+                    Text(p.who, fontSize = 44.sp, modifier = Modifier.offset(x, y).then(moving))
+                }
+            }
             Text(scene.line, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             PrimaryActionButton(if (at == scenes.lastIndex) "The end" else "What happens next?", { at++ }, Modifier.fillMaxWidth())
         }

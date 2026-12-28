@@ -341,6 +341,11 @@ class LearningEngineTest {
             assertTrue(i.symbol, scenes.all { s -> s.pictures.any { it != StoryScene.NOT } })
             for (s in scenes) assertEquals(s.line, " not " in s.line, StoryScene.NOT in s.pictures)
         }
+        fun scene(line: String) = StoryScene.of(content.journey("first_stories")!!.items[0].story!!.copy(lines = listOf(line)), content.pictures)[0]
+        assertEquals(StoryScene.Place("🐔", StoryScene.Spot.ON, "🚌"), scene("The hen is on the bus!").place)
+        assertEquals(StoryScene.Place("🐔", StoryScene.Spot.BESIDE, "🚌"), scene("The hen is not in the bus.").place)
+        assertEquals(StoryScene.Place("👨", StoryScene.Spot.IN, "🚕"), scene("The man is in a red cab.").place)
+        assertNull(scene("The man has a cap.").place); assertTrue(scene("The pig can run and run.").runs)
         assertEquals(listOf("🐔", StoryScene.NOT, "🚌"), StoryScene.of(content.journey("first_stories")!!.items[0].story!!, content.pictures)[3].pictures)
     }
 
