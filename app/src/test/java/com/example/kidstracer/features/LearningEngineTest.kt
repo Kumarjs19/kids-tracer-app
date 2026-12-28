@@ -206,6 +206,13 @@ class LearningEngineTest {
         assertTrue(withWord("\"k\",\"a\"", ipa = "kə").any { "extra vowel" in it })
     }
 
+    @Test fun recordingAsksForPartOfAWordNotTheWord() {
+        val by = content.phonemes.associateBy { it.id }
+        assertEquals("only the start of ball", by.getValue("b").part); assertEquals("ball", by.getValue("b").word)
+        assertEquals("only the start of cat or kite", by.getValue("k").part); assertEquals("cat", by.getValue("k").word)
+        assertEquals("only the end of fox", by.getValue("ks").part); assertEquals("fox", by.getValue("ks").word)
+    }
+
     @Test fun soundsArePlayedOnlyWhenEveryRecordingExists() {
         val words = content.journey("blend_and_read")!!
         val q = QuestionFactory.blend(words.items[0], words.items, Random(1))!!

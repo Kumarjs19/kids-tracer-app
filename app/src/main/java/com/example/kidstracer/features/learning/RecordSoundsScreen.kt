@@ -66,7 +66,7 @@ private fun shareSounds(ctx: Context, files: List<File>) {
     ctx.startActivity(Intent.createChooser(send, "Share letter sounds"))
 }
 
-/** For a teacher or parent: record each letter sound once, clearly. Lessons use a sound as soon as it is saved. */
+/** For a teacher or parent: record each letter sound once, clearly. Lessons use a sound once the adult has confirmed that it is not a whole word. */
 @Composable
 fun RecordSoundsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -96,7 +96,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
             } else {
                 withContext(Dispatchers.IO) { sounds.save(p.id, SoundClip.wav(clip)) }
                 SoundClip.advice(p.kind, SoundClip.millis(clip))?.let { notes = notes + (p.id to it) }
-                sounds.play(p.id)
+                sounds.play(p.id, unchecked = true)
             }
             if (recording == p.id) recording = null
             version++
@@ -111,7 +111,9 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                     Text("Record letter sounds", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("${done.size} of ${phonemes.size} sounds ready", style = MaterialTheme.typography.titleMedium)
-                Text("Best done by an early-years teacher, in a quiet room. Say only the sound: b, not \"buh\". Until a sound is recorded, lessons use whole words instead.")
+                Text("Best done by an early-years teacher, in a quiet room. Say only the sound, never the whole word: for b, just the very start of \"ball\", and not \"buh\". Until a sound is recorded, lessons use whole words instead.")
+                val waiting = here.count { !sounds.checked(it.nameWithoutExtension) }
+                if (waiting > 0) Text("$waiting recording(s) need checking below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
                 Text("An adult's voice only. Recordings stay on this phone unless you share them.", style = MaterialTheme.typography.bodySmall)
                 if (!micOk) Button(onClick = { ask.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow the microphone") }
                 if (here.isNotEmpty()) OutlinedButton(onClick = { shareSounds(ctx, here) }) { Text("📤 Share recordings (${here.size})") }
@@ -120,13 +122,19 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
         items(phonemes, key = { it.id }) { p ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("/${p.ipa}/  as in ${p.example}" + if (p.id in done) "  ✓" else "", style = MaterialTheme.typography.titleMedium)
+                    Text("/${p.ipa}/  ${p.part}" + if (p.id in done) "  ✓" else "", style = MaterialTheme.typography.titleMedium)
                     Text(p.guide, style = MaterialTheme.typography.bodyMedium)
                     notes[p.id]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+                    val unchecked = remember(version, p.id) { sounds.recordedHere(p.id) && !sounds.checked(p.id) }
+                    if (unchecked && recording == null) {
+                        Text("Play it. Do you hear only the sound, or the word \"${p.word}\"?", style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = { sounds.play(p.id, unchecked = true) }) { Text("▶ Play") }
+                        Button(onClick = { sounds.confirm(p.id); notes = notes - p.id; version++ }) { Text("Only the sound: use it") }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (recording == p.id) Button(onClick = { recording = null }) { Text("■ Stop") }
                         else OutlinedButton(enabled = micOk && recording == null, onClick = { record(p) }) { Text(if (sounds.recordedHere(p.id)) "● Again" else "● Record") }
-                        if (p.id in done) OutlinedButton(enabled = recording == null, onClick = { sounds.play(p.id) }) { Text("▶ Play") }
+                        if (p.id in done) OutlinedButton(enabled = recording == null, onClick = { sounds.play(p.id, unchecked = true) }) { Text("▶ Play") }
                         if (sounds.recordedHere(p.id)) TextButton(enabled = recording == null, onClick = { sounds.delete(p.id); notes = notes - p.id; version++ }) { Text("Delete") }
                     }
                 }

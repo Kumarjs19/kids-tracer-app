@@ -46,7 +46,15 @@ enum class PhonemeKind { /** A quick burst: b, t, k. */ STOP, /** Can be held: m
  */
 data class Phoneme(val id: String, val ipa: String, val kind: PhonemeKind, val example: String, val guide: String,
     val review: ContentReview = ContentReview.DRAFT, val reviewedBy: String = "",
-)
+) {
+    /** What to say when recording it: "only the start of ball". Naming just the word led adults to record the whole word. */
+    val part: String get() = if (example.endsWith(AT_END)) "only the end of ${example.removeSuffix(AT_END)}" else "only the start of ${example.replace(", ", " or ")}"
+
+    /** The word a careless recording would hold instead: "ball". */
+    val word: String get() = example.removeSuffix(AT_END).substringBefore(",")
+
+    private companion object { const val AT_END = " (at the end)" }
+}
 
 /** Something to play aloud: words by the phone's voice, or a real recording of one sound. */
 sealed class Say {

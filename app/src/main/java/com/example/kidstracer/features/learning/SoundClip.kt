@@ -40,7 +40,7 @@ object SoundClip {
 
     /** A nudge for the adult recording, or null. It judges only the length; an ear still has to decide. */
     fun advice(kind: PhonemeKind, ms: Int): String? = when {
-        kind == PhonemeKind.STOP && ms > 250 -> "This is long for a quick sound. Listen for an extra \"uh\" at the end."
+        kind == PhonemeKind.STOP && ms > 250 -> "This is long for a quick sound. Is it a whole word, or is there an extra \"uh\" at the end?"
         kind == PhonemeKind.HOLD && ms < 300 -> "Try holding this sound a little longer."
         kind != PhonemeKind.HOLD && ms > 700 -> "Try making this sound shorter."
         else -> null

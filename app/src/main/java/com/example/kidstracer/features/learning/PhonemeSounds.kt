@@ -7,7 +7,8 @@ import java.io.File
 /**
  * Real recordings of the letter sounds. A recording made on this phone comes first, then one shipped with the app in
  * assets/phonemes. There is no third choice on purpose: without a recording the lesson asks its question another way.
- * Only an adult's voice belongs here; the recording screen is behind the parent PIN.
+ * A recording made here is used only after an adult has listened to it and said that it holds just the sound, because a
+ * whole word ("ball" for b) would turn blending into nonsense. Only an adult's voice belongs here; the recording screen is behind the parent PIN.
  */
 class PhonemeSounds(private val context: Context) {
     private val dir = File(context.filesDir, "phonemes")
@@ -18,21 +19,27 @@ class PhonemeSounds(private val context: Context) {
 
     private fun file(id: String) = File(dir, "$id.wav")
 
-    fun recordedHere(id: String): Boolean = file(id).exists()
-    fun has(id: String): Boolean = recordedHere(id) || id in shipped
+    private fun mark(id: String) = File(dir, "$id.checked")
 
-    fun save(id: String, wav: ByteArray) { dir.mkdirs(); file(id).writeBytes(wav) }
-    fun delete(id: String) { file(id).delete() }
+    fun recordedHere(id: String): Boolean = file(id).exists()
+    fun checked(id: String): Boolean = recordedHere(id) && mark(id).exists()
+    /** Ready for lessons. */
+    fun has(id: String): Boolean = checked(id) || id in shipped
+
+    /** A new recording waits for [confirm]. */
+    fun save(id: String, wav: ByteArray) { dir.mkdirs(); mark(id).delete(); file(id).writeBytes(wav) }
+    fun confirm(id: String) { if (recordedHere(id)) mark(id).createNewFile() }
+    fun delete(id: String) { mark(id).delete(); file(id).delete() }
     fun files(): List<File> = dir.listFiles()?.filter { it.extension == "wav" }?.sortedBy { it.name } ?: emptyList()
 
-    /** Plays one sound. [onDone] runs when it ends or cannot be played, but not after [stop]. */
-    fun play(id: String, onDone: () -> Unit = {}) {
+    /** Plays one sound. [unchecked] also allows a recording nobody has confirmed yet, for the recording screen. [onDone] runs when it ends or cannot be played, but not after [stop]. */
+    fun play(id: String, unchecked: Boolean = false, onDone: () -> Unit = {}) {
         stop()
         val p = MediaPlayer()
         player = p
         fun end() { if (player === p) { stop(); onDone() } }
         try {
-            if (recordedHere(id)) p.setDataSource(file(id).path)
+            if (if (unchecked) recordedHere(id) else checked(id)) p.setDataSource(file(id).path)
             else context.assets.openFd("phonemes/$id.wav").use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
             p.setOnCompletionListener { end() }
             p.setOnErrorListener { _, _, _ -> end(); true }
