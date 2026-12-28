@@ -3,6 +3,8 @@ package com.example.kidstracer.features
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.Mastery
+import com.example.kidstracer.features.learning.LearningItem
+import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.Say
@@ -68,9 +70,9 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(4, content.journeys.size)
+        assertEquals(5, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
-            assertTrue(j.steps.contains(StepKind.MEET) && j.steps.contains(StepKind.TRACE))
+            assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.sentence != null }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
             for (i in j.items) {
                 assertTrue("${i.id} symbol", i.symbol.isNotBlank()); assertTrue("${i.id} picture", i.emoji.isNotBlank())
@@ -98,7 +100,13 @@ class LearningEngineTest {
             assertEquals("${item.id} $kind", q.options.size, q.options.toSet().size)
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
             val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
-            val shown = if (picture) item.emoji else item.symbol
+            val s = item.sentence
+            val shown = when {
+                kind == StepKind.SENTENCE -> "${s!!.whoEmoji} ${s.whereEmoji}"
+                kind == StepKind.ANSWER -> if (q.prompt.startsWith("What")) s!!.whoEmoji else s!!.whereEmoji
+                picture -> item.emoji
+                else -> item.symbol
+            }
             assertEquals(shown, q.options[q.answerIndex])
             assertTrue(q.hint.isNotBlank()); assertTrue("explains", q.explanation.length > 10)
         }
@@ -267,6 +275,52 @@ class LearningEngineTest {
         assertFalse(QuestionFactory.lessonSteps(sounds, sounds.items[0]).contains(StepKind.BLEND))
         assertTrue(QuestionFactory.lessonSteps(words, words.items[0]).containsAll(listOf(StepKind.BLEND, StepKind.READ)))
         assertNull(QuestionFactory.sound(content.journey("letters_to_reading")!!.items[0], emptyList(), Random(1)))
+    }
+
+    @Test fun hearingAWordAsksForTheWrittenWordAndNeverShowsIt() {
+        val words = content.journey("blend_and_read")!!
+        for (w in words.items) {
+            val q = QuestionFactory.hear(w, words.items, Random(4))!!
+            assertEquals(w.symbol, q.options[q.answerIndex]); assertTrue(q.options.all { o -> words.items.any { it.symbol == o } })
+            assertFalse(q.prompt.contains(w.symbol) || q.stimulus.contains(w.symbol) || q.quietPrompt.contains(w.symbol))
+            assertEquals("with no voice the picture asks", w.emoji, q.quietStimulus)
+            assertTrue("no letter sound is claimed", q.sounds.isEmpty()); assertFalse("repeating it proves nothing", q.canSay)
+        }
+    }
+
+    @Test fun aSentenceCannotBeAnsweredFromOneWordOrByEar() {
+        val j = content.journey("first_sentences")!!
+        for (i in j.items) for (seed in 1..20) {
+            val s = i.sentence!!
+            val q = QuestionFactory.sentence(i, j.items, Random(seed))!!
+            assertEquals(3, q.options.toSet().size)
+            assertEquals("two pictures have the first word", 2, q.options.count { it.startsWith(s.whoEmoji + " ") })
+            assertEquals("two pictures have the last word", 2, q.options.count { it.endsWith(" " + s.whereEmoji) })
+            assertFalse("the voice does not read it for the child", s.who in q.speak || s.where in q.speak)
+            val a = QuestionFactory.answer(i, j.items, Random(seed))!!
+            assertTrue("both words are offered", s.whoEmoji in a.options && s.whereEmoji in a.options)
+            assertFalse("the question does not name the answer", a.said[a.answerIndex] in a.prompt.lowercase().split(" ", "?"))
+        }
+        assertEquals("both questions are asked", 2, (1..20).map { QuestionFactory.answer(j.items[0], j.items, Random(it))!!.prompt }.toSet().size)
+    }
+
+    @Test fun sentencesUseOnlyWordsAlreadyTaughtAndAllTwelveOfThem() {
+        val j = content.journey("first_sentences")!!
+        assertEquals(content.journey("blend_and_read")!!.items.map { it.symbol }.toSet(), j.items.flatMap { listOf(it.sentence!!.who, it.sentence!!.where) }.toSet())
+        assertTrue("a sentence" , j.items.all { it.symbol.first().isUpperCase() && it.symbol.endsWith(".") })
+        fun with(i: LearningItem) = content.copy(journeys = content.journeys.dropLast(1) + j.copy(items = listOf(i))).problems()
+        val first = j.items[0]
+        assertTrue(with(first.copy(symbol = "The cat is under the bed.")).any { "\"under\" has not been taught" in it })
+        assertTrue(with(first.copy(symbol = "The cat is on the hat.")).any { "does not match" in it })
+        assertTrue("words come first", content.copy(journeys = content.journeys.reversed()).problems().any { "has not been taught" in it })
+    }
+
+    @Test fun readingWordsAndUnderstandingSentencesAreDifferentSkills() {
+        val w = content.journey("blend_and_read")!!.items[0]; val s = content.journey("first_sentences")!!.items[0]
+        assertEquals(Skill.READING, Skill.of(StepKind.HEAR, w, false)); assertEquals(Skill.SENTENCES, Skill.of(StepKind.SENTENCE, s, false))
+        assertEquals(Skill.SENTENCES, Skill.of(StepKind.ANSWER, s, false))
+        assertNull(QuestionFactory.hear(s, listOf(s), Random(1))); assertNull(QuestionFactory.sentence(w, listOf(w), Random(1)))
+        assertEquals("the name does not read the sentence out", "cat + bed", s.name)
     }
 
     @Test fun countQuestionsShowTheRightNumberOfObjects() {

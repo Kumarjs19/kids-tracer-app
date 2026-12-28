@@ -6,14 +6,14 @@ An Android learning app for children aged 5-8 (Kotlin, Jetpack Compose; English 
 | Feature | Where | Notes |
 |---|---|---|
 | **Worksheets and tracing** | `features/worksheet` | Build any sheet from typed letters, words or numbers (`A-Z`, `CAT, dog`, `1-20`), preview it, print or save as PDF, or trace it on screen. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md). |
-| **Guided lessons** | `features/learning` | Letters, letter sounds, first words and numbers 1 to 10. Results are kept per skill; an interrupted lesson carries on. Letter sounds are only ever real recordings, made in the parent dashboard. All content is a draft until a teacher approves it. |
+| **Guided lessons** | `features/learning` | Letters, letter sounds, 12 first words, ten short sentences made from those words, and numbers 1 to 10. Results are kept per skill; an interrupted lesson carries on. Letter sounds are only ever real recordings, made in the parent dashboard. All content is a draft until a teacher approves it. |
 | **Maths quiz (voice)** | `features/arithmetic` | Add, subtract, multiply, divide at 3 levels. The app asks aloud in English or Kannada; answer by voice or the on-screen keypad. Questions are plain integer maths, always whole answers. |
 | **Abacus** | `features/abacus` | Counting frame (tens and ones) and soroban; play, "make this number" and "read this number". |
 | **Teacher / parent dashboard** | `features/progress` | PIN-protected, on this phone only: per-child sessions, streak, tracing practised, quiz accuracy per operation, what needs practice, shareable text report. Several children supported. |
 | **Maths Teacher (AI)** | `features/mathteacher` + `backend/math_teacher` | Child asks a sum aloud in English or Kannada. A server validates every answer with real arithmetic. Parent PIN and daily limit. See [backend README](backend/math_teacher/README.md). |
 | **Voice quiz pilot** | `features/voice` | Experiment for Kannada/English speech recognition. See [docs/voice-pilot-test-sheet.md](docs/voice-pilot-test-sheet.md). |
 
-Not built yet: sentences and stories, Kannada stroke data (waiting for a teacher to confirm stroke order), cloud accounts / multi-device teacher view, a polished home screen.
+Not built yet: stories, Kannada stroke data (waiting for a teacher to confirm stroke order), cloud accounts / multi-device teacher view, a polished home screen.
 
 ## Build
 - Android Studio (current), JDK 17, Android SDK 34. Open the folder and run the `app` configuration.

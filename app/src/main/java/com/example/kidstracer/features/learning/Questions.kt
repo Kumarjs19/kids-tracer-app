@@ -154,6 +154,66 @@ object QuestionFactory {
         )
     }
 
+    /**
+     * HEAR: hear the whole word, pick it out in writing. The wrong words share letters with it, so one letter is not enough.
+     * This is reading, not phonics: no letter sound is played. Without a voice the picture asks instead.
+     */
+    fun hear(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val choices = pictures(item, pool, rnd) ?: return null
+        return Question(
+            StepKind.HEAR, "Listen! Find the word you hear.", "🔊", choices.map { it.symbol }, choices.indexOf(item),
+            hint = "Say the word slowly. Look at the first letter, then check the last one.",
+            explanation = "This word says ${item.symbol}: ${item.symbol.toList().joinToString(" · ")}.",
+            praise = "Yes! You found ${item.symbol}.",
+            speak = "Find the word ${item.symbol}. ${item.symbol}.",
+            canSay = false,
+            quietPrompt = "Find the word for this picture.", quietStimulus = item.emoji,
+        )
+    }
+
+    /** Another word for one place in a sentence, never one that is already in it. */
+    private fun other(s: Sentence, from: List<Pair<String, String>>, rnd: Random): Pair<String, String>? =
+        from.distinct().filter { it.first != s.who && it.first != s.where }.shuffled(rnd).firstOrNull()
+
+    /**
+     * SENTENCE: read alone, then pick the picture. Each wrong picture has one of the two words right, so a child who reads
+     * only the first or only the last word cannot be sure. The voice never reads the sentence before the answer.
+     */
+    fun sentence(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val s = item.sentence ?: return null
+        val all = pool.mapNotNull { it.sentence }
+        val who = other(s, all.map { it.who to it.whoEmoji }, rnd) ?: return null
+        val where = other(s, all.map { it.where to it.whereEmoji }, rnd) ?: return null
+        val right = "${s.whoEmoji} ${s.whereEmoji}"
+        val (opts, ans) = shuffled(right, listOf("${who.second} ${s.whereEmoji}", "${s.whoEmoji} ${where.second}"), rnd)
+        return Question(
+            StepKind.SENTENCE, "Read the sentence. Which picture goes with it?", item.symbol, opts, ans,
+            hint = "Put your finger under each word. Say it, then go on to the next one.",
+            explanation = "It says: ${item.symbol}",
+            praise = "Great reading! ${item.symbol}",
+            speak = "Read the sentence on your own. Which picture goes with it?",
+            canSay = false,
+        )
+    }
+
+    /** ANSWER: a question about the sentence. The other word of the sentence is always offered, so spotting a word is not enough. */
+    fun answer(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        val s = item.sentence ?: return null
+        val askWho = rnd.nextBoolean()
+        val who = s.who to s.whoEmoji; val where = s.where to s.whereEmoji
+        val right = if (askWho) who else where
+        val third = other(s, pool.mapNotNull { it.sentence }.flatMap { listOf(it.who to it.whoEmoji, it.where to it.whereEmoji) }, rnd) ?: return null
+        val choices = listOf(who, where, third).shuffled(rnd)
+        val ask = if (askWho) "What is ${s.link} the ${s.where}?" else "Where is the ${s.who}?"
+        return Question(
+            StepKind.ANSWER, ask, item.symbol, choices.map { it.second }, choices.indexOf(right),
+            hint = "Read the sentence again. ${if (askWho) "Which word comes first?" else "What does the end of it say?"}",
+            explanation = "It says: ${item.symbol}",
+            praise = "Yes! ${item.symbol}",
+            said = choices.map { it.first },
+        )
+    }
+
     /** BUILD: the letters of the word plus two fair wrong ones, shuffled. Null for anything that is not a word. */
     fun build(item: LearningItem, pool: List<LearningItem>, rnd: Random): WordBuild? {
         if (item.blend.isEmpty()) return null
@@ -171,6 +231,9 @@ object QuestionFactory {
         StepKind.SOUND -> sound(item, pool, rnd)
         StepKind.BLEND -> blend(item, pool, rnd)
         StepKind.READ -> read(item, pool, rnd)
+        StepKind.HEAR -> hear(item, pool, rnd)
+        StepKind.SENTENCE -> sentence(item, pool, rnd)
+        StepKind.ANSWER -> answer(item, pool, rnd)
         StepKind.COUNT -> count(item, pool, rnd)
         StepKind.FIND -> find(item, pool, rnd)
         StepKind.RECALL -> recall(item, pool, rnd)
@@ -183,7 +246,8 @@ object QuestionFactory {
             when (it) {
                 StepKind.COUNT -> item.quantity > 0
                 StepKind.SOUND -> item.sound.isNotBlank()
-                StepKind.BLEND, StepKind.BUILD, StepKind.READ -> item.blend.isNotEmpty()
+                StepKind.BLEND, StepKind.BUILD, StepKind.HEAR, StepKind.READ -> item.blend.isNotEmpty()
+                StepKind.SENTENCE, StepKind.ANSWER -> item.sentence != null
                 else -> true
             }
         }

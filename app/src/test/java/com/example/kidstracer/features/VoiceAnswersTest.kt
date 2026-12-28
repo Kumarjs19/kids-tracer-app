@@ -1,5 +1,6 @@
 package com.example.kidstracer.features
 
+import org.junit.Assert.assertFalse
 import com.example.kidstracer.features.learning.Question
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.StepKind
@@ -79,6 +80,8 @@ class VoiceAnswersTest {
             assertTrue("${item.id} $k needs praise", qq.praise.isNotBlank())
             val said = VoiceAnswers.spoken(qq)
             assertTrue(said.isNotBlank())
+            // A picture of a whole sentence has no one word to say, so the microphone is not offered there.
+            if (k == StepKind.SENTENCE) { assertFalse(qq.canSay); continue }
             // The right answer is always understood when spoken.
             val right = qq.options[qq.answerIndex]
             // Picture options are answered by saying the word ("cat"), not by naming an emoji.

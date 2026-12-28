@@ -1,5 +1,5 @@
 {
- "schema_version": "1.2.0",
+ "schema_version": "1.3.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -860,6 +860,7 @@
     "BLEND",
     "BUILD",
     "TRACE",
+    "HEAR",
     "READ"
    ],
    "trace_prefix": "",
@@ -1020,6 +1021,117 @@
       "p"
      ],
      "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "first_sentences",
+   "title": "First sentences",
+   "emoji": "📚",
+   "blurb": "Read a whole sentence. Best after Blend and read.",
+   "steps": [
+    "MEET",
+    "SENTENCE",
+    "ANSWER"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in"
+   ],
+   "items": [
+    {
+     "id": "sentence:cat-on-bed",
+     "symbol": "The cat is on the bed.",
+     "sentence": {
+      "who": "cat",
+      "link": "on",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:bug-on-hat",
+     "symbol": "The bug is on the hat.",
+     "sentence": {
+      "who": "bug",
+      "link": "on",
+      "where": "hat"
+     }
+    },
+    {
+     "id": "sentence:dog-in-bus",
+     "symbol": "The dog is in the bus.",
+     "sentence": {
+      "who": "dog",
+      "link": "in",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:pig-in-bed",
+     "symbol": "The pig is in the bed.",
+     "sentence": {
+      "who": "pig",
+      "link": "in",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:hen-on-bus",
+     "symbol": "The hen is on the bus.",
+     "sentence": {
+      "who": "hen",
+      "link": "on",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:map-on-bed",
+     "symbol": "The map is on the bed.",
+     "sentence": {
+      "who": "map",
+      "link": "on",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:cap-on-dog",
+     "symbol": "The cap is on the dog.",
+     "sentence": {
+      "who": "cap",
+      "link": "on",
+      "where": "dog"
+     }
+    },
+    {
+     "id": "sentence:hat-on-pig",
+     "symbol": "The hat is on the pig.",
+     "sentence": {
+      "who": "hat",
+      "link": "on",
+      "where": "pig"
+     }
+    },
+    {
+     "id": "sentence:fox-in-bus",
+     "symbol": "The fox is in the bus.",
+     "sentence": {
+      "who": "fox",
+      "link": "in",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:sun-on-map",
+     "symbol": "The sun is on the map.",
+     "sentence": {
+      "who": "sun",
+      "link": "on",
+      "where": "map"
+     }
     }
    ]
   }

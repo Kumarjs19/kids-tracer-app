@@ -103,7 +103,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                         Text("These are ready to practise again:", style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             dueItems.take(6).forEach { (j, due1) ->
-                                AssistChip(onClick = { journeyId = j.id; itemId = due1.id; revision = true }, label = { Text(due1.symbol, fontSize = 20.sp) })
+                                AssistChip(onClick = { journeyId = j.id; itemId = due1.id; revision = true }, label = { Text(due1.name, fontSize = 20.sp) })
                             }
                         }
                     }
@@ -125,7 +125,16 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
         } else {
             Text(journey.blurb)
             // Rows of five tiles; colour shows the level.
-            journey.items.chunked(5).forEach { row ->
+            // A sentence needs a whole line.
+            val (sentences, tiles) = journey.items.partition { it.sentence != null }
+            sentences.forEach {
+                Text(
+                    it.symbol, fontSize = 22.sp,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(levelColor(levels[it.id]?.level))
+                        .clickable { itemId = it.id; revision = false }.padding(16.dp),
+                )
+            }
+            tiles.chunked(5).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { it ->
                         Box(
@@ -181,7 +190,7 @@ private fun LessonScreen(
     if (kind == null) {
         LaunchedEffect(item.id) { finish() }
         val rec = outcome
-        LaunchedEffect(rec != null, voice.ready) { if (rec != null) voice.say("Well done! The ${item.symbol} lesson is finished.") }
+        LaunchedEffect(rec != null, voice.ready) { if (rec != null) voice.say("Well done! The ${item.name.replace(" + ", " and ")} lesson is finished.") }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -190,7 +199,7 @@ private fun LessonScreen(
                 Confetti(play = earned != null)
                 Text("🎉", fontSize = 64.sp)
             }
-            Text("${item.symbol} lesson done!", style = MaterialTheme.typography.headlineMedium)
+            Text("${item.name} lesson done!", style = MaterialTheme.typography.headlineMedium)
             StarRow(Stars.forLesson(attempt.answers.map { it.correct }, attempt.hinted.size))
             earned?.let { e ->
                 if (e.newSticker) NewStickerCard(item)
@@ -205,7 +214,7 @@ private fun LessonScreen(
                 }
                 if (attempt.hinted.isNotEmpty() || attempt.answers.any { !it.correct }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
             }
-            if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.symbol}") }
+            if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.name}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
         }
         return
@@ -227,7 +236,7 @@ private fun LessonScreen(
 
         val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
         when (kind) {
-            StepKind.MEET -> Meet(item, voice) { next() }
+            StepKind.MEET -> if (item.sentence != null) MeetLittleWords(item, journey.littleWords, voice) { next() } else Meet(item, voice) { next() }
             StepKind.TRACE -> {
                 if (library == null) {
                     Text("Tracing is not available.")
@@ -256,6 +265,23 @@ private fun LessonScreen(
                 )
             }
         }
+    }
+}
+
+/** Before a sentence: the little words that cannot be sounded out yet. The sentence itself stays hidden, so reading it is the child's own work. */
+@Composable
+private fun MeetLittleWords(item: LearningItem, little: List<String>, voice: LessonVoice, onNext: () -> Unit) {
+    val here = remember(item.id) { item.symbol.lowercase().filter { it.isLetter() || it == ' ' }.split(" ").distinct().filter { it in little } }
+    fun speak(slow: Boolean = false) = voice.say("Here are some little words. ${here.joinToString(". ")}. You know the other words already.", slow)
+    LaunchedEffect(item.id, voice.ready) { speak() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Little words to know", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        here.forEach { w ->
+            OutlinedButton(onClick = { voice.say(w) }, Modifier.fillMaxWidth().heightIn(min = 72.dp)) { Text(w, fontSize = 40.sp) }
+        }
+        Text("Tap a word to hear it. You know the other words already!", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        if (voice.ready) OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
+        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
     }
 }
 

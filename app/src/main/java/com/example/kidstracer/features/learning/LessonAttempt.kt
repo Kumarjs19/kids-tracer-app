@@ -16,7 +16,8 @@ enum class Skill(val label: String) {
     /** Only from real recordings, with the letters hidden. */
     BLENDING("Blends sounds"),
     BUILDING("Builds words"),
-    READING("Reads words");
+    READING("Reads words"),
+    SENTENCES("Understands sentences");
 
     companion object {
         /**
@@ -29,7 +30,8 @@ enum class Skill(val label: String) {
             StepKind.SOUND -> if (heard) SOUNDS else LETTERS
             StepKind.BLEND -> if (heard) BLENDING else READING
             StepKind.BUILD -> BUILDING
-            StepKind.READ -> READING
+            StepKind.READ, StepKind.HEAR -> READING
+            StepKind.SENTENCE, StepKind.ANSWER -> SENTENCES
             StepKind.MEET, StepKind.TRACE -> null
         }
 

@@ -38,7 +38,7 @@ data class LessonSummary(
                 hints = known.sumOf { it.hintsUsed },
                 needsHelp = known.filter { it.level < Mastery.MASTERED && (it.correct < it.attempts || it.hintsUsed > 0) }
                     .sortedByDescending { it.attempts - it.correct + it.hintsUsed }
-                    .map { items.getValue(it.itemId).symbol }.distinct().take(MAX_HELP),
+                    .map { items.getValue(it.itemId).name }.distinct().take(MAX_HELP),
                 dueNow = known.count { it.dueMs in 1..now },
                 skills = Skill.values().mapNotNull { s ->
                     val r = known.mapNotNull { it.skills[s] }

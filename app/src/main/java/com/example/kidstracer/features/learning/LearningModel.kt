@@ -24,8 +24,14 @@ enum class StepKind(val label: String) {
     BLEND("Blend it"),
     /** Make the word from letter tiles. */
     BUILD("Build it"),
+    /** Hear a whole word and pick it out in writing. */
+    HEAR("Hear it"),
     /** See a word and pick its picture. */
     READ("Read it"),
+    /** Read a sentence alone and pick the picture of it. */
+    SENTENCE("Read it"),
+    /** Answer a question about the sentence. */
+    ANSWER("Think"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -48,7 +54,10 @@ sealed class Say {
     data class Sound(val phoneme: String) : Say()
 }
 
-/** One thing to learn: a letter, a number. All wording comes from the content file, not from code. */
+/** A sentence that says where something is: "The cat is on the bed." Both words come from lessons the child has already had. */
+data class Sentence(val who: String, val whoEmoji: String, val link: String, val where: String, val whereEmoji: String)
+
+/** One thing to learn: a letter, a number, a word or a sentence. All wording comes from the content file, not from code. */
 data class LearningItem(
     val id: String,
     /** What is shown and traced, e.g. "B" or "8". */
@@ -66,7 +75,12 @@ data class LearningItem(
     val blend: List<String> = emptyList(),
     /** True when the sound is at the end of [cue]. Only x: no simple word starts with its usual sound. */
     val soundAtEnd: Boolean = false,
+    /** Set when [symbol] is a sentence to read. */
+    val sentence: Sentence? = null,
 ) {
+    /** Short enough for a button, and without giving a sentence away. */
+    val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
+
     val startsOrEnds: String get() = if (soundAtEnd) "ends" else "starts"
 
     /** "b is for Ball", "x is at the end of Fox". */
@@ -84,6 +98,8 @@ data class Journey(
     val traceInputPrefix: String,
     val review: ContentReview = ContentReview.DRAFT,
     val reviewedBy: String = "",
+    /** Words such as "the" that a sentence needs and that are told, not sounded out. */
+    val littleWords: List<String> = emptyList(),
 )
 
 data class Content(val schemaVersion: String, val reviewStatus: String, val journeys: List<Journey>, val phonemes: List<Phoneme> = emptyList()) {
@@ -116,10 +132,19 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             }
         }
         for (j in journeys) {
-            if (!j.steps.contains(StepKind.MEET) || !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
+            val sentences = j.items.any { it.sentence != null }
+            if (!j.steps.contains(StepKind.MEET) || !sentences && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
             if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
             for (i in j.items) {
                 if (i.symbol.isBlank()) add("${i.id}: blank symbol")
+                i.sentence?.let { s ->
+                    // Every word must be one the child has built and read, or a little word shown before the sentence.
+                    val met = journeys.takeWhile { it.id != j.id }.flatMap { it.items }.filter { it.blend.isNotEmpty() }.map { it.symbol }
+                    val words = i.symbol.lowercase().filter { it.isLetter() || it == ' ' }.split(" ")
+                    words.filter { it !in met && it !in j.littleWords }.forEach { add("${i.id}: \"$it\" has not been taught") }
+                    if (listOf(s.who, s.link, s.where).any { it !in words }) add("${i.id}: the sentence does not match its parts")
+                    if (s.who == s.where) add("${i.id}: needs two different words")
+                }
                 if (i.emoji.isBlank()) add("${i.id}: no picture")
                 if (i.confusableWith.size != i.confusableWith.toSet().size) add("${i.id}: duplicate look-alikes")
                 if (i.symbol in i.confusableWith) add("${i.id}: lists itself as a look-alike")
@@ -138,6 +163,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             // Anything unclear counts as not reviewed.
             fun review(o: JSONObject) = runCatching { ContentReview.valueOf(o.getString("review")) }.getOrDefault(ContentReview.DRAFT)
             val js = root.getJSONArray("journeys")
+            // Sentences reuse the pictures of the words they are made of.
+            val pictures = (0 until js.length()).flatMap { ji ->
+                js.getJSONObject(ji).getJSONArray("items").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+            }.filter { it.has("blend") }.associate { it.getString("symbol") to it.getString("emoji") }
             val journeys = (0 until js.length()).map { ji ->
                 val j = js.getJSONObject(ji)
                 val st = j.getJSONArray("steps")
@@ -149,9 +178,14 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     items = (0 until items.length()).map { ii ->
                         val o = items.getJSONObject(ii)
                         val cw = if (o.has("confusable")) o.getJSONArray("confusable") else null
+                        val sentence = o.optJSONObject("sentence")?.let { s ->
+                            val who = s.getString("who"); val where = s.getString("where")
+                            Sentence(who, pictures.getValue(who), s.getString("link"), where, pictures.getValue(where))
+                        }
                         LearningItem(
                             id = o.getString("id"), symbol = o.getString("symbol"), cue = o.optString("cue"),
-                            emoji = o.optString("emoji"),
+                            emoji = sentence?.let { it.whoEmoji + it.whereEmoji } ?: o.optString("emoji"),
+                            sentence = sentence,
                             confusableWith = cw?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                             quantity = o.optInt("quantity", 0),
                             sound = o.optString("sound"),
@@ -161,6 +195,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     },
                     traceInputPrefix = j.optString("trace_prefix"),
                     review = review(j), reviewedBy = j.optString("reviewed_by"),
+                    littleWords = j.optJSONArray("little_words")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                 )
             }
             val ph = root.optJSONArray("phonemes")

@@ -98,6 +98,17 @@ class LessonFlowTest {
         assertEquals(StepKind.FIND, saved().kind); assertFalse(saved().traced)
     }
 
+    @Test fun aSentenceIsReadThenUnderstood() {
+        openLesson("First sentences", "The cat is on the bed.")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        waitFor("Which picture goes with it?")
+        tap("🐱 🛏️", exact = true); tap("Next", exact = true)
+        ui.waitUntil(15_000) { shown(hasText("What is on the bed?")) || shown(hasText("Where is the cat?")) }
+        tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true)
+        waitFor("cat + bed lesson done!")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct }); assertTrue(saved().done)
+    }
+
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
         val before = child()
         tap("Parent dashboard")

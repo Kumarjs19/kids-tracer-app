@@ -57,7 +57,7 @@ fun NewStickerCard(item: LearningItem) {
             Text(item.emoji, fontSize = 52.sp, modifier = Modifier.scale(pop.value))
             Column {
                 Text("New sticker!", style = MaterialTheme.typography.titleMedium)
-                Text("${item.symbol} is in your sticker book.", style = MaterialTheme.typography.bodyMedium)
+                Text("${item.name} is in your sticker book.", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -92,7 +92,7 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onStickers: () -> Unit, modifier:
             if (pick != null) {
                 Text(pick.item.emoji, fontSize = 56.sp)
                 Text(
-                    if (pick.revision) "Let's remember ${pick.item.symbol}!" else "Next: ${pick.journey.title} – ${pick.item.symbol}",
+                    if (pick.revision) "Let's remember ${pick.item.name}!" else "Next: ${pick.journey.title} – ${pick.item.name}",
                     style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                 )
                 Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
@@ -128,7 +128,7 @@ fun StickerBookScreen(onBack: () -> Unit) {
                         Box(
                             Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp))
                                 .background(if (gold) Color(0xFFFFE082) else if (got) Color.White else Color(0xFFEFEFEF))
-                                .semantics { contentDescription = "${it.symbol} sticker, " + if (gold) "gold" else if (got) "earned" else "not yet earned" },
+                                .semantics { contentDescription = "${it.name} sticker, " + if (gold) "gold" else if (got) "earned" else "not yet earned" },
                             contentAlignment = Alignment.Center,
                         ) { Text(if (got) it.emoji else "?", fontSize = if (got) 30.sp else 22.sp, color = if (got) Color.Unspecified else Color(0xFFBDBDBD)) }
                     }
