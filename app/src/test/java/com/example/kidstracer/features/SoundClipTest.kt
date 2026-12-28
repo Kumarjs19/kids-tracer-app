@@ -1,5 +1,6 @@
 package com.example.kidstracer.features
 
+import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.Phoneme
 import com.example.kidstracer.features.learning.PhonemeKind
 import com.example.kidstracer.features.learning.SoundClip
@@ -9,6 +10,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -72,6 +74,17 @@ class SoundClipTest {
         val fish = SoundClip.tidy(hiss(120) + voice(150, 900) + hiss(200))!!
         assertArrayEquals("which of the two is not known", fish, SoundClip.cut(Phoneme("f", "f", PhonemeKind.HOLD, "fish", "g"), fish))
         assertArrayEquals("nothing to find", word, SoundClip.cut(Phoneme("m", "m", PhonemeKind.HOLD, "mango", "g"), word))
+    }
+
+    @Test fun theRecordingsInTheAppHoldOneSoundEach() {
+        val assets = listOf("src/main/assets", "app/src/main/assets").map { File(it) }.first { it.exists() }
+        val known = Content.parse(File(assets, "learning_journeys.json").readText()).phonemes.associateBy { it.id }
+        val files = File(assets, "phonemes").listFiles()!!
+        assertTrue(files.size >= 9)
+        for (f in files) {
+            val p = known.getValue(f.name.removeSuffix(".wav")); val clip = SoundClip.samples(f.readBytes())
+            assertNull(f.name, SoundClip.concern(p, clip)); assertArrayEquals("made by the app, nothing added", SoundClip.wav(clip), f.readBytes())
+        }
     }
 
     @Test fun aSavedFileGivesItsSamplesBack() { val c = hiss(50); assertArrayEquals(c, SoundClip.samples(SoundClip.wav(c))) }

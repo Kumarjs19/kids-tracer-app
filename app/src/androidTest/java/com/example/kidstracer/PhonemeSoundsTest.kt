@@ -15,14 +15,22 @@ class PhonemeSoundsTest {
     private val sounds = PhonemeSounds(InstrumentationRegistry.getInstrumentation().targetContext)
     private val wav = SoundClip.wav(ShortArray(4410) { (it % 100 * 100).toShort() })
 
-    @After fun clean() = sounds.delete("b")
+    @After fun clean() = sounds.delete("z")
+
+    @Test fun theSoundsInTheAppCanBeOpened() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        for (id in listOf("a", "b", "d", "g", "k", "m", "n", "s", "t")) {
+            assertTrue(id, sounds.has(id))
+            context.assets.openFd("phonemes/$id.wav").use { assertTrue(id, it.length > 1000) }   // fails if the file was compressed
+        }
+    }
 
     @Test fun lessonsUseARecordingOnlyAfterAnAdultChecksIt() {
-        sounds.save("b", wav)
-        assertTrue(sounds.recordedHere("b")); assertFalse("not checked yet", sounds.has("b"))
-        sounds.confirm("b"); assertTrue(sounds.has("b"))
-        sounds.save("b", wav); assertFalse("a new recording is checked again", sounds.has("b"))
-        sounds.confirm("b"); sounds.delete("b"); assertFalse(sounds.has("b"))
-        sounds.confirm("b"); assertFalse("nothing to confirm", sounds.has("b"))
+        sounds.save("z", wav)
+        assertTrue(sounds.recordedHere("z")); assertFalse("not checked yet", sounds.has("z"))
+        sounds.confirm("z"); assertTrue(sounds.has("z"))
+        sounds.save("z", wav); assertFalse("a new recording is checked again", sounds.has("z"))
+        sounds.confirm("z"); sounds.delete("z"); assertFalse(sounds.has("z"))
+        sounds.confirm("z"); assertFalse("nothing to confirm", sounds.has("z"))
     }
 }

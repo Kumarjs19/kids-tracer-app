@@ -77,7 +77,7 @@ class SmallScreenTest {
             ui.onNodeWithText("Share recordings", substring = true).assertDoesNotExist()
             ui.waitUntil(15_000) { runCatching { find("Too short") }.isSuccess }
             find("I listened"); ui.onNodeWithText("I listened", substring = true).performClick()
-            assertTrue(sounds.has("s"))
+            assertTrue(sounds.checked("s"))
             find("Share recordings (1)")
         } finally { sounds.delete("s") }
     }
