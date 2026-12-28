@@ -292,6 +292,7 @@ class LessonFlowTest {
         // Two clean lessons on two days for a few sums, so there is something to ask about.
         for (day in 1L..2L) for (id in listOf("sums:add-5", "sums:take-5", "bond:5", "line:10"))
             MasteryTracker(store) { day * MasteryTracker.DAY_MS }.apply(child(), LessonOutcome(id, listOf(true, true), 0, false))
+        DayPlans(store).forget(child())   // the plan made at the start of this test knew nothing of those lessons
         app.recreate()
         tap("Show what you know")
         val total = Regex("1 of (\\d+)").let { r -> await(hasText("1 of ", substring = true)); ui.onNode(hasText("1 of ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text.let { r.find(it)!!.groupValues[1].toInt() } }
