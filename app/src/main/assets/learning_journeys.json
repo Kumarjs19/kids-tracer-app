@@ -4239,10 +4239,10 @@
        ]
       },
       {
-       "right": "A hen can see.",
+       "right": "A hen can run.",
        "wrong": [
-        "A pin can see.",
-        "A bag can see."
+        "A pin can run.",
+        "A bag can run."
        ]
       },
       {
@@ -4330,10 +4330,10 @@
        ]
       },
       {
-       "right": "A dog has a nap on a bed.",
+       "right": "A dog can nap on a bed.",
        "wrong": [
-        "A bed has a nap on a dog.",
-        "A bed has a nap on a hat."
+        "A bed can nap on a dog.",
+        "A bed can nap on a hat."
        ]
       },
       {
@@ -5932,7 +5932,7 @@
         "The tree blocks the light behind it, not in front."
        ]
       },
-      "applied": "The shadow is always on the side away from the sun.",
+      "applied": "The shadow is on the side away from the sun, so it moves when the sun moves.",
       "home": "Shine a torch on a toy in a dark room. Move the torch and watch the shadow. Outside, never look straight at the sun."
      }
     },
@@ -6182,7 +6182,7 @@
         "The sun is far away and cannot drink. It only makes the water warm."
        ]
       },
-      "because": "Warm water turns into a gas and mixes with the air. We cannot see it.",
+      "because": "The water turned into a gas that we cannot see, and it went into the air. Warm, moving air makes this faster.",
       "apply": {
        "ask": "The floor is wet. What helps it dry faster?",
        "right": "Warm air from an open window",
