@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.accounts.ChildData
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
+import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
@@ -170,6 +171,15 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 Text("${skill.label}: " + l.takeLast(4).joinToString("  →  ") { "${it.right} of ${it.asked} (${days.format(Date(it.atMs))})" }, style = MaterialTheme.typography.bodyMedium)
             }
             Text("These words, sentences, sums and pictures were not in any lesson, so they show understanding better than a repeated lesson does. A few questions are still only a sign, not proof.", style = MaterialTheme.typography.bodySmall)
+        }
+        val weeks = remember(version) { WeekByWeek.of(repo.records(student.id), RewardBook(SharedPrefsStore(ctx)).stickers(student.id).values.map { it.earnedMs }, System.currentTimeMillis()) }
+        if (weeks.isNotEmpty()) {
+            Section("Week by week")
+            val day = DateFormat.getDateInstance(DateFormat.SHORT)
+            weeks.forEach { w ->
+                Text("${day.format(Date(w.fromMs))} – ${day.format(Date(w.toMs))}: " + if (w.lessons == 0) "no lessons" else "${w.lessons} lessons, ${w.newThings} new things" + (w.percent?.let { ", $it% right first time" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("New lessons are harder than repeats, so a lower percentage in a week with many new things is normal.", style = MaterialTheme.typography.bodySmall)
         }
         if (content != null) {
             Section("What comes next")

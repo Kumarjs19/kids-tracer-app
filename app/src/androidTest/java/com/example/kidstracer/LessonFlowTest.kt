@@ -182,6 +182,8 @@ class LessonFlowTest {
         assertFalse(shown(hasText("Numbers to maths", substring = true)))
         tap("‹ Back"); tap("Numbers & sums"); waitFor("Numbers to maths")
         assertFalse(shown(hasText("The world around us", substring = true)))
+        // The last stop is the one furthest down the trail.
+        tap("Number patterns"); waitFor("Odd and even, up to 10")
     }
 
     @Test fun scienceAndListeningLessonsRunToTheEnd() {

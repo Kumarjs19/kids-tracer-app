@@ -131,8 +131,10 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                     }
                 }
             }
-            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
-            content.journeys.filter { j -> path == null || content.paths.any { it.id == path && j.id in it.journeys } }.forEach { j ->
+            if (path == null || content.paths.any { it.id == path && StartCheck.canCheck(content, it) }) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
+            val trail = content.paths.firstOrNull { it.id == path }
+            if (trail != null) LessonTrail(remember(refresh, path) { Trail.of(content, trail, levels, Placement(SharedPrefsStore(context)).all(student.id)[path]) }) { journeyId = it }
+            else content.journeys.forEach { j ->
                 val mastered = j.items.count { (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED }
                 Card(Modifier.fillMaxWidth().clickable { journeyId = j.id }) {
                     Column(Modifier.padding(16.dp)) {
