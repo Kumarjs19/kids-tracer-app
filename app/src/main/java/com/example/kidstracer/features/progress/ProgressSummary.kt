@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.progress
 
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
+
 data class Score(val correct: Int, val total: Int) {
     val percent: Int get() = if (total == 0) 0 else (100f * correct / total).toInt()
 }
@@ -38,7 +40,7 @@ object ProgressSummarizer {
         val today = day(nowMs)
 
         val traced = records.filter { it.activity == Activity.TRACE }
-            .groupBy { it.key }.mapValues { (_, v) -> v.sumOf { it.total } }
+            .groupBy { CursiveGlyphs.labelled(it.key) }.mapValues { (_, v) -> v.sumOf { it.total } }
             .toList().sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
 
         fun score(list: List<Record>) = Score(list.sumOf { it.correct }, list.sumOf { it.total })

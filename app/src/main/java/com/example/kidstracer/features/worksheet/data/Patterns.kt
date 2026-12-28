@@ -136,6 +136,20 @@ object CursiveGlyphs {
         return out to warnings
     }
 
+    /** Cursive letters that belong together are written as one joined word. */
+    fun isWord(text: String): Boolean = text.length > 1 && text.all(::isCursive)
+
+    /** The text as a person would type it: a cursive "cat" reads as "cat" again. */
+    fun readable(text: String): String = text.map(::plain).joinToString("")
+
+    /** For lists of what was practised: "cat (cursive)". Other text stays as it is. */
+    fun labelled(text: String): String = if (text.any(::isCursive)) readable(text) + " (cursive)" else text
+
+    const val WORDS = "#cursive-words:"
+
+    /** The words in "#cursive-words:cat+sun". */
+    fun words(spec: String): List<String> = spec.split('+').filter { it.isNotEmpty() }
+
     /** Re-keys the cursive file's glyphs to their private characters. */
     fun remap(lib: StrokeLibrary): Map<Char, Glyph> {
         val out = LinkedHashMap<Char, Glyph>()
@@ -156,6 +170,9 @@ class CompositeGlyphLibrary(
 ) : GlyphLibrary {
     override val metrics: Metrics get() = base.metrics
     override fun glyph(ch: Char): Glyph? = extra[ch] ?: base.glyph(ch)
+    private val words = HashMap<String, Glyph>()
+    override fun shapes(text: String): List<Glyph> =
+        if (CursiveGlyphs.isWord(text)) listOf(words.getOrPut(text) { JoinedWord.of(super.shapes(text), CursiveGlyphs::plain) }) else super.shapes(text)
     override fun cueFor(ch: Char): String? = when {
         CursiveGlyphs.isCursive(ch) -> base.cueFor(CursiveGlyphs.plain(ch))
         ch in extra -> null

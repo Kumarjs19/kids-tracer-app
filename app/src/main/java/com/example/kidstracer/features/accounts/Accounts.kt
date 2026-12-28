@@ -167,8 +167,9 @@ class ClassRepository(
         private const val K_SUBS = "class_submissions_v1"
 
         /** Turns the rule-based result and the child's finger paths into the compact form stored with a submission. */
-        fun charResult(fb: com.example.kidstracer.features.feedback.CharFeedback, drags: List<List<Pt>>) =
-            CharResult(fb.ch, fb.completed, fb.score, fb.onLinePct, fb.coveragePct, fb.tips, thin(drags))
+        /** [letters] is more than one for a joined word, whose long line needs more points to keep its shape. */
+        fun charResult(fb: com.example.kidstracer.features.feedback.CharFeedback, drags: List<List<Pt>>, letters: Int = 1) =
+            CharResult(fb.ch, fb.completed, fb.score, fb.onLinePct, fb.coveragePct, fb.tips, thin(drags, 40 * letters))
 
         /** Keeps at most [max] points per stroke, rounded to 0.1 stroke unit. */
         fun thin(strokes: List<List<Pt>>, max: Int = 40): List<List<Pt>> = strokes.map { s ->

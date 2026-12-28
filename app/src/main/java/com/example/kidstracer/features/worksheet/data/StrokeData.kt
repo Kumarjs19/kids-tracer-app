@@ -49,6 +49,9 @@ interface GlyphLibrary {
     fun glyph(ch: Char): Glyph?
     fun cueFor(ch: Char): String?
 
+    /** What is drawn and traced for [text], one after the other: its letters, or one shape for a joined cursive word. */
+    fun shapes(text: String): List<Glyph> = text.mapNotNull { glyph(it) }
+
     /** Name shown to a child for this item, e.g. "A", or "Circle" for a pattern. */
     fun label(ch: Char): String = ch.toString()
 

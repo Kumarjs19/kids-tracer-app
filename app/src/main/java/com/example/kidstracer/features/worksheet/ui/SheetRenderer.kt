@@ -109,8 +109,7 @@ class SheetRenderer(private val library: GlyphLibrary) {
 
         for (cell in row.cells) {
             var x = cell.x
-            for (ch in cell.text) {
-                val g = library.glyph(ch) ?: continue
+            for (g in library.shapes(cell.text)) {
                 drawGlyph(canvas, g, x, row, if (row.kind == RowKind.MODEL && cell.model) 2 else 1)
                 x += g.advance * s
             }

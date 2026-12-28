@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.worksheet.engine
 
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.data.PatternGlyphs
 
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
@@ -110,9 +111,10 @@ class SheetPlanner(private val library: GlyphLibrary) {
         return SheetPlan(spec, items, warnings, pageWidth, pageHeight, margin, header, scale, pages)
     }
 
-    /** "A for Apple" for a single letter; nothing for words and numbers. */
+    /** "A for Apple" for a single letter, the printed word above a cursive one; nothing for other words and numbers. */
     private fun captionFor(item: String): String? {
         val first = item.firstOrNull() ?: return null
+        if (CursiveGlyphs.isWord(item)) return CursiveGlyphs.readable(item)
         PatternGlyphs.labelFor(first)?.let { return "Trace: $it" }
         val letter = library.plain(first)
         val isLetterItem = item.length == 1 || (item.length == 2 && item[0].uppercaseChar() == item[1].uppercaseChar())
@@ -121,7 +123,7 @@ class SheetPlanner(private val library: GlyphLibrary) {
         return "${letter.uppercaseChar()} for $cue"
     }
 
-    fun advanceOf(text: String): Float = text.sumOf { (library.glyph(it)?.advance ?: 0f).toDouble() }.toFloat()
+    fun advanceOf(text: String): Float = library.shapes(text).sumOf { it.advance.toDouble() }.toFloat()
 
     companion object {
         const val A4_W = 595f

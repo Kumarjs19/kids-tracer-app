@@ -28,6 +28,10 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
     val strokeCount: Int get() = guides.size
     val isComplete: Boolean get() = strokeIndex >= guides.size
 
+    /** The part of the current stroke that has been followed so far, so a child who lifts the finger half way sees where to go on. */
+    val followed: List<Pt>
+        get() = if (isComplete) emptyList() else guides[strokeIndex].take(covered[strokeIndex].indexOfLast { it } + 1)
+
     /** 0..1 for the stroke being traced (1 when everything is complete). */
     val currentFraction: Float
         get() = if (isComplete) 1f else covered[strokeIndex].count { it }.toFloat() / covered[strokeIndex].size

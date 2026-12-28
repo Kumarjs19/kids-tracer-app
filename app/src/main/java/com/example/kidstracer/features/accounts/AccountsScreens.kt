@@ -37,7 +37,9 @@ import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.ComposePathSink
 import com.example.kidstracer.features.worksheet.ui.TracingScreen
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
+import com.example.kidstracer.features.worksheet.ui.glyphSpan
 import com.example.kidstracer.features.worksheet.ui.rememberStrokeLibrary
 import java.text.DateFormat
 import java.util.Date
@@ -57,7 +59,7 @@ private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIU
 @Composable
 fun HandwritingView(glyph: Glyph?, strokes: List<List<Pt>>, modifier: Modifier = Modifier) {
     Canvas(modifier.background(Color.White)) {
-        val k = size.width / 100f
+        val k = size.width / glyphSpan(glyph)
         val ox = if (glyph != null) glyphOffsetX(glyph) else 0f
         drawLine(Color(0xFF1E88E5), Offset(0f, 66.67f * k), Offset(size.width, 66.67f * k), 2f)
         glyph?.strokes?.forEach { st ->
@@ -347,12 +349,15 @@ private fun ReviewDetail(
         Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
         sub.tips().forEach { Text("• $it") }
         sub.items.forEach { item ->
-            Text("${item.item}  —  ${item.score}/100", style = MaterialTheme.typography.titleMedium)
+            Text("${CursiveGlyphs.labelled(item.item)}  —  ${item.score}/100", style = MaterialTheme.typography.titleMedium)
+            val word = library?.shapes(item.item)?.singleOrNull()?.takeIf { CursiveGlyphs.isWord(item.item) }
             item.chars.forEach { c ->
+                val name = if (word != null) CursiveGlyphs.readable(item.item) else CursiveGlyphs.labelled(c.ch.toString())
+                if (word != null) HandwritingView(word, c.strokes, Modifier.fillMaxWidth().aspectRatio(glyphSpan(word) / 100f))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HandwritingView(library?.glyph(c.ch), c.strokes, Modifier.size(96.dp))
+                    if (word == null) HandwritingView(library?.glyph(c.ch), c.strokes, Modifier.size(96.dp))
                     Column {
-                        if (!c.completed) Text("${c.ch}: skipped") else Text("${c.ch}: ${c.score}/100")
+                        if (!c.completed) Text("$name: skipped") else Text("$name: ${c.score}/100")
                         if (c.completed) Text("on the line ${c.onLinePct}% · covered ${c.coveragePct}%", style = MaterialTheme.typography.bodySmall)
                         c.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     }

@@ -53,6 +53,7 @@ private val PRESETS = listOf(
     "Shapes" to "#shapes",
     "Cursive capitals" to "#cursive-caps",
     "Cursive small" to "#cursive-small",
+    "Cursive words" to CursiveGlyphs.WORDS + "cat+sun+hen+dog+pin+bus",
 )
 
 /** Keeps the typed assignment across screen rotation and process death. */
@@ -132,7 +133,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             savedWork.take(4).forEach { e ->
                 Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                     Column(Modifier.padding(10.dp)) {
-                        Text("${e.spec.title}  ·  ${e.spec.input.take(20)}", style = MaterialTheme.typography.titleSmall)
+                        Text("${e.spec.title}  ·  ${e.spec.input.removePrefix(CursiveGlyphs.WORDS).replace('+', ' ').take(20)}", style = MaterialTheme.typography.titleSmall)
                         Text(
                             java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(e.updatedMs)) +
                                 (e.position?.let { "  ·  tracing: item ${it.item + 1}" } ?: ""),
@@ -162,15 +163,27 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
 
         // Choose exactly which cursive letters to practise, instead of the whole alphabet.
         var showPicker by rememberSaveable { mutableStateOf(spec.input.contains("#cursive")) }
+        var cursiveWords by rememberSaveable { mutableStateOf("") }
         var pickCaps by rememberSaveable { mutableStateOf("") }
         var pickSmall by rememberSaveable { mutableStateOf("") }
         fun applyPick() {
             val parts = listOfNotNull(pickCaps.takeIf { it.isNotEmpty() }, pickSmall.takeIf { it.isNotEmpty() })
             spec = spec.copy(title = "Cursive letters", input = parts.joinToString(" ") { "#cursive:$it" }, caseMode = CaseMode.AS_TYPED)
         }
-        OutlinedButton(onClick = { showPicker = !showPicker }) { Text(if (showPicker) "🖋 Hide cursive letter picker" else "🖋 Choose cursive letters") }
+        OutlinedButton(onClick = { showPicker = !showPicker }) { Text(if (showPicker) "🖋 Hide cursive" else "🖋 Cursive words and letters") }
         if (showPicker) {
-            Text("Tap the letters you want. The sheet shows only those.", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = cursiveWords,
+                onValueChange = {
+                    cursiveWords = it.take(200)
+                    val list = cursiveWords.split(Regex("[\\s,;+]+")).filter(String::isNotEmpty)
+                    spec = spec.copy(title = "Cursive words", input = if (list.isEmpty()) "" else CursiveGlyphs.WORDS + list.joinToString("+"), caseMode = CaseMode.AS_TYPED)
+                },
+                label = { Text("Words in joined-up cursive") },
+                supportingText = { Text("Try: cat, sun, or your child's name") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text("Or single letters: tap the ones you want. The sheet shows only those.", style = MaterialTheme.typography.bodySmall)
             Text("Capitals", style = MaterialTheme.typography.labelLarge)
             LetterGrid(('A'..'Z').toList(), pickCaps) { c -> pickCaps = toggled(pickCaps, c); applyPick() }
             Text("Small letters", style = MaterialTheme.typography.labelLarge)

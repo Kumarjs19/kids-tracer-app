@@ -7,9 +7,24 @@ import kotlin.math.hypot
 data class Pt(val x: Float, val y: Float)
 
 sealed class Segment {
-    data class MoveTo(val p: Pt) : Segment()
-    data class LineTo(val p: Pt) : Segment()
-    data class CubicTo(val c1: Pt, val c2: Pt, val p: Pt) : Segment()
+    /** Where this piece of the path ends. */
+    abstract val to: Pt
+    abstract fun moved(dx: Float): Segment
+
+    data class MoveTo(val p: Pt) : Segment() {
+        override val to get() = p
+        override fun moved(dx: Float) = MoveTo(p.right(dx))
+    }
+    data class LineTo(val p: Pt) : Segment() {
+        override val to get() = p
+        override fun moved(dx: Float) = LineTo(p.right(dx))
+    }
+    data class CubicTo(val c1: Pt, val c2: Pt, val p: Pt) : Segment() {
+        override val to get() = p
+        override fun moved(dx: Float) = CubicTo(c1.right(dx), c2.right(dx), p.right(dx))
+    }
+
+    protected fun Pt.right(dx: Float) = Pt(x + dx, y)
 }
 
 /** Target-agnostic drawing surface so one path can feed android.graphics.Path and Compose Path. */

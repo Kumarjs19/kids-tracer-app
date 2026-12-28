@@ -8,6 +8,7 @@ import com.example.kidstracer.features.worksheet.data.PatternGlyphs
  *
  *   "A-Z" / "a-z"   letter ranges            "1-10"  number ranges (up to 100)
  *   "CAT DOG, sun"  words (separate by space, comma, semicolon or new line)
+ *   "#cursive-words:cat+sun"  words in joined cursive
  *
  * Only characters the stroke data can draw (A-Z, a-z, 0-9) are accepted. Anything else
  * is reported in [ParseResult.warnings] instead of silently dropped.
@@ -40,6 +41,15 @@ object AssignmentParser {
                     warnings += w
                     if (chars.isEmpty() && w.isEmpty()) warnings += "'$token' has no letters after the colon."
                 }
+                token.startsWith(CursiveGlyphs.WORDS, ignoreCase = true) ->
+                    for (word in CursiveGlyphs.words(token.substring(CursiveGlyphs.WORDS.length))) {
+                        val letters = applyCase(word, caseMode).map { CursiveGlyphs.charFor(it) }
+                        when {
+                            null in letters -> warnings += "'$word' has characters that cannot be written in cursive (only A-Z and a-z)."
+                            word.length > MAX_WORD_LENGTH -> warnings += tooLong(word)
+                            else -> add(letters.joinToString(""))
+                        }
+                    }
                 token.startsWith("#") -> {
                     val chars = PatternGlyphs.expand(token.drop(1).lowercase()) ?: CursiveGlyphs.expand(token.drop(1).lowercase())
                     if (chars == null) {
@@ -69,7 +79,7 @@ object AssignmentParser {
                 }
                 DRAWABLE.matches(token) ->
                     if (token.length > MAX_WORD_LENGTH) {
-                        warnings += "'$token' is longer than $MAX_WORD_LENGTH letters and was skipped."
+                        warnings += tooLong(token)
                     } else add(token)
                 else -> warnings += unsupported(token)
             }
@@ -77,6 +87,8 @@ object AssignmentParser {
         if (items.size >= MAX_ITEMS) warnings += "Only the first $MAX_ITEMS items are used."
         return ParseResult(items.map { applyCase(it, caseMode) }, warnings)
     }
+
+    private fun tooLong(word: String) = "'$word' is longer than $MAX_WORD_LENGTH letters and was skipped."
 
     private fun unsupported(token: String): String {
         val kannada = token.any { it in '\u0C80'..'\u0CFF' }
