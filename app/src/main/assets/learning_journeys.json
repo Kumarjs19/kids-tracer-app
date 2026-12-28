@@ -1,5 +1,5 @@
 {
- "schema_version": "1.5.0",
+ "schema_version": "1.6.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -702,6 +702,118 @@
    ]
   },
   {
+   "id": "number_line",
+   "title": "Number line",
+   "emoji": "📏",
+   "blurb": "Find numbers, then jump forward and back.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "MISSING",
+    "SUM"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "line:10",
+     "symbol": "Numbers to 10 on the line",
+     "cue": "",
+     "emoji": "🐸",
+     "confusable": [],
+     "idea": {
+      "kind": "LINE",
+      "low": 1,
+      "high": 10,
+      "teach": "The numbers stand in order. Each mark is one more than the mark before.",
+      "example": []
+     }
+    },
+    {
+     "id": "line:on-10",
+     "symbol": "Jump forward to 10",
+     "cue": "",
+     "emoji": "🐇",
+     "confusable": [],
+     "idea": {
+      "kind": "FORWARD",
+      "low": 2,
+      "high": 10,
+      "teach": "Start at 2. Make 3 jumps forward. You land on 5.",
+      "example": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "id": "line:back-10",
+     "symbol": "Jump back from 10",
+     "cue": "",
+     "emoji": "🦀",
+     "confusable": [],
+     "idea": {
+      "kind": "BACK",
+      "low": 2,
+      "high": 10,
+      "teach": "Start at 7. Make 3 jumps back. You land on 4.",
+      "example": [
+       7,
+       3
+      ]
+     }
+    },
+    {
+     "id": "line:20",
+     "symbol": "Numbers to 20 on the line",
+     "cue": "",
+     "emoji": "🦒",
+     "confusable": [],
+     "idea": {
+      "kind": "LINE",
+      "low": 11,
+      "high": 20,
+      "teach": "The line goes on past 10. Each mark is still one more than the mark before.",
+      "example": []
+     }
+    },
+    {
+     "id": "line:on-20",
+     "symbol": "Jump forward past 10",
+     "cue": "",
+     "emoji": "🦘",
+     "confusable": [],
+     "idea": {
+      "kind": "FORWARD",
+      "low": 11,
+      "high": 20,
+      "teach": "Start at 9. Make 4 jumps forward. You land on 13.",
+      "example": [
+       9,
+       4
+      ]
+     }
+    },
+    {
+     "id": "line:back-20",
+     "symbol": "Jump back from 20",
+     "cue": "",
+     "emoji": "🐿️",
+     "confusable": [],
+     "idea": {
+      "kind": "BACK",
+      "low": 11,
+      "high": 20,
+      "teach": "Start at 13. Make 4 jumps back. You land on 9.",
+      "example": [
+       13,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "number_bonds",
    "title": "Parts of a number",
    "emoji": "🧩",
@@ -957,6 +1069,40 @@
      }
     },
     {
+     "id": "ten:98",
+     "symbol": "Make ten with 9 and 8",
+     "cue": "",
+     "emoji": "🥚",
+     "confusable": [],
+     "idea": {
+      "kind": "MAKE_TEN",
+      "low": 8,
+      "high": 9,
+      "teach": "9 and 5. One orange dot fills the first frame. Now it is 10 and 4 more. That makes 14.",
+      "example": [
+       9,
+       5
+      ]
+     }
+    },
+    {
+     "id": "ten:76",
+     "symbol": "Make ten with 7 and 6",
+     "cue": "",
+     "emoji": "🍩",
+     "confusable": [],
+     "idea": {
+      "kind": "MAKE_TEN",
+      "low": 6,
+      "high": 7,
+      "teach": "7 and 5. Three orange dots fill the first frame. Now it is 10 and 2 more. That makes 12.",
+      "example": [
+       7,
+       5
+      ]
+     }
+    },
+    {
      "id": "sums:add-20",
      "symbol": "Adding past 10",
      "cue": "",
@@ -997,6 +1143,118 @@
       ],
       "low": 11,
       "high": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "number_patterns",
+   "title": "Number patterns",
+   "emoji": "🔁",
+   "blurb": "Count in 2s, 5s and 10s. Find odd and even numbers.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "MISSING",
+    "SUM",
+    "PROBLEM"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "pattern:2",
+     "symbol": "Count in 2s",
+     "cue": "",
+     "emoji": "🚲",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 2,
+      "high": 20,
+      "step": 2,
+      "story": "There are {n} bikes. Every bike has two wheels. How many wheels are there?",
+      "story_emoji": "🚲",
+      "teach": "Count in 2s. 2, 4, 6, 8, 10. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:10",
+     "symbol": "Count in 10s",
+     "cue": "",
+     "emoji": "🖍️",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 10,
+      "high": 100,
+      "step": 10,
+      "story": "There are {n} boxes. Every box has ten crayons. How many crayons are there?",
+      "story_emoji": "📦",
+      "teach": "Count in 10s. 10, 20, 30, 40, 50. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:5",
+     "symbol": "Count in 5s",
+     "cue": "",
+     "emoji": "✋",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 5,
+      "high": 50,
+      "step": 5,
+      "story": "{n} hands go up. Every hand has five fingers. How many fingers are there?",
+      "story_emoji": "✋",
+      "teach": "Count in 5s. 5, 10, 15, 20, 25. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:odd-10",
+     "symbol": "Odd and even, up to 10",
+     "cue": "",
+     "emoji": "🧦",
+     "confusable": [],
+     "idea": {
+      "kind": "PAIRS",
+      "low": 1,
+      "high": 10,
+      "story": "Children walk in twos and hold hands. In which group does everyone have a partner?",
+      "story_emoji": "👫",
+      "teach": "Put things in twos. In 6 everyone has a partner, so 6 is even. In 7 one is left over, so 7 is odd.",
+      "example": [
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "id": "pattern:odd-20",
+     "symbol": "Odd and even, up to 20",
+     "cue": "",
+     "emoji": "🧤",
+     "confusable": [],
+     "idea": {
+      "kind": "PAIRS",
+      "low": 11,
+      "high": 20,
+      "story": "Children walk in twos and hold hands. In which group does everyone have a partner?",
+      "story_emoji": "👫",
+      "teach": "It works for big numbers too. In 12 everyone has a partner, so 12 is even. In 13 one is left over, so 13 is odd.",
+      "example": [
+       12,
+       13
+      ]
      }
     }
    ]

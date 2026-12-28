@@ -13,6 +13,8 @@ enum class Skill(val label: String) {
     NUMBERS("Knows numbers"),
     COMPARING("Compares numbers"),
     TENS("Knows tens and ones"),
+    NUMBER_LINE("Uses a number line"),
+    PATTERNS("Finds number patterns"),
     /** Understanding: dots and little stories. Kept apart from [CALCULATING], because a child can do one without the other. */
     MATHS_PICTURES("Understands sums with pictures"),
     MATHS_STORIES("Understands maths stories"),
@@ -31,7 +33,7 @@ enum class Skill(val label: String) {
          * The skill one answer is evidence of. [heard] is true when the child was asked with real recordings only.
          * Without them SOUND becomes "which letter does Ball start with" and BLEND shows the letters, so they prove other things.
          */
-        fun of(kind: StepKind, item: LearningItem, heard: Boolean): Skill? = when (kind) {
+        fun of(kind: StepKind, item: LearningItem, heard: Boolean): Skill? = if (item.idea != null && kind in item.idea.steps) NumberIdeas.skill(kind, item.idea) else when (kind) {
             StepKind.COUNT -> NUMBERS
             StepKind.FIND, StepKind.RECALL -> if (item.story != null) STORIES else if (item.quantity > 0) NUMBERS else LETTERS
             StepKind.COMPARE -> COMPARING

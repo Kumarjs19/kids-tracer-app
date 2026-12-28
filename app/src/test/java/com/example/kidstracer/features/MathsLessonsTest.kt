@@ -26,7 +26,7 @@ class MathsLessonsTest {
         Content.parse(listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }.readText())
     }
     private val bonds get() = content.journey("number_bonds")!!
-    private val sums get() = content.journey("adding_and_taking_away")!!
+    private val sums get() = content.journey("adding_and_taking_away")!!.let { j -> j.copy(items = j.items.filter { it.sums != null }) }   // make ten: NumberIdeasTest
     private val teens get() = content.journey("numbers_to_20")!!
     private fun ask(kind: StepKind, item: LearningItem, lesson: Long): Question = QuestionFactory.forStep(kind, item, sums.items, Random(lesson), lesson)!!
     private fun Question.right() = options[answerIndex]

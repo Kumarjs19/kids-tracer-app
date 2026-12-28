@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
 
 package com.example.kidstracer.features.learning
 
@@ -23,13 +23,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.abacus.Abacus
 import com.example.kidstracer.features.abacus.AbacusCanvas
@@ -247,7 +253,8 @@ private fun LessonScreen(
         val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
         when (kind) {
             StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() }
-            else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() } else Meet(item, voice) { next() }
+            else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() }
+            else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() } else Meet(item, voice) { next() }
             StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
                 if (library == null) {
@@ -394,6 +401,70 @@ private fun MeetSums(rule: SumRule, title: String, lesson: Long, voice: LessonVo
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
         Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+@Composable
+private fun MeetIdea(idea: NumberIdea, title: String, voice: LessonVoice, onNext: () -> Unit) {
+    fun speak(slow: Boolean = false) = voice.say("$title. ${idea.teach}", slow)
+    LaunchedEffect(title, voice.ready) { speak() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        NumberIdeas.exampleLine(idea)?.let { NumberLineView(it) }
+        if (idea.kind == IdeaKind.MAKE_TEN) TenFrames(Dots(idea.example[0], orange = idea.example[1]))
+        if (idea.kind == IdeaKind.PAIRS) Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+            idea.example.forEach { n ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(NumberIdeas.pairs(n), fontSize = 22.sp, lineHeight = 32.sp)
+                    Text("$n is ${NumberIdeas.parity(n)}", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+        Text(idea.teach, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
+        }
+        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+/** A line with marks, some numbers under it, jumps above it and maybe an arrow. */
+@Composable
+private fun NumberLineView(line: NumberLine) {
+    val measurer = rememberTextMeasurer()
+    Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = line.spoken }) {
+        val pad = 16.dp.toPx(); val y = size.height * 0.53f; val unit = (size.width - 2 * pad) / line.max
+        fun x(n: Int) = pad + n * unit
+        val ink = Color(0xFF37474F); val orange = Color(0xFFE65100)
+        drawLine(ink, Offset(x(0), y), Offset(x(line.max), y), 4f)
+        var used = -1f   // where the last number of the first row ends
+        for (n in 0..line.max step line.every) {
+            val tall = if (n in line.labels) 9.dp.toPx() else 6.dp.toPx()
+            drawLine(ink, Offset(x(n), y - tall), Offset(x(n), y + tall), 3f)
+            if (n in line.labels) {
+                val t = measurer.measure("$n", TextStyle(fontSize = 16.sp, color = if (n == line.from) orange else ink))
+                // 10 and 11 do not fit side by side on a small phone, so the second one goes a row lower.
+                val left = x(n) - t.size.width / 2f
+                val low = left < used + 4.dp.toPx()
+                if (!low) used = left + t.size.width
+                drawText(t, topLeft = Offset(left, y + 12.dp.toPx() + if (low) t.size.height.toFloat() else 0f))
+            }
+        }
+        line.from?.let { from ->
+            drawCircle(orange, 6.dp.toPx(), Offset(x(from), y))
+            repeat(line.hops) { h ->
+                val a = x(from + h * line.hop); val b = x(from + (h + 1) * line.hop)
+                val top = y - 34.dp.toPx()
+                drawPath(Path().apply { moveTo(a, y - 6.dp.toPx()); quadraticBezierTo((a + b) / 2, top - 20.dp.toPx(), b, y - 6.dp.toPx()) }, orange, style = Stroke(3.dp.toPx()))
+                if (h == line.hops - 1) drawCircle(orange, 5.dp.toPx(), Offset(b, y - 6.dp.toPx()))
+            }
+        }
+        line.arrow?.let { n ->
+            val tip = y - 11.dp.toPx(); val w = 8.dp.toPx()
+            drawLine(orange, Offset(x(n), 8.dp.toPx()), Offset(x(n), tip - w), 4.dp.toPx())
+            drawPath(Path().apply { moveTo(x(n), tip); lineTo(x(n) - w, tip - w * 1.4f); lineTo(x(n) + w, tip - w * 1.4f); close() }, orange)
+        }
     }
 }
 
@@ -616,6 +687,7 @@ private fun QuestionCard(
         }
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         q.dots?.let { TenFrames(it) }
+        q.line?.let { NumberLineView(it) }
         if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->

@@ -155,6 +155,8 @@ data class LearningItem(
     val story: Story? = null,
     /** Set when the item is a group of sums, such as "Adding up to 5"; [symbol] is then its title. */
     val sums: SumRule? = null,
+    /** Set when the item is an idea such as odd and even; [symbol] is then its title. */
+    val idea: NumberIdea? = null,
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -164,7 +166,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null
+    val isWide: Boolean get() = isText || sums != null || idea != null
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -242,6 +244,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     if (listOf(s.who, s.link, s.where).any { it !in words }) add("${i.id}: the sentence does not match its parts")
                     if (s.who == s.where) add("${i.id}: needs two different words")
                 }
+                i.idea?.let { addAll(NumberIdeas.problems(i.id, it)) }
                 i.sums?.let { s ->
                     if (s.low < 2 || s.high > 20 || s.low > s.high) add("${i.id}: sums must stay between 2 and 20")
                     // Each step asks a different sum, so the last one cannot be answered from the first.
@@ -307,6 +310,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             emoji = sentence?.let { it.whoEmoji + it.whereEmoji } ?: o.optString("emoji"),
                             sentence = sentence,
                             story = story,
+                            idea = o.optJSONObject("idea")?.let { s ->
+                                NumberIdea(IdeaKind.valueOf(s.getString("kind")), s.getInt("low"), s.getInt("high"), s.optInt("step", 1), s.getString("teach"),
+                                    s.getJSONArray("example").let { a -> (0 until a.length()).map { a.getInt(it) } }, s.optString("story"), s.optString("story_emoji"))
+                            },
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
                                 SumRule(kinds, s.getInt("low"), s.getInt("high"), problems.filter { it.kind in kinds })
@@ -362,6 +369,7 @@ data class Question(
     val hintPicture: String = "",
     /** Drawn above the options. */
     val dots: Dots? = null,
+    val line: NumberLine? = null,
 ) {
     /** The recordings this question needs to be asked by ear. */
     val sounds: List<String> get() = script.filterIsInstance<Say.Sound>().map { it.phoneme }

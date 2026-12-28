@@ -18,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.NumberIdeas
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -31,6 +32,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.random.Random
 
 /** Opens the real app on a device and checks what only a screen can get wrong. Rules and scores are covered by the unit tests. */
 @RunWith(AndroidJUnit4::class)
@@ -147,6 +149,23 @@ class LessonFlowTest {
         }
         waitFor("Adding up to 5 lesson done!")
         assertEquals(List(4) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun theNumberLineAndOddAndEvenLessonsRunToTheEnd() {
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        for ((card, title) in listOf("📏  Number line" to "Jump back from 20", "🔁  Number patterns" to "Odd and even, up to 10")) {
+            val item = content.journeys.flatMap { it.items }.first { it.symbol == title }
+            openLesson(card, title)
+            waitFor(item.idea!!.teach); tap("Next", exact = true)
+            for (kind in item.idea!!.steps) {
+                assertEquals(kind, saved().kind)
+                val q = NumberIdeas.ask(kind, item.idea!!, Random(saved().seed * 31 + kind.ordinal), saved().seed)!!
+                tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+            }
+            waitFor("$title lesson done!")
+            assertTrue(saved().answers.size == item.idea!!.steps.size && saved().answers.all { it.correct })
+            tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
+        }
     }
 
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
