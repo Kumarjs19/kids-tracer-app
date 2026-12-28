@@ -74,7 +74,7 @@ object NumberIdeas {
                     "Count on from ${n / 5 * 5}. The arrow is at $n.", line = NumberLine(i.high, labels = fives(i.high), arrow = n)))
             }
             StepKind.MISSING -> (maxOf(2, i.low) until i.high).map { n ->
-                Case("$n", near(n).filter { it != "${n - 1}" && it != "${n + 1}" }, question(kind, "Which number is between ${n - 1} and ${n + 1}?", "Start at the first number and count one more.", "${n - 1}, $n, ${n + 1}. So $n is in between."))
+                Case("$n", near(n, n + 3).filter { it != "${n - 1}" && it != "${n + 1}" }, question(kind, "Which number is between ${n - 1} and ${n + 1}?", "Start at the first number and count one more.", "${n - 1}, $n, ${n + 1}. So $n is in between."))
             }
             else -> (i.low..i.high - 3).map { n ->
                 Case("$n", near(n, n + 4), question(kind, "Count back. Which number is next?", "Think of the number line. Go one mark back from the last number.",
@@ -96,11 +96,13 @@ object NumberIdeas {
                     stimulus = "$a ${if (on) "+" else "−"} $b = ?", speak = "$a ${if (on) "add" else "take away"} $b. How many is that?"))
             }
         }
-        IdeaKind.MAKE_TEN -> (i.low..i.high).flatMap { a -> (11 - a..9).map { a to it } }.filter { (a, b) -> listOf(a, b) != i.example }.map { (a, b) ->
+        // Filling the frame is asked for any start from 5, or there would be only two different questions.
+        IdeaKind.MAKE_TEN -> if (kind == StepKind.SHOW) (5..9).map { a ->
+            Case("${10 - a}", near(10 - a, a), question(kind, "Here are $a dots. How many more make ten?", "Count the empty boxes.", "$a and ${10 - a} make 10.", dots = Dots(a)))
+        } else (i.low..i.high).flatMap { a -> (11 - a..9).map { a to it } }.filter { (a, b) -> listOf(a, b) != i.example }.map { (a, b) ->
             val need = 10 - a; val left = b - need
             val teach = "$a and $need make 10. 10 and $left make ${a + b}."
             when (kind) {
-                StepKind.SHOW -> Case("$need", near(need, a), question(kind, "Here are $a dots. How many more make ten?", "Count the empty boxes.", "$a and $need make 10.", dots = Dots(a)))
                 StepKind.MISSING -> Case("$left", near(left, b), question(kind, "Make ten first. Which number is hiding?", "Take some from the second number to turn the first one into ten. How many are left?", teach,
                     stimulus = "$a + $b = 10 + ?", speak = "$a and $b is the same as ten and what?"))
                 else -> Case("${a + b}", near(a + b), question(kind, "How many altogether?", "Make ten first. Then add what is left.", teach, stimulus = "$a + $b = ?", speak = "$a add $b. How many is that?"))
