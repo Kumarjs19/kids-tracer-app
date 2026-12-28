@@ -7,8 +7,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import javax.sound.sampled.AudioSystem
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -36,11 +36,15 @@ class SoundClipTest {
 
     @Test fun theFileIsARealWav() {
         val clip = tone(100)
-        AudioSystem.getAudioInputStream(ByteArrayInputStream(SoundClip.wav(clip))).use { a ->
-            assertEquals(rate.toFloat(), a.format.sampleRate, 0f); assertEquals(1, a.format.channels); assertEquals(16, a.format.sampleSizeInBits)
-            assertEquals(clip.size.toLong(), a.frameLength)
-            val b = a.readBytes()
-            assertEquals(clip[50], ((b[100].toInt() and 0xFF) or (b[101].toInt() shl 8)).toShort())
-        }
+        val wav = SoundClip.wav(clip)
+        val b = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+        fun tag(at: Int) = String(wav, at, 4, Charsets.US_ASCII)
+        assertEquals(listOf("RIFF", "WAVE", "fmt ", "data"), listOf(0, 8, 12, 36).map(::tag))
+        assertEquals(wav.size - 8, b.getInt(4)); assertEquals(16, b.getInt(16))
+        assertEquals("PCM", 1, b.getShort(20).toInt()); assertEquals("mono", 1, b.getShort(22).toInt())
+        assertEquals(rate, b.getInt(24)); assertEquals(rate * 2, b.getInt(28))
+        assertEquals(2, b.getShort(32).toInt()); assertEquals(16, b.getShort(34).toInt())
+        assertEquals(clip.size * 2, b.getInt(40)); assertEquals(44 + clip.size * 2, wav.size)
+        assertEquals(clip[50], b.getShort(44 + 100))
     }
 }
