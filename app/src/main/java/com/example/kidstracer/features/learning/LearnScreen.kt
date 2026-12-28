@@ -106,7 +106,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
 
     if (journey != null && item != null) {
         LessonScreen(
-            journey = journey, item = item, pictures = content.pictures, revision = revision, tracker = tracker, learner = student.id,
+            journey = journey, item = item, pictures = content.pictures, sounds = remember { content.sounds }, onHome = onBack, revision = revision, tracker = tracker, learner = student.id,
             onExit = { itemId = null; refresh++ },
             onNext = { next -> itemId = next; revision = false; refresh++ },
         )
@@ -188,7 +188,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
 
 @Composable
 private fun LessonScreen(
-    journey: Journey, item: LearningItem, pictures: Map<String, String>, revision: Boolean, tracker: MasteryTracker, learner: String,
+    journey: Journey, item: LearningItem, pictures: Map<String, String>, sounds: Map<String, List<String>>, revision: Boolean, tracker: MasteryTracker, learner: String, onHome: () -> Unit,
     onExit: () -> Unit, onNext: (String?) -> Unit,
 ) {
     val library = rememberStrokeLibrary()
@@ -238,6 +238,7 @@ private fun LessonScreen(
             earned?.let { e ->
                 if (e.newSticker) NewStickerCard(item)
                 DailyAdventure(e.doneToday, celebrate = e.goalReachedNow)
+                if (e.doneToday >= RewardBook.DAILY_GOAL) Text(ENOUGH, textAlign = TextAlign.Center)
             }
             if (rec != null) {
                 Text("Level: ${rec.level.label}", style = MaterialTheme.typography.titleLarge)
@@ -250,8 +251,9 @@ private fun LessonScreen(
             }
             // The sentence as a picture, once the child has worked it out alone.
             if (item.sentence != null) remember(item.id) { StoryArt.of(item.symbol) }?.let { StoryStage(it, Modifier.widthIn(max = 520.dp)) }
-            item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice) }
-            if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.name}") }
+            item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice, sounds) }
+            PrimaryActionButton("Back to today's plan", onHome, Modifier.fillMaxWidth())
+            if (nextItem != null) OutlinedButton(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Next: ${nextItem.name}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
         }
         return
@@ -276,8 +278,10 @@ private fun LessonScreen(
             StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() }
             else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() }
             else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() }
-            else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() } else Meet(item, voice) { next() }
-            StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, onHelp = { change(attempt.hint(kind)) }) { next() } }
+            else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() }
+            else if (item.chain.isNotEmpty()) MeetChain(item.chain, voice) { next() }
+            else if (item.gap != null) MeetLittleWord(item.symbol, item.gap, voice) { next() } else Meet(item, voice) { next() }
+            StepKind.STORY -> item.story?.let { ReadStory(it, item.symbol, voice, sounds, onHelp = { change(attempt.hint(kind)) }) { next() } }
             StepKind.TRACE -> {
                 if (library == null) {
                     Text("Tracing is not available.")
@@ -293,6 +297,13 @@ private fun LessonScreen(
                 item, voice,
                 onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, Skill.of(kind, item, false), firstTry)) }, onNext = { next() },
             )
+            StepKind.CHANGE -> {
+                val changes = remember(attempt.id) { WordChain.changes(item.chain, sounds.keys.flatMap { it.toList() }.toSet(), rnd) }
+                ChangeCard(
+                    key = attempt.id, changes = changes, voice = voice,
+                    onHint = { change(attempt.hint(kind)) }, onResult = { firstTry -> change(attempt.answer(kind, Skill.of(kind, item, false), firstTry)) }, onNext = { next() },
+                )
+            }
             StepKind.BUILD -> {
                 val start = remember(attempt.id) { QuestionFactory.build(item, journey.items, rnd) }
                 if (start == null) LaunchedEffect(kind) { next() } else BuildCard(
@@ -314,27 +325,31 @@ private fun LessonScreen(
     }
 }
 
+/** Said when today's three lessons are done, so a child is told to stop and not pulled on. */
+internal const val ENOUGH = "That is enough for today. Go and tell someone one thing you learned!"
+
 /** One line at a time and no pictures, so the words are all the child has. Having a line read aloud is fine, and counts as help. */
 @Composable
-private fun ReadStory(story: Story, title: String, voice: LessonVoice, onHelp: () -> Unit, onNext: () -> Unit) {
+private fun ReadStory(story: Story, title: String, voice: LessonVoice, sounds: Map<String, List<String>>, onHelp: () -> Unit, onNext: () -> Unit) {
     var line by rememberSaveable(title) { mutableIntStateOf(0) }
     val last = line >= story.lines.lastIndex
     LaunchedEffect(title, voice.ready) { voice.say("Read the story on your own, one line at a time.") }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         Text("Line ${line + 1} of ${story.lines.size}", style = MaterialTheme.typography.bodyMedium)
-        Text(story.lines[line], fontSize = 36.sp, lineHeight = 48.sp, textAlign = TextAlign.Center, modifier = Modifier.heightIn(min = 150.dp))
+        ReadLine(story.lines[line], voice, sounds, 36.sp, Modifier.heightIn(min = 150.dp), onHelp)
+        if (voice.ready && voice.soundOn) Text("Stuck on a word? Tap it.", style = MaterialTheme.typography.bodyMedium)
         PrimaryActionButton(if (last) "I read the story" else "I read it", { voice.stopSpeaking(); if (last) onNext() else line++ }, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (line > 0) OutlinedButton(onClick = { voice.stopSpeaking(); line-- }) { Text("‹ Line before") }
-            if (voice.ready && voice.soundOn) OutlinedButton(onClick = { onHelp(); voice.say(story.lines[line], slow = true) }) { Text("🔊 Read it to me") }
+            if (voice.ready && voice.soundOn) OutlinedButton(onClick = { onHelp(); voice.readAloud(story.lines[line], slow = true) }) { Text("🔊 Read it to me") }
         }
     }
 }
 
 /** The treat after a story: its pictures, one line at a time, read aloud. The child sets the pace, so nothing plays on its own for long. */
 @Composable
-private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
+private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<String, List<String>>) {
     var at by rememberSaveable { mutableIntStateOf(-1) }
     val scene = scenes.getOrNull(at)
     if (scene == null) {
@@ -346,7 +361,7 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
     val run = remember { Animatable(0f) }
     LaunchedEffect(at) {
         run.snapTo(if (scene.runs) -1f else 0f)
-        voice.say(scene.line)
+        voice.readAloud(scene.line)
         pop.snapTo(0.6f); pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
         if (scene.runs) { run.animateTo(1f, tween(900)); run.animateTo(0f, tween(500)) }
     }
@@ -365,7 +380,7 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
                     Text(p.who, fontSize = 44.sp, modifier = Modifier.offset(x, y).then(moving))
                 }
             } }
-            Text(scene.line, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            ReadLine(scene.line, voice, sounds, 26.sp)
             PrimaryActionButton(if (at == scenes.lastIndex) "The end" else "What happens next?", { at++ }, Modifier.fillMaxWidth())
         }
     }

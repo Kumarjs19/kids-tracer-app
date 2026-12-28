@@ -1,5 +1,5 @@
 {
- "schema_version": "1.13.0",
+ "schema_version": "1.14.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -213,10 +213,13 @@
     "listening_games",
     "letter_sounds",
     "blend_and_read",
+    "little_words",
     "first_sentences",
     "first_stories",
     "more_listening",
     "more_words",
+    "word_changes",
+    "more_little_words",
     "more_sentences",
     "more_stories"
    ]
@@ -2195,6 +2198,142 @@
    ]
   },
   {
+   "id": "little_words",
+   "title": "Little words",
+   "emoji": "🔑",
+   "blurb": "Small words that are in almost every sentence.",
+   "steps": [
+    "MEET",
+    "HEAR",
+    "TRACE",
+    "GAP"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "little:the",
+     "symbol": "the",
+     "cue": "",
+     "emoji": "👉",
+     "quantity": 0,
+     "gap": {
+      "text": "A cat is on ___ bed.",
+      "wrong": [
+       "is",
+       "not"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:is",
+     "symbol": "is",
+     "cue": "",
+     "emoji": "✨",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog ___ in the bus.",
+      "wrong": [
+       "the",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:on",
+     "symbol": "on",
+     "cue": "",
+     "emoji": "🛏️",
+     "quantity": 0,
+     "gap": {
+      "text": "The pig is ___ the bed.",
+      "wrong": [
+       "the",
+       "a"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:in",
+     "symbol": "in",
+     "cue": "",
+     "emoji": "🚌",
+     "quantity": 0,
+     "gap": {
+      "text": "The fox is ___ the bus.",
+      "wrong": [
+       "is",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:a",
+     "symbol": "a",
+     "cue": "",
+     "emoji": "☝️",
+     "quantity": 0,
+     "gap": {
+      "text": "The hen is in ___ bus.",
+      "wrong": [
+       "is",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:not",
+     "symbol": "not",
+     "cue": "",
+     "emoji": "🙅",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog is ___ in the bed.",
+      "wrong": [
+       "the",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:and",
+     "symbol": "and",
+     "cue": "",
+     "emoji": "🤝",
+     "quantity": 0,
+     "gap": {
+      "text": "The map is on the cat ___ the dog.",
+      "wrong": [
+       "is",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:has",
+     "symbol": "has",
+     "cue": "",
+     "emoji": "🎁",
+     "quantity": 0,
+     "gap": {
+      "text": "The pig ___ the map.",
+      "wrong": [
+       "a",
+       "not"
+      ]
+     },
+     "confusable": []
+    }
+   ]
+  },
+  {
    "id": "first_sentences",
    "title": "First sentences",
    "emoji": "📚",
@@ -3140,6 +3279,197 @@
       "a",
       "b"
      ],
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "word_changes",
+   "title": "Change a letter",
+   "emoji": "🪄",
+   "blurb": "Swap one letter and make a new word.",
+   "steps": [
+    "MEET",
+    "CHANGE",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "chain:pig-bin",
+     "symbol": "From pig to bin",
+     "emoji": "🎯",
+     "chain": [
+      "pig",
+      "pin",
+      "bin"
+     ]
+    },
+    {
+     "id": "chain:nut-wet",
+     "symbol": "From nut to wet",
+     "emoji": "🪁",
+     "chain": [
+      "nut",
+      "net",
+      "wet"
+     ]
+    },
+    {
+     "id": "chain:bag-mug",
+     "symbol": "From bag to mug",
+     "emoji": "🎠",
+     "chain": [
+      "bag",
+      "bug",
+      "hug",
+      "mug"
+     ]
+    },
+    {
+     "id": "chain:cat-bug",
+     "symbol": "From cat to bug",
+     "emoji": "🎩",
+     "chain": [
+      "cat",
+      "hat",
+      "bat",
+      "bag",
+      "bug"
+     ]
+    },
+    {
+     "id": "chain:cab-man",
+     "symbol": "From cab to man",
+     "emoji": "🧩",
+     "chain": [
+      "cab",
+      "cap",
+      "nap",
+      "map",
+      "man"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more_little_words",
+   "title": "More little words",
+   "emoji": "🗝️",
+   "blurb": "More small words, for longer sentences.",
+   "steps": [
+    "MEET",
+    "HEAR",
+    "TRACE",
+    "GAP"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "little:can",
+     "symbol": "can",
+     "cue": "",
+     "emoji": "💪",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog ___ run.",
+      "wrong": [
+       "the",
+       "is"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:it",
+     "symbol": "it",
+     "cue": "",
+     "emoji": "🧸",
+     "quantity": 0,
+     "gap": {
+      "text": "Can ___ run?",
+      "wrong": [
+       "is",
+       "on"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:he",
+     "symbol": "he",
+     "cue": "",
+     "emoji": "👦",
+     "quantity": 0,
+     "gap": {
+      "text": "___ has a mug.",
+      "wrong": [
+       "can",
+       "on"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:she",
+     "symbol": "she",
+     "cue": "",
+     "emoji": "👧",
+     "quantity": 0,
+     "gap": {
+      "text": "___ is sad.",
+      "wrong": [
+       "and",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:we",
+     "symbol": "we",
+     "cue": "",
+     "emoji": "👫",
+     "quantity": 0,
+     "gap": {
+      "text": "Can ___ nap?",
+      "wrong": [
+       "is",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:see",
+     "symbol": "see",
+     "cue": "",
+     "emoji": "👀",
+     "quantity": 0,
+     "gap": {
+      "text": "The man can ___ the bus.",
+      "wrong": [
+       "is",
+       "a"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:my",
+     "symbol": "my",
+     "cue": "",
+     "emoji": "🙋",
+     "quantity": 0,
+     "gap": {
+      "text": "The cat is on ___ bed.",
+      "wrong": [
+       "is",
+       "can"
+      ]
+     },
      "confusable": []
     }
    ]

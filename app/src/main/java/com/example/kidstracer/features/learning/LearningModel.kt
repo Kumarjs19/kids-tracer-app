@@ -53,6 +53,10 @@ enum class StepKind(val label: String) {
     ODD_ONE("Odd one out"),
     /** See one thing and say which group it belongs to. */
     PLACE("Where does it go?"),
+    /** Swap one letter to make the next word: cat, hat, bat. */
+    CHANGE("Change it"),
+    /** Pick the little word that is missing from a sentence. */
+    GAP("Fill the gap"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -97,6 +101,12 @@ sealed class Say {
 
 /** A sentence that says where something is: "The cat is on the bed." Both words come from lessons the child has already had. */
 data class Sentence(val who: String, val whoEmoji: String, val link: String, val where: String, val whereEmoji: String)
+
+/** A sentence with one little word left out, written as [HOLE]. With any of [wrong] in its place it would not be a sentence. */
+data class Gap(val text: String, val wrong: List<String>) {
+    fun with(word: String) = text.replace(HOLE, if (text.startsWith(HOLE)) word.replaceFirstChar { it.uppercase() } else word)
+    companion object { const val HOLE = "___" }
+}
 
 /** A question about a story. [line] is where the answer can be found; both kinds of wrong answer are words the child can read. */
 data class StoryQuestion(val ask: String, val answer: String, val wrong: List<String>, val line: Int)
@@ -177,6 +187,10 @@ data class LearningItem(
     val idea: NumberIdea? = null,
     /** Set when the item is about sorting things into groups; [symbol] is then its title. */
     val sorting: Sorting? = null,
+    /** Set for a little word such as "the", which is learned as a whole. */
+    val gap: Gap? = null,
+    /** Set when the item is a chain of words that differ in one letter each time; [symbol] is then its title. */
+    val chain: List<LearningItem> = emptyList(),
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -186,7 +200,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty()
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -222,6 +236,9 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
 
     /** The picture of every word a lesson teaches. */
     val pictures: Map<String, String> get() = journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() }.associate { it.symbol to it.emoji }
+
+    /** The sounds of every word a lesson teaches, to sound it out wherever it is met. */
+    val sounds: Map<String, List<String>> get() = journeys.flatMap { it.items }.filter { it.blend.isNotEmpty() }.associate { it.symbol to it.blend }
 
     /** Titles of everything no teacher has approved yet, for the parent dashboard. */
     fun waitingForReview(): List<String> =
@@ -279,6 +296,18 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                         if (q.answer !in s.lines.getOrElse(q.line) { "" }.lowercase().split(Regex("[^a-z]+"))) add("${i.id}: line ${q.line} does not hold the answer")
                     }
                 }
+                val little = journeys.takeWhile { it.id != j.id }.plus(j).flatMap { it.items }.filter { it.gap != null }.map { it.symbol }
+                i.gap?.let { g ->
+                    if (g.text.split(Gap.HOLE).size != 2) add("${i.id}: the sentence needs one gap")
+                    if (g.wrong.size != 2 || (g.wrong + i.symbol).toSet().size != 3) add("${i.id}: a gap needs three different words")
+                    val rest = g.text.replace(Gap.HOLE, "").lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+                    (rest + g.wrong).filter { it !in met && it !in little }.forEach { add("${i.id}: \"$it\" has not been taught") }
+                }
+                if (i.chain.isNotEmpty()) {
+                    if (i.chain.size < 3) add("${i.id}: a chain needs at least three words")
+                    i.chain.filter { it.symbol !in met }.forEach { add("${i.id}: \"${it.symbol}\" has not been taught") }
+                    i.chain.zipWithNext().filter { (a, b) -> WordChain.place(a.symbol, b.symbol) == null }.forEach { (a, b) -> add("${i.id}: ${a.symbol} and ${b.symbol} must differ in one letter") }
+                }
                 i.sentence?.let { s ->
                     if (listOf(s.who, s.link, s.where).any { it !in words }) add("${i.id}: the sentence does not match its parts")
                     if (s.who == s.where) add("${i.id}: needs two different words")
@@ -328,9 +357,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             fun review(o: JSONObject) = runCatching { ContentReview.valueOf(o.getString("review")) }.getOrDefault(ContentReview.DRAFT)
             val js = root.getJSONArray("journeys")
             // Sentences reuse the pictures of the words they are made of.
-            val pictures = (0 until js.length()).flatMap { ji ->
+            val words = (0 until js.length()).flatMap { ji ->
                 js.getJSONObject(ji).getJSONArray("items").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-            }.filter { it.has("blend") }.associate { it.getString("symbol") to it.getString("emoji") }
+            }.filter { it.has("blend") }.associateBy { it.getString("symbol") }
+            val pictures = words.mapValues { it.value.getString("emoji") }
             val journeys = (0 until js.length()).map { ji ->
                 val j = js.getJSONObject(ji)
                 val st = j.getJSONArray("steps")
@@ -372,6 +402,11 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             sound = o.optString("sound"),
                             blend = if (o.has("blend")) o.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } } else emptyList(),
                             soundAtEnd = o.optString("sound_at") == "end",
+                            gap = o.optJSONObject("gap")?.let { g -> Gap(g.getString("text"), g.getJSONArray("wrong").let { a -> (0 until a.length()).map { a.getString(it) } }) },
+                            chain = o.optJSONArray("chain")?.let { a -> (0 until a.length()).map { words.getValue(a.getString(it)) } }.orEmpty().map { w ->
+                                LearningItem(w.getString("id"), w.getString("symbol"), "", w.getString("emoji"), emptyList(), 0,
+                                    blend = w.getJSONArray("blend").let { a -> (0 until a.length()).map { a.getString(it) } })
+                            },
                         )
                     },
                     traceInputPrefix = j.optString("trace_prefix"),

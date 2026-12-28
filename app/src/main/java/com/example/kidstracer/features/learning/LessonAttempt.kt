@@ -29,7 +29,9 @@ enum class Skill(val label: String) {
     STORIES("Understands stories"),
     SORTING("Sorts and explains the world around us"),
     /** Rhymes, first sounds and word parts, all by ear with whole words. Not the same as [SOUNDS]. */
-    LISTENING("Hears rhymes and parts of words");
+    LISTENING("Hears rhymes and parts of words"),
+    /** the, is, on: words met so often that they are learned as wholes. */
+    LITTLE_WORDS("Knows little words");
 
     companion object {
         /**
@@ -46,8 +48,9 @@ enum class Skill(val label: String) {
             StepKind.SUM, StepKind.MISSING -> CALCULATING
             StepKind.SOUND -> if (heard) SOUNDS else LETTERS
             StepKind.BLEND -> if (heard) BLENDING else READING
-            StepKind.BUILD -> BUILDING
-            StepKind.READ, StepKind.HEAR -> READING
+            StepKind.BUILD, StepKind.CHANGE -> BUILDING
+            StepKind.GAP -> LITTLE_WORDS
+            StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING
             StepKind.SENTENCE -> SENTENCES
             StepKind.ANSWER -> if (item.story != null) STORIES else SENTENCES
             StepKind.SORT, StepKind.ODD_ONE, StepKind.PLACE -> item.sorting?.skill ?: SORTING

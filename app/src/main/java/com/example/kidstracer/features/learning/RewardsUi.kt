@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,14 +85,18 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
     val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
-    val pick = remember(content) { content?.let { NextUp.pick(it, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner)) } }
+    val plan = remember(content) { content?.let { DayPlans(store).today(it, learner) }.orEmpty() }
+    val now = plan.firstOrNull { !it.done }
+    // Only offered once the plan is done, as a small extra.
+    val more = remember(content) { if (content == null || now != null) null else NextUp.pick(content, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner)) }
     // Offered while a child is new. Later it stays on the list of lessons.
     val isNew = remember { MasteryTracker(store).all(learner).size < 3 && Placement(store).all(learner).isEmpty() }
     val rewards = remember { RewardBook(store) }
     Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            DailyAdventure(rewards.doneToday(learner))
-            if (pick != null) {
+            Text(if (plan.isNotEmpty() && now == null) "Today's plan is done 🌟" else "Today's plan", style = MaterialTheme.typography.titleLarge)
+            plan.forEach { PlanRow(it, now = it == now) }
+            now?.pick?.let { pick ->
                 Text(pick.item.emoji, fontSize = 56.sp)
                 Text(
                     if (pick.revision) "Let's remember ${pick.item.name}!" else "Next: ${pick.journey.title} – ${pick.item.name}",
@@ -100,12 +105,30 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
                 if (pick.why.isNotEmpty()) Text(pick.why, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
             }
+            if (plan.isNotEmpty() && now == null) {
+                Text(ENOUGH, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                more?.let { p -> TextButton(onClick = { onStart(p) }) { Text("One more: ${p.item.name}") } }
+            }
             val checkUp = remember(content) { content != null && CheckUp.ready(content, MasteryTracker(store).all(learner), CheckUpBook(store).last(learner), System.currentTimeMillis()) }
             if (checkUp) OutlinedButton(onClick = onCheckUp, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🏅  Show what you know") }
             if (isNew) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val count = remember { rewards.stickers(learner).size }
             OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌟  My sticker book ($count)") }
         }
+    }
+}
+
+/** One lesson of today's plan: a tick when it is done, and a coloured background when it is next. */
+@Composable
+private fun PlanRow(step: DayStep, now: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (now) Color(0xFFFFF3E0) else Color.Transparent).padding(horizontal = 12.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) { stateDescription = if (step.done) "done" else if (now) "next" else "later" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(if (step.done) "✅" else step.part.emoji, fontSize = 24.sp)
+        Text(step.part.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(step.pick.item.name, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
     }
 }
 

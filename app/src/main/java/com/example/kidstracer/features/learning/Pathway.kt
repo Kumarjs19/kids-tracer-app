@@ -64,7 +64,7 @@ data class StartCheck(val path: LearningPath, val seed: Long, val stage: Int = 0
         const val PER_STAGE = 2
 
         /** Steps that show knowing something without having just been taught it. The others need a recording, a finger or a lesson first. */
-        private val PROBES = listOf(StepKind.FIND, StepKind.RECALL, StepKind.READ, StepKind.SENTENCE, StepKind.SUM, StepKind.MISSING)
+        private val PROBES = listOf(StepKind.FIND, StepKind.RECALL, StepKind.READ, StepKind.SENTENCE, StepKind.SUM, StepKind.MISSING, StepKind.GAP)
 
         private fun kinds(j: Journey, item: LearningItem) =
             if (StepKind.SOUND in j.steps || item.story != null) emptyList() else QuestionFactory.lessonSteps(j, item).filter { it in PROBES }
@@ -126,7 +126,7 @@ object NextUp {
         fun parts(ok: (LearningItem) -> Boolean) = content.journeys.flatMap { j -> j.items.filter(ok).map { j to it } }
         val from = when {
             item.blend.isNotEmpty() -> parts { it.sound.isNotEmpty() && it.symbol in item.symbol.map(Char::toString) }
-            item.isText -> parts { it.blend.isNotEmpty() && it.symbol in item.words }
+            item.isText -> parts { (it.blend.isNotEmpty() || it.gap != null) && it.symbol in item.words }
             item.sums != null || item.idea != null -> {
                 val n = journey.items.indexOf(item)
                 if (n > 0) listOf(journey to journey.items[n - 1])

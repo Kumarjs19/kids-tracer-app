@@ -183,6 +183,39 @@ object QuestionFactory {
         )
     }
 
+    /** HEAR for a little word. It has no picture, so without a voice the child matches the written word instead. */
+    fun hearLittle(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
+        if (item.gap == null) return null
+        // Words that look most like it first: "in" beside "is" makes the child look at every letter.
+        val wrong = pool.filter { it.gap != null && it.id != item.id }.shuffled(rnd)
+            .sortedByDescending { w -> w.symbol.toSet().intersect(item.symbol.toSet()).size * 2 - kotlin.math.abs(w.symbol.length - item.symbol.length) }.take(2)
+        val (opts, ans) = shuffled(item.symbol, wrong.map { it.symbol }, rnd)
+        return Question(
+            StepKind.HEAR, "Listen! Tap what you hear.", "🔊", opts, ans,
+            hint = "Look at the first letter, then at the letters after it.",
+            explanation = "This word says ${item.symbol}.",
+            praise = "Yes! You found ${item.symbol}.",
+            speak = "Find the word ${item.symbol}. ${item.gap.with(item.symbol)} ${item.symbol}.",
+            canSay = false,
+            quietPrompt = "Find the same word.", quietStimulus = item.symbol,
+        )
+    }
+
+    /** GAP: the voice never reads the sentence before the answer, because the missing word would be in it. */
+    fun gap(item: LearningItem, rnd: Random): Question? {
+        val g = item.gap ?: return null
+        val (opts, ans) = shuffled(item.symbol, g.wrong, rnd)
+        val whole = g.with(item.symbol)
+        return Question(
+            StepKind.GAP, "Fill this gap!", g.text, opts, ans,
+            hint = "Read the sentence with each word in the gap. Which one sounds right?",
+            explanation = "It says: $whole",
+            praise = "Yes! $whole",
+            speak = "Read the sentence on your own. Which little word is missing?",
+            canSay = false,
+        )
+    }
+
     /** Another word for one place in a sentence, never one that is already in it. */
     private fun other(s: Sentence, from: List<Pair<String, String>>, rnd: Random): Pair<String, String>? =
         from.distinct().filter { it.first != s.who && it.first != s.where }.shuffled(rnd).firstOrNull()
@@ -364,8 +397,10 @@ object QuestionFactory {
         StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING -> sum(kind, item, rnd, lesson)
         StepKind.SOUND -> sound(item, pool, rnd)
         StepKind.BLEND -> blend(item, pool, rnd)
-        StepKind.READ -> read(item, pool, rnd)
-        StepKind.HEAR -> hear(item, pool, rnd)
+        // Not the last word of a chain, which the child has just made.
+        StepKind.READ -> if (item.chain.isNotEmpty()) read(item.chain.dropLast(1).random(rnd), item.chain, rnd) else read(item, pool, rnd)
+        StepKind.HEAR -> hearLittle(item, pool, rnd) ?: hear(item, pool, rnd)
+        StepKind.GAP -> gap(item, rnd)
         StepKind.SENTENCE -> sentence(item, pool, rnd)
         StepKind.ANSWER -> item.story?.let { about(kind, it, it.first, shown = true, rnd) } ?: answer(item, pool, rnd)
         StepKind.COUNT -> count(item, pool, rnd)
@@ -380,7 +415,11 @@ object QuestionFactory {
             when (it) {
                 StepKind.COUNT -> item.quantity > 0
                 StepKind.SOUND -> item.sound.isNotBlank()
-                StepKind.BLEND, StepKind.BUILD, StepKind.HEAR, StepKind.READ -> item.blend.isNotEmpty()
+                StepKind.BLEND, StepKind.BUILD -> item.blend.isNotEmpty()
+                StepKind.READ -> item.blend.isNotEmpty() || item.chain.isNotEmpty()
+                StepKind.HEAR -> item.blend.isNotEmpty() || item.gap != null
+                StepKind.CHANGE -> item.chain.isNotEmpty()
+                StepKind.GAP -> item.gap != null
                 StepKind.SENTENCE -> item.sentence != null
                 StepKind.STORY -> item.story != null
                 StepKind.ANSWER -> item.isText

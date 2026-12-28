@@ -31,7 +31,7 @@ class PhonemeSounds(private val context: Context) {
     fun confirm(id: String) { if (recordedHere(id)) mark(id).writeText("heard") }
     fun delete(id: String) { mark(id).delete(); file(id).delete() }
     /** The recorded clip, to look at again. Null when there is none. */
-    fun clip(id: String): ShortArray? = if (recordedHere(id)) runCatching { SoundClip.samples(file(id).readBytes()) }.getOrNull() else null
+    fun clip(id: String): ShortArray? = if (recordedHere(id)) runCatching { SoundClip.samples(file(id).readBytes()) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
     fun files(): List<File> = dir.listFiles()?.filter { it.extension == "wav" }?.sortedBy { it.name } ?: emptyList()
 
     /** Plays one sound. [unchecked] also allows a recording nobody has confirmed yet, for the recording screen. [onDone] runs when it ends or cannot be played, but not after [stop]. */

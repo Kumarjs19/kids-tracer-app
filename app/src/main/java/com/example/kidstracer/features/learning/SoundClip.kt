@@ -232,7 +232,22 @@ object SoundClip {
     private val window by lazy { DoubleArray(RATE / 50) { 0.5 - 0.5 * cos(2 * PI * it / (RATE / 50 - 1)) } }
 
     /** The samples of a file made by [wav]. */
-    fun samples(wav: ByteArray): ShortArray = ShortArray(((wav.size - 44) / 2).coerceAtLeast(0)) { i -> ((wav[44 + 2 * i].toInt() and 0xFF) or (wav[45 + 2 * i].toInt() shl 8)).toShort() }
+    /** The samples of a recording made by this app: plain, mono, 16 bits, [RATE] a second. Empty for any other file. */
+    fun samples(wav: ByteArray): ShortArray {
+        fun le(at: Int, bytes: Int) = (0 until bytes).sumOf { (wav[at + it].toInt() and 0xFF) shl (8 * it) }
+        fun tag(at: Int) = String(wav, at, 4, Charsets.US_ASCII)
+        if (wav.size < 12 || tag(0) != "RIFF" || tag(8) != "WAVE") return ShortArray(0)
+        var at = 12; var fits = false
+        while (at + 8 <= wav.size) {
+            val body = at + 8; val size = le(at + 4, 4).takeIf { it >= 0 } ?: return ShortArray(0)
+            if (tag(at) == "fmt " && size >= 16 && body + 16 <= wav.size) fits = le(body, 2) == 1 && le(body + 2, 2) == 1 && le(body + 4, 4) == RATE && le(body + 14, 2) == 16
+            if (tag(at) == "data") return if (!fits) ShortArray(0) else ShortArray(minOf(size, wav.size - body) / 2) { le(body + 2 * it, 2).toShort() }
+            // Parts have an even length. A size past the end of the file ends the search.
+            if (size > wav.size - body) break
+            at = body + size + size % 2
+        }
+        return ShortArray(0)
+    }
 
     fun wav(clip: ShortArray): ByteArray {
         val out = ByteArrayOutputStream(44 + clip.size * 2)

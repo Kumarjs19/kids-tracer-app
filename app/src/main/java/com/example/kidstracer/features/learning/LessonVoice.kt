@@ -49,7 +49,25 @@ class LessonVoice(context: Context) {
     fun say(text: String, slow: Boolean = false, onDone: () -> Unit = {}) {
         quieten()
         if (!ready || !soundOn || text.isBlank()) return
-        tts.speak(text, lang, if (slow) SLOW else NORMAL, onDone)
+        tts.speak(text, lang, if (slow) SLOW else NORMAL, onDone = onDone)
+    }
+
+    /** The line being read aloud and which word of it is spoken now. Null when nothing is. */
+    var reading by mutableStateOf<Pair<String, Int>?>(null)
+        private set
+
+    /** Reads a line of a story and follows it word by word in [reading]. */
+    fun readAloud(line: String, slow: Boolean = false) {
+        quieten()
+        if (!ready || !soundOn) return
+        val mine = turn
+        tts.speak(line, lang, if (slow) SLOW else NORMAL, onWord = { if (mine == turn) reading = line to ReadAlong.spoken(line, it) }) { if (mine == turn) reading = null }
+    }
+
+    /** Says word [n] of a line, sounded out first when every one of [parts] is recorded. */
+    fun sayWord(line: String, n: Int, parts: List<String>?) {
+        perform(ReadAlong.script(ReadAlong.word(line, n), parts, ::canPlay)) { reading = null }
+        if (ready && soundOn) reading = line to n
     }
 
     /** True when every one of these letter sounds has a real recording and can be heard now. */
@@ -58,12 +76,13 @@ class LessonVoice(context: Context) {
     fun hasSound(id: String): Boolean = sounds.has(id)
 
     /** Speaks words and plays letter sounds one after another. */
-    fun perform(script: List<Say>, slow: Boolean = false) {
+    fun perform(script: List<Say>, slow: Boolean = false, onDone: () -> Unit = {}) {
         stopSpeaking() // a script can open with a recording, which does not interrupt the voice by itself
         if (!ready || !soundOn) return
         val mine = turn
         fun step(i: Int) {
-            if (mine != turn || i >= script.size) return
+            if (mine != turn) return
+            if (i >= script.size) { onDone(); return }
             when (val s = script[i]) {
                 is Say.Words -> tts.speak(s.text, lang, if (slow) SLOW else NORMAL) { step(i + 1) }
                 is Say.Sound -> sounds.play(s.phoneme) { main.postDelayed({ step(i + 1) }, if (slow) SLOW_GAP_MS else GAP_MS) }
@@ -88,7 +107,7 @@ class LessonVoice(context: Context) {
     /** One clap, for a child who taps along. */
     fun clapOnce() { if (soundOn) claps.play() }
 
-    private fun quieten() { turn++; sounds.stop() }
+    private fun quieten() { turn++; reading = null; sounds.stop() }
 
     fun stopSpeaking() { quieten(); tts.stop() }
 

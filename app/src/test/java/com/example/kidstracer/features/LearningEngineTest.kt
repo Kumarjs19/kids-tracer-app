@@ -73,7 +73,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(17, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(20, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -104,6 +104,7 @@ class LearningEngineTest {
             assertTrue(q.options.size >= 2 && q.answerIndex in q.options.indices)
             val picture = kind == StepKind.BLEND || kind == StepKind.READ || (kind == StepKind.RECALL && item.cue.isNotBlank())
             if (item.sums != null || item.idea != null || item.sorting != null) { assertTrue(q.explanation.isNotBlank() && q.hint.isNotBlank()); continue }   // see MathsLessonsTest, NumberIdeasTest and SortingTest
+            if (item.chain.isNotEmpty()) { assertTrue(q.options[q.answerIndex] in item.chain.dropLast(1).map { it.emoji }); continue }
             val s = item.sentence
             val shown = when {
                 item.story != null -> (if (kind == StepKind.ANSWER) item.story!!.first else item.story!!.later).answer
@@ -142,6 +143,8 @@ class LearningEngineTest {
             val right = q.options[q.answerIndex]
             for ((where, text) in listOf("prompt" to q.prompt, "stimulus" to q.stimulus, "quiet prompt" to q.quietPrompt, "quiet stimulus" to q.quietStimulus, "hint" to q.hint)) {
                 val at = "${item.id} $kind $where: '$text'"
+                // A hint needs words such as "the", and without a voice the child matches the written word.
+                if (item.gap != null && where in listOf("hint", "quiet prompt", "quiet stimulus")) continue
                 // Finding the answer in the story is the task here; every line is in view, so none is singled out.
                 // The answer can be a number of the sum itself (4 take away 2), so only the hint is held to this.
                 if ((item.sums != null || item.idea != null) && where != "hint") continue

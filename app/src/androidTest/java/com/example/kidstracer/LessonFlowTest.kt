@@ -10,14 +10,19 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
+import com.example.kidstracer.features.learning.DayPlans
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.Mastery
@@ -35,6 +40,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -134,6 +140,54 @@ class LessonFlowTest {
         repeat(4) { tap("What happens next?") }
         waitFor("The hen is on the bus!"); tap("The end"); waitFor("Watch it again")
         assertEquals(listOf(true, true), saved().answers.map { it.correct })
+    }
+
+    @Test fun tappingAWordOfAStoryCountsAsHelp() {
+        openLesson("📗  First stories", "The bus")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        waitFor("The cat is in the bus.")
+        // Without a voice there is nothing to tap for.
+        assumeTrue("this device has no English voice", runCatching { ui.waitUntil(15_000) { shown(hasText("Stuck on a word? Tap it.")) } }.isSuccess)
+        val line = ui.onNode(hasText("The cat is in the bus.")).performScrollTo()
+        val drawn = ArrayList<TextLayoutResult>()
+        line.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(drawn)
+        line.performTouchInput { click(drawn.single().getBoundingBox(5).center) }   // the a of cat
+        ui.waitForIdle()
+        assertTrue(StepKind.STORY in saved().hinted)
+    }
+
+    @Test fun aChainOfWordsIsMadeOneLetterAtATime() {
+        openLesson("Change a letter", "From pig to bin")
+        waitFor("Change one letter, and it says pin!"); tap("Next", exact = true)
+        waitFor("1 of 2"); tap("n", exact = true)
+        waitFor("Now it says pin!"); assertTrue("one answer for the whole chain", saved().answers.isEmpty())
+        tap("Next word"); waitFor("2 of 2")
+        app.recreate(); waitFor("2 of 2")
+        tap("b", exact = true); waitFor("Now it says bin!"); tap("Next", exact = true)
+        waitFor("Read the word. Which picture is it?")
+        assertEquals(listOf(StepKind.CHANGE to true), saved().answers.map { it.kind to it.correct })
+    }
+
+    @Test fun aLittleWordGoesBackIntoItsSentence() {
+        openLesson("🔑  Little words", "the")
+        waitFor("You will see this little word"); tap("Next", exact = true)
+        tap("the", exact = true); tap("Next", exact = true)
+        tap("Skip tracing")
+        waitFor("A cat is on ___ bed."); tap("the", exact = true)
+        waitFor("A cat is on the bed."); tap("Next", exact = true)
+        waitFor("the lesson done!")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct })
+        tap("Back to today's plan"); waitFor("Today's plan")
+    }
+
+    @Test fun todaysPlanEndsAndSaysItIsEnough() {
+        waitFor("Today's plan"); waitFor("A game")
+        val plan = DayPlans(store).today(Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()), child())
+        assertEquals(3, plan.size)
+        plan.forEach { MasteryTracker(store).apply(child(), LessonOutcome(it.pick.item.id, listOf(true), 0, true)) }
+        app.recreate()
+        waitFor("Today's plan is done"); waitFor("That is enough for today.")
+        assertFalse(shown(hasText("▶  Play")))
     }
 
     @Test fun aNumberIsMadeOnTheAbacus() {

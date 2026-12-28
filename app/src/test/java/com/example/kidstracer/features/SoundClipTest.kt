@@ -92,6 +92,18 @@ class SoundClipTest {
         assertTrue(said("o", 300)!!.contains("name of the letter")); assertNull(said("o", 750)); assertNull("a short i is low", said("i", 300))
     }
 
+    @Test fun aFileThatIsNotOurKindOfRecordingGivesNothing() {
+        val good = SoundClip.wav(hiss(50))
+        fun with(at: Int, b: Int) = good.copyOf().also { it[at] = b.toByte() }
+        for ((why, f) in mapOf("empty" to ByteArray(0), "short" to good.copyOf(20), "not RIFF" to with(0, 'X'.code), "not WAVE" to with(8, 'X'.code),
+            "not PCM" to with(20, 3), "stereo" to with(22, 2), "other rate" to with(25, 1), "8 bit" to with(34, 8), "bad size" to with(19, 0x7F), "noise" to ByteArray(500) { it.toByte() }))
+            assertEquals(why, 0, SoundClip.samples(f).size)
+        // Another part before the sound, as some recorders write, and a file cut off in the middle.
+        val extra = good.copyOf(36) + "LIST".toByteArray() + byteArrayOf(3, 0, 0, 0, 1, 2, 3, 0) + good.copyOfRange(36, good.size)
+        assertArrayEquals(hiss(50), SoundClip.samples(extra))
+        assertEquals(100, SoundClip.samples(good.copyOf(44 + 200)).size)
+    }
+
     @Test fun aSavedFileGivesItsSamplesBack() { val c = hiss(50); assertArrayEquals(c, SoundClip.samples(SoundClip.wav(c))) }
 
     @Test fun theFileIsARealWav() {
