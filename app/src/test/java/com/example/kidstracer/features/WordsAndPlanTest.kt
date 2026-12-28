@@ -145,6 +145,61 @@ class WordsAndPlanTest {
         assertEquals("each skill has its own", Skill.values().size, every.map { it.title }.toSet().size)
     }
 
+    // ---- measuring, order and turned shapes ----
+    private val hands = content.journey("measure_and_order")!!
+
+    @Test fun linesAreMeasuredAndCompared() {
+        val b = hands.items.mapNotNull { it.hands!!.blocks }; assertEquals(listOf(2..5, 4..9), b)
+        for (r in b) for (seed in 1..60) {
+            val l = HandsOnTasks.lengths(r, Random(seed)); assertEquals(3, l.toSet().size); assertTrue(l.all { it in r })
+            val q = HandsOnTasks.differ(r, Random(seed))
+            assertEquals("${q.bars.max() - q.bars.min()}", q.options[q.answerIndex]); assertEquals(3, q.options.toSet().size); assertTrue(q.options.all { it.toInt() > 0 })
+            assertTrue(q.bars.all { it in r }); assertFalse("the question does not say it", q.prompt.any { it.isDigit() })
+        }
+        val i = hands.items.first { it.hands!!.blocks != null }
+        assertEquals(listOf(StepKind.MEET, StepKind.LAY, StepKind.DIFFER), QuestionFactory.lessonSteps(hands, i)); assertEquals(Skill.SHAPES, Skill.of(StepKind.LAY, i, false))
+    }
+
+    @Test fun thingsArePutInTheOrderTheyReallyHave() {
+        for (i in hands.items.filter { it.hands!!.orders.isNotEmpty() }) for (seed in 1..40) {
+            val h = i.hands!!; val tasks = HandsOnTasks.orders(h, Random(seed)); assertEquals(3, tasks.size)
+            for (t in tasks) {
+                assertEquals(t.right.indices.toList(), t.right.sorted())
+                if (t.things.isNotEmpty()) {
+                    assertEquals(h.orders.single { it.ask == t.ask }.things, t.right.map { t.things[it] }); assertNotEquals("already in order", t.right.indices.toList(), t.right)
+                } else {
+                    val l = t.right.map { t.lengths[it] }; assertEquals(4, l.toSet().size)
+                    assertEquals(if ("shortest to the longest" in t.ask) l.sorted() else l.sortedDescending(), l)
+                    assertTrue("stays on the page", t.lengths.indices.all { t.starts[it] >= 0 && t.starts[it] + t.lengths[it] <= HandsOnTasks.WIDE })
+                }
+            }
+        }
+    }
+
+    @Test fun aTurnedShapeIsStillThatShape() {
+        for (seed in 1..60) {
+            val tasks = HandsOnTasks.shapes(Random(seed)); assertEquals(3, tasks.map { it.target }.toSet().size)
+            for (t in tasks) {
+                assertEquals(6, t.shapes.size); assertTrue(t.right.size in 2..3); assertTrue("one is turned", t.right.any { t.shapes[it].turn != 0 })
+                assertFalse("a square is a rectangle too", t.target == ShapeKind.RECTANGLE && t.shapes.any { it.kind == ShapeKind.SQUARE })
+                assertTrue("the name is not said", t.shapes.none { t.target.label in it.spoken })
+            }
+        }
+    }
+
+    @Test fun aParentSeesTheLastLessonsQuestionByQuestion() {
+        val k = StepKind.TRUTH; val i = content.journey("read_and_think")!!.items[0]
+        val a = LessonAttempt("a", i.id, false, listOf(k), 7, 100).answer(k, Skill.NO_PICTURES, true, part = 0, helped = false)
+            .answer(k, Skill.NO_PICTURES, true, part = 1, helped = true).answer(k, Skill.NO_PICTURES, false, Slip.ONE_WORD, 2, false).copy(done = true)
+        val q = Truths.ask(i, Random(7L * 31 + k.ordinal)).map { "\"${it.options[it.answerIndex].dropLast(1)}\"" }
+        val d = LessonDetail.of(content, listOf(a, a.copy(id = "b", done = false), a.copy(itemId = "gone"))).single()
+        assertEquals(listOf("${q[0]}: right alone", "${q[1]}: right, with help", "${q[2]}: not yet. Takes one word for another"), d.lines)
+        val w = content.journey("new_words_alone")!!.items[0]
+        val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
+        assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
+        assertEquals(3, LessonDetail.of(content, List(5) { a.copy(id = "$it", updatedMs = it.toLong()) }).size)
+    }
+
     // ---- experiments and sentences without pictures ----
     private val tries = content.journey("try_and_see")!!
     private val truths = content.journey("read_and_think")!!
@@ -198,7 +253,7 @@ class WordsAndPlanTest {
     }
 
     @Test fun aTextHasToBeReadToFindWhatIsTrue() {
-        val find = content.journey("read_and_find_out")!!; assertEquals(12, find.items.sumOf { it.truths.size })
+        val find = content.journey("read_and_find_out")!!; assertEquals(20, find.items.sumOf { it.truths.size })
         for (i in find.items) for (t in i.truths) { assertTrue(t.text.isNotEmpty()); assertFalse(t.right in t.text) }
         val q = Truths.ask(find.items[0], Random(1)); assertTrue(q.all { x -> x.stimulus.isNotEmpty() && x.prompt == Truths.FIND_OUT })
         assertTrue(Truths.problems("x", List(3) { Truth("A cat can run.", listOf("A hat can run.", "A can run."), "A cat can run.") }, setOf("a", "cat", "hat", "can", "run")).any { "the same words" in it })

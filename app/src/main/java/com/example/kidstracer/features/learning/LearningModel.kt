@@ -70,6 +70,13 @@ enum class StepKind(val label: String) {
     EXPLAIN("Say why"),
     /** Use the same idea somewhere new. */
     APPLY("Use it"),
+    /** Lay blocks along a line until they are just as long. */
+    LAY("Measure it"),
+    DIFFER("How much longer"),
+    /** Tap things from first to last. */
+    ORDER("In order"),
+    /** Find every shape of one kind, whichever way it is turned. */
+    TURNED("Find them all"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -210,6 +217,8 @@ data class LearningItem(
     val experiment: Experiment? = null,
     /** Set when the item is about telling true sentences from silly ones. */
     val truths: List<Truth> = emptyList(),
+    /** Set when the item is something to do with the hands, such as measuring. */
+    val hands: HandsOn? = null,
 ) {
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
@@ -219,7 +228,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty()
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty() || hands != null
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -317,6 +326,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     }
                 }
                 val little = journeys.takeWhile { it.id != j.id }.plus(j).flatMap { it.items }.filter { it.gap != null }.map { it.symbol }
+                i.hands?.let { addAll(HandsOnTasks.problems(i.id, it)) }
                 i.experiment?.let { addAll(Experiments.problems(i.id, it)) }
                 if (i.truths.isNotEmpty()) {
                     val before = journeys.takeWhile { it.id != j.id }.flatMap { it.items }
@@ -378,6 +388,11 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             Group(g.getString("name"), g.optString("emoji"), g.getString("ask"), g.getString("fact"), g.getString("why"), things(g.getJSONArray("things")), things(g.getJSONArray("new")))
         }, o.optBoolean("listen"), o.optJSONObject("beats")?.let { b -> b.keys().asSequence().associateWith { w -> Beats(w, b.getString(w).split("-")) } } ?: emptyMap(), o.optBoolean("measures"))
 
+        private fun hands(o: JSONObject) = HandsOn(o.getString("teach"), o.getString("hint"),
+            o.optJSONArray("blocks")?.let { it.getInt(0)..it.getInt(1) },
+            o.optJSONArray("orders")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Order(it.getString("ask"), it.optJSONArray("things")?.let(::things).orEmpty()) },
+            o.optBoolean("turned"))
+
         private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))
 
         private fun experiment(o: JSONObject) = Experiment(
@@ -437,6 +452,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             },
                             sorting = o.optJSONObject("sorting")?.let(::sorting),
                             experiment = o.optJSONObject("experiment")?.let(::experiment),
+                            hands = o.optJSONObject("hands")?.let(::hands),
                             truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong"), it.optString("text")) },
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }
@@ -511,6 +527,8 @@ data class Question(
     /** Drawn above the options. */
     val dots: Dots? = null,
     val line: NumberLine? = null,
+    /** Lines measured with blocks, drawn one above the other. */
+    val bars: List<Int> = emptyList(),
     /** What is true of each option, in the same order. Said after that option was picked by mistake. */
     val why: List<String> = emptyList(),
     /** For clapping games: the words to clap. They give the answer, so they are shown only with the hint or after a wrong answer. */

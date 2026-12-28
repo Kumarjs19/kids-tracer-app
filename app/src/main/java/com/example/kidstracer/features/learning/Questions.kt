@@ -410,7 +410,7 @@ object QuestionFactory {
     }
 
     /** [lesson] picks the sums of a maths lesson; it stays the same for every step of one lesson. */
-    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random, lesson: Long = 0L): Question? = if (item.idea != null) NumberIdeas.ask(kind, item.idea, rnd, lesson) else if (item.sorting != null) SortingQuestions.ask(kind, item.sorting, rnd, lesson) else if (item.experiment != null) Experiments.ask(kind, item.experiment, rnd) else when (kind) {
+    fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random, lesson: Long = 0L): Question? = if (item.idea != null) NumberIdeas.ask(kind, item.idea, rnd, lesson) else if (item.sorting != null) SortingQuestions.ask(kind, item.sorting, rnd, lesson) else if (item.hands != null) item.hands.blocks?.takeIf { kind == StepKind.DIFFER }?.let { HandsOnTasks.differ(it, rnd) } else if (item.experiment != null) Experiments.ask(kind, item.experiment, rnd) else when (kind) {
         StepKind.COMPARE -> compare(item, pool, rnd)
         StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING -> sum(kind, item, rnd, lesson)
         StepKind.SOUND -> sound(item, pool, rnd)
@@ -440,6 +440,7 @@ object QuestionFactory {
                 StepKind.CHANGE -> item.chain.isNotEmpty()
                 StepKind.GAP -> item.gap != null
                 StepKind.DECODE, StepKind.SPLIT -> item.fresh.isNotEmpty()
+                StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> item.hands?.let { h -> it in HandsOnTasks.steps(h) } == true
                 StepKind.TRUTH -> item.truths.isNotEmpty()
                 StepKind.PREDICT, StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> item.experiment != null
                 StepKind.SENTENCE -> item.sentence != null

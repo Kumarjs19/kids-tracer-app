@@ -1,5 +1,5 @@
 {
- "schema_version": "1.17.0",
+ "schema_version": "1.18.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -256,7 +256,8 @@
    "emoji": "📐",
    "turn": 1,
    "journeys": [
-    "shapes_and_measuring"
+    "shapes_and_measuring",
+    "measure_and_order"
    ]
   }
  ],
@@ -2288,6 +2289,237 @@
         ]
        }
       ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_and_order",
+   "title": "Measure and order",
+   "emoji": "📏",
+   "blurb": "Lay blocks, put things in order and find turned shapes.",
+   "steps": [
+    "MEET",
+    "LAY",
+    "DIFFER",
+    "ORDER",
+    "TURNED"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "hands:short",
+     "symbol": "Put lines in order",
+     "emoji": "📏",
+     "hands": {
+      "teach": "Some lines are short and some are long. A line does not get longer when you move it.",
+      "hint": "Put a finger at each end of a line. Compare how far apart your fingers are.",
+      "orders": [
+       {
+        "ask": "Tap the lines from the shortest to the longest."
+       },
+       {
+        "ask": "Tap the lines from the longest to the shortest."
+       },
+       {
+        "ask": "Look closely. Tap from the shortest to the longest."
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:blocks5",
+     "symbol": "Measure with blocks, up to 5",
+     "emoji": "🔶",
+     "hands": {
+      "teach": "Put blocks along a line, one next to the other. Count the blocks. That is how long it is.",
+      "hint": "Begin at the start of the line. Leave no gaps, and stop at the end of the line.",
+      "blocks": [
+       2,
+       5
+      ]
+     }
+    },
+    {
+     "id": "hands:blocks9",
+     "symbol": "Measure with blocks, up to 9",
+     "emoji": "🔷",
+     "hands": {
+      "teach": "A longer line needs more blocks. Every block has the same size, so counting them is fair.",
+      "hint": "Begin at the start of the line. Leave no gaps, and stop at the end of the line.",
+      "blocks": [
+       4,
+       9
+      ]
+     }
+    },
+    {
+     "id": "hands:time",
+     "symbol": "What comes first?",
+     "emoji": "🌅",
+     "hands": {
+      "teach": "Things happen in an order. First, next, last.",
+      "hint": "Think of the very beginning. What was there before the others?",
+      "orders": [
+       {
+        "ask": "How does a hen grow? Start with the youngest.",
+        "things": [
+         [
+          "an egg",
+          "🥚"
+         ],
+         [
+          "a chick",
+          "🐣"
+         ],
+         [
+          "a hen",
+          "🐔"
+         ]
+        ]
+       },
+       {
+        "ask": "How does a tree grow? Start at the beginning.",
+        "things": [
+         [
+          "a seed",
+          "🌰"
+         ],
+         [
+          "a small shoot",
+          "🌱"
+         ],
+         [
+          "a tall tree",
+          "🌳"
+         ]
+        ]
+       },
+       {
+        "ask": "What happens in one day? Start in the morning.",
+        "things": [
+         [
+          "sunrise",
+          "🌅"
+         ],
+         [
+          "midday",
+          "☀️"
+         ],
+         [
+          "night",
+          "🌙"
+         ]
+        ]
+       },
+       {
+        "ask": "How do people grow? Start with the youngest.",
+        "things": [
+         [
+          "a baby",
+          "👶"
+         ],
+         [
+          "a child",
+          "👧"
+         ],
+         [
+          "a grandmother",
+          "👵"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:weight",
+     "symbol": "From light to heavy",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "Some things are easy to lift and some are too heavy for anyone. Big things are often heavy, but not always.",
+      "hint": "Think of the real thing. Could you lift it with one finger, with two hands, or not at all?",
+      "orders": [
+       {
+        "ask": "Tap the real things from the lightest to the heaviest.",
+        "things": [
+         [
+          "a leaf",
+          "🍃"
+         ],
+         [
+          "an apple",
+          "🍎"
+         ],
+         [
+          "an elephant",
+          "🐘"
+         ]
+        ]
+       },
+       {
+        "ask": "Which is lightest? Tap from light to heavy.",
+        "things": [
+         [
+          "a pencil",
+          "✏️"
+         ],
+         [
+          "a bicycle",
+          "🚲"
+         ],
+         [
+          "a bus",
+          "🚌"
+         ]
+        ]
+       },
+       {
+        "ask": "Tap from the lightest to the heaviest.",
+        "things": [
+         [
+          "an ant",
+          "🐜"
+         ],
+         [
+          "a cat",
+          "🐈"
+         ],
+         [
+          "a cow",
+          "🐄"
+         ]
+        ]
+       },
+       {
+        "ask": "Which is heaviest? Tap from heavy to light.",
+        "things": [
+         [
+          "a ship",
+          "🚢"
+         ],
+         [
+          "a car",
+          "🚗"
+         ],
+         [
+          "a key",
+          "🔑"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:turned",
+     "symbol": "Turned shapes",
+     "emoji": "🔺",
+     "hands": {
+      "teach": "You can turn a shape or make it bigger. It is still the same kind of shape. Count its sides.",
+      "hint": "Count the straight sides of each shape. Tilt your head if that helps.",
+      "turned": true
      }
     }
    ]
@@ -4846,6 +5078,84 @@
        "wrong": [
         "My cat can not hop.",
         "My dog can not hop."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:she",
+     "symbol": "He, she and it",
+     "emoji": "👫",
+     "truths": [
+      {
+       "text": "The man has a dog. It is not sad. He is.",
+       "right": "The man is sad.",
+       "wrong": [
+        "The dog is sad.",
+        "The man is not sad."
+       ]
+      },
+      {
+       "text": "The hen has a red hat. She can not see the bug on it.",
+       "right": "The bug is on a hat.",
+       "wrong": [
+        "The hen can see the bug.",
+        "The hat is on the bug."
+       ]
+      },
+      {
+       "text": "My cat is on the bed. My dog is not. It is in the cab.",
+       "right": "The dog is in a cab.",
+       "wrong": [
+        "The cat is in the cab.",
+        "The dog is on the bed."
+       ]
+      },
+      {
+       "text": "The kid has a tin. It has a nut in it. The nut is not red.",
+       "right": "The kid has a nut in the tin.",
+       "wrong": [
+        "The kid has a red nut.",
+        "The tin is in the nut."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:three",
+     "symbol": "Three lines",
+     "emoji": "📰",
+     "truths": [
+      {
+       "text": "We see a bus. A man is on it. He has a pig.",
+       "right": "The man on the bus has a pig.",
+       "wrong": [
+        "The pig has a man.",
+        "The man is not on the bus."
+       ]
+      },
+      {
+       "text": "The bug is on the bat. The bat is in the bin. The bin is hot.",
+       "right": "The bug is in a hot bin.",
+       "wrong": [
+        "The bug is not in the bin.",
+        "The bin is on the bat."
+       ]
+      },
+      {
+       "text": "The dog can see a net. The cat is in it. The dog is not.",
+       "right": "The cat is in the net.",
+       "wrong": [
+        "The dog is in the net.",
+        "The cat is not in the net."
+       ]
+      },
+      {
+       "text": "The man can hop. The kid can hop. The hen can not hop. It can run.",
+       "right": "The hen can run.",
+       "wrong": [
+        "The hen can hop.",
+        "The man can not hop."
        ]
       }
      ]

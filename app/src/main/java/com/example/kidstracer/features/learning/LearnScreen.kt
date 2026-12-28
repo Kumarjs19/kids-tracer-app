@@ -282,6 +282,7 @@ private fun LessonScreen(
             else if (item.idea != null) MeetIdea(item.idea, item.symbol, voice) { next() }
             else if (item.sorting != null) MeetGroups(item.sorting, item.symbol, voice) { next() }
             else if (item.chain.isNotEmpty()) MeetChain(item.chain, voice) { next() }
+            else if (item.hands != null) MeetHandsOn(item.hands, item.symbol, voice) { next() }
             else if (item.experiment != null) MeetExperiment(item.experiment, item.symbol, voice) { next() }
             else if (item.truths.isNotEmpty()) MeetTruths(journey.title, item.truths[0].text.isNotEmpty(), voice) { next() }
             else if (item.fresh.isNotEmpty()) MeetSoundingOut(voice, sounds["cat"].orEmpty()) { next() }
@@ -310,6 +311,15 @@ private fun LessonScreen(
                     id = attempt.id, tasks = tasks, words = item.fresh, voice = voice,
                     onHint = { change(attempt.hint(kind)) }, onResult = { part, right, slip, helped -> change(attempt.answer(kind, skill, right, slip, part, helped)) }, onNext = { next() },
                 )
+            }
+            StepKind.LAY, StepKind.ORDER, StepKind.TURNED -> item.hands?.let { h ->
+                val onHint = { change(attempt.hint(kind)) }
+                val onResult = { part: Int, right: Boolean, helped: Boolean -> change(attempt.answer(kind, Skill.of(kind, item, false), right, null, part, helped)) }
+                when (kind) {
+                    StepKind.LAY -> LayBlocksCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.lengths(h.blocks!!, rnd) }, voice, onHint, onResult) { next() }
+                    StepKind.ORDER -> OrderCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.orders(h, rnd) }, voice, onHint, onResult) { next() }
+                    else -> TurnedCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.shapes(rnd) }, voice, onHint, onResult) { next() }
+                }
             }
             StepKind.TRUTH -> {
                 val tasks = remember(attempt.id) { Truths.ask(item, rnd) }
@@ -835,6 +845,7 @@ private fun QuestionCard(
         if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         q.dots?.let { TenFrames(it) }
         q.line?.let { NumberLineView(it) }
+        if (q.bars.isNotEmpty()) MeasuredBars(q.bars)
         if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
         if (q.beats.isNotEmpty() && !solved) key(q) { ClapPad(voice) }

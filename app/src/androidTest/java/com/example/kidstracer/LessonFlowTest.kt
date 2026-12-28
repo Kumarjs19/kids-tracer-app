@@ -23,6 +23,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.HandsOnTasks
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.LessonOutcome
 import com.example.kidstracer.features.learning.Mastery
@@ -220,6 +221,42 @@ class LessonFlowTest {
         waitFor("3 of 3"); tap(q[2].options[q[2].answerIndex], exact = true); tap("Next", exact = true)
         waitFor("lesson done!")
         assertEquals("each on its own", listOf(true to true, false to false, true to false), saved().answers.map { it.correct to it.helped!! })
+    }
+
+    @Test fun linesAreMeasuredOrderedAndShapesFound() {
+        val journey = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("measure_and_order")!!
+        fun rnd(k: StepKind) = Random(saved().seed * 31 + k.ordinal)
+        val m = journey.items.first { it.hands!!.blocks != null }
+        openLesson("Measure and order", m.symbol); tap("Next", exact = true); waitFor("Put blocks under it.")
+        val lengths = HandsOnTasks.lengths(m.hands!!.blocks!!, rnd(StepKind.LAY))
+        tap("Check", exact = true); waitFor("There is still some line without a block.")
+        lengths.forEachIndexed { n, l ->
+            waitFor("${n + 1} of 3"); repeat(l) { tap("＋ a block") }; tap("Check", exact = true); waitFor("The line is $l blocks long.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        val q = HandsOnTasks.differ(m.hands!!.blocks!!, rnd(StepKind.DIFFER))
+        tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true); waitFor("lesson done!")
+        assertEquals(listOf(false, true, true, true), saved().answers.map { it.correct })
+        tap("Back to the list")
+
+        val o = journey.items.single { it.symbol == "What comes first?" }
+        tap(o.symbol, exact = true); tap("Next", exact = true)
+        waitFor("1 of 3")
+        HandsOnTasks.orders(o.hands!!, rnd(StepKind.ORDER)).forEachIndexed { n, t ->
+            waitFor(t.ask); t.right.forEach { tap(t.things[it].word, exact = true) }; waitFor("That is the right order.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
+        tap("Back to the list")
+
+        val s = journey.items.last(); tap(s.symbol, exact = true); tap("Next", exact = true); waitFor("Some are turned.")
+        HandsOnTasks.shapes(rnd(StepKind.TURNED)).forEachIndexed { n, t ->
+            waitFor(t.ask)
+            t.right.forEach { ui.onNode(hasContentDescription("Shape ${it + 1}: ", substring = true)).performScrollTo().performClick() }
+            tap("Check", exact = true); waitFor("Turning a shape does not change what it is.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
     }
 
     @Test fun shapesOpenFromTheHomeScreen() {

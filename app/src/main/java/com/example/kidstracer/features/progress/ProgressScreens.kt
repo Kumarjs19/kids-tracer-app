@@ -29,6 +29,8 @@ import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
+import com.example.kidstracer.features.learning.LessonAttempts
+import com.example.kidstracer.features.learning.LessonDetail
 import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.HomeActivities
@@ -166,6 +168,14 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
         if (lessons != null && lessons.started) LessonsSection(lessons)
+        val last = remember(version) { if (content == null) emptyList() else LessonDetail.of(content, LessonAttempts(SharedPrefsStore(ctx)).all(student.id)) }
+        if (last.isNotEmpty()) {
+            Section("The last lessons, question by question")
+            last.forEach { d ->
+                Text("${d.title} (${DateFormat.getDateInstance(DateFormat.SHORT).format(Date(d.atMs))})", fontWeight = FontWeight.Bold)
+                d.lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
         val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).history(student.id) }
         if (proved.isNotEmpty()) {

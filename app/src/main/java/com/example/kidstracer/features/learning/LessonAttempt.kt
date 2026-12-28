@@ -58,6 +58,7 @@ enum class Skill(val label: String) {
             StepKind.DECODE -> NEW_WORDS
             StepKind.GAP -> LITTLE_WORDS
             StepKind.TRUTH -> NO_PICTURES
+            StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES
             StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> EXPERIMENTS
             StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING
             StepKind.SENTENCE -> SENTENCES

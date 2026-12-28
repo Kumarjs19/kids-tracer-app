@@ -1,0 +1,30 @@
+package com.example.kidstracer.features.learning
+
+import kotlin.random.Random
+
+/** One finished lesson, question by question, so a parent can see what a percentage hides. */
+data class LessonDetail(val title: String, val atMs: Long, val lines: List<String>) {
+    companion object {
+        const val SHOWN = 3
+
+        /** The newest finished lessons first. [attempts] holds only the last few, so this is never a full history. */
+        fun of(content: Content, attempts: List<LessonAttempt>): List<LessonDetail> {
+            val items = content.journeys.flatMap { it.items }.associateBy { it.id }
+            return attempts.filter { it.done && it.answers.isNotEmpty() && it.itemId in items }.sortedByDescending { it.updatedMs }.take(SHOWN).map { a ->
+                val item = items.getValue(a.itemId)
+                LessonDetail(item.name, a.updatedMs, a.answers.map { x ->
+                    val how = if (!x.correct) "not yet" + (x.slip?.let { ". ${it.label}" } ?: "") else if (a.helped(x)) "right, with help" else "right alone"
+                    "${asked(item, a, x)}: $how"
+                })
+            }
+        }
+
+        private fun asked(item: LearningItem, a: LessonAttempt, x: StepAnswer): String = when (x.kind) {
+            StepKind.DECODE -> item.fresh.getOrNull(x.part)?.symbol
+            // The same questions as the child had, because they are made from the lesson's own number.
+            StepKind.TRUTH -> Truths.ask(item, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part)?.let { "\"${it.options[it.answerIndex].removeSuffix(".")}\"" }
+            StepKind.LAY, StepKind.ORDER, StepKind.TURNED -> "${x.kind.label} ${x.part + 1}"
+            else -> null
+        } ?: x.kind.label
+    }
+}
