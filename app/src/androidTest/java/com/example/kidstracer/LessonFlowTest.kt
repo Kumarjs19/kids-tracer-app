@@ -39,7 +39,7 @@ class LessonFlowTest {
     private lateinit var app: ActivityScenario<MainActivity>
 
     private fun child() = ProgressRepository(store).current().id
-    private fun saved() = LessonAttempts(store).load(child())!!
+    private fun saved() = LessonAttempts(store).all(child()).first()
 
     @Before fun start() {
         context.getSharedPreferences("math_teacher", Context.MODE_PRIVATE).edit().clear().commit()

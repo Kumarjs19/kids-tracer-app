@@ -12,6 +12,22 @@ interface KeyValueStore {
     fun getLong(key: String, default: Long): Long
     fun putLong(key: String, value: Long)
     fun remove(key: String)
+
+    /** Runs [block] on a store whose changes are all kept or, if the app stops half way, all lost. A plain store just runs it. */
+    fun <T> together(block: (KeyValueStore) -> T): T = block(this)
+}
+
+/** Holds changes back until they can be written in one go. Reads see the changes already made here. */
+class HeldChanges(private val base: KeyValueStore) : KeyValueStore {
+    /** Null means the key is to be removed. */
+    val changes = linkedMapOf<String, Any?>()
+    override fun getString(key: String) = if (key in changes) changes[key] as String? else base.getString(key)
+    override fun putString(key: String, value: String) { changes[key] = value }
+    override fun getInt(key: String, default: Int) = if (key in changes) changes[key] as Int? ?: default else base.getInt(key, default)
+    override fun putInt(key: String, value: Int) { changes[key] = value }
+    override fun getLong(key: String, default: Long) = if (key in changes) changes[key] as Long? ?: default else base.getLong(key, default)
+    override fun putLong(key: String, value: Long) { changes[key] = value }
+    override fun remove(key: String) { changes[key] = null }
 }
 
 /** Parent-controlled daily question limit, counted per calendar day on the device. */

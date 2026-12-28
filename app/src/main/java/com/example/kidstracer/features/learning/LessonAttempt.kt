@@ -1,6 +1,8 @@
 package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
+import com.example.kidstracer.features.progress.Activity
+import com.example.kidstracer.features.progress.ProgressRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -72,7 +74,7 @@ data class LessonAttempt(
     fun outcome(): LessonOutcome = LessonOutcome(itemId, answers.map { it.correct }, hinted.size, traced, this, Skill.neededFor(steps))
 }
 
-/** Keeps the lesson each child is in the middle of. One per child: starting another lesson replaces it. */
+/** Keeps the last few lessons each child has opened, so looking at another lesson does not wipe a mistake in this one. */
 class LessonAttempts(
     private val store: KeyValueStore,
     private val now: () -> Long = { System.currentTimeMillis() },
@@ -83,7 +85,7 @@ class LessonAttempts(
      * from this sitting. Otherwise starts a new one.
      */
     fun open(learner: String, itemId: String, revision: Boolean, steps: List<StepKind>, onScreen: String = ""): LessonAttempt {
-        val old = load(learner)?.takeIf { it.itemId == itemId && it.steps == steps && it.revision == revision }
+        val old = all(learner).firstOrNull { it.itemId == itemId && it.steps == steps && it.revision == revision }
         if (old != null) {
             if (old.id == onScreen) return old
             if (!old.done && now() - old.updatedMs in 0 until MasteryTracker.SITTING_MS) return old
@@ -92,21 +94,31 @@ class LessonAttempts(
         return LessonAttempt(id, itemId, revision, steps, id.hashCode().toLong(), now()).also { save(learner, it) }
     }
 
+    /** The newest comes first. Only one lesson is kept for each item. */
     fun save(learner: String, a: LessonAttempt) {
-        val answers = JSONArray()
-        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct)) }
-        store.putString(key(learner), JSONObject()
-            .put("id", a.id).put("item", a.itemId).put("rev", a.revision).put("steps", JSONArray(a.steps.map { it.name }))
-            .put("seed", a.seed).put("t", now()).put("step", a.step).put("answers", answers)
-            .put("hinted", JSONArray(a.hinted.map { it.name })).put("traced", a.traced).put("done", a.done).toString())
+        val keep = (listOf(a.copy(updatedMs = now())) + all(learner).filter { it.itemId != a.itemId }).take(MAX_KEPT)
+        store.putString(key(learner), JSONArray(keep.map(::write)).toString())
     }
 
-    /** Null when there is none, or when it cannot be read. */
-    fun load(learner: String): LessonAttempt? = runCatching {
-        val o = JSONObject(store.getString(key(learner)) ?: return null)
+    /** Saved lessons, newest first. One that cannot be read is left out. */
+    fun all(learner: String): List<LessonAttempt> {
+        val a = try { JSONArray(store.getString(key(learner)) ?: return emptyList()) } catch (e: Exception) { return emptyList() }
+        return (0 until a.length()).mapNotNull { i -> runCatching { read(a.getJSONObject(i)) }.getOrNull() }
+    }
+
+    private fun write(a: LessonAttempt): JSONObject {
+        val answers = JSONArray()
+        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct)) }
+        return JSONObject()
+            .put("id", a.id).put("item", a.itemId).put("rev", a.revision).put("steps", JSONArray(a.steps.map { it.name }))
+            .put("seed", a.seed).put("t", a.updatedMs).put("step", a.step).put("answers", answers)
+            .put("hinted", JSONArray(a.hinted.map { it.name })).put("traced", a.traced).put("done", a.done)
+    }
+
+    private fun read(o: JSONObject): LessonAttempt {
         fun kinds(name: String) = o.getJSONArray(name).let { a -> (0 until a.length()).map { StepKind.valueOf(a.getString(it)) } }
         val answers = o.getJSONArray("answers")
-        LessonAttempt(
+        return LessonAttempt(
             o.getString("id"), o.getString("item"), o.getBoolean("rev"), kinds("steps"), o.getLong("seed"), o.getLong("t"), o.getInt("step"),
             (0 until answers.length()).map { i ->
                 val r = answers.getJSONObject(i)
@@ -114,11 +126,15 @@ class LessonAttempts(
             },
             kinds("hinted").toSet(), o.getBoolean("traced"), o.getBoolean("done"),
         )
-    }.getOrNull()
+    }
 
     fun forget(learner: String) = store.remove(key(learner))
 
-    private fun key(learner: String) = "attempt_v1_$learner"
+    private fun key(learner: String) = "attempts_v2_$learner"
+
+    private companion object {
+        const val MAX_KEPT = 5
+    }
 }
 
 /** Counts a finished lesson exactly once, in every place that keeps a record of it. */
@@ -126,17 +142,16 @@ class LessonRecorder(private val store: KeyValueStore, private val now: () -> Lo
     /** [earned] is null when the lesson was counted before, so nothing is celebrated twice. */
     data class Finished(val attempt: LessonAttempt, val record: ItemRecord, val earned: RewardBook.Earned?)
 
-    fun finish(learner: String, attempt: LessonAttempt, addToHistory: (correct: Int, total: Int) -> Unit): Finished {
-        val tracker = MasteryTracker(store, now)
-        // Applying the same attempt again changes nothing, so a crash half way through is safe.
-        val record = tracker.apply(learner, attempt.outcome())
-        if (attempt.done) return Finished(attempt, record, null)
+    /** Everything is written in one go, so stopping half way leaves the lesson unfinished rather than half counted. */
+    fun finish(learner: String, attempt: LessonAttempt): Finished = store.together { s ->
+        val record = MasteryTracker(s, now).apply(learner, attempt.outcome())
+        if (attempt.done) return@together Finished(attempt, record, null)
         val done = attempt.copy(done = true)
         val earned = if (attempt.answers.isEmpty()) null else {
-            addToHistory(attempt.answers.count { it.correct }, attempt.answers.size)
-            RewardBook(store, now).lessonFinished(learner, attempt.itemId, attempt.id)
+            ProgressRepository(s, now).record(Activity.LESSON, attempt.itemId, attempt.answers.count { it.correct }, attempt.answers.size, learner)
+            RewardBook(s, now).lessonFinished(learner, attempt.itemId, attempt.id)
         }
-        LessonAttempts(store, now).save(learner, done)
-        return Finished(done, record, earned)
+        LessonAttempts(s, now).save(learner, done)
+        Finished(done, record, earned)
     }
 }

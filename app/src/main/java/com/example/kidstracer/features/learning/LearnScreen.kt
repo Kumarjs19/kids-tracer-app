@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
-import com.example.kidstracer.features.progress.Activity
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
@@ -169,12 +168,11 @@ private fun LessonScreen(
     var outcome by remember(item.id) { mutableStateOf<ItemRecord?>(null) }
     val nextItem = journey.items.getOrNull(journey.items.indexOfFirst { it.id == item.id } + 1)
 
-    val history = remember { ProgressRepository(store) }
     var earned by remember(item.id) { mutableStateOf<RewardBook.Earned?>(null) }
 
     fun finish() {
         if (outcome == null) {
-            val f = LessonRecorder(store).finish(learner, attempt) { correct, total -> history.record(Activity.LESSON, item.id, correct, total, learner) }
+            val f = LessonRecorder(store).finish(learner, attempt)
             attempt = f.attempt; outcome = f.record; earned = f.earned
         }
     }

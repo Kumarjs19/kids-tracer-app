@@ -1,7 +1,9 @@
 package com.example.kidstracer.features
 
 import com.example.kidstracer.features.learning.*
+import com.example.kidstracer.features.mathteacher.data.HeldChanges
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
+import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -20,6 +22,14 @@ private class AttemptStore : KeyValueStore {
     override fun getLong(key: String, default: Long) = (m[key] as Long?) ?: default
     override fun putLong(key: String, value: Long) { m[key] = value }
     override fun remove(key: String) { m.remove(key) }
+    var stopBeforeSaving = false
+    override fun <T> together(block: (KeyValueStore) -> T): T {
+        val held = HeldChanges(this)
+        val result = block(held)
+        if (stopBeforeSaving) throw IllegalStateException("the app was closed")
+        held.changes.forEach { (k, v) -> if (v == null) m.remove(k) else m[k] = v }
+        return result
+    }
 }
 
 class LessonAttemptTest {
@@ -31,8 +41,8 @@ class LessonAttemptTest {
     private val kid = "kid"
     private fun attempts() = LessonAttempts(store, { t })
     private fun tracker() = MasteryTracker(store) { t }
-    private val history = mutableListOf<Pair<Int, Int>>()
-    private fun finish(a: LessonAttempt) = LessonRecorder(store) { t }.finish(kid, a) { c, n -> history += c to n }
+    private val history get() = ProgressRepository(store).records(kid)
+    private fun finish(a: LessonAttempt) = LessonRecorder(store) { t }.finish(kid, a)
 
     private fun item(journey: String, symbol: String) = content.journey(journey)!!.items.first { it.symbol == symbol }
     private fun steps(journey: String, symbol: String) = QuestionFactory.lessonSteps(content.journey(journey)!!, item(journey, symbol))
@@ -69,9 +79,9 @@ class LessonAttemptTest {
         val c = attempts().open(kid, "letter:A", false, s)
         t += MasteryTracker.SITTING_MS
         assertNotEquals("hours later", c.id, attempts().open(kid, "letter:A", false, s).id)
-        assertEquals("unless it is still on the screen", attempts().load(kid)!!.id.let { it }, attempts().load(kid)!!.let { t += MasteryTracker.DAY_MS; attempts().open(kid, "letter:A", false, s, it.id).id })
-        assertNull("another child", attempts().load("other"))
-        store.putString("attempt_v1_kid", "{broken"); assertNull(attempts().load(kid))
+        assertEquals("unless it is still on the screen", attempts().all(kid).first().id, attempts().all(kid).first().let { t += MasteryTracker.DAY_MS; attempts().open(kid, "letter:A", false, s, it.id).id })
+        assertTrue("another child", attempts().all("other").isEmpty())
+        store.putString("attempts_v2_kid", "{broken"); assertTrue(attempts().all(kid).isEmpty())
     }
 
     @Test fun aFinishedLessonIsCountedOnce() {
@@ -84,10 +94,30 @@ class LessonAttemptTest {
         val again = finish(back)
         assertNull("no second celebration", again.earned); assertEquals(f.record, again.record)
         assertEquals(before, store.m.toMap()); assertEquals(1, history.size)
-        // Or it stopped before the lesson was marked done: levels and rewards still count once.
-        finish(back.copy(done = false))
-        assertEquals(1, tracker().record(kid, "letter:A")!!.streak); assertEquals(1, RewardBook(store, { t }).doneToday(kid))
         assertNotEquals("choosing it again is a new lesson", f.attempt.id, attempts().open(kid, "letter:A", false, steps("letters_to_reading", "A")).id)
+    }
+
+    @Test fun stoppingWhileALessonIsCountedLeavesItWholeOrNotCounted() {
+        val s = steps("letters_to_reading", "A")
+        val a = s.fold(attempts().open(kid, "letter:A", false, s)) { x, k -> x.answer(k, Skill.LETTERS, true).next() }
+        attempts().save(kid, a)
+        val before = store.m.toMap()
+        store.stopBeforeSaving = true
+        assertTrue(runCatching { finish(a) }.isFailure)
+        assertEquals("nothing half counted", before, store.m.toMap())
+        store.stopBeforeSaving = false
+        val back = attempts().open(kid, "letter:A", false, s, a.id)
+        assertFalse(back.done); assertNotNull(finish(back).earned)
+        assertEquals(1, history.size); assertEquals(1, RewardBook(store, { t }).doneToday(kid)); assertEquals(1, tracker().record(kid, "letter:A")!!.streak)
+    }
+
+    @Test fun openingAnotherLessonDoesNotWipeAMistake() {
+        val s = steps("letters_to_reading", "A")
+        attempts().save(kid, attempts().open(kid, "letter:A", false, s).answer(StepKind.FIND, Skill.LETTERS, false))
+        attempts().open(kid, "letter:B", false, s)
+        assertEquals(listOf(false), attempts().open(kid, "letter:A", false, s).answers.map { it.correct })
+        ('C'..'Z').forEach { attempts().open(kid, "letter:$it", false, s) }
+        assertEquals("only a few are kept", 5, attempts().all(kid).size)
     }
 
     @Test fun aLessonWithNoAnswersChangesNothing() {
