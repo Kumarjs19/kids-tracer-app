@@ -124,16 +124,17 @@ object QuestionFactory {
         return (wrong + item).shuffled(rnd)
     }
 
-    /** BLEND: hear the separate sounds (never the whole word), pick the picture. */
+    /** BLEND: hear the separate sounds (never the whole word), pick the picture. The letters show only when there is no voice. */
     fun blend(item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? {
         val choices = pictures(item, pool, rnd) ?: return null
         val sounds = item.blend.joinToString(". ")
         return Question(
-            StepKind.BLEND, "Put the sounds together. Which picture is it?", item.symbol.toList().joinToString(" · "), choices.map { it.emoji }, choices.indexOf(item),
+            StepKind.BLEND, "Listen! Put the sounds together. Which picture is it?", "🔊", choices.map { it.emoji }, choices.indexOf(item),
             hint = "Say each sound, then say them faster and faster: ${item.blend.joinToString(" ")}.",
             explanation = "${item.blend.joinToString(", ")} makes ${item.symbol}.",
             praise = "Yes! ${item.blend.joinToString(", ")} makes ${item.symbol}.",
             speak = "Listen. $sounds. Put the sounds together. Which picture is it?",
+            quietPrompt = "Put the sounds together. Which picture is it?", quietStimulus = item.symbol.toList().joinToString(" · "),
             said = choices.map { it.symbol },
         )
     }
@@ -149,6 +150,19 @@ object QuestionFactory {
             speak = "Read the word. Which picture is it?",
             said = choices.map { it.symbol },
         )
+    }
+
+    /** BUILD: the letters of the word plus two fair wrong ones, shuffled. Null for anything that is not a word. */
+    fun build(item: LearningItem, pool: List<LearningItem>, rnd: Random): WordBuild? {
+        if (item.blend.isEmpty()) return null
+        val word = item.symbol.toList()
+        val fair = pool.filter { it.blend.isNotEmpty() }.flatMap { it.symbol.toList() }.distinct().filter { c ->
+            c !in word && soundAlike.none { set -> c.toString() in set && word.any { it.toString() in set } }
+        }
+        // One wrong vowel, so the middle sound has to be heard, and one wrong consonant.
+        val (vowels, consonants) = fair.partition { it in "aeiou" }
+        val wrong = vowels.shuffled(rnd).take(1) + consonants.shuffled(rnd).take(1)
+        return WordBuild(item.symbol, (word + wrong).shuffled(rnd))
     }
 
     fun forStep(kind: StepKind, item: LearningItem, pool: List<LearningItem>, rnd: Random): Question? = when (kind) {
@@ -167,7 +181,7 @@ object QuestionFactory {
             when (it) {
                 StepKind.COUNT -> item.quantity > 0
                 StepKind.SOUND -> item.sound.isNotBlank()
-                StepKind.BLEND, StepKind.READ -> item.blend.isNotEmpty()
+                StepKind.BLEND, StepKind.BUILD, StepKind.READ -> item.blend.isNotEmpty()
                 else -> true
             }
         }

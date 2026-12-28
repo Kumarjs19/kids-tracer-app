@@ -1,7 +1,7 @@
 package com.example.kidstracer.features.learning
 
 /** How far a child has got in one journey. */
-data class JourneyProgress(val title: String, val emoji: String, val met: Int, val mastered: Int, val total: Int)
+data class JourneyProgress(val title: String, val emoji: String, val met: Int, val mastered: Int, val total: Int, val traced: Int)
 
 /** What the guided lessons show about a child, for the parent dashboard. */
 data class LessonSummary(
@@ -27,7 +27,7 @@ data class LessonSummary(
             return LessonSummary(
                 journeys = content.journeys.map { j ->
                     val seen = j.items.mapNotNull { records[it.id] }
-                    JourneyProgress(j.title, j.emoji, seen.size, seen.count { it.level >= Mastery.MASTERED }, j.items.size)
+                    JourneyProgress(j.title, j.emoji, seen.size, seen.count { it.level >= Mastery.MASTERED }, j.items.size, seen.count { it.traced })
                 },
                 correct = known.sumOf { it.correct },
                 answered = known.sumOf { it.attempts },

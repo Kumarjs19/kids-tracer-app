@@ -6,6 +6,7 @@ import com.example.kidstracer.features.learning.Mastery
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.WordBuild
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.sketch.Sketch
 import com.example.kidstracer.features.sketch.SketchStroke
@@ -43,6 +44,8 @@ class LearningEngineTest {
     private var clock = 1_000_000_000L
     private val day = MasteryTracker.DAY_MS
     private fun tracker(s: KeyValueStore = Mem()) = MasteryTracker(s) { clock }
+    /** Three clean lessons on three days: the quickest honest way to Mastered. */
+    private fun master(t: MasteryTracker, id: String) = repeat(3) { clock += day; t.apply("kid", good(id)) }
     private fun good(id: String) = LessonOutcome(id, listOf(true, true, true), 0, true)
     private fun bad(id: String) = LessonOutcome(id, listOf(true, false, true), 1, true)
 
@@ -156,6 +159,46 @@ class LearningEngineTest {
         assertFalse("the question says the number aloud", QuestionFactory.find(j.items[6], j.items, Random(1)).canSay)
     }
 
+    @Test fun blendingIsByEarWheneverTheVoiceWorks() {
+        val words = content.journey("blend_and_read")!!
+        for (w in words.items) {
+            val q = QuestionFactory.blend(w, words.items, Random(2))!!
+            assertFalse(w.id, w.symbol.any { c -> q.stimulus.contains(c) })
+            assertEquals("with no voice the letters are needed", w.symbol, q.quietStimulus.filter { it.isLetter() })
+        }
+    }
+
+    @Test fun everyWordCanBeBuiltFromItsTilesAndTheExtraTilesAreFair() {
+        val words = content.journey("blend_and_read")!!
+        for (w in words.items) for (seed in 1..20) {
+            val b = QuestionFactory.build(w, words.items, Random(seed))!!
+            assertEquals(w.symbol.length + 2, b.tiles.size)
+            val extra = b.tiles.toMutableList().also { t -> w.symbol.forEach { t.remove(it) } }
+            assertEquals(2, extra.size); assertTrue(extra.none { it in w.symbol })
+            assertEquals("one wrong vowel", 1, extra.count { it in "aeiou" })
+            if (w.symbol.any { it in "ck" }) assertTrue("k spells the same sound as c", extra.none { it in "ckq" })
+            var s = b
+            for (c in w.symbol) s = s.place(s.tiles.indices.first { s.tiles[it] == c && !s.used(it) })
+            assertTrue(w.id, s.solved); assertEquals(0, s.misses)
+        }
+        assertNull(QuestionFactory.build(content.journey("letters_to_reading")!!.items[0], words.items, Random(1)))
+    }
+
+    @Test fun aWrongWordKeepsItsRightLettersAndCountsAsOneMiss() {
+        var b = WordBuild("cat", listOf('t', 'o', 'c', 'a', 'm'))
+        b = b.place(2).place(1).place(0)                       // c o t
+        assertTrue(b.full); assertFalse(b.solved)
+        b = b.settle()
+        assertEquals(listOf('c', null, 't'), listOf(b.letterAt(0), b.letterAt(1), b.letterAt(2))); assertEquals(1, b.misses)
+        b = b.place(3)
+        assertTrue(b.solved); assertEquals(b, b.lift(0)); assertEquals(b, b.settle())
+        // A word with the same letter twice needs both tiles, and either tile fits either place.
+        val mum = WordBuild("mum", listOf('m', 'u', 'm')).place(2).place(1).place(0)
+        assertTrue(mum.solved)
+        val part = WordBuild("cat", listOf('c', 'a', 't')).place(0)
+        assertEquals("a used tile cannot be placed twice", part, part.place(0)); assertFalse(part.lift(0).used(0))
+    }
+
     @Test fun wordPicturesAreDistinctSoNoTwoWordsShareAnEmoji() {
         val words = content.journey("blend_and_read")!!.items
         assertEquals(words.size, words.map { it.emoji }.toSet().size)
@@ -194,13 +237,39 @@ class LearningEngineTest {
     }
 
     // ---- mastery & revision ----
+    @Test fun repeatingALessonInOneSittingDoesNotCountTwice() {
+        val t = tracker(); val id = "word:cat"
+        repeat(10) { t.apply("kid", good(id)); clock += 5 * 60_000 }
+        assertEquals(Mastery.PRACTISING, t.levelOf("kid", id)); assertEquals(1, t.record("kid", id)!!.streak)
+        clock += day; assertEquals(Mastery.DEVELOPING, t.apply("kid", good(id)).level)
+        clock += 60_000; assertEquals(Mastery.DEVELOPING, t.apply("kid", good(id)).level)
+        clock += day; assertEquals(Mastery.MASTERED, t.apply("kid", good(id)).level)
+    }
+
+    @Test fun anythingNotYetMasteredComesBackTheNextDay() {
+        val t = tracker()
+        t.apply("kid", good("letter:A")); t.apply("kid", bad("letter:B"))
+        assertTrue(t.due("kid").isEmpty())
+        clock += day
+        assertEquals(setOf("letter:A", "letter:B"), t.due("kid").map { it.itemId }.toSet())
+    }
+
+    @Test fun tracingIsRecordedApartFromKnowing() {
+        val s = Mem()
+        tracker(s).apply("kid", good("letter:A").copy(traced = false))
+        assertFalse(tracker(s).record("kid", "letter:A")!!.traced)
+        tracker(s).apply("kid", good("letter:A")); tracker(s).apply("kid", good("letter:A").copy(traced = false))
+        assertTrue("traced once is remembered", tracker(s).record("kid", "letter:A")!!.traced)
+    }
+
     @Test fun masteryClimbsOnlyThroughIndependentSuccess() {
         val t = tracker(); val id = "letter:B"
-        assertEquals(Mastery.PRACTISING, t.apply("kid", good(id)).level)          // one lesson proves nothing
-        assertEquals(Mastery.PRACTISING, t.apply("kid", bad(id)).level)           // hints/mistakes: no progress
-        assertEquals(Mastery.PRACTISING, t.apply("kid", good(id)).level)          // streak 1
-        assertEquals(Mastery.DEVELOPING, t.apply("kid", good(id)).level)          // streak 2
-        val r = t.apply("kid", good(id))                                          // streak 3
+        fun next(o: LessonOutcome) = run { clock += day; t.apply("kid", o) }
+        assertEquals(Mastery.PRACTISING, next(good(id)).level)          // one lesson proves nothing
+        assertEquals(Mastery.PRACTISING, next(bad(id)).level)           // hints/mistakes: no progress
+        assertEquals(Mastery.PRACTISING, next(good(id)).level)          // streak 1
+        assertEquals(Mastery.DEVELOPING, next(good(id)).level)          // streak 2
+        val r = next(good(id))                                          // streak 3
         assertEquals(Mastery.MASTERED, r.level); assertEquals(clock + day, r.dueMs)
     }
 
@@ -211,7 +280,7 @@ class LearningEngineTest {
 
     @Test fun spacedRevisionLeadsToRetained() {
         val t = tracker(); val id = "number:5"
-        repeat(4) { t.apply("kid", good(id)) }
+        master(t, id)
         assertEquals(Mastery.MASTERED, t.levelOf("kid", id))
         assertTrue("not due yet", t.due("kid").isEmpty())
         clock += day + 1
@@ -225,7 +294,7 @@ class LearningEngineTest {
 
     @Test fun forgettingAfterAGapStepsBackAndRevisesSoon() {
         val t = tracker(); val id = "letter:d"
-        repeat(4) { t.apply("kid", good(id)) }
+        master(t, id)
         clock += day + 1
         val r = t.apply("kid", bad(id))
         assertEquals(Mastery.DEVELOPING, r.level); assertEquals(0, r.reviews)
@@ -235,7 +304,7 @@ class LearningEngineTest {
 
     @Test fun practisingEarlyDoesNotChangeTheSchedule() {
         val t = tracker(); val id = "letter:A"
-        repeat(4) { t.apply("kid", good(id)) }
+        master(t, id)
         val due = t.record("kid", id)!!.dueMs
         clock += 1000
         assertEquals(due, t.apply("kid", good(id)).dueMs)

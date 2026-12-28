@@ -13,7 +13,7 @@ object ProgressReport {
         if (lessons != null && lessons.started) {
             appendLine()
             appendLine("Lessons:")
-            lessons.journeys.filter { it.met > 0 }.forEach { appendLine("  ${it.title}: ${it.met} of ${it.total} met, ${it.mastered} mastered") }
+            lessons.journeys.filter { it.met > 0 }.forEach { appendLine("  ${it.title}: ${it.met} of ${it.total} met, ${it.mastered} mastered, ${it.traced} traced") }
             if (lessons.answered > 0) appendLine("  Right first time: ${lessons.percent}% (${lessons.correct}/${lessons.answered}), hints used: ${lessons.hints}")
             if (lessons.needsHelp.isNotEmpty()) appendLine("  Practise together: ${lessons.needsHelp.joinToString(", ")}")
         }

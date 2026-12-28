@@ -20,6 +20,10 @@ data class ItemRecord(
     val reviews: Int,
     /** Mistakes by kind of step, for the parent's "where it goes wrong" view. */
     val mistakes: Map<String, Int>,
+    /** When a lesson last counted towards the streak. */
+    val creditMs: Long = 0L,
+    /** The child has traced it to the end at least once. Kept apart from [level], which is about knowing, not hand skill. */
+    val traced: Boolean = false,
 )
 
 /** The result of one lesson on one item. */
@@ -28,7 +32,9 @@ data class LessonOutcome(val itemId: String, val answers: List<Boolean>, val hin
 /**
  * Turns lesson results into a mastery level and a revision date. Rules:
  *  - a first lesson makes an item Practising;
- *  - two lessons in a row with no hints and all correct make it Developing, three Mastered;
+ *  - two lessons in a row with no hints and all correct make it Developing, three Mastered, but repeats in
+ *    one sitting count once: straight after a lesson a child copies from memory of the last minute;
+ *  - anything met but not yet Mastered comes back the next day;
  *  - a Mastered item is revised after 1, 3, 7, 14, then 30 days; getting a revision right after a
  *    real gap makes it Retained; getting it wrong sends it back to Developing and revises it again soon.
  */
@@ -52,7 +58,13 @@ class MasteryTracker(
         val t = now()
         val perfect = o.answers.isNotEmpty() && o.answers.all { it } && o.hints == 0
         val wrong = o.answers.count { !it }
-        val streak = if (perfect) (old?.streak ?: 0) + 1 else 0
+        val sameSitting = old != null && old.streak > 0 && t - old.creditMs in 0 until SITTING_MS
+        val streak = when {
+            !perfect -> 0
+            old != null && sameSitting -> old.streak
+            else -> (old?.streak ?: 0) + 1
+        }
+        val credit = if (perfect && !sameSitting) t else old?.creditMs ?: 0L
         val mistakes = (old?.mistakes ?: emptyMap()).toMutableMap()
         if (wrong > 0) mistakes["answer"] = (mistakes["answer"] ?: 0) + wrong
         val before = old?.level
@@ -63,7 +75,7 @@ class MasteryTracker(
         if (before == null) {
             // One lesson never proves understanding.
             level = Mastery.PRACTISING
-            due = 0L
+            due = t + DAY_MS
         } else if (!perfect) {
             level = when {
                 before >= Mastery.MASTERED -> Mastery.DEVELOPING   // forgot something: back a step, revise soon
@@ -71,7 +83,7 @@ class MasteryTracker(
                 else -> before
             }
             if (before >= Mastery.MASTERED) reviews = 0
-            due = if (level >= Mastery.DEVELOPING) t + SOON_MS else 0L
+            due = if (level >= Mastery.DEVELOPING) t + SOON_MS else t + DAY_MS
         } else if (before >= Mastery.MASTERED) {
             if (due in 1..t) {
                 // A revision that came after the planned gap, answered alone: remembered.
@@ -82,18 +94,18 @@ class MasteryTracker(
         } else {
             level = when {
                 streak >= 3 -> Mastery.MASTERED
-                streak == 2 -> Mastery.DEVELOPING
+                streak == 2 -> maxOf(before, Mastery.DEVELOPING)
                 else -> maxOf(before, Mastery.PRACTISING)
             }
             due = when {
                 level >= Mastery.MASTERED -> { reviews = 0; t + GAPS_DAYS[0] * DAY_MS }
-                level == Mastery.DEVELOPING -> t + DAY_MS
-                else -> 0L
+                else -> t + DAY_MS
             }
         }
         val rec = ItemRecord(
             o.itemId, level, streak, (old?.attempts ?: 0) + o.answers.size,
             (old?.correct ?: 0) + o.answers.count { it }, (old?.hintsUsed ?: 0) + o.hints, t, due, reviews, mistakes,
+            credit, o.traced || old?.traced == true,
         )
         map[o.itemId] = rec
         write(learner, map)
@@ -118,6 +130,7 @@ class MasteryTracker(
                     id, runCatching { Mastery.valueOf(o.getString("lv")) }.getOrDefault(Mastery.INTRODUCED),
                     o.optInt("st"), o.optInt("at"), o.optInt("ok"), o.optInt("hi"),
                     o.optLong("ls"), o.optLong("du"), o.optInt("rv"), mistakes,
+                    o.optLong("cr"), o.optBoolean("tr"),
                 )
             }
         } catch (e: Exception) {
@@ -131,7 +144,7 @@ class MasteryTracker(
             arr.put(JSONObject().apply {
                 put("id", r.itemId); put("lv", r.level.name); put("st", r.streak); put("at", r.attempts)
                 put("ok", r.correct); put("hi", r.hintsUsed); put("ls", r.lastSeenMs); put("du", r.dueMs); put("rv", r.reviews)
-                put("mk_answer", r.mistakes["answer"] ?: 0)
+                put("mk_answer", r.mistakes["answer"] ?: 0); put("cr", r.creditMs); put("tr", r.traced)
             })
         }
         store.putString(key(learner), arr.toString())
@@ -139,6 +152,8 @@ class MasteryTracker(
 
     companion object {
         const val DAY_MS = 24L * 60 * 60 * 1000
+        /** Lessons closer together than this are one sitting. */
+        const val SITTING_MS = 4L * 60 * 60 * 1000
         const val SOON_MS = 10L * 60 * 1000
         val GAPS_DAYS = listOf(1, 3, 7, 14, 30)
     }

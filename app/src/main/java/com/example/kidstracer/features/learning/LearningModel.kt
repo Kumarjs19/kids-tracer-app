@@ -22,6 +22,8 @@ enum class StepKind(val label: String) {
     SOUND("Listen"),
     /** Hear separate sounds and pick the picture they make together. */
     BLEND("Blend it"),
+    /** Make the word from letter tiles. */
+    BUILD("Build it"),
     /** See a word and pick its picture. */
     READ("Read it"),
 }

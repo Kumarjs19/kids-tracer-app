@@ -227,9 +227,16 @@ private fun LessonScreen(
                 if (library == null) Text("Tracing is not available.") else {
                     val spec = remember(item.id) { AssignmentSpec(title = item.symbol, input = item.symbol, repeats = 1, showNameLine = false) }
                     Box(Modifier.height(640.dp)) {
-                        TracingScreen(spec = spec, library = library, onBack = { traced = true; stepIdx++ }, saveProgress = false)
+                        TracingScreen(spec = spec, library = library, onBack = { stepIdx++ }, saveProgress = false, onDone = { all -> traced = all; stepIdx++ })
                     }
                 }
+            }
+            StepKind.BUILD -> {
+                val start = remember(item.id) { QuestionFactory.build(item, journey.items, rnd) }
+                if (start == null) LaunchedEffect(kind) { stepIdx++ } else BuildCard(
+                    item = item, start = start, voice = voice,
+                    onHint = { hints++ }, onResult = { firstTry -> answers.add(firstTry) }, onNext = { stepIdx++ },
+                )
             }
             else -> {
                 val q = remember(item.id, kind) { QuestionFactory.forStep(kind, item, journey.items, rnd) }
@@ -274,6 +281,71 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
             OutlinedButton(onClick = { voice.say(said, slow = true) }) { Text("🐢 Slowly") }
         }
         Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+    }
+}
+
+/** The child taps letter tiles to make the word for the picture. Right letters stay, wrong ones go back to the tray. */
+@Composable
+private fun BuildCard(
+    item: LearningItem, start: WordBuild, voice: LessonVoice,
+    onHint: () -> Unit, onResult: (Boolean) -> Unit, onNext: () -> Unit,
+) {
+    var build by remember(item.id) { mutableStateOf(start) }
+    var showHint by remember(item.id) { mutableStateOf(false) }
+    val sounds = item.blend.joinToString(". ")
+    val ask = "Listen. $sounds. Tap the letters to build the word."
+
+    fun tap(tile: Int) {
+        val next = build.place(tile)
+        if (next == build) return
+        val firstFull = build.misses == 0
+        build = next.settle()
+        when {
+            next.solved -> { if (firstFull) onResult(true); voice.say("Yes! $sounds. You built ${item.symbol}!") }
+            next.full -> { if (firstFull) onResult(false); voice.say("Good try! Listen again. $sounds.") }
+        }
+    }
+
+    LaunchedEffect(item.id, voice.ready) { voice.say(ask) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Tap the letters to build the word.", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(item.emoji, fontSize = 72.sp)
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { voice.say(ask) }) { Text("🔊 Hear it") }
+            OutlinedButton(onClick = { voice.say(ask, slow = true) }) { Text("🐢 Slowly") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            build.slots.indices.forEach { i ->
+                val letter = build.letterAt(i)
+                Box(
+                    Modifier.size(72.dp).clip(RoundedCornerShape(14.dp))
+                        .background(if (build.solved) Color(0xFFC8E6C9) else if (letter != null) Color(0xFFFFF3E0) else Color(0xFFEEEEEE))
+                        .clickable(enabled = letter != null && !build.solved, onClickLabel = "Take this letter back") { build = build.lift(i) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(letter?.toString() ?: "_", fontSize = 40.sp) }
+            }
+        }
+        if (!build.solved) {
+            // At most three tiles in a row, so they stay large enough for small fingers.
+            build.tiles.indices.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { i ->
+                        Button(onClick = { tap(i) }, enabled = !build.used(i), modifier = Modifier.size(80.dp), contentPadding = PaddingValues(0.dp)) {
+                            Text(build.tiles[i].toString(), fontSize = 36.sp)
+                        }
+                    }
+                }
+            }
+            if (build.misses > 0) {
+                val kept = build.slots.count { it != null }
+                MascotFeedback(if (kept > 0) "Good try! The letters that are right stayed. Listen again for the others." else "Good try! Listen again to each sound.")
+            }
+            TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
+            if (showHint) Text("Say the word slowly. It starts with ${item.symbol.first()}.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        } else {
+            MascotFeedback(if (build.misses == 0) "⭐ You built ${item.symbol}!" else "✔ That's it! You built ${item.symbol}.", cheer = true)
+            PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+        }
     }
 }
 

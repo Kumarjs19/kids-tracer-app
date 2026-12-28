@@ -223,7 +223,7 @@ private fun LessonsSection(l: LessonSummary) {
     Section("Guided lessons")
     l.journeys.filter { it.met > 0 }.forEach { j ->
         Column {
-            Text("${j.emoji}  ${j.title}: ${j.met} of ${j.total} met, ${j.mastered} mastered", style = MaterialTheme.typography.bodyMedium)
+            Text("${j.emoji}  ${j.title}: ${j.met} of ${j.total} met, ${j.mastered} mastered, ${j.traced} traced", style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(progress = j.met / j.total.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
         }
     }

@@ -77,12 +77,16 @@ fun TracingScreen(
     onSubmit: ((List<ItemResult>) -> Unit)? = null,
     /** False inside guided lessons, which keep their own record and should not show up as "saved work". */
     saveProgress: Boolean = true,
+    /** Called instead of [onBack] when every item is finished; true only if nothing was skipped. */
+    onDone: ((allTraced: Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
     val items = remember(spec, library) { SheetPlanner(library).plan(spec).items }
     val rounds = spec.repeats.coerceIn(1, 10)
     var finished by rememberSaveable { mutableStateOf(false) }
+    var skippedAny by rememberSaveable { mutableStateOf(false) }
+    val leave = { if (onDone != null) onDone(!skippedAny) else onBack() }
     val learner = remember { progressRepo.current().id }
     val saver = remember { SavedWork(SharedPrefsStore(context)) }
     // Stopped half way last time? Pick up at the same letter.
@@ -126,6 +130,7 @@ fun TracingScreen(
 
     fun advance(skipped: Boolean) {
         keepResult(skipped)
+        if (skipped) skippedAny = true
         if (!lastChar) { charIdx++; return }
         // One full round of this item finished (or skipped to the end of it).
         if (!skipped) progressRepo.record(Activity.TRACE, item, 1, 1)
@@ -208,8 +213,8 @@ fun TracingScreen(
                     text = { Text("You traced ${items.size} item(s). Send your work to your teacher to see how you did.") },
                 )
             } else AlertDialog(
-                onDismissRequest = onBack,
-                confirmButton = { TextButton(onClick = onBack) { Text("Done") } },
+                onDismissRequest = leave,
+                confirmButton = { TextButton(onClick = leave) { Text("Done") } },
                 dismissButton = {
                     TextButton(onClick = { SheetPrintAdapter.print(context, spec, library) }) { Text("Print worksheet") }
                 },

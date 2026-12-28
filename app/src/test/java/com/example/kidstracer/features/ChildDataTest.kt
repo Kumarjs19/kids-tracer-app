@@ -88,15 +88,17 @@ class ChildDataTest {
         val id = repo.current().id
         assertFalse(LessonSummary.of(content, MasteryTracker(store).all(id), 0L).started)
         fill(id)
-        repeat(4) { MasteryTracker(store).apply(id, LessonOutcome("number:5", listOf(true, true, true), 0, true)) }
+        var day = 0L
+        repeat(3) { day += MasteryTracker.DAY_MS; MasteryTracker(store) { day }.apply(id, LessonOutcome("number:5", listOf(true, true, true), 0, true)) }
         val l = LessonSummary.of(content, MasteryTracker(store).all(id), System.currentTimeMillis())
         assertTrue(l.started)
         assertEquals(1, l.journeys.first { it.title == "Numbers to maths" }.mastered)
         assertEquals(listOf("A"), l.needsHelp)
-        assertEquals(14, l.correct); assertEquals(15, l.answered); assertEquals(93, l.percent)
+        assertEquals(11, l.correct); assertEquals(12, l.answered); assertEquals(91, l.percent)
+        assertEquals(1, l.journeys.first { it.title == "Letters to reading" }.traced)
         val s = ProgressSummarizer.summarize(repo.records(id), System.currentTimeMillis())
         assertEquals("a lesson counts as a session", 1, s.totalSessions)
         val text = ProgressReport.text("Asha", s, l)
-        assertTrue(text, text.contains("Letters to reading: 1 of 26 met, 0 mastered") && text.contains("Practise together: A"))
+        assertTrue(text, text.contains("Letters to reading: 1 of 26 met, 0 mastered, 1 traced") && text.contains("Practise together: A"))
     }
 }
