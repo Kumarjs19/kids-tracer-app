@@ -5,11 +5,11 @@ import kotlin.math.abs
 /** What a wrong answer looks like. A pattern in a child's answers, never a judgement about the child. */
 enum class Slip(/** For the parent. */ val label: String, /** Something to do together. */ val tip: String, /** Said to the child before the explanation. */ val say: String) {
     LOOK_ALIKE("Mixes up letters or numbers that look alike", "Trace the two next to each other and say what is different.", "Those two look alike."),
-    FIRST_LETTER("Reads the first letter and guesses the rest", "Cover the word. Uncover one letter at a time, right to the end.", "The first letter is right. Look at the rest of the word too."),
-    PART_SENTENCE("Reads only part of the sentence", "Put a finger under each word, up to the full stop.", "Part of that is right. Read right to the end."),
+    FIRST_LETTER("Checks the first letter but misses the rest of the word", "Cover the word. Uncover one letter at a time, right to the end.", "The first letter is right. Look at the rest of the word too."),
+    PART_SENTENCE("Reads only part of the sentence", "Put a finger under each word, up to the full stop.", "You found some of the sentence. Let's read all the words."),
     ONE_OFF("One too many or one too few", "Move or touch each thing while counting it.", "So close! Just one away."),
     OTHER_SIGN("Adds instead of taking away, or the other way round", "Tell the sum as a story first: do things come, or do they go?", "Think: do we put together, or take away?"),
-    COPIED("Picks a number that is in the question", "Ask what the question wants to know before looking at the answers.", "That number is in the question already.");
+    COPIED("Picks a number that is in the question", "Ask what the question wants to know before looking at the answers.", "That number is part of the question. What do we need to find?");
 
     companion object {
         /** Seen this often before a parent is told: once can be a slip of the finger. */

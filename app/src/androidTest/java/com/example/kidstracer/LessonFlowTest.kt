@@ -24,6 +24,8 @@ import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.NumberIdeas
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.Skill
+import com.example.kidstracer.features.learning.SortingQuestions
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
