@@ -5,14 +5,19 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -22,14 +27,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.kidstracer.features.worksheet.data.PathSink
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.random.Random
 
 private class Drawn(val path: Path, val color: Color, val width: Float)
@@ -68,6 +76,34 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier) {
     Canvas(modifier.clearAndSetSemantics { }) {
         val k = min(size.width, size.height) / 100f
         show(Owl.draw(mood, blink.value, wings.value).drawn(), k, (size.width - 100 * k) / 2, (size.height - 100 * k) / 2)
+    }
+}
+
+/** A line of a story, painted. The one it is about pops up when the line comes, and hops again when the child taps the picture. */
+@Composable
+fun StoryStage(picture: StoryPicture, modifier: Modifier = Modifier) {
+    val land = remember { Scenery.draw(Scenery.Place.HOME).drawn() }
+    val back = remember(picture) { picture.back.drawn() }
+    val who = remember(picture) { picture.who.drawn() }
+    val front = remember(picture) { picture.front.drawn() }
+    val hop = remember(picture) { Animatable(0f) }
+    val run = remember(picture) { Animatable(if (picture.runs) -1f else 0f) }
+    var taps by remember(picture) { mutableIntStateOf(0) }
+    LaunchedEffect(picture, taps) {
+        if (picture.runs) { run.snapTo(-1f); run.animateTo(1f, tween(1300)); run.animateTo(0f, tween(700)) }
+        hop.animateTo(-3.5f, tween(160)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
+    }
+    Canvas(
+        // The words of the line are written below, so a screen reader does not need the picture.
+        modifier.fillMaxWidth().aspectRatio(100f / 60f).clip(RoundedCornerShape(24.dp)).pointerInput(picture) { detectTapGestures { taps++ } }.clearAndSetSemantics { },
+    ) {
+        val k = size.width / 100f
+        show(land, k, 0f, 0f)
+        show(back, k, 0f, 0f)
+        // Little steps while running, and one hop when it stands still.
+        val step = if (run.isRunning) -abs(sin(run.value * 14f)) * 2.2f else hop.value
+        show(who, k, run.value * 32f * k, step * k)
+        show(front, k, 0f, 0f)
     }
 }
 

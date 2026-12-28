@@ -30,6 +30,7 @@ app/src/main/java/com/example/kidstracer/
   features/progress/         students, records, summaries, dashboard
   features/mathteacher/      AI maths teacher client, answer validator, parent controls
   features/voice/            speech pilot
+  ui/art/                    our own drawings as shapes: Tutu the owl, scenery, story pictures
 app/src/main/assets/kidstracer_stroke_data.json   English A-Z, a-z, 0-9 stroke paths (v1.2.0)
 backend/math_teacher/        FastAPI service (keeps API keys off the phone)
 ```

@@ -1,12 +1,18 @@
 package com.example.kidstracer
 
+import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.ui.DesignTokens
 import com.example.kidstracer.ui.art.Owl
 import com.example.kidstracer.ui.art.Scenery
+import com.example.kidstracer.ui.art.StoryArt
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class ArtTest {
     @Test fun theOwlStaysInItsSquareWhateverItDoes() {
@@ -32,5 +38,38 @@ class ArtTest {
         }
         assertTrue(DesignTokens.contrast(DesignTokens.SLATE, Scenery.Place.HOME.sky) >= 4.5)
         assertTrue(DesignTokens.contrast(DesignTokens.SLATE, 0xFFFFFF) >= 4.5)
+    }
+
+    private val content = Content.parse(listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }.readText())
+    private val stories = content.journeys.flatMap { it.items }.mapNotNull { it.story }
+
+    @Test fun everyLineOfEveryStoryHasAPictureInsideTheScene() {
+        val sentences = content.journeys.flatMap { it.items }.filter { it.sentence != null }.map { listOf(it.symbol) }
+        assertEquals(20, sentences.size)
+        for (lines in stories.map { it.lines } + sentences) StoryArt.of(lines).zip(lines).forEach { (p, line) ->
+            assertNotNull(line, p)
+            assertTrue(line, p!!.who.isNotEmpty())
+            for (q in (p.back + p.who + p.front).flatMap { StrokePath.flatten(it.path) }) assertTrue("$line $q", q.x in 0f..100f && q.y in 0f..60f)
+            assertEquals(line, " run" in line, p.runs)
+        }
+    }
+
+    @Test fun differentLinesLookDifferent() {
+        fun look(l: String) = StoryArt.of(l)!!.let { it.back + it.who + it.front }
+        for ((a, b) in listOf(
+            "The hen is on the bus." to "The hen is in the bus.", "The hen is in the bus." to "The hen is not in the bus.",
+            "The pig is sad." to "The pig is not sad!", "The man is wet!" to "The man is sad.", "The cat is in the sun." to "The cat is not in the sun.",
+            "The man is in the cab." to "The man is in a red cab.",
+        )) assertNotEquals(a, look(a), look(b))
+    }
+
+    @Test fun aRedCabStaysRedInTheNextLine() {
+        val (first, second) = StoryArt.of(listOf("The pig is in a red cab.", "The pig is in the cab."))
+        assertEquals(first!!.front, second!!.front)
+        assertNotEquals(first.front, StoryArt.of("The pig is in the cab.")!!.front)
+    }
+
+    @Test fun aLineItDoesNotUnderstandGetsNoPicture() {
+        for (l in listOf("", "The cat is in the zoo.", "The cat is big.", "The bed can run.", "The mug has a cat.", "Pip and Pop run.", "The cat has the dog.")) assertNull(l, StoryArt.of(l))
     }
 }

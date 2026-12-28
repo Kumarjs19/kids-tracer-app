@@ -54,6 +54,8 @@ import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.art.Owl
 import com.example.kidstracer.ui.art.SceneBox
 import com.example.kidstracer.ui.art.Scenery
+import com.example.kidstracer.ui.art.StoryArt
+import com.example.kidstracer.ui.art.StoryStage
 import com.example.kidstracer.ui.art.TutuOwl
 import com.example.kidstracer.ui.PrimaryActionButton
 import com.example.kidstracer.ui.StarRow
@@ -246,6 +248,8 @@ private fun LessonScreen(
                 }
                 if (attempt.hinted.isNotEmpty() || attempt.answers.any { !it.correct }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
             }
+            // The sentence as a picture, once the child has worked it out alone.
+            if (item.sentence != null) remember(item.id) { StoryArt.of(item.symbol) }?.let { StoryStage(it, Modifier.widthIn(max = 520.dp)) }
             item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice) }
             if (nextItem != null) Button(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Next: ${nextItem.name}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
@@ -337,6 +341,7 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
         OutlinedButton(onClick = { at = 0 }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (at < 0) "🎬  Watch the story" else "🎬  Watch it again") }
         return
     }
+    val pictures = remember(scenes) { StoryArt.of(scenes.map { it.line }) }
     val pop = remember { Animatable(1f) }
     val run = remember { Animatable(0f) }
     LaunchedEffect(at) {
@@ -348,7 +353,9 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The words are written below, so a screen reader does not need the pictures too.
-            SceneBox(Scenery.Place.HOME, 200.dp, Modifier.clearAndSetSemantics { }) { Box(Modifier.matchParentSize().offset(y = if (scene.place?.spot == StoryScene.Spot.ON) 6.dp else 34.dp), contentAlignment = Alignment.Center) {
+            val drawn = pictures[at]
+            if (drawn != null) StoryStage(drawn, Modifier.widthIn(max = 520.dp))
+            else SceneBox(Scenery.Place.HOME, 200.dp, Modifier.clearAndSetSemantics { }) { Box(Modifier.matchParentSize().offset(y = if (scene.place?.spot == StoryScene.Spot.ON) 6.dp else 34.dp), contentAlignment = Alignment.Center) {
                 val moving = Modifier.offset(x = (run.value * 90).dp).scale(pop.value)
                 val p = scene.place
                 if (p == null) Text(scene.pictures.joinToString(" "), fontSize = 56.sp, lineHeight = 68.sp, textAlign = TextAlign.Center, modifier = moving)
