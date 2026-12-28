@@ -18,7 +18,7 @@ data class ItemRecord(
     val dueMs: Long,
     /** How many successful spaced revisions so far (picks the next gap). */
     val reviews: Int,
-    /** Mistakes by kind of step, for the parent's "where it goes wrong" view. */
+    /** "answer" counts every mistake; the names of [Slip] count the ones that look like something. */
     val mistakes: Map<String, Int>,
     /** When a lesson last counted towards the streak. */
     val creditMs: Long = 0L,
@@ -118,6 +118,7 @@ class MasteryTracker(
         val credit = if (perfect && !sameSitting) t else old?.creditMs ?: 0L
         val mistakes = (old?.mistakes ?: emptyMap()).toMutableMap()
         if (wrong > 0) mistakes["answer"] = (mistakes["answer"] ?: 0) + wrong
+        o.attempt?.answers?.mapNotNull { it.slip }?.forEach { mistakes[it.name] = (mistakes[it.name] ?: 0) + 1 }
         val before = old?.level
         var reviews = old?.reviews ?: 0
         var due = old?.dueMs ?: 0L
@@ -187,6 +188,7 @@ class MasteryTracker(
                 val o = arr.getJSONObject(i)
                 val mistakes = HashMap<String, Int>()
                 o.optInt("mk_answer").takeIf { it > 0 }?.let { mistakes["answer"] = it }
+                o.optJSONObject("slips")?.let { s -> Slip.values().forEach { k -> s.optInt(k.name).takeIf { it > 0 }?.let { mistakes[k.name] = it } } }
                 val id = o.getString("id")
                 id to ItemRecord(
                     id, runCatching { Mastery.valueOf(o.getString("lv")) }.getOrDefault(Mastery.INTRODUCED),
@@ -210,7 +212,7 @@ class MasteryTracker(
             arr.put(JSONObject().apply {
                 put("id", r.itemId); put("lv", r.level.name); put("st", r.streak); put("at", r.attempts)
                 put("ok", r.correct); put("hi", r.hintsUsed); put("ls", r.lastSeenMs); put("du", r.dueMs); put("rv", r.reviews)
-                put("mk_answer", r.mistakes["answer"] ?: 0); put("cr", r.creditMs); put("tr", r.traced)
+                put("mk_answer", r.mistakes["answer"] ?: 0); put("slips", JSONObject(r.mistakes - "answer")); put("cr", r.creditMs); put("tr", r.traced)
                 put("la", r.lastAttempt)
                 if (r.skills.isNotEmpty()) put("sk", JSONObject().also { sk ->
                     r.skills.forEach { (s, k) -> sk.put(s.name, JSONArray(listOf(k.attempts, k.correct, k.streak, k.creditMs, k.level.name, k.helped))) }

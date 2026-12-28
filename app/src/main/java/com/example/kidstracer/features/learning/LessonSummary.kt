@@ -21,6 +21,8 @@ data class LessonSummary(
     /** How many things are ready to be revised now. */
     val dueNow: Int,
     val skills: List<SkillProgress> = emptyList(),
+    /** Patterns in the wrong answers that came up often enough, most common first. */
+    val slips: List<Pair<Slip, Int>> = emptyList(),
 ) {
     val started: Boolean get() = journeys.any { it.met > 0 }
     val percent: Int get() = if (answered == 0) 0 else 100 * correct / answered
@@ -47,6 +49,7 @@ data class LessonSummary(
                     val r = known.mapNotNull { it.skills[s] }
                     if (r.isEmpty()) null else SkillProgress(s, r.count { it.level >= Mastery.MASTERED }, r.size, r.sumOf { it.correct }, r.sumOf { it.attempts }, r.sumOf { it.helped })
                 },
+                slips = Slip.values().map { s -> s to known.sumOf { it.mistakes[s.name] ?: 0 } }.filter { it.second >= Slip.ENOUGH }.sortedByDescending { it.second }.take(3),
             )
         }
     }

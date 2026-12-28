@@ -285,7 +285,8 @@ private fun LessonScreen(
                 if (q == null) LaunchedEffect(kind) { next() } else QuestionCard(
                     q = q, voice = voice,
                     onHint = { change(attempt.hint(kind)) },
-                    onResult = { firstTryCorrect, heard -> change(attempt.answer(kind, Skill.of(kind, item, heard), firstTryCorrect)) },
+                    slipOf = { Slip.of(kind, item, q, it, attempt.seed) },
+                    onResult = { firstTryCorrect, heard, slip -> change(attempt.answer(kind, Skill.of(kind, item, heard), firstTryCorrect, slip)) },
                     onNext = { next() },
                 )
             }
@@ -657,13 +658,14 @@ private fun BuildCard(
 private fun QuestionCard(
     q: Question, voice: LessonVoice,
     /** The second value is true only when the child was asked with real recordings and never saw the version for no sound. */
-    onHint: () -> Unit, onResult: (firstTry: Boolean, heard: Boolean) -> Unit, onNext: () -> Unit,
+    onHint: () -> Unit, slipOf: (picked: Int) -> Slip?, onResult: (firstTry: Boolean, heard: Boolean, slip: Slip?) -> Unit, onNext: () -> Unit,
 ) {
     val quiet = !voice.canPlay(q.sounds)
     var sawQuiet by remember(q) { mutableStateOf(false) }
     if (quiet) SideEffect { sawQuiet = true }
     val heard = q.sounds.isNotEmpty() && !quiet && !sawQuiet
     var wrongPicks by remember(q) { mutableStateOf(setOf<Int>()) }
+    var slip by remember(q) { mutableStateOf<Slip?>(null) }
     var solved by remember(q) { mutableStateOf(false) }
     var showHint by remember(q) { mutableStateOf(false) }
     var reported by remember(q) { mutableStateOf(false) }
@@ -677,13 +679,14 @@ private fun QuestionCard(
         val isRight = i == q.answerIndex
         val firstTry = wrongPicks.isEmpty()
         if (isRight) {
-            if (!reported) { onResult(firstTry, heard); reported = true }
+            if (!reported) { onResult(firstTry, heard, null); reported = true }
             solved = true
         } else {
-            if (!reported && firstTry) { onResult(false, heard); reported = true }
+            slip = slipOf(i)
+            if (!reported && firstTry) { onResult(false, heard, slip); reported = true }
             wrongPicks = wrongPicks + i
         }
-        voice.say(VoiceAnswers.feedback(q, isRight, firstTry))
+        voice.say(VoiceAnswers.feedback(q, isRight, firstTry, slip))
     }
 
     fun startListening() {
@@ -734,7 +737,7 @@ private fun QuestionCard(
             ) { Text(o, fontSize = 28.sp) }
         }
         if (wrongPicks.isNotEmpty() && !solved) {
-            MascotFeedback("Good try! Let's look again. ${q.explanation}")
+            MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip))
         }
         if (!solved) {
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }

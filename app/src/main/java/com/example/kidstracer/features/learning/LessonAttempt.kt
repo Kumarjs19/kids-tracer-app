@@ -62,7 +62,7 @@ enum class Skill(val label: String) {
 }
 
 /** The first answer to one step. */
-data class StepAnswer(val kind: StepKind, val skill: Skill?, val correct: Boolean)
+data class StepAnswer(val kind: StepKind, val skill: Skill?, val correct: Boolean, /** What a wrong answer looked like, when that is clear. */ val slip: Slip? = null)
 
 /** One run through a lesson. It is saved after every change, so closing the app loses nothing and hides no mistake. */
 data class LessonAttempt(
@@ -84,8 +84,8 @@ data class LessonAttempt(
     val kind: StepKind? get() = steps.getOrNull(step)
 
     /** Only the first answer to a step counts, also when the step is shown again after a restart. */
-    fun answer(kind: StepKind, skill: Skill?, correct: Boolean): LessonAttempt =
-        if (answers.any { it.kind == kind }) this else copy(answers = answers + StepAnswer(kind, skill, correct))
+    fun answer(kind: StepKind, skill: Skill?, correct: Boolean, slip: Slip? = null): LessonAttempt =
+        if (answers.any { it.kind == kind }) this else copy(answers = answers + StepAnswer(kind, skill, correct, slip.takeIf { !correct }))
 
     fun hint(kind: StepKind): LessonAttempt = copy(hinted = hinted + kind)
     fun next(): LessonAttempt = copy(step = (step + 1).coerceAtMost(steps.size))
@@ -127,7 +127,7 @@ class LessonAttempts(
 
     private fun write(a: LessonAttempt): JSONObject {
         val answers = JSONArray()
-        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct)) }
+        a.answers.forEach { answers.put(JSONObject().put("k", it.kind.name).put("s", it.skill?.name ?: "").put("ok", it.correct).put("slip", it.slip?.name ?: "")) }
         return JSONObject()
             .put("id", a.id).put("item", a.itemId).put("rev", a.revision).put("steps", JSONArray(a.steps.map { it.name }))
             .put("seed", a.seed).put("t", a.updatedMs).put("step", a.step).put("answers", answers)
@@ -141,7 +141,8 @@ class LessonAttempts(
             o.getString("id"), o.getString("item"), o.getBoolean("rev"), kinds("steps"), o.getLong("seed"), o.getLong("t"), o.getInt("step"),
             (0 until answers.length()).map { i ->
                 val r = answers.getJSONObject(i)
-                StepAnswer(StepKind.valueOf(r.getString("k")), r.getString("s").takeIf { it.isNotEmpty() }?.let { Skill.valueOf(it) }, r.getBoolean("ok"))
+                StepAnswer(StepKind.valueOf(r.getString("k")), r.getString("s").takeIf { it.isNotEmpty() }?.let { Skill.valueOf(it) }, r.getBoolean("ok"),
+                    Slip.values().firstOrNull { it.name == r.optString("slip") })
             },
             kinds("hinted").toSet(), o.getBoolean("traced"), o.getBoolean("done"),
         )

@@ -286,6 +286,11 @@ private fun LessonsSection(l: LessonSummary) {
         val listening = l.skills.any { it.skill == Skill.SOUNDS || it.skill == Skill.BLENDING }
         if (!listening) Text("Hearing and blending sounds appear here once the letter sounds are recorded.", style = MaterialTheme.typography.bodySmall)
     }
+    if (l.slips.isNotEmpty()) {
+        Section("What the mistakes look like")
+        l.slips.forEach { (slip, n) -> Text("${slip.label} ($n times). Try this: ${slip.tip}", style = MaterialTheme.typography.bodyMedium) }
+        Text("Mistakes are part of learning. This only shows what to look at together.", style = MaterialTheme.typography.bodySmall)
+    }
     if (l.needsHelp.isNotEmpty()) Text("Practise together: ${l.needsHelp.joinToString("   ")}")
     if (l.dueNow > 0) Text("${l.dueNow} ready to revise now", style = MaterialTheme.typography.bodySmall)
 }

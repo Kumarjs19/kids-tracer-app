@@ -2059,7 +2059,7 @@
      "emoji": "🌱",
      "sorting": {
       "ask": "What is the {it}?",
-      "odd": "Two of these belong together. Which one is different?",
+      "odd": "Two are the same: both animals, both plants, or both not alive. Which one is different?",
       "groups": [
        {
         "name": "an animal",
@@ -2209,7 +2209,7 @@
         "emoji": "",
         "ask": "Which one has 4 legs?",
         "fact": "The {it} has 4 legs.",
-        "why": "Many animals with fur walk on 4 legs.",
+        "why": "These animals walk on 4 legs.",
         "things": [
          [
           "dog",
@@ -2244,7 +2244,7 @@
         "emoji": "",
         "ask": "Which one has 6 legs?",
         "fact": "The {it} has 6 legs.",
-        "why": "Animals with 6 legs are called insects.",
+        "why": "Insects have 6 legs.",
         "things": [
          [
           "bee",
@@ -2348,7 +2348,7 @@
         "emoji": "",
         "ask": "Which one has scales?",
         "fact": "The {it} has scales.",
-        "why": "Scales are small, hard plates that protect the skin.",
+        "why": "Scales are small plates that protect the skin.",
         "things": [
          [
           "fish",
@@ -2382,7 +2382,7 @@
         "emoji": "🌊",
         "ask": "Which one lives in the sea?",
         "fact": "The {it} lives in the sea.",
-        "why": "Sea animals can swim, and they find their food in the water.",
+        "why": "Sea animals find their food in the water.",
         "things": [
          [
           "whale",
@@ -2413,7 +2413,7 @@
         "emoji": "🏡",
         "ask": "Which one lives on a farm?",
         "fact": "The {it} lives on a farm.",
-        "why": "People on a farm feed these animals and look after them.",
+        "why": "People on a farm look after these animals.",
         "things": [
          [
           "cow",
@@ -2444,7 +2444,7 @@
         "emoji": "🌳",
         "ask": "Which one lives in the forest?",
         "fact": "The {it} lives in the forest.",
-        "why": "Forest animals find their own food and places to hide.",
+        "why": "No one looks after them there. They find their own food and places to hide.",
         "things": [
          [
           "tiger",
@@ -2478,8 +2478,8 @@
      "symbol": "Where does food come from?",
      "emoji": "🍎",
      "sorting": {
-      "ask": "Where does the {it} come from?",
-      "odd": "Two of these belong together. Which one is different?",
+      "ask": "Is the {it} food? Where does it come from?",
+      "odd": "Two are the same: both food from plants, both food from animals, or both not food. Which one is different?",
       "groups": [
        {
         "name": "from a plant",
@@ -2517,7 +2517,7 @@
         "emoji": "🐾",
         "ask": "Which food comes from an animal?",
         "fact": "The {it} comes from an animal.",
-        "why": "Hens lay eggs, cows give milk, and bees make honey.",
+        "why": "Hens lay eggs, cows give milk, and cheese is made from milk. Bees make honey.",
         "things": [
          [
           "egg",
@@ -2540,16 +2540,12 @@
         ]
        },
        {
-        "name": "made in a factory",
-        "emoji": "🏭",
-        "ask": "Which one is made in a factory?",
-        "fact": "The {it} is made in a factory.",
-        "why": "We do not eat it. People and machines make it.",
+        "name": "not food",
+        "emoji": "",
+        "ask": "Which one is not food?",
+        "fact": "The {it} is not food.",
+        "why": "We cannot eat it.",
         "things": [
-         [
-          "shoe",
-          "👟"
-         ],
          [
           "ball",
           "⚽"
@@ -2557,16 +2553,20 @@
          [
           "key",
           "🔑"
+         ],
+         [
+          "car",
+          "🚗"
          ]
         ],
         "new": [
          [
-          "pencil",
-          "✏️"
+          "clock",
+          "⏰"
          ],
          [
-          "book",
-          "📖"
+          "bell",
+          "🔔"
          ]
         ]
        }
