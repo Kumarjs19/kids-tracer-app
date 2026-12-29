@@ -98,7 +98,7 @@ jobs:
           arch: x86
           disable-animations: true
           script: |
-            adb logcat -G 8M
+            adb logcat -G 64M
             gradle --no-daemon :app:connectedDebugAndroidTest
             adb logcat -d -v raw -s KTPIC:I
       - name: Upload screen test reports
