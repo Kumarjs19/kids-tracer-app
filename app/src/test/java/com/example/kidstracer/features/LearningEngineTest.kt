@@ -549,6 +549,8 @@ class LearningEngineTest {
         for (i in 1..30) { t = i.toLong(); w.savePaper("kid", spec.copy(input = "n$i"), listOf(listOf(stroke(1L)))) }
         assertEquals(SavedWork.MAX, w.list("kid").size)
         assertEquals("n30", w.list("kid").first().spec.input)
+        for (i in 31..60) { t = i.toLong(); w.savePosition("kid", spec.copy(workId = "a$i"), TracePosition(0, 0, 1)) }
+        assertEquals("tracing makes room too", SavedWork.MAX, w.list("kid").size); assertEquals(TracePosition(0, 0, 1), w.loadPosition("kid", spec.copy(workId = "a60")))
     }
 
     @Test fun savedWorkSurvivesCorruption() {

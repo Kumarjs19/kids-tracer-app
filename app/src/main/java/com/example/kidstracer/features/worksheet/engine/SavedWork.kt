@@ -55,6 +55,7 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
         val key = keyFor(learner, spec)
         val e = all.firstOrNull { it.key == key } ?: Raw(key, spec, 0, learner, null, null).also { all += it }
         e.spec = spec; e.updated = now(); e.pos = pos; e.done = done
+        drop(all, e)
         write(all)
     }
 
