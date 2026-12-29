@@ -138,7 +138,10 @@ fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boo
         face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,
         edge = if (right) Color(0xFF1B5E20) else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge,
         line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = 64.dp,
-    ) { Text(text, fontSize = 28.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
+    ) {
+        // A picture has to be big enough to know what it is.
+        val picture = text.length <= 8 && text.first().code > 0x2100 && text.none { it.isLetter() }
+        Text(text, fontSize = if (picture) 44.sp else 28.sp, lineHeight = if (picture) 52.sp else 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
 }
 
 /** How far the lesson has come: one thick bar that fills up, and the name of the step under it. */

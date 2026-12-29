@@ -57,7 +57,7 @@ fun WordLadderScreen(onBack: () -> Unit) {
             val level = ladder.levelOf(place, start); val now = ladder.levels[level - 1]
             LaunchedEffect(level, voice.ready) { voice.say("${now.title}. ${now.hint}") }
             Text("How hard should the words be?", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Reach.values().forEach { r -> FilterChip(selected = place.reach == r, onClick = { place = place.copy(reach = r, hard = false); book.save(learner, place) }, label = { Text(r.label, fontSize = 18.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
             }
             SoftCard {

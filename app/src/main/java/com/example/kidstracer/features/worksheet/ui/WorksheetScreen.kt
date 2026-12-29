@@ -105,7 +105,9 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
     val learnerId = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
     val workSaver = remember { SavedWork(SharedPrefsStore(context)) }
     // Refreshed whenever we come back from tracing or the writing page.
-    var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId).filter { it.spec.workId.isEmpty() }) }
+    // Work on an assignment is resumed from the assignment.
+    fun ownWork() = workSaver.list(learnerId).filter { it.spec.workId.isEmpty() }
+    var savedWork by remember(onPaper, tracing) { mutableStateOf(ownWork()) }
 
     BackHandler { onBack() }
     if (library == null) {
@@ -148,7 +150,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (e.hasPaper) Button(onClick = { spec = e.spec; onPaper = true }) { Text("📝 Writing page") }
                             if (e.position != null) OutlinedButton(onClick = { spec = e.spec; tracing = true }) { Text("✍ Tracing") }
-                            TextButton(onClick = { workSaver.clear(learnerId, e.spec); savedWork = workSaver.list(learnerId) }) { Text("Forget") }
+                            TextButton(onClick = { workSaver.clear(learnerId, e.spec); savedWork = ownWork() }) { Text("Forget") }
                         }
                     }
                 }

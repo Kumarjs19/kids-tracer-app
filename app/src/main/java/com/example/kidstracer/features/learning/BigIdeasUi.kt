@@ -32,7 +32,7 @@ import com.example.kidstracer.ui.counted
 @Composable
 private fun Stepper(name: String, n: Int, range: IntRange, onChange: (Int) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
     OutlinedButton(onClick = { onChange(n - 1) }, enabled = n > range.first, modifier = Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) { Text("−", fontSize = 26.sp) }
-    Text("$name = $n", Modifier.widthIn(min = 90.dp), fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    Text("$name = $n", Modifier.width(130.dp), fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     OutlinedButton(onClick = { onChange(n + 1) }, enabled = n < range.last, modifier = Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 26.sp) }
 }
 

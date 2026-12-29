@@ -79,10 +79,10 @@ fun ColouringScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Colouring", style = MaterialTheme.typography.titleLarge)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Colouring.PICTURES.forEachIndexed { i, p -> FilterChip(selected = i == pictureNo, onClick = { pictureNo = i }, label = { Text(p.title, fontSize = 16.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ColourGame.values().forEach { g -> FilterChip(selected = g == game, onClick = { game = g; seed = System.currentTimeMillis() }, label = { Text(g.label, fontSize = 16.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
         if (key != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

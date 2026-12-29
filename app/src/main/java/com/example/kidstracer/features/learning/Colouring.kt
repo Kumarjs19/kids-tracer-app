@@ -64,7 +64,7 @@ object Colouring {
     val PICTURES = listOf(
         ColourPicture("house", "House", listOf(round(86, 14, 10), rect(80, 68, 7, 26), round(83, 58, 14), square(16, 46, 48), tri(8, 46, 72, 46, 40, 14), rect(33, 66, 14, 28), square(20, 53, 11), square(49, 53, 11), round(40, 34, 6))),
         ColourPicture("boat", "Boat", listOf(round(14, 16, 10), rect(0, 78, 100, 22), rect(16, 62, 66, 18), rect(46, 12, 5, 50), tri(51, 16, 51, 56, 84, 56), tri(46, 26, 46, 56, 20, 56), round(30, 71, 5), round(49, 71, 5), round(68, 71, 5), square(82, 6, 12))),
-        ColourPicture("rocket", "Rocket", listOf(round(86, 16, 10), round(13, 30, 7), tri(35, 54, 35, 78, 16, 78), tri(65, 54, 65, 78, 84, 78), tri(40, 76, 60, 76, 50, 97), rect(35, 30, 30, 46), tri(35, 30, 65, 30, 50, 6), round(50, 42, 8), square(43, 57, 14))),
+        ColourPicture("rocket", "Rocket", listOf(round(86, 16, 10), round(13, 30, 7), tri(35, 54, 35, 78, 16, 78), tri(65, 54, 65, 78, 84, 78), tri(40, 76, 60, 76, 50, 97), rect(35, 30, 30, 46), tri(35, 30, 65, 30, 50, 6), round(50, 39, 7), square(43, 60, 14))),
         ColourPicture("robot", "Robot", listOf(round(50, 7, 5), square(34, 12, 32), round(43, 25, 5), round(57, 25, 5), rect(41, 34, 18, 6), rect(27, 47, 46, 30), rect(14, 49, 10, 26), rect(76, 49, 10, 26), square(32, 80, 15), square(53, 80, 15), tri(50, 52, 60, 70, 40, 70))),
     )
 
