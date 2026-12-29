@@ -107,6 +107,13 @@ class KeptStoreTest {
         }
     }
 
+    @Test fun aChildWithoutPracticeIsFoundThroughTheAssignments() {
+        val ids = fill(main); val new = ProgressRepository(main).saveProfile(null, "Meena", "Grade 1", "", "").student!!.id
+        ClassRepository(main).assign(spec, "", listOf(new), "")
+        ProgressRepository(main).select(ids[0]); main.m["students_v1"] = "[{"
+        assertEquals((ids + new).toSet(), ProgressRepository(start(MemoryStore())).students().map { it.id }.toSet())
+    }
+
     @Test fun oneBrokenEntryDoesNotDisappearUnnoticed() {
         val ids = fill(main)
         val rows = main.m["records_v1"] as String

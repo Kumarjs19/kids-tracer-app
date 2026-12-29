@@ -106,6 +106,8 @@ class KeptStore(private val main: WholeStore, private val copy: WholeStore, val 
         (all[ProgressRepository.K_CURRENT] as? String)?.let { ids += it }
         (all[ProgressRepository.K_RECORDS] as? String)?.let { r -> JsonRows.readable(r).forEach { ids += it.optString("s") } }
         (all[ClassRepository.K_SUBS] as? String)?.let { r -> JsonRows.readable(r).forEach { ids += it.optString("s") } }
+        // A child without any practice yet may still have work to do. Removing a child takes the id off every assignment, so nobody comes back by mistake.
+        (all[ClassRepository.K_ASSIGN] as? String)?.let { r -> ClassRepository.decodeAssignments(JSONArray(JsonRows.readable(r)).toString()).forEach { ids += it.studentIds } }
         all.keys.forEach { k -> OWNER.find(k)?.let { ids += it.groupValues[1] } }
         val names = found.map { it.name.lowercase() }.toMutableSet()
         var n = 0

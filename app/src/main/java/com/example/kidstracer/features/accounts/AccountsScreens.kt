@@ -576,7 +576,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    Text("Emails are saved with the profile but not checked or used to sign in yet. On this phone, Parent and Teacher share one PIN.", style = MaterialTheme.typography.bodySmall)
+    Text("Emails are saved with the profile but not checked or used to sign in yet.", style = MaterialTheme.typography.bodySmall)
 }
 
 /** Create or edit a student: name, grade, school and (optional) email. [onSave] returns an error text or null. */
