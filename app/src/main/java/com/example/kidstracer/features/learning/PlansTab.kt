@@ -35,7 +35,8 @@ import androidx.compose.ui.semantics.Role
 @Composable
 fun PlansTab(students: List<Student>) {
     val context = LocalContext.current
-    val book = remember { PlanBook(SharedPrefsStore(context)) }
+    val store = remember { SharedPrefsStore(context) }
+    val book = remember { PlanBook(store) }
     val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     var childId by rememberSaveable { mutableStateOf(students.firstOrNull()?.id) }
     var version by remember { mutableIntStateOf(0) }
@@ -46,13 +47,19 @@ fun PlansTab(students: List<Student>) {
         val plan = remember(version, child.id) { book.of(child.id) }
         fun save(p: StudyPlan?) { book.save(child.id, p); said = ""; version++ }
         Text("A plan decides which new lessons come first. Nothing is locked: a child can always learn more.")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             students.forEach { s -> FilterChip(selected = s.id == child.id, onClick = { childId = s.id; said = "" }, label = { Text(if (s.grade.isBlank()) s.name else "${s.name} (${s.grade})") }) }
         }
         Text("Start with a ready plan", style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = plan == null, onClick = { save(null) }, label = { Text("No plan") })
             Grade.values().forEach { g -> FilterChip(selected = plan?.name == g.label, onClick = { save(StudyPlan(g.label, g.journeys)) }, label = { Text(g.label + if (Grade.of(child.grade) == g) " ✓" else "") }) }
+        }
+        val early = remember(plan, child.id) { plan?.before(content, MasteryTracker(store).all(child.id), Placement(store).all(child.id)).orEmpty() }
+        if (plan != null && early.isNotEmpty()) SoftCard {
+            Text("Easier lessons to check first", style = MaterialTheme.typography.titleMedium)
+            Text("${child.name} has not learned these yet, and the plan starts after them: ${early.take(4).joinToString(", ") { it.title }}${if (early.size > 4) " and ${early.size - 4} more" else ""}.")
+            OutlinedButton(onClick = { save(plan.copy(journeys = early.map { it.id } + plan.journeys)) }, Modifier.fillMaxWidth()) { Text("Add them to the plan") }
         }
         val mates = students.filter { it.id != child.id && it.grade.isNotBlank() && it.grade.equals(child.grade, ignoreCase = true) }
         if (plan != null && mates.isNotEmpty()) OutlinedButton(onClick = { mates.forEach { book.save(it.id, plan) }; said = "Given to ${counted(mates.size, "more student")} in ${child.grade}." }, Modifier.fillMaxWidth()) { Text("Give this plan to all of ${child.grade}") }

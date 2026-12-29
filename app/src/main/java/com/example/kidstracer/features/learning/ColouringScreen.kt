@@ -67,6 +67,9 @@ fun ColouringScreen(onBack: () -> Unit) {
     val labels = remember(picture) { picture.regions.indices.map(picture::labelAt) }
     val done = key != null && colours == key.colours
 
+    fun tellKey() { key?.let { voice.say((if (game == ColourGame.SUMS) "Work out the sum, then find its colour. " else "Find the shape, then find its colour. ") + it.aloud) } }
+    LaunchedEffect(key, voice.ready) { tellKey() }
+
     fun tap(i: Int) {
         if (key != null && key.colours[i] != crayon) { note = key.tell(i); voice.say(note); return }
         colours = colours.toMutableList().also { it[i] = if (key == null && it[i] == crayon) null else crayon }
@@ -93,6 +96,7 @@ fun ColouringScreen(onBack: () -> Unit) {
                 }
             }
         }
+        if (key != null && voice.ready) OutlinedButton(onClick = ::tellKey) { Text("🔊 Hear it") }
         Canvas(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White)
                 .semantics {

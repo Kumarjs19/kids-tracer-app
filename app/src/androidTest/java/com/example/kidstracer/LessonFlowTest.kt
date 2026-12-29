@@ -413,9 +413,11 @@ class LessonFlowTest {
         val tries = ladder.levels[0].words.flatMap { listOf(it.word, it.emoji) + it.parts }.distinct()
         tap("Letters, words, stories"); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
         for (n in 1..WordLadder.ROUND) {
-            waitFor("$n of ${WordLadder.ROUND}"); if (n in listOf(1, 2, 3)) picture("word$n")
+            waitFor(if (n < 3) "$n of 6" else "${n - 2} of 4"); if (n in listOf(1, 2, 3)) picture("word$n")
             for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) { ui.onNode(m).performScrollTo().performClick(); ui.waitForIdle() } }
             if (n < WordLadder.ROUND) tap("Next one") else tap("Next", exact = true)
+            // Left after two words: the other four wait.
+            if (n == 2) { back(); tap("Easy, medium or hard"); waitFor("Go on: 2 of 6 words done"); picture("goon"); tap("Go on: 2 of 6") }
         }
         waitFor("You read 6 words!"); assertEquals(6, LadderBook(store).of(child()).words.size); picture("wordsend"); back(); back()
 
@@ -426,7 +428,7 @@ class LessonFlowTest {
         picture("colour"); tap("By sum"); tap("Rocket"); picture("sums"); back()
 
         tap("Make something"); picture("crafts"); tap("Paper plate sun"); waitFor("You need"); picture("craft")
-        tap("I made it, without a photo"); waitFor("You made it on"); back(); back()
+        tap("1.  Colour the paper plate yellow."); assertEquals(setOf(0), CraftBook(store).ticks(child(), "sun_mask")); tap("I made it, without a photo"); waitFor("You made it on"); back(); back()
 
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")

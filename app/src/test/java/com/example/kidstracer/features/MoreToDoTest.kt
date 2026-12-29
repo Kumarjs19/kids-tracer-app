@@ -63,6 +63,28 @@ class MoreToDoTest {
         assertEquals(WordLadder.ROUND, ladder.round(done, 4).size)
     }
 
+    @Test fun aRoundGoesOnAfterTheAppWasClosed() {
+        val store = ToDoStore(); val book = LadderBook(store); assertNull(book.open("k"))
+        val r = OpenRound(77L, 2, "ana"); book.keepOpen("k", r); assertEquals(r, LadderBook(store).open("k"))
+        assertEquals("the same words come back", ladder.tasks(LadderPlace(), 77L, 2), ladder.tasks(book.of("k"), 77L, 2))
+        book.keepOpen("k", null); assertNull(book.open("k")); book.keepOpen("k", r); book.forget("k"); assertNull(book.open("k"))
+    }
+
+    @Test fun aPlanThatStartsTooHighSaysWhatComesFirst() {
+        val plan = StudyPlan("Mine", listOf("numbers_to_20", "number_line"))
+        assertEquals(listOf("numbers_to_maths"), plan.before(content, emptyMap(), emptyMap()).map { it.id })
+        assertEquals("the starting place was found", emptyList<Journey>(), plan.before(content, emptyMap(), mapOf("maths" to "numbers_to_20")))
+        assertEquals(emptyList<Journey>(), StudyPlan(Grade.KG.label, Grade.KG.journeys).before(content, emptyMap(), emptyMap()))
+        assertTrue(StudyPlan("G", Grade.TWO.journeys).before(content, emptyMap(), emptyMap()).size > 5)
+    }
+
+    @Test fun craftStepsStayTickedUntilTheProjectIsMade() {
+        val book = CraftBook(ToDoStore()); assertEquals(emptySet<Int>(), book.ticks("k", "a"))
+        book.saveTicks("k", "a", setOf(2, 0)); book.saveTicks("k", "b", setOf(1)); assertEquals(setOf(0, 2), book.ticks("k", "a"))
+        book.made("k", "a", false, 5L); assertEquals(emptySet<Int>(), book.ticks("k", "a")); assertEquals(setOf(1), book.ticks("k", "b"))
+        book.forget("k"); assertEquals(emptySet<Int>(), book.ticks("k", "b"))
+    }
+
     @Test fun theWordsGetHarderAndEasier() {
         fun step(p: LadderPlace, good: Int) = ladder.round(p, 3).let { r -> ladder.after(p, r, List(r.size) { it < good }, 9L) }
         var p = step(LadderPlace(), 5); assertEquals(2, p.level)

@@ -42,7 +42,16 @@ class CraftBook(private val store: KeyValueStore) {
     }.getOrDefault(emptyMap())
 
     /** Made again: the old stars belonged to the old photo. */
-    fun made(learner: String, craft: String, photo: Boolean, now: Long) = save(learner, of(learner) + (craft to CraftWork(now, photo)))
+    fun made(learner: String, craft: String, photo: Boolean, now: Long) { save(learner, of(learner) + (craft to CraftWork(now, photo))); saveTicks(learner, craft, emptySet()) }
+
+    /** The steps that are ticked off, so that a project can go on tomorrow. */
+    fun ticks(learner: String, craft: String): Set<Int> = allTicks(learner).optString(craft).split(' ').mapNotNull { it.toIntOrNull() }.toSet()
+
+    fun saveTicks(learner: String, craft: String, steps: Set<Int>) {
+        store.putString(tickKey(learner), allTicks(learner).apply { if (steps.isEmpty()) remove(craft) else put(craft, steps.sorted().joinToString(" ")) }.toString())
+    }
+
+    private fun allTicks(learner: String) = runCatching { JSONObject(store.getString(tickKey(learner)) ?: "{}") }.getOrDefault(JSONObject())
 
     fun check(learner: String, craft: String, stars: Int, comment: String, now: Long) {
         val w = of(learner)[craft] ?: return
@@ -53,9 +62,10 @@ class CraftBook(private val store: KeyValueStore) {
         all.forEach { (k, v) -> o.put(k, JSONObject().put("made", v.madeMs).put("photo", v.photo).put("stars", v.stars).put("say", v.comment).put("checked", v.checkedMs)) }
     }.toString())
 
-    fun forget(learner: String) = store.remove(key(learner))
+    fun forget(learner: String) { store.remove(key(learner)); store.remove(tickKey(learner)) }
 
     private fun key(learner: String) = "crafts_v1_$learner"
+    private fun tickKey(learner: String) = "crafts_steps_v1_$learner"
 }
 
 /** The photos of finished projects, in a folder for each child that no other app can read and no backup copies. */

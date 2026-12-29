@@ -43,6 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import java.text.DateFormat
 import java.util.Date
 
@@ -126,9 +128,14 @@ fun CraftsScreen(onBack: () -> Unit) {
             Text("You need", style = MaterialTheme.typography.titleLarge)
             craft.materials.forEach { Text("•  $it", fontSize = 18.sp) }
             Text("What to do", style = MaterialTheme.typography.titleLarge)
+            var ticks by remember(craft.id, version) { mutableStateOf(book.ticks(learner, craft.id)) }
+            Text("Tick each step when it is done.", style = MaterialTheme.typography.bodyMedium)
             craft.steps.forEachIndexed { i, s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${i + 1}.  $s", Modifier.weight(1f), fontSize = 18.sp)
+                    Row(Modifier.weight(1f).heightIn(min = 48.dp).toggleable(i in ticks, role = Role.Checkbox) { on -> ticks = if (on) ticks + i else ticks - i; book.saveTicks(learner, craft.id, ticks) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Checkbox(checked = i in ticks, onCheckedChange = null)
+                        Text("${i + 1}.  $s", fontSize = 18.sp)
+                    }
                     if (voice.ready) TextButton(onClick = { voice.say(s) }) { Text("🔊") }
                 }
             }

@@ -52,6 +52,8 @@ enum class ColourGame(val label: String) { FREE("Any colour"), SHAPES("By shape"
 /** [colours] has the right crayon for each part, [labels] what is written on it. */
 data class ColourKey(val lines: List<Pair<String, Crayon>>, val colours: List<Crayon>, val labels: List<String>, private val why: List<String>) {
     fun tell(region: Int): String = why[region]
+    /** For a child who cannot read the list yet. */
+    val aloud: String get() = lines.joinToString(" ") { "${it.first}: ${it.second.label}." }
 }
 
 object Colouring {

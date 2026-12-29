@@ -46,7 +46,7 @@ class WordLadder(val levels: List<LadderLevel>, val review: ContentReview) {
         val new = fresh(here, place).shuffled(rnd).take(ROUND - back.size)
         // Then new words from the nearest other level, easier ones first. Known words come back only when nothing new is left.
         val others = place.reach.levels.filter { it != here }.sortedBy { if (it < here) here - it else 100 + it }.flatMap { fresh(it, place).shuffled(rnd) }
-        val old = levels[here - 1].words.filter { it.word in place.words && it !in back }.sortedBy { place.words[it.word]?.atMs ?: 0L }
+        val old = levels[here - 1].words.filter { it.word in place.words && it !in back }.sortedWith(compareBy({ place.words.getValue(it.word).alone }, { place.words.getValue(it.word).atMs }))
         val rest = (others + old).take(ROUND - back.size - new.size)
         return new + rest + back
     }
@@ -129,6 +129,9 @@ class WordLadder(val levels: List<LadderLevel>, val review: ContentReview) {
     }
 }
 
+/** A round that was left in the middle. [answers] has one letter for each word that was asked: a when it was read alone, n when not. */
+data class OpenRound(val seed: Long, val start: Int, val answers: String)
+
 /** Keeps each child's words. */
 class LadderBook(private val store: KeyValueStore) {
     fun of(learner: String): LadderPlace = runCatching {
@@ -139,7 +142,14 @@ class LadderBook(private val store: KeyValueStore) {
     fun save(learner: String, p: LadderPlace) = store.putString(key(learner), JSONObject().put("level", p.level).put("hard", p.hard).put("reach", p.reach.name)
         .put("words", JSONObject().also { o -> p.words.forEach { (k, v) -> o.put(k, JSONArray(listOf(v.alone, v.atMs))) } }).toString())
 
-    fun forget(learner: String) = store.remove(key(learner))
+    fun open(learner: String): OpenRound? = store.getString(openKey(learner))?.split(' ')?.takeIf { it.size == 3 && it[2].isNotEmpty() && it[2].length <= WordLadder.ROUND }?.let { (s, l, a) ->
+        OpenRound(s.toLongOrNull() ?: return null, l.toIntOrNull() ?: return null, a)
+    }
+
+    fun keepOpen(learner: String, r: OpenRound?) = if (r == null) store.remove(openKey(learner)) else store.putString(openKey(learner), "${r.seed} ${r.start} ${r.answers}")
+
+    fun forget(learner: String) { store.remove(key(learner)); store.remove(openKey(learner)) }
 
     private fun key(learner: String) = "word_ladder_v1_$learner"
+    private fun openKey(learner: String) = "word_ladder_open_v1_$learner"
 }

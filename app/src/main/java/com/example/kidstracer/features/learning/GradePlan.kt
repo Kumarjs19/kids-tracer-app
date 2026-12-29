@@ -23,7 +23,17 @@ enum class Grade(val label: String, val journeys: List<String>) {
 }
 
 /** [name] is what the child sees. [journeys] can be changed by a grown-up. */
-data class StudyPlan(val name: String, val journeys: List<String>)
+data class StudyPlan(val name: String, val journeys: List<String>) {
+    /**
+     * Lessons that the app teaches before the first planned one of each subject, and that the child has not learned yet. A child whose
+     * starting place was found begins there. This is advice for the grown-up and locks nothing.
+     */
+    fun before(content: Content, records: Map<String, ItemRecord>, starts: Map<String, String>): List<Journey> = content.paths.flatMap { p ->
+        val first = p.journeys.indexOfFirst { it in journeys }; val from = p.journeys.indexOf(starts[p.id]).coerceAtLeast(0)
+        if (first <= from) emptyList() else p.journeys.subList(from, first).mapNotNull(content::journey)
+            .filter { j -> j.items.count { (records[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.DEVELOPING } * 2 < j.items.size }
+    }
+}
 
 /**
  * The plan that a grown-up gave to a child. With a plan, new lessons come from it first. Everything else stays open:
