@@ -57,6 +57,10 @@ fun PlansTab(students: List<Student>) {
             FilterChip(selected = plan == null, onClick = { if (plan != null) save(null, say = "The plan ${plan.name} was taken away.") }, label = { Text("No plan") })
             Grade.values().forEach { g -> FilterChip(selected = plan?.name == g.label, onClick = { StudyPlan(g.label, g.journeys).let { if (it != plan) save(it, say = if (plan == null) "" else "The plan ${plan.name} was replaced.") } }, label = { Text(g.label + if (Grade.of(child.grade) == g) " ✓" else "") }) }
         }
+        if (said.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(said, Modifier.weight(1f), color = Color(0xFF2E7D32))
+            TextButton(onClick = { before.forEach { (id, p) -> book.save(id, p) }; said = ""; version++ }) { Text("Undo") }
+        }
         val early = remember(plan, child.id) { plan?.before(content, MasteryTracker(store).all(child.id), Placement(store).all(child.id)).orEmpty() }
         if (plan != null && early.isNotEmpty()) SoftCard {
             Text("Easier lessons to check first", style = MaterialTheme.typography.titleMedium)
@@ -65,10 +69,6 @@ fun PlansTab(students: List<Student>) {
         }
         val mates = students.filter { it.id != child.id && it.grade.isNotBlank() && it.grade.equals(child.grade, ignoreCase = true) }
         if (plan != null && mates.isNotEmpty()) OutlinedButton(onClick = { save(plan, mates, "Given to ${counted(mates.size, "more student")} in ${child.grade}.") }, Modifier.fillMaxWidth()) { Text("Give this plan to all of ${child.grade}") }
-        if (said.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(said, Modifier.weight(1f), color = Color(0xFF2E7D32))
-            TextButton(onClick = { before.forEach { (id, p) -> book.save(id, p) }; said = ""; version++ }) { Text("Undo") }
-        }
         Text("Add or take away for ${child.name}", style = MaterialTheme.typography.titleMedium)
         content.paths.forEach { p ->
             Text("${p.emoji}  ${p.title}", fontWeight = FontWeight.Bold)

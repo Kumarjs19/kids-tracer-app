@@ -89,10 +89,10 @@ fun ColouringScreen(onBack: () -> Unit) {
             Text("Colouring", style = MaterialTheme.typography.titleLarge)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Colouring.PICTURES.forEachIndexed { i, p -> FilterChip(selected = i == pictureNo, onClick = { pictureNo = i }, label = { Text(p.title, fontSize = 16.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
+            Colouring.PICTURES.forEachIndexed { i, p -> FilterChip(selected = i == pictureNo, onClick = { pictureNo = i }, label = { Text(p.title, fontSize = 14.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ColourGame.values().forEach { g -> FilterChip(selected = g == game, onClick = { game = g; seed = System.currentTimeMillis() }, label = { Text(g.label, fontSize = 16.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
+            ColourGame.values().forEach { g -> FilterChip(selected = g == game, onClick = { game = g; seed = System.currentTimeMillis() }, label = { Text(g.label, fontSize = 14.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
         if (key != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             key.lines.forEach { (what, c) ->
@@ -104,7 +104,7 @@ fun ColouringScreen(onBack: () -> Unit) {
         }
         if (key != null && voice.ready) OutlinedButton(onClick = ::tellKey) { Text("🔊 Hear it") }
         // Above the picture, where the child is looking. The space stays the same, so that the picture does not jump under the finger.
-        Column(Modifier.fillMaxWidth().heightIn(min = 100.dp).bringIntoViewRequester(tellAt), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = if (key == null) 0.dp else 100.dp).bringIntoViewRequester(tellAt), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
             if (done) {
                 MascotFeedback("Everything has its colour. Well done!", cheer = true)
                 PrimaryActionButton("Next picture", { pictureNo = (pictureNo + 1) % Colouring.PICTURES.size; seed = System.currentTimeMillis() }, Modifier.fillMaxWidth())
