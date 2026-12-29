@@ -39,7 +39,7 @@ fun SharePapersScreen(a: ClassAssignment, students: List<Student>, subs: List<Su
     var asking by rememberSaveable { mutableStateOf(false) }
     val set = students.filter { a.appliesTo(it) || subs.any { s -> s.assignmentId == a.id && s.studentId == it.id } }
     fun papers(s: Student): List<Paper> =
-        if (pick == PaperPick.EMPTY) listOf(Paper(Papers.owner(s), null)) else pick.of(subs, a.id, s.id).map { Paper(Papers.owner(s, dayText(it.submittedMs)), it, it.visibleToStudent(a)) }
+        if (pick == PaperPick.EMPTY) listOf(Paper(Papers.owner(s), null)) else pick.of(subs, a.id, s.id).map { Paper(Papers.owner(s, dayText(it.submittedMs)), it) }
     val ready = set.filter { papers(it).isNotEmpty() }
     val chosen = ready.filter { it.id !in out }
 

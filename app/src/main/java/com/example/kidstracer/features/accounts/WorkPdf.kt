@@ -26,8 +26,8 @@ import com.example.kidstracer.features.worksheet.ui.glyphSpan
 import com.example.kidstracer.features.worksheet.ui.stampsWidth
 import java.io.File
 
-/** One child's paper, or an empty sheet with the child's name when [sub] is null. [scores] is false while the assignment keeps them back until the teacher has checked it. */
-class Paper(val owner: SheetOwner?, val sub: Submission?, val scores: Boolean = true)
+/** One child's paper, or an empty sheet with the child's name when [sub] is null. */
+class Paper(val owner: SheetOwner?, val sub: Submission?)
 
 /** Worksheets and handed-in work as a PDF, to send to a parent or to print. Nothing leaves the phone until an adult picks an app to send it with. */
 object WorkPdf {
@@ -55,7 +55,7 @@ object WorkPdf {
             for (p in papers) {
                 val stamps = p.sub?.let(::stampsOf).orEmpty()
                 val room = W - M - maxOf(M, stampsWidth(stamps.size) + 18f)
-                if (p.sub != null && p.sub.paper.isEmpty()) traced(p.sub, library, p.scores).let { rows ->
+                if (p.sub != null && p.sub.paper.isEmpty()) traced(p.sub, library).let { rows ->
                     rows.forEachIndexed { i, row ->
                         page { c ->
                             renderer.drawHeader(c, spec, W, M, room, p.owner)
@@ -143,8 +143,8 @@ object WorkPdf {
         here.forEachIndexed { k, l -> c.drawText(l, M, 790f + k * 11f, green(9f)) }
     }
 
-    /** Work that was traced letter by letter: pages of things to draw. */
-    private fun traced(sub: Submission, library: GlyphLibrary, scores: Boolean): List<List<(Canvas) -> Unit>> {
+    /** Work that was traced letter by letter: pages of things to draw. The automatic scores stay out until the teacher has checked the work. */
+    private fun traced(sub: Submission, library: GlyphLibrary): List<List<(Canvas) -> Unit>> {
         val pages = mutableListOf(mutableListOf<(Canvas) -> Unit>())
         var y = 104f
         fun room(h: Float) { if (y + h > 776f) { pages += mutableListOf<(Canvas) -> Unit>(); y = 104f } }
@@ -154,7 +154,7 @@ object WorkPdf {
             val boxes = if (skipped) emptyList() else item.chars.map { (word ?: library.glyph(it.ch)) to it }
             val size = if (word != null) minOf(150f, (W - 2 * M) * 100f / glyphSpan(word)) else 96f
             room(18f + if (boxes.isEmpty()) 0f else size)
-            val label = CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else if (scores) "  —  ${item.score}/100" else ""
+            val label = CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else if (sub.reviewed) "  —  ${item.score}/100" else ""
             y.let { at -> pages.last() += { c -> c.drawText(label, M, at + 10f, text(11f, bold = true)) } }
             y += 16f
             var x = M

@@ -534,11 +534,15 @@ class LessonFlowTest {
             assertEquals("written, traced, written, empty", 4, pdf.pageCount)
             for (i in 0 until 4) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("pdf$i", b) }
         }
-        // A comment too long for the foot of the page stands in full on a page of its own. Scores that are kept back stay out.
+        // A comment too long for the foot of the page stands in full on a page of its own.
         val long = classes.submissions().first { it.id == traced.id }.copy(comment = "Lovely round letters, keep going like this. ".repeat(10))
-        PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "long.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), long, scores = false))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+        PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "long.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), long))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
             assertEquals("the work and the comment", 2, pdf.pageCount)
             for (i in 0 until 2) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("long$i", b) }
+        }
+        // Before the teacher has checked it, no score is on it.
+        PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "new.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), traced))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+            pdf.openPage(0).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("unchecked", b) }
         }
         val ben = people.addStudent("Ben")!!; classes.submit(set.id, ben.id, emptyList(), page.paper)
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")

@@ -280,7 +280,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
         ReviewDetail(
             sub = open, student = students.firstOrNull { it.id == open.studentId }, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
-            spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, scores = classes.assignments().firstOrNull { it.id == open.assignmentId }?.let(open::visibleToStudent) ?: true, onBack = { reviewing = null },
+            spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, onBack = { reviewing = null },
             onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
         )
         return
@@ -424,7 +424,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
 @Composable
 private fun ReviewDetail(
     sub: Submission, student: Student?, name: String, title: String, spec: AssignmentSpec?, library: GlyphLibrary?,
-    /** Whether the parent may see the automatic scores yet. */ scores: Boolean, onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
+    onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
 ) {
     var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
     var comment by remember { mutableStateOf(sub.comment) }
@@ -463,7 +463,7 @@ private fun ReviewDetail(
         if (library != null && spec != null && student != null) OutlinedButton(
             onClick = {
                 runCatching {
-                    val file = WorkPdf.make(ctx, Papers.fileName(title, student.name), spec, library, listOf(Paper(Papers.owner(student, dayText(sub.submittedMs)), sub, scores)))
+                    val file = WorkPdf.make(ctx, Papers.fileName(title, student.name), spec, library, listOf(Paper(Papers.owner(student, dayText(sub.submittedMs)), sub)))
                     WorkPdf.share(ctx, file, title, Papers.mail(title, student, PaperPick.LATEST), student.email)
                 }.onFailure { noPdf(ctx) }
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
