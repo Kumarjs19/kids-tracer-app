@@ -48,10 +48,11 @@ class KannadaTest {
 
     /** No answer, right or wrong, may use a letter or sign from a later lesson. */
     @Test fun noQuestionUsesSomethingThatWasNotTaughtYet() {
+        // Days, months and pairs of words are learned whole, by ear and by sight, because two letters written as one are not taught yet.
         val taught = HashSet<Char>()
         kannada.sets.forEach { s ->
             s.items.forEach { i -> when (i.kind) { KnKind.LETTER, KnKind.NUMBER -> taught += i.symbol.toSet(); KnKind.SIGN -> taught += i.sign.single(); else -> {} } }
-            repeat(20) { seed -> kannada.lesson(s, emptyList(), Random(seed)).filter { it.options.isNotEmpty() && it.right != it.item.emoji }.forEach { p -> assertEquals("${p.item.id} ${p.options}", emptySet<Char>(), p.options.flatMap { it.toList() }.toSet() - taught) } }
+            repeat(20) { seed -> kannada.lesson(s, emptyList(), Random(seed)).filter { it.options.isNotEmpty() && it.right != it.item.emoji && it.item.kind != KnKind.NAME }.forEach { p -> assertEquals("${p.item.id} ${p.options}", emptySet<Char>(), p.options.flatMap { it.toList() }.toSet() - taught) } }
         }
     }
 

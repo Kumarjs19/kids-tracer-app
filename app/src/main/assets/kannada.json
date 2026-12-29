@@ -1052,6 +1052,505 @@
      "count": 10
     }
    ]
+  },
+  {
+   "id": "days-1",
+   "title": "ವಾರದ ದಿನಗಳು ೧",
+   "english": "Days of the week 1",
+   "items": [
+    {
+     "id": "kn:days-1:ಭಾನುವಾರ",
+     "kind": "NAME",
+     "symbol": "ಭಾನುವಾರ",
+     "say": "ಭಾನುವಾರ",
+     "word": "ಭಾನುವಾರ",
+     "roman": "bhaanuvaara",
+     "english": "Sunday",
+     "emoji": "📅",
+     "clue": "Sunday"
+    },
+    {
+     "id": "kn:days-1:ಸೋಮವಾರ",
+     "kind": "NAME",
+     "symbol": "ಸೋಮವಾರ",
+     "say": "ಸೋಮವಾರ",
+     "word": "ಸೋಮವಾರ",
+     "roman": "soomavaara",
+     "english": "Monday",
+     "emoji": "📅",
+     "clue": "Monday"
+    },
+    {
+     "id": "kn:days-1:ಮಂಗಳವಾರ",
+     "kind": "NAME",
+     "symbol": "ಮಂಗಳವಾರ",
+     "say": "ಮಂಗಳವಾರ",
+     "word": "ಮಂಗಳವಾರ",
+     "roman": "mangalavaara",
+     "english": "Tuesday",
+     "emoji": "📅",
+     "clue": "Tuesday"
+    },
+    {
+     "id": "kn:days-1:ಬುಧವಾರ",
+     "kind": "NAME",
+     "symbol": "ಬುಧವಾರ",
+     "say": "ಬುಧವಾರ",
+     "word": "ಬುಧವಾರ",
+     "roman": "budhavaara",
+     "english": "Wednesday",
+     "emoji": "📅",
+     "clue": "Wednesday"
+    }
+   ]
+  },
+  {
+   "id": "days-2",
+   "title": "ವಾರದ ದಿನಗಳು ೨",
+   "english": "Days of the week 2",
+   "items": [
+    {
+     "id": "kn:days-2:ಗುರುವಾರ",
+     "kind": "NAME",
+     "symbol": "ಗುರುವಾರ",
+     "say": "ಗುರುವಾರ",
+     "word": "ಗುರುವಾರ",
+     "roman": "guruvaara",
+     "english": "Thursday",
+     "emoji": "📅",
+     "clue": "Thursday"
+    },
+    {
+     "id": "kn:days-2:ಶುಕ್ರವಾರ",
+     "kind": "NAME",
+     "symbol": "ಶುಕ್ರವಾರ",
+     "say": "ಶುಕ್ರವಾರ",
+     "word": "ಶುಕ್ರವಾರ",
+     "roman": "shukravaara",
+     "english": "Friday",
+     "emoji": "📅",
+     "clue": "Friday"
+    },
+    {
+     "id": "kn:days-2:ಶನಿವಾರ",
+     "kind": "NAME",
+     "symbol": "ಶನಿವಾರ",
+     "say": "ಶನಿವಾರ",
+     "word": "ಶನಿವಾರ",
+     "roman": "shanivaara",
+     "english": "Saturday",
+     "emoji": "📅",
+     "clue": "Saturday"
+    }
+   ]
+  },
+  {
+   "id": "months-1",
+   "title": "ಮಾಸಗಳು ೧",
+   "english": "Months of the Kannada year 1",
+   "items": [
+    {
+     "id": "kn:months-1:ಚೈತ್ರ",
+     "kind": "NAME",
+     "symbol": "ಚೈತ್ರ",
+     "say": "ಚೈತ್ರ",
+     "word": "ಚೈತ್ರ",
+     "roman": "chaitra",
+     "english": "the first month",
+     "emoji": "📅",
+     "clue": "The first month of the year"
+    },
+    {
+     "id": "kn:months-1:ವೈಶಾಖ",
+     "kind": "NAME",
+     "symbol": "ವೈಶಾಖ",
+     "say": "ವೈಶಾಖ",
+     "word": "ವೈಶಾಖ",
+     "roman": "vaishaakha",
+     "english": "the second month",
+     "emoji": "📅",
+     "clue": "The month after ಚೈತ್ರ"
+    },
+    {
+     "id": "kn:months-1:ಜ್ಯೇಷ್ಠ",
+     "kind": "NAME",
+     "symbol": "ಜ್ಯೇಷ್ಠ",
+     "say": "ಜ್ಯೇಷ್ಠ",
+     "word": "ಜ್ಯೇಷ್ಠ",
+     "roman": "jyeeshtha",
+     "english": "the third month",
+     "emoji": "📅",
+     "clue": "The month after ವೈಶಾಖ"
+    },
+    {
+     "id": "kn:months-1:ಆಷಾಢ",
+     "kind": "NAME",
+     "symbol": "ಆಷಾಢ",
+     "say": "ಆಷಾಢ",
+     "word": "ಆಷಾಢ",
+     "roman": "aashaadha",
+     "english": "the fourth month",
+     "emoji": "📅",
+     "clue": "The month after ಜ್ಯೇಷ್ಠ"
+    }
+   ]
+  },
+  {
+   "id": "months-2",
+   "title": "ಮಾಸಗಳು ೨",
+   "english": "Months of the Kannada year 2",
+   "items": [
+    {
+     "id": "kn:months-2:ಶ್ರಾವಣ",
+     "kind": "NAME",
+     "symbol": "ಶ್ರಾವಣ",
+     "say": "ಶ್ರಾವಣ",
+     "word": "ಶ್ರಾವಣ",
+     "roman": "shraavana",
+     "english": "the fifth month",
+     "emoji": "📅",
+     "clue": "The month after ಆಷಾಢ"
+    },
+    {
+     "id": "kn:months-2:ಭಾದ್ರಪದ",
+     "kind": "NAME",
+     "symbol": "ಭಾದ್ರಪದ",
+     "say": "ಭಾದ್ರಪದ",
+     "word": "ಭಾದ್ರಪದ",
+     "roman": "bhaadrapada",
+     "english": "the sixth month",
+     "emoji": "📅",
+     "clue": "The month after ಶ್ರಾವಣ"
+    },
+    {
+     "id": "kn:months-2:ಆಶ್ವಯುಜ",
+     "kind": "NAME",
+     "symbol": "ಆಶ್ವಯುಜ",
+     "say": "ಆಶ್ವಯುಜ",
+     "word": "ಆಶ್ವಯುಜ",
+     "roman": "aashvayuja",
+     "english": "the seventh month",
+     "emoji": "📅",
+     "clue": "The month after ಭಾದ್ರಪದ"
+    },
+    {
+     "id": "kn:months-2:ಕಾರ್ತೀಕ",
+     "kind": "NAME",
+     "symbol": "ಕಾರ್ತೀಕ",
+     "say": "ಕಾರ್ತೀಕ",
+     "word": "ಕಾರ್ತೀಕ",
+     "roman": "kaartiika",
+     "english": "the eighth month",
+     "emoji": "📅",
+     "clue": "The month after ಆಶ್ವಯುಜ"
+    }
+   ]
+  },
+  {
+   "id": "months-3",
+   "title": "ಮಾಸಗಳು ೩",
+   "english": "Months of the Kannada year 3",
+   "items": [
+    {
+     "id": "kn:months-3:ಮಾರ್ಗಶಿರ",
+     "kind": "NAME",
+     "symbol": "ಮಾರ್ಗಶಿರ",
+     "say": "ಮಾರ್ಗಶಿರ",
+     "word": "ಮಾರ್ಗಶಿರ",
+     "roman": "maargashira",
+     "english": "the ninth month",
+     "emoji": "📅",
+     "clue": "The month after ಕಾರ್ತೀಕ"
+    },
+    {
+     "id": "kn:months-3:ಪುಷ್ಯ",
+     "kind": "NAME",
+     "symbol": "ಪುಷ್ಯ",
+     "say": "ಪುಷ್ಯ",
+     "word": "ಪುಷ್ಯ",
+     "roman": "pushya",
+     "english": "the tenth month",
+     "emoji": "📅",
+     "clue": "The month after ಮಾರ್ಗಶಿರ"
+    },
+    {
+     "id": "kn:months-3:ಮಾಘ",
+     "kind": "NAME",
+     "symbol": "ಮಾಘ",
+     "say": "ಮಾಘ",
+     "word": "ಮಾಘ",
+     "roman": "maagha",
+     "english": "the eleventh month",
+     "emoji": "📅",
+     "clue": "The month after ಪುಷ್ಯ"
+    },
+    {
+     "id": "kn:months-3:ಫಾಲ್ಗುಣ",
+     "kind": "NAME",
+     "symbol": "ಫಾಲ್ಗುಣ",
+     "say": "ಫಾಲ್ಗುಣ",
+     "word": "ಫಾಲ್ಗುಣ",
+     "roman": "phaalguna",
+     "english": "the twelfth month",
+     "emoji": "📅",
+     "clue": "The month after ಮಾಘ"
+    }
+   ]
+  },
+  {
+   "id": "opposites-1",
+   "title": "ವಿರುದ್ಧ ಪದಗಳು ೧",
+   "english": "Opposites 1",
+   "items": [
+    {
+     "id": "kn:opposites-1:ರಾತ್ರಿ",
+     "kind": "NAME",
+     "symbol": "ರಾತ್ರಿ",
+     "say": "ರಾತ್ರಿ",
+     "word": "ರಾತ್ರಿ",
+     "roman": "raatri",
+     "english": "night",
+     "emoji": "🌙",
+     "clue": "The opposite of ಹಗಲು (day)"
+    },
+    {
+     "id": "kn:opposites-1:ಕಹಿ",
+     "kind": "NAME",
+     "symbol": "ಕಹಿ",
+     "say": "ಕಹಿ",
+     "word": "ಕಹಿ",
+     "roman": "kahi",
+     "english": "bitter",
+     "emoji": "🥬",
+     "clue": "The opposite of ಸಿಹಿ (sweet)"
+    },
+    {
+     "id": "kn:opposites-1:ಮುಂದೆ",
+     "kind": "NAME",
+     "symbol": "ಮುಂದೆ",
+     "say": "ಮುಂದೆ",
+     "word": "ಮುಂದೆ",
+     "roman": "munde",
+     "english": "in front",
+     "emoji": "👉",
+     "clue": "The opposite of ಹಿಂದೆ (behind)"
+    },
+    {
+     "id": "kn:opposites-1:ಚಿಕ್ಕ",
+     "kind": "NAME",
+     "symbol": "ಚಿಕ್ಕ",
+     "say": "ಚಿಕ್ಕ",
+     "word": "ಚಿಕ್ಕ",
+     "roman": "chikka",
+     "english": "small",
+     "emoji": "🐜",
+     "clue": "The opposite of ದೊಡ್ಡ (big)"
+    }
+   ]
+  },
+  {
+   "id": "opposites-2",
+   "title": "ವಿರುದ್ಧ ಪದಗಳು ೨",
+   "english": "Opposites 2",
+   "items": [
+    {
+     "id": "kn:opposites-2:ಕತ್ತಲೆ",
+     "kind": "NAME",
+     "symbol": "ಕತ್ತಲೆ",
+     "say": "ಕತ್ತಲೆ",
+     "word": "ಕತ್ತಲೆ",
+     "roman": "kattale",
+     "english": "darkness",
+     "emoji": "🌑",
+     "clue": "The opposite of ಬೆಳಕು (light)"
+    },
+    {
+     "id": "kn:opposites-2:ತಂಪು",
+     "kind": "NAME",
+     "symbol": "ತಂಪು",
+     "say": "ತಂಪು",
+     "word": "ತಂಪು",
+     "roman": "tampu",
+     "english": "cool",
+     "emoji": "🧊",
+     "clue": "The opposite of ಬಿಸಿ (hot)"
+    },
+    {
+     "id": "kn:opposites-2:ಕೆಳಗೆ",
+     "kind": "NAME",
+     "symbol": "ಕೆಳಗೆ",
+     "say": "ಕೆಳಗೆ",
+     "word": "ಕೆಳಗೆ",
+     "roman": "kelage",
+     "english": "down",
+     "emoji": "⬇️",
+     "clue": "The opposite of ಮೇಲೆ (up)"
+    },
+    {
+     "id": "kn:opposites-2:ಹೊರಗೆ",
+     "kind": "NAME",
+     "symbol": "ಹೊರಗೆ",
+     "say": "ಹೊರಗೆ",
+     "word": "ಹೊರಗೆ",
+     "roman": "horage",
+     "english": "outside",
+     "emoji": "🌳",
+     "clue": "The opposite of ಒಳಗೆ (inside)"
+    }
+   ]
+  },
+  {
+   "id": "same-1",
+   "title": "ಸಮಾನ ಪದಗಳು ೧",
+   "english": "Two words, one meaning 1",
+   "items": [
+    {
+     "id": "kn:same-1:ಗಜ",
+     "kind": "NAME",
+     "symbol": "ಗಜ",
+     "say": "ಗಜ",
+     "word": "ಗಜ",
+     "roman": "gaja",
+     "english": "elephant",
+     "emoji": "🐘",
+     "clue": "Another word for ಆನೆ"
+    },
+    {
+     "id": "kn:same-1:ಜಲ",
+     "kind": "NAME",
+     "symbol": "ಜಲ",
+     "say": "ಜಲ",
+     "word": "ಜಲ",
+     "roman": "jala",
+     "english": "water",
+     "emoji": "💧",
+     "clue": "Another word for ನೀರು"
+    },
+    {
+     "id": "kn:same-1:ಸರ್ಪ",
+     "kind": "NAME",
+     "symbol": "ಸರ್ಪ",
+     "say": "ಸರ್ಪ",
+     "word": "ಸರ್ಪ",
+     "roman": "sarpa",
+     "english": "snake",
+     "emoji": "🐍",
+     "clue": "Another word for ಹಾವು"
+    },
+    {
+     "id": "kn:same-1:ರವಿ",
+     "kind": "NAME",
+     "symbol": "ರವಿ",
+     "say": "ರವಿ",
+     "word": "ರವಿ",
+     "roman": "ravi",
+     "english": "sun",
+     "emoji": "☀️",
+     "clue": "Another word for ಸೂರ್ಯ"
+    }
+   ]
+  },
+  {
+   "id": "same-2",
+   "title": "ಸಮಾನ ಪದಗಳು ೨",
+   "english": "Two words, one meaning 2",
+   "items": [
+    {
+     "id": "kn:same-2:ಶಶಿ",
+     "kind": "NAME",
+     "symbol": "ಶಶಿ",
+     "say": "ಶಶಿ",
+     "word": "ಶಶಿ",
+     "roman": "shashi",
+     "english": "moon",
+     "emoji": "🌙",
+     "clue": "Another word for ಚಂದ್ರ"
+    },
+    {
+     "id": "kn:same-2:ವನ",
+     "kind": "NAME",
+     "symbol": "ವನ",
+     "say": "ವನ",
+     "word": "ವನ",
+     "roman": "vana",
+     "english": "forest",
+     "emoji": "🌳",
+     "clue": "Another word for ಕಾಡು"
+    },
+    {
+     "id": "kn:same-2:ಗಗನ",
+     "kind": "NAME",
+     "symbol": "ಗಗನ",
+     "say": "ಗಗನ",
+     "word": "ಗಗನ",
+     "roman": "gagana",
+     "english": "sky",
+     "emoji": "☁️",
+     "clue": "Another word for ಆಕಾಶ"
+    },
+    {
+     "id": "kn:same-2:ಪದ್ಮ",
+     "kind": "NAME",
+     "symbol": "ಪದ್ಮ",
+     "say": "ಪದ್ಮ",
+     "word": "ಪದ್ಮ",
+     "roman": "padma",
+     "english": "lotus",
+     "emoji": "🪷",
+     "clue": "Another word for ಕಮಲ"
+    }
+   ]
+  },
+  {
+   "id": "pairs-1",
+   "title": "ಜೋಡುನುಡಿಗಳು",
+   "english": "Words that go together",
+   "items": [
+    {
+     "id": "kn:pairs-1:ಗುಡ್ಡ",
+     "kind": "NAME",
+     "symbol": "ಗುಡ್ಡ",
+     "say": "ಗುಡ್ಡ",
+     "word": "ಗುಡ್ಡ",
+     "roman": "gudda",
+     "english": "hill (with it: hills and mountains)",
+     "emoji": "⛰️",
+     "clue": "ಬೆಟ್ಟ goes together with ..."
+    },
+    {
+     "id": "kn:pairs-1:ಹಂಪಲು",
+     "kind": "NAME",
+     "symbol": "ಹಂಪಲು",
+     "say": "ಹಂಪಲು",
+     "word": "ಹಂಪಲು",
+     "roman": "hampalu",
+     "english": "with it: all kinds of fruit",
+     "emoji": "🍇",
+     "clue": "ಹಣ್ಣು goes together with ..."
+    },
+    {
+     "id": "kn:pairs-1:ಬಳಗ",
+     "kind": "NAME",
+     "symbol": "ಬಳಗ",
+     "say": "ಬಳಗ",
+     "word": "ಬಳಗ",
+     "roman": "balaga",
+     "english": "with it: all the relatives",
+     "emoji": "👵",
+     "clue": "ಬಂಧು goes together with ..."
+    },
+    {
+     "id": "kn:pairs-1:ಮರಿ",
+     "kind": "NAME",
+     "symbol": "ಮರಿ",
+     "say": "ಮರಿ",
+     "word": "ಮರಿ",
+     "roman": "mari",
+     "english": "with it: children and little ones",
+     "emoji": "🧒",
+     "clue": "ಮಕ್ಕಳು goes together with ..."
+    }
+   ]
   }
  ]
 }

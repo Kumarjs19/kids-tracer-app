@@ -17,6 +17,8 @@ enum class ShapeGoal(val step: StepKind) {
     READ_TENS(StepKind.TENS_ONES), TEN_MORE(StepKind.TENS_ONES), BIGGER(StepKind.TENS_ONES), ADD_TENS(StepKind.TENS_ONES), NEW_TEN(StepKind.TENS_ONES), OPEN_TEN(StepKind.TENS_ONES), ADD_BOTH(StepKind.TENS_ONES),
     /** Equal groups: times, sharing, and how it is written. */
     PLATES(StepKind.GROUPS), SHARE_OUT(StepKind.GROUPS), TIMES(StepKind.GROUPS),
+    /** Days, months and a calendar page, and where a ball is. See [CalendarTasks]. */
+    DAYS(StepKind.CALENDAR), TOMORROW(StepKind.CALENDAR), MONTHS(StepKind.CALENDAR), PAGE(StepKind.CALENDAR), WHERE(StepKind.WHERE),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -56,6 +58,8 @@ data class Figure(
     val area: Area? = null, val ramps: List<Ramp> = emptyList(), val shadows: Shadows? = null,
     /** Numbers shown as bars of ten and single cubes, one below the other. */
     val tens: List<Int> = emptyList(), val plates: Plates? = null,
+    /** A list in its order, a calendar page, or a ball and a box. */
+    val names: List<String> = emptyList(), val page: MonthPage? = null, val spot: BallSpot? = null,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -161,6 +165,7 @@ object ShapeTasks {
         }
         ShapeGoal.READ_TENS, ShapeGoal.TEN_MORE, ShapeGoal.BIGGER, ShapeGoal.ADD_TENS, ShapeGoal.NEW_TEN, ShapeGoal.OPEN_TEN, ShapeGoal.ADD_BOTH -> tensAndOnes(task, rnd)
         ShapeGoal.PLATES, ShapeGoal.SHARE_OUT, ShapeGoal.TIMES -> groups(task, rnd)
+        ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.ask(task, rnd)
         ShapeGoal.SHADOW -> listOf(Shadows(1, 3, 1), Shadows(1, 2, 2), Shadows(1, 3, 2), Shadows(2, 4, 2), Shadows(1, 2, 3), Shadows(2, 4, 1)).shuffled(rnd).take(PARTS).map { s ->
             // The length of the shadow itself is always offered, unless it is the right answer.
             val long = s.tree * s.times
@@ -250,6 +255,7 @@ object ShapeTasks {
         ShapeGoal.PLATES -> plates(Plates(3, 4))
         ShapeGoal.SHARE_OUT -> plates(Plates(3, 0, 6))
         ShapeGoal.TIMES -> plates(Plates(4, 2))
+        ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.example(task)
     }
 
     private fun area(a: Area) = Figure(area = a, spoken = "A rectangle of small squares with ${a.rows.sum()} rows and ${a.cols.sum()} in each row" + if (a.cols.size > 1) ", cut into parts that are ${a.cols.joinToString(" and ")} wide" else "")

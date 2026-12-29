@@ -160,10 +160,11 @@ private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Uni
     fun tell(slow: Boolean = false) = voice.sayKannada("", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
     LaunchedEffect(id, voice.kannadaReady) { tell() }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (item.kind != KnKind.WORD) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
+        if (!item.whole) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
         Text(if (item.kind == KnKind.NUMBER) apples(item.count) else item.emoji, fontSize = if (item.kind == KnKind.NUMBER) 34.sp else 72.sp, lineHeight = if (item.kind == KnKind.NUMBER) 44.sp else 88.sp, textAlign = TextAlign.Center)
         if (!item.rare) Text(item.word, fontSize = 40.sp, lineHeight = 60.sp, color = KidsColors.slate)
         Text("${item.roman}  ·  ${item.english}", style = MaterialTheme.typography.titleMedium)
+        if (item.clue.isNotEmpty() && item.clue != item.english) Text(item.clue, fontSize = 22.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
         if (item.kind == KnKind.SIGN) Text("${item.symbol.removeSuffix(item.sign)}  +  ◌${item.sign}  =  ${item.symbol}", fontSize = 28.sp, lineHeight = 44.sp, color = KidsColors.slate)
         if (item.kind == KnKind.LETTER && item.inside) Text("Look for ${item.symbol} inside the word.", style = MaterialTheme.typography.bodyMedium)
     }
@@ -227,11 +228,12 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
     val heard = voice.kannadaReady && voice.soundOn
     val listen = p.step == KnStep.LISTEN
     val read = p.step == KnStep.PICTURE && item.kind == KnKind.WORD
-    val thing = when (item.kind) { KnKind.WORD -> "word"; KnKind.NUMBER -> "number"; else -> "letter" }
+    val thing = when (item.kind) { KnKind.WORD, KnKind.NAME -> "word"; KnKind.NUMBER -> "number"; else -> "letter" }
     val ask = when {
         listen -> if (heard) "Listen. Which $thing is it?" else "Find the same $thing."
         read -> "Read the word. Which picture goes with it?"
         item.kind == KnKind.NUMBER -> "How many apples?"
+        item.kind == KnKind.NAME -> "Which word fits?"
         item.rare -> "Which letter is this?"
         else -> "Which letter is missing?"
     }
@@ -245,6 +247,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             listen -> Text(if (heard && !solved) "👂" else item.symbol, fontSize = 72.sp, lineHeight = 108.sp, color = KidsColors.slate)
             read -> Text(item.word, fontSize = 64.sp, lineHeight = 96.sp, color = KidsColors.slate)
             item.kind == KnKind.NUMBER -> Text(apples(item.count), fontSize = 38.sp, lineHeight = 50.sp, textAlign = TextAlign.Center)
+            item.kind == KnKind.NAME -> Text(item.clue, fontSize = 34.sp, lineHeight = 52.sp, textAlign = TextAlign.Center, color = KidsColors.slate)
             item.rare -> Text(if (solved) item.symbol else item.roman, fontSize = 56.sp, lineHeight = 84.sp, color = KidsColors.slate)
             else -> {
                 Text(item.emoji, fontSize = 64.sp, lineHeight = 80.sp)
@@ -253,7 +256,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             }
         }
     }
-    if (heard && (listen || !read && item.kind != KnKind.NUMBER)) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
+    if (heard && (listen || !read && item.kind != KnKind.NUMBER && item.kind != KnKind.NAME)) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
     p.options.forEachIndexed { i, o ->
         key(id, i) {
             AnswerButton(o, {

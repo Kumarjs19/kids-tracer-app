@@ -222,7 +222,8 @@ class WordsAndPlanTest {
     }
 
     @Test fun shapeQuestionsHaveOneRightAnswer() {
-        for (task in ShapeGoal.values()) for (seed in 1..80) {
+        // Days, months and places are checked in QuizAndCalendarTest.
+        for (task in ShapeGoal.values().filter { it.step !in listOf(StepKind.CALENDAR, StepKind.WHERE) }) for (seed in 1..80) {
             val qs = ShapeTasks.ask(task, Random(seed)); assertEquals(3, qs.size)
             for (q in qs) {
                 assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.answerIndex in q.options.indices); val said = q.options[q.answerIndex]
@@ -261,6 +262,7 @@ class WordsAndPlanTest {
                     ShapeGoal.SHARE_OUT -> q.figure!!.plates!!.let { assertEquals(it.loose, it.count * right!!); assertEquals(0, it.each) }
                     ShapeGoal.TIMES -> q.figure!!.plates!!.let { assertEquals("${it.count} × ${it.each}", said); assertEquals(List(it.count) { _ -> "${it.each}" }.joinToString(" + "), q.stimulus) }
                     ShapeGoal.SHADOW -> q.figure!!.shadows!!.let { s -> assertEquals("the same for both", s.tree * s.stick * s.times, right!! * (s.stick * s.times)); assertTrue(q.explanation.isNotEmpty()) }
+                    else -> throw AssertionError("$task is not checked")
                 }
             }
             if (task == ShapeGoal.FOLD) assertEquals("both answers are needed", 2, qs.map { it.answerIndex }.toSet().size)
@@ -306,7 +308,7 @@ class WordsAndPlanTest {
         val w = content.journey("new_words_alone")!!.items[0]
         val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
         assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
-        for (h in hands.items + content.journey("clock_and_coins")!!.items + content.journey("geometry")!!.items + content.journey("shape_algebra")!!.items + content.journey("tens_and_ones")!!.items + content.journey("same_groups")!!.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
+        for (h in hands.items + content.journey("clock_and_coins")!!.items + content.journey("geometry")!!.items + content.journey("shape_algebra")!!.items + content.journey("tens_and_ones")!!.items + content.journey("same_groups")!!.items + content.journey("days_and_months")!!.items.filter { it.hands != null }) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
             val line = LessonDetail.of(content, listOf(a.copy(itemId = h.id, steps = listOf(s), answers = listOf(StepAnswer(s, null, true, part = 2))))).single().lines.single()
             assertFalse("says what was asked", line.startsWith(s.label)); assertTrue(line.endsWith(": right alone"))
         }

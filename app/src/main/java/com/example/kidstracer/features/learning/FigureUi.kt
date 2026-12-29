@@ -2,7 +2,9 @@ package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +56,13 @@ internal fun FigureView(f: Figure) {
             if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) { repeat(p.loose) { dot(Offset((it % LOOSE + .5f) * size.width / LOOSE, (it / LOOSE * 26 + 13).dp.toPx())) } }
             Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
         } }
+        if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            f.names.withIndex().chunked(if (f.names.size > 7) 3 else 2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
+                Text("${i + 1}. $n", Modifier.weight(1f).background(CHIPS[i % CHIPS.size], RoundedCornerShape(12.dp)).padding(8.dp), fontSize = 15.sp, maxLines = 1)
+            }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
+        }
+        f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 36).dp)) { month(p) } }
+        f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,5 +209,43 @@ private fun DrawScope.sticks(s: Sticks, n: Int) {
             val x = x0 + i * side * 1.2f; val a = Offset(x, bottom); val b = Offset(x + side, bottom); val top = Offset(x + half, bottom - tall)
             stick(a, b); stick(b, top); stick(top, a)
         }
+    }
+}
+
+private val CHIPS = listOf(Color(0xFFFFE9A8), Color(0xFFCDEFCB), Color(0xFFC9E6FA), Color(0xFFE5D4F8))
+
+/** A month with the names of the days on top. The marked day has a ring. */
+private fun DrawScope.month(p: MonthPage) {
+    val w = size.width / 7; val h = 36.dp.toPx(); val round = CornerRadius(14.dp.toPx())
+    drawRoundRect(Color.White, size = size, cornerRadius = round); drawRoundRect(Color(0xFFE57373), size = Size(size.width, h), cornerRadius = round)
+    write(p.month, Offset(size.width / 2, h / 2), 20.dp.toPx())
+    CalendarTasks.DAYS.forEachIndexed { i, d -> write(d.take(3), Offset((i + .5f) * w, h * 1.5f), 13.dp.toPx()) }
+    drawLine(LINE, Offset(0f, h * 2), Offset(size.width, h * 2), 2.dp.toPx())
+    for (n in 1..p.days) (p.first + n - 1).let { at ->
+        val c = Offset((at % 7 + .5f) * w, (at / 7 + 2.5f) * h)
+        if (n == p.mark) { drawCircle(Color(0xFFFFE082), h * .46f, c); drawCircle(DOT, h * .46f, c, style = Stroke(3.dp.toPx())) }
+        write("$n", c, 16.dp.toPx())
+    }
+    drawRoundRect(LINE, size = size, cornerRadius = round, style = Stroke(2.dp.toPx()))
+}
+
+/** A red ball and a brown box. What is drawn last is in front. */
+private fun DrawScope.spot(s: BallSpot) {
+    val floor = size.height * .92f; val r = size.height * .15f; val side = size.height * .46f
+    val mid = size.width / 2; val high = if (s == BallSpot.UNDER) floor - r * 2.3f else floor
+    fun ball(x: Float, y: Float) { drawCircle(Color(0xFFE53935), r, Offset(x, y)); drawCircle(LINE, r, Offset(x, y), style = Stroke(3.dp.toPx())); drawCircle(Color(0x99FFFFFF), r * .25f, Offset(x - r * .35f, y - r * .4f)) }
+    fun back(x: Float) { drawRect(Color(0xFF8D5A33), Offset(x - side / 2, high - side), Size(side, side)); drawRect(LINE, Offset(x - side / 2, high - side), Size(side, side), style = Stroke(3.dp.toPx())) }
+    fun front(x: Float, open: Boolean) = (if (open) side * .55f else side).let { t -> drawRect(Color(0xFFD9A066), Offset(x - side / 2, high - t), Size(side, t)); drawRect(LINE, Offset(x - side / 2, high - t), Size(side, t), style = Stroke(3.dp.toPx())) }
+    drawLine(Color(0xFFB0BEC5), Offset(0f, floor), Offset(size.width, floor), 4.dp.toPx(), StrokeCap.Round)
+    when (s) {
+        BallSpot.IN -> { back(mid); ball(mid, high - side * .62f); front(mid, open = true) }
+        BallSpot.ON -> { front(mid, open = false); ball(mid, high - side - r) }
+        BallSpot.UNDER -> { // The box stands on two bricks.
+            for (x in listOf(mid - side * .42f, mid + side * .42f)) drawRect(LINE, Offset(x - 5.dp.toPx(), high), Size(10.dp.toPx(), floor - high)); front(mid, open = false); ball(mid, floor - r)
+        }
+        BallSpot.BEHIND -> { ball(mid + side * .28f, high - side - r * .1f); front(mid, open = false) }
+        BallSpot.FRONT -> { front(mid, open = false); ball(mid - side * .1f, floor - r + 6.dp.toPx()) }
+        BallSpot.NEXT -> { front(mid - side * .5f, open = false); ball(mid + side * .5f, floor - r) }
+        BallSpot.BETWEEN -> { front(mid - side, open = false); front(mid + side, open = false); ball(mid, floor - r) }
     }
 }

@@ -17,6 +17,9 @@ import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.glyphEdge
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
 import com.example.kidstracer.features.worksheet.ui.glyphSpan
+import com.example.kidstracer.features.learning.Journey
+import com.example.kidstracer.features.learning.LearningItem
+import com.example.kidstracer.features.learning.Quizzes
 import com.example.kidstracer.features.learning.ShapeGoal
 import com.example.kidstracer.features.learning.ShapeTasks
 import java.io.ByteArrayOutputStream
@@ -406,6 +409,27 @@ class LessonFlowTest {
         repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
         repeat(3) { if (!shown(hasText("Today's plan"))) back() }
         tap("My garden and stickers"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
+    }
+
+    @Test fun factsWordsAndTheCalendar() {
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        // One lesson played to the end with only right answers.
+        fun play(i: LearningItem, name: String) {
+            tap(i.symbol, exact = true); picture("${name}meet"); tap("Next", exact = true)
+            val step = if (i.quiz != null) StepKind.QUIZ else i.hands!!.shapes!!.step; val rnd = Random(saved().seed * 31 + step.ordinal)
+            val l = i.quiz?.let { Quizzes.ask(it, rnd) } ?: ShapeTasks.ask(i.hands!!.shapes!!, rnd)
+            l.forEachIndexed { n, q ->
+                waitFor("${n + 1} of ${l.size}"); waitFor(q.prompt); if (n == 0) picture(name)
+                tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); if (n < l.lastIndex) tap("Next one") else tap("Next", exact = true)
+            }
+            waitFor("lesson done!"); assertEquals(List(l.size) { true }, saved().answers.map { it.correct }); tap("Back to the list")
+        }
+        tap("All lessons")
+        for ((id, at) in listOf("animal_life" to listOf(0, 1), "fruits_and_seeds" to listOf(1), "word_meanings" to listOf(0, 1), "first_grammar" to listOf(3, 6), "days_and_months" to listOf(0, 1, 3, 4))) {
+            val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
+        }
+        back(); tap("Letters, words, numbers"); tap("Opposites 1"); picture("knopposite"); back()
+        tap("Months of the Kannada year 1"); picture("knmonth"); repeat(4) { tap("Next", exact = true) }; picture("knask")
     }
 
     @Test fun newWordsColouringProjectsAndPlans() {

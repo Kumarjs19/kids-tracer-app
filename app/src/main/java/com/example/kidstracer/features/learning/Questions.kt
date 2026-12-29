@@ -441,7 +441,8 @@ object QuestionFactory {
                 StepKind.GAP -> item.gap != null
                 StepKind.DECODE, StepKind.SPLIT -> item.fresh.isNotEmpty()
                 StepKind.TEAM, StepKind.TEAM_READ -> item.teams.isNotEmpty()
-                StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER, StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS -> item.hands?.let { h -> it in HandsOnTasks.steps(h) } == true
+                StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER, StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS, StepKind.CALENDAR, StepKind.WHERE -> item.hands?.let { h -> it in HandsOnTasks.steps(h) } == true
+                StepKind.QUIZ -> item.quiz != null
                 StepKind.TRUTH -> item.truths.isNotEmpty()
                 StepKind.PREDICT, StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> item.experiment != null
                 StepKind.SENTENCE -> item.sentence != null

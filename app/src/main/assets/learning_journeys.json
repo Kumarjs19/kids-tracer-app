@@ -1,5 +1,5 @@
 {
- "schema_version": "1.23.0",
+ "schema_version": "1.24.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -223,10 +223,12 @@
     "new_words_alone",
     "read_and_think",
     "more_sentences",
+    "first_grammar",
     "more_stories",
     "read_and_find_out",
     "longer_words",
-    "letter_teams"
+    "letter_teams",
+    "word_meanings"
    ]
   },
   {
@@ -242,6 +244,7 @@
     "number_patterns",
     "tens_and_ones",
     "same_groups",
+    "days_and_months",
     "clock_and_coins"
    ]
   },
@@ -252,6 +255,8 @@
    "turn": 1,
    "journeys": [
     "world_around_us",
+    "animal_life",
+    "fruits_and_seeds",
     "try_and_see"
    ]
   },
@@ -8021,6 +8026,2987 @@
       "teach": "2 + 2 + 2 + 2 is long to write. There are 4 plates with 2 each, so we write 4 × 2 = 8. We say 4 times 2.",
       "hint": "How many times do you see the same number? That number comes first.",
       "shapes": "TIMES"
+     }
+    }
+   ]
+  },
+  {
+   "id": "animal_life",
+   "title": "Animals: sounds, young ones, food",
+   "emoji": "🐾",
+   "blurb": "What animals say, what their young ones are called, and how they eat.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "animal:sounds",
+     "symbol": "Animal sounds",
+     "emoji": "🐮",
+     "quiz": {
+      "teach": "Animals talk to each other with sounds. Say each sound out loud!",
+      "hint": "Say the sounds softly to yourself. Which one have you heard from this animal?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐄",
+        "text": "A cow says moo."
+       },
+       {
+        "emoji": "🐍",
+        "text": "A snake says hiss."
+       },
+       {
+        "emoji": "🦉",
+        "text": "An owl says hoot."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐄",
+        "ask": "What does a cow say?",
+        "right": "moo",
+        "wrong": [
+         "quack",
+         "hiss"
+        ],
+        "because": "A cow says moo."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Woof!",
+        "right": "🐶 dog",
+        "wrong": [
+         "🐑 sheep",
+         "🐝 bee"
+        ],
+        "because": "A dog says woof."
+       },
+       {
+        "emoji": "🐱",
+        "ask": "What does a cat say?",
+        "right": "meow",
+        "wrong": [
+         "roar",
+         "neigh"
+        ],
+        "because": "A cat says meow."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Quack!",
+        "right": "🦆 duck",
+        "wrong": [
+         "🐔 hen",
+         "🦉 owl"
+        ],
+        "because": "A duck says quack."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "What does a sheep say?",
+        "right": "baa",
+        "wrong": [
+         "croak",
+         "oink"
+        ],
+        "because": "A sheep says baa."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Roar!",
+        "right": "🦁 lion",
+        "wrong": [
+         "🐍 snake",
+         "🐭 mouse"
+        ],
+        "because": "A lion says roar."
+       },
+       {
+        "emoji": "🐔",
+        "ask": "What does a hen say?",
+        "right": "cluck",
+        "wrong": [
+         "buzz",
+         "moo"
+        ],
+        "because": "A hen says cluck."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Croak!",
+        "right": "🐸 frog",
+        "wrong": [
+         "🐴 horse",
+         "🐶 dog"
+        ],
+        "because": "A frog says croak."
+       },
+       {
+        "emoji": "🐍",
+        "ask": "What does a snake say?",
+        "right": "hiss",
+        "wrong": [
+         "hoot",
+         "meow"
+        ],
+        "because": "A snake says hiss."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Buzz!",
+        "right": "🐝 bee",
+        "wrong": [
+         "🐷 pig",
+         "🦆 duck"
+        ],
+        "because": "A bee says buzz."
+       },
+       {
+        "emoji": "🐴",
+        "ask": "What does a horse say?",
+        "right": "neigh",
+        "wrong": [
+         "squeak",
+         "baa"
+        ],
+        "because": "A horse says neigh."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Hoot!",
+        "right": "🦉 owl",
+        "wrong": [
+         "🐄 cow",
+         "🦁 lion"
+        ],
+        "because": "An owl says hoot."
+       },
+       {
+        "emoji": "🐷",
+        "ask": "What does a pig say?",
+        "right": "oink",
+        "wrong": [
+         "woof",
+         "cluck"
+        ],
+        "because": "A pig says oink."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Who says this?",
+        "text": "Squeak!",
+        "right": "🐭 mouse",
+        "wrong": [
+         "🐱 cat",
+         "🐸 frog"
+        ],
+        "because": "A mouse says squeak."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What do we call the loud sound of an elephant?",
+        "right": "trumpet",
+        "wrong": [
+         "croak",
+         "squeak"
+        ],
+        "because": "An elephant trumpets. It blows air through its trunk."
+       }
+      ]
+     }
+    },
+    {
+     "id": "animal:young",
+     "symbol": "Animals and their young ones",
+     "emoji": "🐣",
+     "quiz": {
+      "teach": "Many young animals have a name of their own.",
+      "hint": "Say the name of the big animal. Which small name have you heard with it?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐶",
+        "text": "A young dog is a puppy."
+       },
+       {
+        "emoji": "🐑",
+        "text": "A young sheep is a lamb."
+       },
+       {
+        "emoji": "🐸",
+        "text": "A young frog is a tadpole."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐄",
+        "ask": "What is a young cow called?",
+        "right": "calf",
+        "wrong": [
+         "chick",
+         "kid"
+        ],
+        "because": "A young cow is called a calf."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "What is a young dog called?",
+        "right": "puppy",
+        "wrong": [
+         "duckling",
+         "joey"
+        ],
+        "because": "A young dog is called a puppy."
+       },
+       {
+        "emoji": "🐱",
+        "ask": "What is a young cat called?",
+        "right": "kitten",
+        "wrong": [
+         "foal",
+         "caterpillar"
+        ],
+        "because": "A young cat is called a kitten."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "What is a young sheep called?",
+        "right": "lamb",
+        "wrong": [
+         "cub",
+         "piglet"
+        ],
+        "because": "A young sheep is called a lamb."
+       },
+       {
+        "emoji": "🐔",
+        "ask": "What is a young hen called?",
+        "right": "chick",
+        "wrong": [
+         "tadpole",
+         "fawn"
+        ],
+        "because": "A young hen is called a chick."
+       },
+       {
+        "emoji": "🦆",
+        "ask": "What is a young duck called?",
+        "right": "duckling",
+        "wrong": [
+         "kid",
+         "owlet"
+        ],
+        "because": "A young duck is called a duckling."
+       },
+       {
+        "emoji": "🐴",
+        "ask": "What is a young horse called?",
+        "right": "foal",
+        "wrong": [
+         "joey",
+         "calf"
+        ],
+        "because": "A young horse is called a foal."
+       },
+       {
+        "emoji": "🦁",
+        "ask": "What is a young lion called?",
+        "right": "cub",
+        "wrong": [
+         "caterpillar",
+         "puppy"
+        ],
+        "because": "A young lion is called a cub."
+       },
+       {
+        "emoji": "🐸",
+        "ask": "What is a young frog called?",
+        "right": "tadpole",
+        "wrong": [
+         "piglet",
+         "kitten"
+        ],
+        "because": "A young frog is called a tadpole."
+       },
+       {
+        "emoji": "🐐",
+        "ask": "What is a young goat called?",
+        "right": "kid",
+        "wrong": [
+         "fawn",
+         "lamb"
+        ],
+        "because": "A young goat is called a kid."
+       },
+       {
+        "emoji": "🦘",
+        "ask": "What is a young kangaroo called?",
+        "right": "joey",
+        "wrong": [
+         "owlet",
+         "chick"
+        ],
+        "because": "A young kangaroo is called a joey."
+       },
+       {
+        "emoji": "🦋",
+        "ask": "What is a young butterfly called?",
+        "right": "caterpillar",
+        "wrong": [
+         "calf",
+         "duckling"
+        ],
+        "because": "A young butterfly is called a caterpillar."
+       },
+       {
+        "emoji": "🐷",
+        "ask": "What is a young pig called?",
+        "right": "piglet",
+        "wrong": [
+         "puppy",
+         "foal"
+        ],
+        "because": "A young pig is called a piglet."
+       },
+       {
+        "emoji": "🦌",
+        "ask": "What is a young deer called?",
+        "right": "fawn",
+        "wrong": [
+         "kitten",
+         "cub"
+        ],
+        "because": "A young deer is called a fawn."
+       },
+       {
+        "emoji": "🦉",
+        "ask": "What is a young owl called?",
+        "right": "owlet",
+        "wrong": [
+         "lamb",
+         "tadpole"
+        ],
+        "because": "A young owl is called an owlet."
+       }
+      ]
+     }
+    },
+    {
+     "id": "animal:eating",
+     "symbol": "How do animals eat?",
+     "emoji": "🐘",
+     "quiz": {
+      "teach": "Animals have no spoon. Each one has its own tool to get food: a beak, a trunk, a tongue or teeth.",
+      "hint": "Look at the animal. Which part of its body could do this?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐘",
+        "text": "An elephant uses its trunk."
+       },
+       {
+        "emoji": "🦜",
+        "text": "A parrot uses its beak."
+       },
+       {
+        "emoji": "🐸",
+        "text": "A frog uses its tongue."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐘",
+        "ask": "How does an elephant pick up its food?",
+        "right": "with its trunk",
+        "wrong": [
+         "with its ears",
+         "with its tail"
+        ],
+        "because": "The trunk picks up grass and fruit and puts them into the mouth."
+       },
+       {
+        "emoji": "🐸",
+        "ask": "How does a frog catch a fly?",
+        "right": "with its sticky tongue",
+        "wrong": [
+         "with its feet",
+         "with its ears"
+        ],
+        "because": "A frog shoots out its long, sticky tongue."
+       },
+       {
+        "emoji": "🦜",
+        "ask": "How does a parrot open a nut?",
+        "right": "with its strong beak",
+        "wrong": [
+         "with its teeth",
+         "with its wings"
+        ],
+        "because": "Birds have no teeth. A parrot cracks nuts with its strong, curved beak."
+       },
+       {
+        "emoji": "🦋",
+        "ask": "How does a butterfly drink from a flower?",
+        "right": "through a long, thin tube",
+        "wrong": [
+         "with a spoon",
+         "with big teeth"
+        ],
+        "because": "Its mouth is like a straw. It sucks up sweet juice called nectar."
+       },
+       {
+        "emoji": "🦁",
+        "ask": "How does a lion eat meat?",
+        "right": "with sharp teeth",
+        "wrong": [
+         "with a beak",
+         "through a thin tube"
+        ],
+        "because": "Sharp teeth tear the meat."
+       },
+       {
+        "emoji": "🐄",
+        "ask": "How does a cow eat grass?",
+        "right": "it chews for a long time",
+        "wrong": [
+         "it swallows it whole",
+         "with a beak"
+        ],
+        "because": "A cow has flat teeth at the back. It chews its food, and later it chews it again."
+       },
+       {
+        "emoji": "🦒",
+        "ask": "How does a giraffe reach the leaves on a tall tree?",
+        "right": "with its long neck and tongue",
+        "wrong": [
+         "with its tail",
+         "with a trunk"
+        ],
+        "because": "Its long neck reaches up, and its long tongue pulls the leaves off."
+       },
+       {
+        "emoji": "🐍",
+        "ask": "How does a snake eat its food?",
+        "right": "it swallows it whole",
+        "wrong": [
+         "it chews for a long time",
+         "it cuts it with a beak"
+        ],
+        "because": "A snake can open its mouth very wide. It does not chew."
+       },
+       {
+        "emoji": "🐿️",
+        "ask": "How does a squirrel open a nut?",
+        "right": "with its strong front teeth",
+        "wrong": [
+         "with its tail",
+         "with a beak"
+        ],
+        "because": "Its front teeth bite through the hard shell."
+       },
+       {
+        "emoji": "🦅",
+        "ask": "How does an eagle tear its food?",
+        "right": "with its hooked beak",
+        "wrong": [
+         "with its teeth",
+         "with its trunk"
+        ],
+        "because": "Birds have no teeth. An eagle has a sharp, hooked beak."
+       },
+       {
+        "emoji": "🐵",
+        "ask": "How does a monkey eat a banana?",
+        "right": "it peels it with its hands",
+        "wrong": [
+         "with a beak",
+         "with a sticky tongue"
+        ],
+        "because": "A monkey has fingers, just like you."
+       },
+       {
+        "emoji": "🕷️",
+        "ask": "How does a spider catch a fly?",
+        "right": "in its web",
+        "wrong": [
+         "with a trunk",
+         "with its beak"
+        ],
+        "because": "The fly gets stuck in the sticky web."
+       }
+      ]
+     }
+    },
+    {
+     "id": "animal:homes",
+     "symbol": "Animal homes",
+     "emoji": "🏡",
+     "quiz": {
+      "teach": "Animals need a safe place to sleep and to keep their young ones.",
+      "hint": "Think how big the animal is, and where you could find it.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐝",
+        "text": "Bees live in a hive."
+       },
+       {
+        "emoji": "🐰",
+        "text": "A wild rabbit lives in a burrow."
+       },
+       {
+        "emoji": "🐴",
+        "text": "A farm horse sleeps in a stable."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐝",
+        "ask": "Where does a bee sleep?",
+        "right": "in a hive",
+        "wrong": [
+         "in a nest",
+         "in a stable"
+        ],
+        "because": "Honey bees live together in a hive."
+       },
+       {
+        "emoji": "🕷️",
+        "ask": "Where does a spider live?",
+        "right": "in a web",
+        "wrong": [
+         "in a burrow",
+         "in a coop"
+        ],
+        "because": "Many spiders make a web and wait in it."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "Where does a bird sleep?",
+        "right": "in a nest",
+        "wrong": [
+         "in a den",
+         "in a kennel"
+        ],
+        "because": "A bird builds a nest for its eggs and chicks."
+       },
+       {
+        "emoji": "🐰",
+        "ask": "Where does a wild rabbit sleep?",
+        "right": "in a burrow",
+        "wrong": [
+         "in a stable",
+         "in a hive"
+        ],
+        "because": "A burrow is a tunnel under the ground."
+       },
+       {
+        "emoji": "🦁",
+        "ask": "Where does a lion cub sleep?",
+        "right": "in a den",
+        "wrong": [
+         "in a coop",
+         "in a web"
+        ],
+        "because": "A den is a hidden, safe place."
+       },
+       {
+        "emoji": "🐴",
+        "ask": "Where does a horse on a farm sleep?",
+        "right": "in a stable",
+        "wrong": [
+         "in a kennel",
+         "in a nest"
+        ],
+        "because": "A stable is a house for horses."
+       },
+       {
+        "emoji": "🐔",
+        "ask": "Where does a hen sleep?",
+        "right": "in a coop",
+        "wrong": [
+         "in a hive",
+         "in a burrow"
+        ],
+        "because": "A coop is a small house for hens."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "Where does a pet dog sleep?",
+        "right": "in a kennel",
+        "wrong": [
+         "in a web",
+         "in a den"
+        ],
+        "because": "A kennel is a small house for a dog. Many dogs live in our homes too."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "fruits_and_seeds",
+   "title": "Fruits and seeds",
+   "emoji": "🍉",
+   "blurb": "Which seeds are in which fruit, and how a seed grows.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "seed:how_many",
+     "symbol": "Fruits and their seeds",
+     "emoji": "🍉",
+     "quiz": {
+      "teach": "A fruit keeps the seeds of a plant safe. Some fruits have one big seed. Others have many small ones.",
+      "hint": "Think of the last time you ate it. What was in the middle?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🥭",
+        "text": "A mango has one big seed."
+       },
+       {
+        "emoji": "🍉",
+        "text": "A watermelon has many seeds."
+       },
+       {
+        "emoji": "🍓",
+        "text": "A strawberry has them outside."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥭",
+        "ask": "What seeds does a mango have?",
+        "right": "one big seed",
+        "wrong": [
+         "many small seeds",
+         "seeds on the outside"
+        ],
+        "because": "A mango has one big, flat seed in the middle."
+       },
+       {
+        "emoji": "🍑",
+        "ask": "What seeds does a peach have?",
+        "right": "one big seed",
+        "wrong": [
+         "many small seeds",
+         "seeds on the outside"
+        ],
+        "because": "A peach has one hard seed in the middle."
+       },
+       {
+        "emoji": "🍒",
+        "ask": "What seeds does a cherry have?",
+        "right": "one big seed",
+        "wrong": [
+         "many small seeds",
+         "seeds on the outside"
+        ],
+        "because": "Each cherry has one hard seed. It is big for such a small fruit."
+       },
+       {
+        "emoji": "🥑",
+        "ask": "What seeds does a avocado have?",
+        "right": "one big seed",
+        "wrong": [
+         "many small seeds",
+         "seeds on the outside"
+        ],
+        "because": "An avocado has one big, round seed."
+       },
+       {
+        "emoji": "🍉",
+        "ask": "What seeds does a watermelon have?",
+        "right": "many small seeds",
+        "wrong": [
+         "one big seed",
+         "seeds on the outside"
+        ],
+        "because": "A watermelon has many seeds in its red part."
+       },
+       {
+        "emoji": "🍅",
+        "ask": "What seeds does a tomato have?",
+        "right": "many small seeds",
+        "wrong": [
+         "one big seed",
+         "seeds on the outside"
+        ],
+        "because": "A tomato is a fruit too, because it has seeds inside."
+       },
+       {
+        "emoji": "🥝",
+        "ask": "What seeds does a kiwi have?",
+        "right": "many small seeds",
+        "wrong": [
+         "one big seed",
+         "seeds on the outside"
+        ],
+        "because": "The tiny black dots in a kiwi are its seeds."
+       },
+       {
+        "emoji": "🍓",
+        "ask": "What seeds does a strawberry have?",
+        "right": "seeds on the outside",
+        "wrong": [
+         "one big seed",
+         "many small seeds"
+        ],
+        "because": "The little dots on a strawberry hold its seeds."
+       },
+       {
+        "emoji": "🎃",
+        "ask": "What seeds does a pumpkin have?",
+        "right": "many small seeds",
+        "wrong": [
+         "one big seed",
+         "seeds on the outside"
+        ],
+        "because": "A pumpkin is a fruit, with many flat seeds inside."
+       }
+      ]
+     }
+    },
+    {
+     "id": "seed:names",
+     "symbol": "Stone, pip or kernel?",
+     "emoji": "🍑",
+     "quiz": {
+      "teach": "Some seeds have a special name. A big hard one is a stone. A small one in an apple is a pip.",
+      "hint": "Is it big and hard, or small?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🍑",
+        "text": "A peach has a stone."
+       },
+       {
+        "emoji": "🍎",
+        "text": "An apple has pips."
+       },
+       {
+        "emoji": "🌽",
+        "text": "Corn has kernels."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥭",
+        "ask": "What is the hard seed of a mango called?",
+        "right": "a stone",
+        "wrong": [
+         "a pip",
+         "a kernel"
+        ],
+        "because": "The big, hard seed of a mango is called a stone."
+       },
+       {
+        "emoji": "🍑",
+        "ask": "What is the hard seed of a peach called?",
+        "right": "a stone",
+        "wrong": [
+         "a pip",
+         "a pea"
+        ],
+        "because": "A peach has a stone. Some people say pit."
+       },
+       {
+        "emoji": "🍒",
+        "ask": "What is the hard seed of a cherry called?",
+        "right": "a stone",
+        "wrong": [
+         "a pip",
+         "a pod"
+        ],
+        "because": "A cherry has a small stone. Some people say pit."
+       },
+       {
+        "emoji": "🥑",
+        "ask": "What is the big seed of an avocado called?",
+        "right": "a pit, or a stone",
+        "wrong": [
+         "a pip",
+         "a kernel"
+        ],
+        "because": "An avocado has a pit. We can say stone too."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "What are the small seeds of an apple called?",
+        "right": "pips",
+        "wrong": [
+         "stones",
+         "pods"
+        ],
+        "because": "The small brown seeds of an apple are called pips."
+       },
+       {
+        "emoji": "🍊",
+        "ask": "What are the small seeds of an orange called?",
+        "right": "pips",
+        "wrong": [
+         "stones",
+         "pits"
+        ],
+        "because": "The small seeds of an orange are called pips."
+       },
+       {
+        "emoji": "🍇",
+        "ask": "What is the small seed of a grape called?",
+        "right": "a pip",
+        "wrong": [
+         "a stone",
+         "a pod"
+        ],
+        "because": "A grape can have small pips. Some grapes have none."
+       },
+       {
+        "emoji": "🌽",
+        "ask": "What is one yellow piece of corn called?",
+        "right": "a kernel",
+        "wrong": [
+         "a pip",
+         "a stone"
+        ],
+        "because": "Each yellow kernel is a seed of the corn plant."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "What do we get from a big sunflower?",
+        "right": "sunflower seeds",
+        "wrong": [
+         "sunflower stones",
+         "sunflower pips"
+        ],
+        "because": "We just call them sunflower seeds."
+       },
+       {
+        "emoji": "🫛",
+        "ask": "Peas are seeds. What do they grow in?",
+        "right": "a pod",
+        "wrong": [
+         "a stone",
+         "a pip"
+        ],
+        "because": "The peas sit in a row in a green pod."
+       }
+      ]
+     }
+    },
+    {
+     "id": "seed:travel",
+     "symbol": "How do seeds travel?",
+     "emoji": "🥥",
+     "quiz": {
+      "teach": "A seed has no legs, but it can go far. Wind, water and animals carry it.",
+      "hint": "Think about what the seed is like: light, floating, sticky or tasty.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌬️",
+        "text": "The wind carries light seeds."
+       },
+       {
+        "emoji": "🥥",
+        "text": "Water carries a coconut."
+       },
+       {
+        "emoji": "🐦",
+        "text": "Birds carry seeds in berries."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌬️",
+        "ask": "A seed is as light as a feather. What carries it away?",
+        "right": "the wind",
+        "wrong": [
+         "a fish",
+         "a stone"
+        ],
+        "because": "Light seeds fly with the wind."
+       },
+       {
+        "emoji": "🥥",
+        "ask": "A coconut falls into the sea. What carries it away?",
+        "right": "the water",
+        "wrong": [
+         "the wind",
+         "a bee"
+        ],
+        "because": "A coconut floats. The water can carry it to another beach."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "A bird eats a berry. What happens to the seeds?",
+        "right": "they come out somewhere else",
+        "wrong": [
+         "they turn into eggs",
+         "they turn into birds"
+        ],
+        "because": "The seeds come out in its droppings, far away from the plant."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "A seed has tiny hooks. How does it travel?",
+        "right": "it sticks to fur",
+        "wrong": [
+         "it swims",
+         "it digs a tunnel"
+        ],
+        "because": "Seeds with hooks hold on to the fur of animals, and to our socks."
+       },
+       {
+        "emoji": "🐿️",
+        "ask": "A squirrel hides nuts in the ground and forgets one. What can happen?",
+        "right": "a new tree grows",
+        "wrong": [
+         "the nut turns to gold",
+         "the nut flies away"
+        ],
+        "because": "A nut is a seed, so it can grow into a tree."
+       },
+       {
+        "emoji": "🍁",
+        "ask": "A maple seed has a wing. How does it travel?",
+        "right": "it spins through the air",
+        "wrong": [
+         "it rolls up the hill",
+         "it walks"
+        ],
+        "because": "It spins like a little helicopter."
+       },
+       {
+        "emoji": "🌱",
+        "ask": "Why is it good when a seed lands far from its parent plant?",
+        "right": "it has more light and room",
+        "wrong": [
+         "it is less lonely",
+         "it gets more shade"
+        ],
+        "because": "Under the big plant there is little light, room and water."
+       }
+      ]
+     }
+    },
+    {
+     "id": "seed:grow",
+     "symbol": "From seed to plant",
+     "emoji": "🌱",
+     "quiz": {
+      "teach": "With water, air and warmth a seed wakes up. First a root grows down. Then a stem and leaves grow up.",
+      "hint": "Think of a plant that you have watered.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "💧",
+        "text": "A seed needs water."
+       },
+       {
+        "emoji": "🌱",
+        "text": "Roots go down, leaves go up."
+       },
+       {
+        "emoji": "🌸",
+        "text": "A flower can turn into a fruit."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "💧",
+        "ask": "What does a seed need first to start growing?",
+        "right": "water",
+        "wrong": [
+         "a blanket",
+         "music"
+        ],
+        "because": "Water wakes the seed up. It needs air and warmth too."
+       },
+       {
+        "emoji": "🌱",
+        "ask": "What comes out of the seed first?",
+        "right": "a root",
+        "wrong": [
+         "a flower",
+         "a fruit"
+        ],
+        "because": "The root goes down first, to find water."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "What do green leaves need to make food?",
+        "right": "light",
+        "wrong": [
+         "salt",
+         "soup"
+        ],
+        "because": "Leaves make food from light, air and water."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "What can a flower turn into?",
+        "right": "a fruit with seeds",
+        "wrong": [
+         "a root",
+         "a leaf"
+        ],
+        "because": "When the flower is finished, a fruit with seeds can grow."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "Which part takes water out of the ground?",
+        "right": "the roots",
+        "wrong": [
+         "the flowers",
+         "the fruit"
+        ],
+        "because": "Roots drink water and hold the plant firmly."
+       },
+       {
+        "emoji": "🌷",
+        "ask": "Which part carries water up to the leaves?",
+        "right": "the stem",
+        "wrong": [
+         "the seed",
+         "the fruit"
+        ],
+        "because": "The stem works like a drinking straw."
+       },
+       {
+        "emoji": "🥭",
+        "ask": "You plant the seed of a mango. What can grow?",
+        "right": "a mango tree",
+        "wrong": [
+         "an apple tree",
+         "a sunflower"
+        ],
+        "because": "A seed grows into the same kind of plant that it came from."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "word_meanings",
+   "title": "Words and what they mean",
+   "emoji": "💬",
+   "blurb": "Same sound, two meanings, opposites and mix-ups.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:same_sound",
+     "symbol": "Same sound: sea or see?",
+     "emoji": "🌊",
+     "quiz": {
+      "teach": "Some words sound the same, but we write them in another way, and they mean something else.",
+      "hint": "Both sound the same, so your ears cannot help. Think about what each word means.",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🌊",
+        "text": "sea: the water"
+       },
+       {
+        "emoji": "👀",
+        "text": "see: with your eyes"
+       },
+       {
+        "emoji": "🐝",
+        "text": "bee and be sound the same too."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌊",
+        "ask": "Which word is right?",
+        "text": "Fish swim in the ___.",
+        "right": "sea",
+        "wrong": [
+         "see",
+         "she"
+        ],
+        "because": "Sea with a is the water. See with two e is for your eyes."
+       },
+       {
+        "emoji": "👀",
+        "ask": "Which word is right?",
+        "text": "I can ___ you.",
+        "right": "see",
+        "wrong": [
+         "sea",
+         "say"
+        ],
+        "because": "See has two e, like two eyes. Sea is the water."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "Which word is right?",
+        "text": "The ___ is hot.",
+        "right": "sun",
+        "wrong": [
+         "son",
+         "sum"
+        ],
+        "because": "The sun is in the sky. A son is a boy in a family."
+       },
+       {
+        "emoji": "🐝",
+        "ask": "Which word is right?",
+        "text": "The ___ sits on a flower.",
+        "right": "bee",
+        "wrong": [
+         "be",
+         "by"
+        ],
+        "because": "A bee can fly. We say: I will be good."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "Which word is right?",
+        "text": "The ___ smells nice.",
+        "right": "flower",
+        "wrong": [
+         "flour",
+         "floor"
+        ],
+        "because": "A flower grows in the garden. We make bread from flour."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "Which word is right?",
+        "text": "We make bread from ___.",
+        "right": "flour",
+        "wrong": [
+         "flower",
+         "floor"
+        ],
+        "because": "Flour is for bread. A flower grows in the garden."
+       },
+       {
+        "emoji": "👐",
+        "ask": "Which word is right?",
+        "text": "I have ___ hands.",
+        "right": "two",
+        "wrong": [
+         "too",
+         "toe"
+        ],
+        "because": "Two is the number. Too means also."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "Which word is right?",
+        "text": "I ___ with a pencil.",
+        "right": "write",
+        "wrong": [
+         "right",
+         "white"
+        ],
+        "because": "We write words. Right is not left, or not wrong."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Which word is right?",
+        "text": "I ___ a bell.",
+        "right": "hear",
+        "wrong": [
+         "here",
+         "her"
+        ],
+        "because": "Hear has the word ear inside. Here means in this place."
+       },
+       {
+        "emoji": "🍐",
+        "ask": "Which word is right?",
+        "text": "I eat a ___.",
+        "right": "pear",
+        "wrong": [
+         "pair",
+         "park"
+        ],
+        "because": "A pear is a fruit. A pair is two things that belong together."
+       },
+       {
+        "emoji": "🧦",
+        "ask": "Which word is right?",
+        "text": "I have a ___ of socks.",
+        "right": "pair",
+        "wrong": [
+         "pear",
+         "pain"
+        ],
+        "because": "A pair is two things that belong together. A pear is a fruit."
+       },
+       {
+        "emoji": "🦁",
+        "ask": "Which word is right?",
+        "text": "Lions eat ___.",
+        "right": "meat",
+        "wrong": [
+         "meet",
+         "met"
+        ],
+        "because": "Meat is food. We meet a friend."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Which word is right?",
+        "text": "The moon shines at ___.",
+        "right": "night",
+        "wrong": [
+         "knight",
+         "nine"
+        ],
+        "because": "Night comes after the day. A knight rode a horse in old stories."
+       },
+       {
+        "emoji": "👃",
+        "ask": "Which word is right?",
+        "text": "I smell with my ___.",
+        "right": "nose",
+        "wrong": [
+         "knows",
+         "noise"
+        ],
+        "because": "Your nose is on your face. She knows means she has learned it."
+       }
+      ],
+      "same_sound": true
+     }
+    },
+    {
+     "id": "word:two_meanings",
+     "symbol": "One word, two meanings",
+     "emoji": "🦇",
+     "quiz": {
+      "teach": "Some words have two meanings. The other words in the sentence tell you which one it is.",
+      "hint": "Read the whole sentence again. What is it about?",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🦇",
+        "text": "A bat can fly."
+       },
+       {
+        "emoji": "🏏",
+        "text": "A bat can hit a ball."
+       },
+       {
+        "emoji": "👋",
+        "text": "I wave, and the sea has a wave."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🦇",
+        "ask": "What does \"bat\" mean here?",
+        "text": "The bat flies at night.",
+        "right": "an animal",
+        "wrong": [
+         "for hitting a ball",
+         "a hat"
+        ],
+        "because": "This bat has wings. The other bat is for cricket."
+       },
+       {
+        "emoji": "🏏",
+        "ask": "What does \"bat\" mean here?",
+        "text": "I hit the ball with a bat.",
+        "right": "for hitting a ball",
+        "wrong": [
+         "an animal",
+         "a shoe"
+        ],
+        "because": "This bat is for cricket. The other bat flies at night."
+       },
+       {
+        "emoji": "💍",
+        "ask": "What does \"ring\" mean here?",
+        "text": "She has a gold ring.",
+        "right": "for a finger",
+        "wrong": [
+         "the sound of a bell",
+         "a big circle dance"
+        ],
+        "because": "This ring is for a finger. A bell can ring too."
+       },
+       {
+        "emoji": "🔔",
+        "ask": "What does \"ring\" mean here?",
+        "text": "I hear the bell ring.",
+        "right": "to make a sound",
+        "wrong": [
+         "for a finger",
+         "to sleep"
+        ],
+        "because": "The bell makes a sound. The other ring is for a finger."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "What does \"bark\" mean here?",
+        "text": "The dogs bark at the van.",
+        "right": "the sound of a dog",
+        "wrong": [
+         "the skin of a tree",
+         "a small boat"
+        ],
+        "because": "Dogs bark. The outside of a tree is called bark too."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "What does \"bark\" mean here?",
+        "text": "The bark of the tree is brown.",
+        "right": "the skin of a tree",
+        "wrong": [
+         "the sound of a dog",
+         "a fruit"
+        ],
+        "because": "The bark keeps the tree safe. Dogs bark too."
+       },
+       {
+        "emoji": "👋",
+        "ask": "What does \"wave\" mean here?",
+        "text": "I wave to my friend.",
+        "right": "to move your hand",
+        "wrong": [
+         "water in the sea",
+         "to jump"
+        ],
+        "because": "We wave with a hand. The sea has waves too."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "What does \"wave\" mean here?",
+        "text": "A big wave hit the boat.",
+        "right": "water in the sea",
+        "wrong": [
+         "to move your hand",
+         "a kind of fish"
+        ],
+        "because": "This wave is water. We also wave with a hand."
+       },
+       {
+        "emoji": "⌚",
+        "ask": "What does \"watch\" mean here?",
+        "text": "My watch shows the time.",
+        "right": "a small clock",
+        "wrong": [
+         "to look at something",
+         "a small lamp"
+        ],
+        "because": "A watch is a clock for your arm. We also watch a game."
+       },
+       {
+        "emoji": "📺",
+        "ask": "What does \"watch\" mean here?",
+        "text": "We watch a film.",
+        "right": "to look at something",
+        "wrong": [
+         "a small clock",
+         "to eat"
+        ],
+        "because": "We look at the film. The other watch shows the time."
+       },
+       {
+        "emoji": "💡",
+        "ask": "What does \"light\" mean here?",
+        "text": "Turn on the light, please.",
+        "right": "a lamp",
+        "wrong": [
+         "not heavy",
+         "a colour"
+        ],
+        "because": "This light is a lamp. A feather is light, because it is not heavy."
+       },
+       {
+        "emoji": "🎈",
+        "ask": "What does \"light\" mean here?",
+        "text": "The balloon is very light.",
+        "right": "not heavy",
+        "wrong": [
+         "a lamp",
+         "not clean"
+        ],
+        "because": "A balloon is not heavy. A lamp gives light too."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What does \"trunk\" mean here?",
+        "text": "The elephant lifts its trunk.",
+        "right": "its long nose",
+        "wrong": [
+         "a part of a tree",
+         "its foot"
+        ],
+        "because": "An elephant has a trunk. A tree has one too."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "What does \"glass\" mean here?",
+        "text": "I drink a glass of milk.",
+        "right": "a cup you can see through",
+        "wrong": [
+         "a window",
+         "a bowl of rice"
+        ],
+        "because": "We drink from a glass. Windows are made of glass too."
+       },
+       {
+        "emoji": "✉️",
+        "ask": "What does \"letter\" mean here?",
+        "text": "I got a letter from Grandma.",
+        "right": "a message on paper",
+        "wrong": [
+         "a, b or c",
+         "a small box"
+        ],
+        "because": "This letter comes by post. a, b and c are letters too."
+       }
+      ]
+     }
+    },
+    {
+     "id": "word:opposites",
+     "symbol": "Opposites",
+     "emoji": "🔥",
+     "quiz": {
+      "teach": "Opposites are as different as they can be, like hot and cold.",
+      "hint": "Say: it is not this, it is ...",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🔥",
+        "text": "hot"
+       },
+       {
+        "emoji": "🧊",
+        "text": "cold"
+       },
+       {
+        "emoji": "🐘",
+        "text": "big and small are opposites."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🔥",
+        "ask": "What is the opposite of hot?",
+        "right": "cold",
+        "wrong": [
+         "soft",
+         "shut"
+        ],
+        "because": "Hot and cold are opposites."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What is the opposite of big?",
+        "right": "small",
+        "wrong": [
+         "round",
+         "dry"
+        ],
+        "because": "Big and small are opposites."
+       },
+       {
+        "emoji": "⬆️",
+        "ask": "What is the opposite of up?",
+        "right": "down",
+        "wrong": [
+         "left",
+         "light"
+        ],
+        "because": "Up and down are opposites."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "What is the opposite of day?",
+        "right": "night",
+        "wrong": [
+         "week",
+         "short"
+        ],
+        "because": "Day and night are opposites."
+       },
+       {
+        "emoji": "🐇",
+        "ask": "What is the opposite of fast?",
+        "right": "slow",
+        "wrong": [
+         "red",
+         "quiet"
+        ],
+        "because": "Fast and slow are opposites."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "What is the opposite of full?",
+        "right": "empty",
+        "wrong": [
+         "heavy",
+         "late"
+        ],
+        "because": "Full and empty are opposites."
+       },
+       {
+        "emoji": "😀",
+        "ask": "What is the opposite of happy?",
+        "right": "sad",
+        "wrong": [
+         "tall",
+         "dirty"
+        ],
+        "because": "Happy and sad are opposites."
+       },
+       {
+        "emoji": "📖",
+        "ask": "What is the opposite of open?",
+        "right": "shut",
+        "wrong": [
+         "new",
+         "cold"
+        ],
+        "because": "Open and shut are opposites."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "What is the opposite of wet?",
+        "right": "dry",
+        "wrong": [
+         "cold",
+         "small"
+        ],
+        "because": "Wet and dry are opposites."
+       },
+       {
+        "emoji": "🪨",
+        "ask": "What is the opposite of heavy?",
+        "right": "light",
+        "wrong": [
+         "big",
+         "down"
+        ],
+        "because": "Heavy and light are opposites."
+       },
+       {
+        "emoji": "🐍",
+        "ask": "What is the opposite of long?",
+        "right": "short",
+        "wrong": [
+         "thin",
+         "night"
+        ],
+        "because": "Long and short are opposites."
+       },
+       {
+        "emoji": "📢",
+        "ask": "What is the opposite of loud?",
+        "right": "quiet",
+        "wrong": [
+         "fast",
+         "slow"
+        ],
+        "because": "Loud and quiet are opposites."
+       },
+       {
+        "emoji": "🌅",
+        "ask": "What is the opposite of early?",
+        "right": "late",
+        "wrong": [
+         "long",
+         "empty"
+        ],
+        "because": "Early and late are opposites."
+       },
+       {
+        "emoji": "🧼",
+        "ask": "What is the opposite of clean?",
+        "right": "dirty",
+        "wrong": [
+         "wet",
+         "sad"
+        ],
+        "because": "Clean and dirty are opposites."
+       }
+      ]
+     }
+    },
+    {
+     "id": "word:mix_ups",
+     "symbol": "Easy to mix up",
+     "emoji": "🤔",
+     "quiz": {
+      "teach": "Some words are easy to mix up. Listen to the whole sentence.",
+      "hint": "Say the sentence with each word. Which one sounds right?",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🍎",
+        "text": "How many apples? We can count them."
+       },
+       {
+        "emoji": "💧",
+        "text": "How much water? We do not count it."
+       },
+       {
+        "emoji": "📖",
+        "text": "I tell a story. I say a word."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍎",
+        "ask": "Which word is right?",
+        "text": "How ___ apples do you have?",
+        "right": "many",
+        "wrong": [
+         "much",
+         "more"
+        ],
+        "because": "We say many for things that we can count."
+       },
+       {
+        "emoji": "💧",
+        "ask": "Which word is right?",
+        "text": "How ___ water is in the glass?",
+        "right": "much",
+        "wrong": [
+         "many",
+         "few"
+        ],
+        "because": "We say much for things that we do not count one by one, like water."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "Which word is right?",
+        "text": "Can I ___ your pencil? I will give it back.",
+        "right": "borrow",
+        "wrong": [
+         "lend",
+         "keep"
+        ],
+        "because": "I borrow it from you. You lend it to me."
+       },
+       {
+        "emoji": "🖍️",
+        "ask": "Which word is right?",
+        "text": "Please ___ me your crayon.",
+        "right": "lend",
+        "wrong": [
+         "borrow",
+         "take"
+        ],
+        "because": "You lend it to me. I borrow it from you."
+       },
+       {
+        "emoji": "🎧",
+        "ask": "Which word is right?",
+        "text": "I ___ to music.",
+        "right": "listen",
+        "wrong": [
+         "hear",
+         "look"
+        ],
+        "because": "We listen to something. We hear a sound."
+       },
+       {
+        "emoji": "📖",
+        "ask": "Which word is right?",
+        "text": "Please ___ me a story.",
+        "right": "tell",
+        "wrong": [
+         "say",
+         "speak"
+        ],
+        "because": "We tell someone a story. We say a word."
+       },
+       {
+        "emoji": "🙏",
+        "ask": "Which word is right?",
+        "text": "Please ___ thank you.",
+        "right": "say",
+        "wrong": [
+         "tell",
+         "talk"
+        ],
+        "because": "We say thank you. We tell someone a story."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Which word is right?",
+        "text": "An elephant is bigger ___ a dog.",
+        "right": "than",
+        "wrong": [
+         "then",
+         "that"
+        ],
+        "because": "We compare with than. Then means after that."
+       },
+       {
+        "emoji": "🧼",
+        "ask": "Which word is right?",
+        "text": "First I wash my hands. ___ I eat.",
+        "right": "Then",
+        "wrong": [
+         "Than",
+         "That"
+        ],
+        "because": "Then means after that. We compare with than."
+       },
+       {
+        "emoji": "🎂",
+        "ask": "Which word is right?",
+        "text": "We ___ a cake.",
+        "right": "make",
+        "wrong": [
+         "do",
+         "does"
+        ],
+        "because": "We make a cake. We do our homework."
+       },
+       {
+        "emoji": "📝",
+        "ask": "Which word is right?",
+        "text": "I ___ my homework.",
+        "right": "do",
+        "wrong": [
+         "make",
+         "makes"
+        ],
+        "because": "We do homework. We make a cake."
+       },
+       {
+        "emoji": "🎨",
+        "ask": "Which word is right?",
+        "text": "I am good ___ drawing.",
+        "right": "at",
+        "wrong": [
+         "in",
+         "on"
+        ],
+        "because": "We are good at something."
+       }
+      ]
+     }
+    },
+    {
+     "id": "word:amounts",
+     "symbol": "A pinch, a slice, a bunch",
+     "emoji": "🍇",
+     "quiz": {
+      "teach": "We have special words for how much there is of something.",
+      "hint": "Think how you would hold it: in a cup, in your fingers, or as a flat piece?",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🧂",
+        "text": "a pinch of salt"
+       },
+       {
+        "emoji": "🍞",
+        "text": "a slice of bread"
+       },
+       {
+        "emoji": "🍇",
+        "text": "a bunch of grapes"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧂",
+        "ask": "Which word fits?",
+        "text": "a ___ of salt",
+        "right": "pinch",
+        "wrong": [
+         "bunch",
+         "slice"
+        ],
+        "because": "A pinch is what you can hold between two fingers."
+       },
+       {
+        "emoji": "💧",
+        "ask": "Which word fits?",
+        "text": "a ___ of water",
+        "right": "drop",
+        "wrong": [
+         "slice",
+         "bunch"
+        ],
+        "because": "A drop is a very small bit of water."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "Which word fits?",
+        "text": "a ___ of bread",
+        "right": "slice",
+        "wrong": [
+         "drop",
+         "pair"
+        ],
+        "because": "A slice is a flat piece that was cut off."
+       },
+       {
+        "emoji": "🍇",
+        "ask": "Which word fits?",
+        "text": "a ___ of grapes",
+        "right": "bunch",
+        "wrong": [
+         "slice",
+         "cup"
+        ],
+        "because": "A bunch is many that grow or are held together."
+       },
+       {
+        "emoji": "🍌",
+        "ask": "Which word fits?",
+        "text": "a ___ of bananas",
+        "right": "bunch",
+        "wrong": [
+         "drop",
+         "pinch"
+        ],
+        "because": "A bunch is many that grow together."
+       },
+       {
+        "emoji": "👟",
+        "ask": "Which word fits?",
+        "text": "a ___ of shoes",
+        "right": "pair",
+        "wrong": [
+         "bunch",
+         "drop"
+        ],
+        "because": "A pair is two things that belong together."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "Which word fits?",
+        "text": "a ___ of milk",
+        "right": "glass",
+        "wrong": [
+         "slice",
+         "pair"
+        ],
+        "because": "We drink milk from a glass."
+       },
+       {
+        "emoji": "☕",
+        "ask": "Which word fits?",
+        "text": "a ___ of tea",
+        "right": "cup",
+        "wrong": [
+         "slice",
+         "bunch"
+        ],
+        "because": "We drink tea from a cup."
+       },
+       {
+        "emoji": "🍚",
+        "ask": "Which word fits?",
+        "text": "a ___ of rice",
+        "right": "bowl",
+        "wrong": [
+         "pair",
+         "drop"
+        ],
+        "because": "We eat rice from a bowl or a plate."
+       },
+       {
+        "emoji": "🍯",
+        "ask": "Which word fits?",
+        "text": "a ___ of honey",
+        "right": "drizzle",
+        "wrong": [
+         "slice",
+         "pair"
+        ],
+        "because": "To drizzle is to pour a very thin line."
+       },
+       {
+        "emoji": "🧼",
+        "ask": "Which word fits?",
+        "text": "a ___ of soap",
+        "right": "bar",
+        "wrong": [
+         "cup",
+         "bunch"
+        ],
+        "because": "A hard piece of soap is called a bar."
+       },
+       {
+        "emoji": "💐",
+        "ask": "Which word fits?",
+        "text": "a ___ of flowers",
+        "right": "bunch",
+        "wrong": [
+         "slice",
+         "drop"
+        ],
+        "because": "A bunch is many that are held together."
+       }
+      ]
+     }
+    },
+    {
+     "id": "word:kitchen",
+     "symbol": "Tools in the kitchen",
+     "emoji": "🍳",
+     "quiz": {
+      "teach": "Each tool in the kitchen has a name and a job.",
+      "hint": "Think of someone cooking. What do they hold in their hand?",
+      "skill": "WORDS",
+      "show": [
+       {
+        "emoji": "🍲",
+        "text": "A ladle is for soup."
+       },
+       {
+        "emoji": "🥚",
+        "text": "A whisk is for eggs."
+       },
+       {
+        "emoji": "🍞",
+        "text": "A rolling pin is for dough."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍲",
+        "ask": "What do we use to serve soup?",
+        "right": "a ladle",
+        "wrong": [
+         "a grater",
+         "a rolling pin"
+        ],
+        "because": "A ladle is a deep spoon with a long handle."
+       },
+       {
+        "emoji": "🥕",
+        "ask": "What do we use to take the skin off a carrot?",
+        "right": "a peeler",
+        "wrong": [
+         "a ladle",
+         "a cup"
+        ],
+        "because": "A peeler takes off the thin skin. A grown-up helps with it."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "What do we use to beat eggs?",
+        "right": "a whisk",
+        "wrong": [
+         "a peeler",
+         "a plate"
+        ],
+        "because": "A whisk has many loops of wire. It mixes air into the eggs."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "What do we use to roll dough flat?",
+        "right": "a rolling pin",
+        "wrong": [
+         "a whisk",
+         "a ladle"
+        ],
+        "because": "We roll the pin over the dough, for a chapati or a roti."
+       },
+       {
+        "emoji": "🧀",
+        "ask": "What do we use to make tiny bits of cheese?",
+        "right": "a grater",
+        "wrong": [
+         "a rolling pin",
+         "a cup"
+        ],
+        "because": "A grater has many small, sharp holes."
+       },
+       {
+        "emoji": "🍝",
+        "ask": "What do we use to let the water run off noodles?",
+        "right": "a colander",
+        "wrong": [
+         "a rolling pin",
+         "a peeler"
+        ],
+        "because": "A colander is a bowl with holes. The water runs out and the food stays."
+       },
+       {
+        "emoji": "🌽",
+        "ask": "What do we use to pick up hot corn?",
+        "right": "tongs",
+        "wrong": [
+         "a whisk",
+         "a sieve"
+        ],
+        "because": "Tongs work like two long fingers."
+       },
+       {
+        "emoji": "🥞",
+        "ask": "What do we use to turn a pancake or a dosa?",
+        "right": "a spatula",
+        "wrong": [
+         "a ladle",
+         "a peeler"
+        ],
+        "because": "A spatula is flat, so it slides under the food."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "What do we use to find out how much milk we need?",
+        "right": "a measuring cup",
+        "wrong": [
+         "a grater",
+         "tongs"
+        ],
+        "because": "A measuring cup has lines with numbers."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "first_grammar",
+   "title": "First grammar",
+   "emoji": "🏷️",
+   "blurb": "Naming, doing and describing words, one and many.",
+   "steps": [
+    "MEET",
+    "QUIZ",
+    "WHERE"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "grammar:naming",
+     "symbol": "Naming words",
+     "emoji": "🏷️",
+     "quiz": {
+      "teach": "Everything has a name. Words for people, animals, places and things are naming words.",
+      "hint": "Can you point at it, or draw it?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🐶",
+        "text": "dog: an animal"
+       },
+       {
+        "emoji": "🏫",
+        "text": "school: a place"
+       },
+       {
+        "emoji": "⚽",
+        "text": "ball: a thing"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "ball",
+        "wrong": [
+         "run",
+         "big"
+        ],
+        "because": "A ball is a thing, so ball is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "teacher",
+        "wrong": [
+         "sing",
+         "happy"
+        ],
+        "because": "A teacher is a person, so teacher is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "school",
+        "wrong": [
+         "jump",
+         "tall"
+        ],
+        "because": "A school is a place, so school is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "dog",
+        "wrong": [
+         "bark",
+         "soft"
+        ],
+        "because": "A dog is an animal, so dog is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "river",
+        "wrong": [
+         "swim",
+         "cold"
+        ],
+        "because": "A river is a place, so river is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "mango",
+        "wrong": [
+         "eat",
+         "sweet"
+        ],
+        "because": "A mango is a thing, so mango is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "doctor",
+        "wrong": [
+         "help",
+         "kind"
+        ],
+        "because": "A doctor is a person, so doctor is a naming word."
+       },
+       {
+        "emoji": "🏷️",
+        "ask": "Which word is the name of something?",
+        "right": "chair",
+        "wrong": [
+         "sit",
+         "hard"
+        ],
+        "because": "A chair is a thing, so chair is a naming word."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:doing",
+     "symbol": "Doing words",
+     "emoji": "🏃",
+     "quiz": {
+      "teach": "Doing words tell us what someone does. I can run! I can jump!",
+      "hint": "Look at the picture and act it out.",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🏃",
+        "text": "I can run."
+       },
+       {
+        "emoji": "🎤",
+        "text": "I can sing."
+       },
+       {
+        "emoji": "📖",
+        "text": "I can read."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏃",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "run",
+        "wrong": [
+         "sleep",
+         "read"
+        ],
+        "because": "I can run. Run is a doing word."
+       },
+       {
+        "emoji": "🏊",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "swim",
+        "wrong": [
+         "cook",
+         "sing"
+        ],
+        "because": "I can swim. Swim is a doing word."
+       },
+       {
+        "emoji": "😴",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "sleep",
+        "wrong": [
+         "run",
+         "paint"
+        ],
+        "because": "I can sleep. Sleep is a doing word."
+       },
+       {
+        "emoji": "📖",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "read",
+        "wrong": [
+         "swim",
+         "kick"
+        ],
+        "because": "I can read. Read is a doing word."
+       },
+       {
+        "emoji": "🎤",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "sing",
+        "wrong": [
+         "climb",
+         "write"
+        ],
+        "because": "I can sing. Sing is a doing word."
+       },
+       {
+        "emoji": "🎨",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "paint",
+        "wrong": [
+         "sleep",
+         "drive"
+        ],
+        "because": "I can paint. Paint is a doing word."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "write",
+        "wrong": [
+         "swim",
+         "dance"
+        ],
+        "because": "I can write. Write is a doing word."
+       },
+       {
+        "emoji": "💃",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "dance",
+        "wrong": [
+         "read",
+         "sleep"
+        ],
+        "because": "I can dance. Dance is a doing word."
+       },
+       {
+        "emoji": "🍳",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "cook",
+        "wrong": [
+         "climb",
+         "swim"
+        ],
+        "because": "I can cook. Cook is a doing word."
+       },
+       {
+        "emoji": "🧗",
+        "ask": "What can I do?",
+        "text": "I can ___.",
+        "right": "climb",
+        "wrong": [
+         "cook",
+         "sing"
+        ],
+        "because": "I can climb. Climb is a doing word."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:describing",
+     "symbol": "Describing words",
+     "emoji": "🌈",
+     "quiz": {
+      "teach": "Describing words tell us what something is like: how it looks, feels, tastes or moves.",
+      "hint": "Which word tells you what it is like?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🐘",
+        "text": "a big elephant"
+       },
+       {
+        "emoji": "🍋",
+        "text": "a sour lemon"
+       },
+       {
+        "emoji": "🐰",
+        "text": "a soft rabbit"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐘",
+        "ask": "Which word tells us more?",
+        "text": "The ___ elephant",
+        "right": "big",
+        "wrong": [
+         "run",
+         "ball"
+        ],
+        "because": "Big tells us what the elephant is like."
+       },
+       {
+        "emoji": "🍋",
+        "ask": "Which word tells us more?",
+        "text": "The ___ lemon",
+        "right": "sour",
+        "wrong": [
+         "jump",
+         "table"
+        ],
+        "because": "Sour tells us how it tastes."
+       },
+       {
+        "emoji": "🔥",
+        "ask": "Which word tells us more?",
+        "text": "The ___ fire",
+        "right": "hot",
+        "wrong": [
+         "book",
+         "sing"
+        ],
+        "because": "Hot tells us how it feels."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "Which word tells us more?",
+        "text": "The ___ apple",
+        "right": "red",
+        "wrong": [
+         "eat",
+         "car"
+        ],
+        "because": "Red tells us how it looks."
+       },
+       {
+        "emoji": "🐢",
+        "ask": "Which word tells us more?",
+        "text": "The ___ turtle",
+        "right": "slow",
+        "wrong": [
+         "walk",
+         "shoe"
+        ],
+        "because": "Slow tells us how it moves."
+       },
+       {
+        "emoji": "🐰",
+        "ask": "Which word tells us more?",
+        "text": "The ___ rabbit",
+        "right": "soft",
+        "wrong": [
+         "hop",
+         "cup"
+        ],
+        "because": "Soft tells us how its fur feels."
+       },
+       {
+        "emoji": "🧊",
+        "ask": "Which word tells us more?",
+        "text": "The ___ ice",
+        "right": "cold",
+        "wrong": [
+         "melt",
+         "door"
+        ],
+        "because": "Cold tells us how it feels."
+       },
+       {
+        "emoji": "🦒",
+        "ask": "Which word tells us more?",
+        "text": "The ___ giraffe",
+        "right": "tall",
+        "wrong": [
+         "eat",
+         "tree"
+        ],
+        "because": "Tall tells us how it looks."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:one_many",
+     "symbol": "One and many",
+     "emoji": "🐱",
+     "quiz": {
+      "teach": "When there is more than one, the word often gets an s. Some words change in their own way.",
+      "hint": "Say it out loud with the word two in front.",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🐱",
+        "text": "one cat, two cats"
+       },
+       {
+        "emoji": "📦",
+        "text": "one box, two boxes"
+       },
+       {
+        "emoji": "🐭",
+        "text": "one mouse, two mice"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐱",
+        "ask": "There is one. Now there are two!",
+        "text": "one cat, two ___",
+        "right": "cats",
+        "wrong": [
+         "cat",
+         "cates"
+        ],
+        "because": "For many words we add s: one cat, two cats."
+       },
+       {
+        "emoji": "📦",
+        "ask": "There is one. Now there are two!",
+        "text": "one box, two ___",
+        "right": "boxes",
+        "wrong": [
+         "boxs",
+         "box"
+        ],
+        "because": "After x we add es: boxes."
+       },
+       {
+        "emoji": "🚌",
+        "ask": "There is one. Now there are two!",
+        "text": "one bus, two ___",
+        "right": "buses",
+        "wrong": [
+         "buss",
+         "bus"
+        ],
+        "because": "After s we add es: buses."
+       },
+       {
+        "emoji": "🧒",
+        "ask": "There is one. Now there are two!",
+        "text": "one child, two ___",
+        "right": "children",
+        "wrong": [
+         "childs",
+         "childrens"
+        ],
+        "because": "This word changes: one child, two children."
+       },
+       {
+        "emoji": "🦷",
+        "ask": "There is one. Now there are two!",
+        "text": "one tooth, two ___",
+        "right": "teeth",
+        "wrong": [
+         "tooths",
+         "teeths"
+        ],
+        "because": "This word changes inside: one tooth, two teeth."
+       },
+       {
+        "emoji": "🦶",
+        "ask": "There is one. Now there are two!",
+        "text": "one foot, two ___",
+        "right": "feet",
+        "wrong": [
+         "foots",
+         "feets"
+        ],
+        "because": "This word changes inside: one foot, two feet."
+       },
+       {
+        "emoji": "🐭",
+        "ask": "There is one. Now there are two!",
+        "text": "one mouse, two ___",
+        "right": "mice",
+        "wrong": [
+         "mouses",
+         "mices"
+        ],
+        "because": "This word changes: one mouse, two mice."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "There is one. Now there are two!",
+        "text": "one sheep, two ___",
+        "right": "sheep",
+        "wrong": [
+         "sheeps",
+         "sheepes"
+        ],
+        "because": "This word stays the same: one sheep, two sheep."
+       },
+       {
+        "emoji": "🍃",
+        "ask": "There is one. Now there are two!",
+        "text": "one leaf, two ___",
+        "right": "leaves",
+        "wrong": [
+         "leafs",
+         "leafes"
+        ],
+        "because": "The f turns into v: one leaf, two leaves."
+       },
+       {
+        "emoji": "👶",
+        "ask": "There is one. Now there are two!",
+        "text": "one baby, two ___",
+        "right": "babies",
+        "wrong": [
+         "babys",
+         "babyes"
+        ],
+        "because": "The y turns into ies: one baby, two babies."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "There is one. Now there are two!",
+        "text": "one dog, two ___",
+        "right": "dogs",
+        "wrong": [
+         "dog",
+         "doges"
+        ],
+        "because": "For many words we add s: one dog, two dogs."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:is_are",
+     "symbol": "Am, is or are?",
+     "emoji": "💬",
+     "quiz": {
+      "teach": "I am. It is. We are. With one thing we say is. With more than one we say are.",
+      "hint": "Is it one, or more than one? Or is it I?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "😀",
+        "text": "I am happy."
+       },
+       {
+        "emoji": "🐱",
+        "text": "The cat is on the bed."
+       },
+       {
+        "emoji": "🐶",
+        "text": "The dogs are in the park."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐱",
+        "ask": "Which word is right?",
+        "text": "The cat ___ on the bed.",
+        "right": "is",
+        "wrong": [
+         "are",
+         "am"
+        ],
+        "because": "One cat: we say is."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "Which word is right?",
+        "text": "The dogs ___ in the park.",
+        "right": "are",
+        "wrong": [
+         "is",
+         "am"
+        ],
+        "because": "More than one dog: we say are."
+       },
+       {
+        "emoji": "😀",
+        "ask": "Which word is right?",
+        "text": "I ___ happy.",
+        "right": "am",
+        "wrong": [
+         "is",
+         "are"
+        ],
+        "because": "With I we say am."
+       },
+       {
+        "emoji": "👫",
+        "ask": "Which word is right?",
+        "text": "We ___ friends.",
+        "right": "are",
+        "wrong": [
+         "is",
+         "am"
+        ],
+        "because": "With we we say are."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "Which word is right?",
+        "text": "The apple ___ red.",
+        "right": "is",
+        "wrong": [
+         "are",
+         "am"
+        ],
+        "because": "One apple: we say is."
+       },
+       {
+        "emoji": "👋",
+        "ask": "Which word is right?",
+        "text": "You ___ my friend.",
+        "right": "are",
+        "wrong": [
+         "is",
+         "am"
+        ],
+        "because": "With you we say are."
+       },
+       {
+        "emoji": "🌟",
+        "ask": "Which word is right?",
+        "text": "The stars ___ in the sky.",
+        "right": "are",
+        "wrong": [
+         "is",
+         "am"
+        ],
+        "because": "More than one star: we say are."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "Which word is right?",
+        "text": "The milk ___ cold.",
+        "right": "is",
+        "wrong": [
+         "are",
+         "am"
+        ],
+        "because": "We do not count milk one by one, so we say is."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:a_an",
+     "symbol": "A or an?",
+     "emoji": "🍎",
+     "quiz": {
+      "teach": "We say an before a word that starts with the sound of a, e, i, o or u, as in apple. Before other words we say a.",
+      "hint": "Say the next word slowly. How does your mouth start: open, as in apple?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🍎",
+        "text": "an apple"
+       },
+       {
+        "emoji": "🐶",
+        "text": "a dog"
+       },
+       {
+        "emoji": "🥚",
+        "text": "an egg"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍎",
+        "ask": "Which word is right?",
+        "text": "This is ___ apple.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Apple starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "Which word is right?",
+        "text": "This is ___ dog.",
+        "right": "a",
+        "wrong": [
+         "an"
+        ],
+        "because": "Dog does not start with a vowel sound, so we say a."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "Which word is right?",
+        "text": "This is ___ egg.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Egg starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Which word is right?",
+        "text": "This is ___ elephant.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Elephant starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "Which word is right?",
+        "text": "This is ___ car.",
+        "right": "a",
+        "wrong": [
+         "an"
+        ],
+        "because": "Car does not start with a vowel sound, so we say a."
+       },
+       {
+        "emoji": "☂️",
+        "ask": "Which word is right?",
+        "text": "This is ___ umbrella.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Umbrella starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🍊",
+        "ask": "Which word is right?",
+        "text": "This is ___ orange.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Orange starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🍌",
+        "ask": "Which word is right?",
+        "text": "This is ___ banana.",
+        "right": "a",
+        "wrong": [
+         "an"
+        ],
+        "because": "Banana does not start with a vowel sound, so we say a."
+       },
+       {
+        "emoji": "🐜",
+        "ask": "Which word is right?",
+        "text": "This is ___ ant.",
+        "right": "an",
+        "wrong": [
+         "a"
+        ],
+        "because": "Ant starts with a vowel sound, so we say an."
+       },
+       {
+        "emoji": "🐱",
+        "ask": "Which word is right?",
+        "text": "This is ___ cat.",
+        "right": "a",
+        "wrong": [
+         "an"
+        ],
+        "because": "Cat does not start with a vowel sound, so we say a."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:where",
+     "symbol": "Where is the ball?",
+     "emoji": "📦",
+     "hands": {
+      "teach": "Little words tell us where something is: in, on, under, behind, in front of, next to and between.",
+      "hint": "Find the box first. Then look where the ball is.",
+      "shapes": "WHERE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "days_and_months",
+   "title": "Days, weeks and months",
+   "emoji": "📅",
+   "blurb": "The days, the months, and how to read a calendar.",
+   "steps": [
+    "MEET",
+    "QUIZ",
+    "CALENDAR"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "calendar:parts",
+     "symbol": "Parts of a day",
+     "emoji": "🌅",
+     "quiz": {
+      "teach": "A day has parts. It goes from dawn to morning, noon, afternoon, evening and night.",
+      "hint": "What is the sun doing, and what do we do then?",
+      "skill": "CALENDAR",
+      "show": [
+       {
+        "emoji": "🌅",
+        "text": "Dawn: the first light."
+       },
+       {
+        "emoji": "☀️",
+        "text": "Noon: 12 o'clock in the day."
+       },
+       {
+        "emoji": "🌙",
+        "text": "Night: it is dark and we sleep."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌅",
+        "ask": "The sun is just coming up. What is this time called?",
+        "right": "dawn",
+        "wrong": [
+         "noon",
+         "midnight"
+        ],
+        "because": "Dawn is when the first light comes, before the sun is up."
+       },
+       {
+        "emoji": "🪥",
+        "ask": "We wake up and go to school. Which part of the day is it?",
+        "right": "morning",
+        "wrong": [
+         "evening",
+         "night"
+        ],
+        "because": "Morning is from sunrise until noon."
+       },
+       {
+        "emoji": "🕛",
+        "ask": "It is 12 o'clock in the middle of the day. What is this time called?",
+        "right": "noon",
+        "wrong": [
+         "dusk",
+         "dawn"
+        ],
+        "because": "Noon is 12 o'clock in the day. The sun is high."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "School is over and the sun is still high. Which part of the day is it?",
+        "right": "afternoon",
+        "wrong": [
+         "dawn",
+         "midnight"
+        ],
+        "because": "Afternoon comes after noon."
+       },
+       {
+        "emoji": "🌇",
+        "ask": "The sun has just gone down and it gets dark. What is this time called?",
+        "right": "dusk",
+        "wrong": [
+         "dawn",
+         "noon"
+        ],
+        "because": "Dusk is when the last light goes away."
+       },
+       {
+        "emoji": "🍽️",
+        "ask": "We eat dinner. Which part of the day is it?",
+        "right": "evening",
+        "wrong": [
+         "dawn",
+         "morning"
+        ],
+        "because": "Evening is the end of the day, before we sleep."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Stars shine and we sleep. Which part of the day is it?",
+        "right": "night",
+        "wrong": [
+         "noon",
+         "morning"
+        ],
+        "because": "Night is the dark part, when we sleep."
+       },
+       {
+        "emoji": "🦉",
+        "ask": "It is 12 o'clock and everyone sleeps. What is this time called?",
+        "right": "midnight",
+        "wrong": [
+         "noon",
+         "dusk"
+        ],
+        "because": "Midnight is 12 o'clock at night. A new day begins."
+       }
+      ]
+     }
+    },
+    {
+     "id": "calendar:days",
+     "symbol": "Days of the week",
+     "emoji": "📅",
+     "hands": {
+      "teach": "A week has seven days. After Saturday it starts again with Sunday.",
+      "hint": "Say the days from the start: Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday.",
+      "shapes": "DAYS"
+     }
+    },
+    {
+     "id": "calendar:tomorrow",
+     "symbol": "Yesterday, today, tomorrow",
+     "emoji": "🌅",
+     "hands": {
+      "teach": "Yesterday is the day before today. Tomorrow is the day after today.",
+      "hint": "Say the days in order. Put a finger on today, and go one day back or on.",
+      "shapes": "TOMORROW"
+     }
+    },
+    {
+     "id": "calendar:months",
+     "symbol": "Months of the year",
+     "emoji": "🎆",
+     "hands": {
+      "teach": "A year has twelve months. It starts with January and ends with December.",
+      "hint": "Say the months from January until you get there.",
+      "shapes": "MONTHS"
+     }
+    },
+    {
+     "id": "calendar:page",
+     "symbol": "Read a calendar",
+     "emoji": "📅",
+     "hands": {
+      "teach": "A calendar shows one month. Each row is a week. Look at the top to find the day.",
+      "hint": "Put a finger on the number. Go straight up to the name of the day.",
+      "shapes": "PAGE"
      }
     }
    ]
