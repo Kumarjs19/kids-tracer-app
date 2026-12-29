@@ -1,5 +1,12 @@
 package com.example.kidstracer.features.learning
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.text.TextPainter
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -162,20 +169,26 @@ private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Uni
     PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
 }
 
-/** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada. */
+/** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada, but only real writing gets "Next". See [WriteOver]. */
 @Composable
 private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
     val strokes = remember(id) { mutableStateListOf<List<Offset>>() }
     var now by remember(id) { mutableStateOf(listOf<Offset>()) }
+    var paper by remember { mutableStateOf(IntSize.Zero) }
+    var letter by remember(id) { mutableStateOf<TextLayoutResult?>(null) }
+    val rule = remember(paper, letter) { letter?.takeIf { paper.width > 0 && paper.height > 0 }?.let { writeOver(it, paper) } }
+    val lines = strokes.toList()
+    val written = remember(lines, rule) { rule?.done(lines.map { l -> l.map { Spot(it.x / paper.width, it.y / paper.height) } }) == true }
     LaunchedEffect(id, voice.kannadaReady) { voice.sayKannada("Write over the letter with your finger.", item.say) }
     Text(if (item.kind == KnKind.NUMBER) "Write over the number" else "Write over the letter", style = MaterialTheme.typography.titleLarge)
     Box(
         Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(24.dp)).clipToBounds()
+            .onSizeChanged { paper = it }
             .semantics { contentDescription = "Writing space for ${item.symbol}" }
             .pointerInput(id) { detectDragGestures(onDragStart = { now = listOf(it) }, onDragEnd = { strokes += now; now = emptyList() }, onDragCancel = { strokes += now; now = emptyList() }) { c, _ -> c.consume(); now = now + c.position } },
         contentAlignment = Alignment.Center,
     ) {
-        Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1)
+        Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1, onTextLayout = { letter = it })
         Canvas(Modifier.fillMaxSize()) {
             (strokes + listOf(now)).filter { it.isNotEmpty() }.forEach { l ->
                 val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) } }
@@ -184,7 +197,23 @@ private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Un
         }
     }
     OutlinedButton(onClick = { strokes.clear() }, enabled = strokes.isNotEmpty()) { Text("Try again") }
-    PrimaryActionButton(if (strokes.isEmpty()) "Skip writing" else "Next", onNext, Modifier.fillMaxWidth())
+    PrimaryActionButton(if (written) "Next" else "Skip writing", onNext, Modifier.fillMaxWidth())
+    // Below the buttons, so that nothing moves away from the finger.
+    if (written) MascotFeedback("⭐ Well done!", cheer = true)
+    else if (strokes.isNotEmpty()) MascotFeedback("Keep going! Write over all of the grey ${if (item.kind == KnKind.NUMBER) "number" else "letter"}. To start again, tap Try again.", thinking = true)
+}
+
+/** Draws the grey letter small, exactly where it stands on the paper, to learn which spots belong to it. */
+private fun writeOver(letter: TextLayoutResult, paper: IntSize): WriteOver {
+    val n = WriteOver.SIZE
+    val image = ImageBitmap(n, n)
+    Canvas(image).apply {
+        scale(n / paper.width.toFloat(), n / paper.height.toFloat())
+        translate((paper.width - letter.size.width) / 2f, (paper.height - letter.size.height) / 2f)
+        TextPainter.paint(this, letter)
+    }
+    val pixels = image.toPixelMap()
+    return WriteOver(n, BooleanArray(n * n) { pixels[it % n, it / n].alpha > 0.4f })
 }
 
 /** Without a Kannada voice the listening page only shows the letter to find again, and that is not counted as knowing it. */

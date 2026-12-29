@@ -6,7 +6,7 @@ import org.json.JSONObject
 /** How well a child knows one thing. Never speed: only understanding, independence and recall after a gap. */
 enum class Mastery(val label: String, val blurb: String) {
     INTRODUCED("Introduced", "Has seen it"),
-    PRACTISING("Practising", "Needs help"),
+    PRACTISING("Practising", "Keep practising"),
     DEVELOPING("Developing", "Right with a little help"),
     MASTERED("Mastered", "Right on their own"),
     RETAINED("Retained", "Remembered after a break"),

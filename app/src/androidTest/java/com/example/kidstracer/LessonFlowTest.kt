@@ -1,5 +1,11 @@
 package com.example.kidstracer
 
+import kotlin.math.abs
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import com.example.kidstracer.features.learning.ShapeGoal
 import com.example.kidstracer.features.learning.ShapeTasks
 import java.io.ByteArrayOutputStream
@@ -372,24 +378,60 @@ class LessonFlowTest {
         back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
     }
 
+    @Test fun aKannadaLetterMustReallyBeWritten() {
+        tap("Letters, words, numbers"); tap("Vowels 1"); tap("Next", exact = true)
+        waitFor("Write over the letter")
+        val paper = ui.onNode(hasContentDescription("Writing space", substring = true)).performScrollTo()
+        paper.performTouchInput { swipe(Offset(width * 0.15f, height * 0.88f), Offset(width * 0.4f, height * 0.9f)) }
+        waitFor("Keep going!"); assertTrue(shown(hasText("Skip writing"))); assertFalse(shown(hasText("Next")))
+        tap("Try again")
+        // Follow the grey letter as it is on the screen, always on to the nearest part that is left.
+        val map = paper.captureToImage().toPixelMap()
+        val step = map.width / 40
+        val grey = Color(0xFFDCE6F2)
+        val left = (step until map.height - step step step).flatMap { y -> (step until map.width - step step step).map { x -> Offset(x.toFloat(), y.toFloat()) } }
+            .filter { val c = map[it.x.toInt(), it.y.toInt()]; abs(c.red - grey.red) + abs(c.green - grey.green) + abs(c.blue - grey.blue) < 0.03f }.toMutableList()
+        assertTrue("the letter is on the paper", left.size > 20)
+        paper.performTouchInput {
+            var at = left.removeAt(0); down(at)
+            while (left.isNotEmpty()) { at = left.minByOrNull { (it - at).getDistance() }!!; left.remove(at); moveTo(at) }
+            up()
+        }
+        waitFor("Well done!"); tap("Next", exact = true)
+    }
+
     @Test fun aKannadaLessonIsMetWrittenAndAsked() {
         val kannada = Kannada.parse(context.assets.open("kannada.json").bufferedReader().readText()); val set = kannada.sets[0]
         tap("Letters, words, numbers"); tap("Vowels 1")
         set.items.forEach { waitFor("${it.roman}  ·  ${it.english}"); tap("Next", exact = true); waitFor("Write over the letter"); tap("Skip writing") }
-        // The test phone has no Kannada voice, so the first round shows the letter and counts for nothing.
+        // With a Kannada voice the letter is only heard, so the answers are tried one by one and the first try counts.
+        // Without one the letter is shown, and finding it again counts for nothing.
+        val tries = set.items.associate { it.id to mutableListOf<Boolean>() }
         repeat(4) {
-            waitFor("Find the same letter."); val i = set.items.first { i -> shown(hasText(i.symbol, substring = false) and !hasClickAction()) }
-            tap(i.symbol, exact = true); tap("Next", exact = true)
+            await(hasText("Listen. Which letter is it?") or hasText("Find the same letter."))
+            if (shown(hasText("Listen. Which letter is it?"))) {
+                val offered = set.items.filter { i -> shown(hasText(i.symbol) and hasClickAction()) }
+                var n = 0
+                while (!shown(hasText("Next"))) tap(offered[n++].symbol, exact = true)
+                tries.getValue(offered[n - 1].id) += n == 1
+            } else {
+                val i = set.items.first { i -> shown(hasText(i.symbol, substring = false) and !hasClickAction()) }
+                tap(i.symbol, exact = true)
+            }
+            tap("Next", exact = true)
         }
         var missed = ""
         repeat(4) { n ->
             waitFor("Which letter is missing?"); val i = set.items.first { i -> shown(hasText(i.gap)) }
             if (n == 0) { missed = i.id; val w = set.items.first { o -> o != i && shown(hasText(o.symbol) and hasClickAction()) }; tap(w.symbol, exact = true); waitFor("Good try!") }
             tap(i.symbol, exact = true); waitFor(i.word); tap("Next", exact = true)
+            tries.getValue(i.id) += n != 0
         }
-        waitFor("3 of 4 right at the first try")
+        val all = tries.values.flatten()
+        waitFor("${all.count { it }} of ${all.size} right at the first try")
         val marks = KannadaBook(store).of(child())
-        assertEquals(4, marks.size); assertEquals(0, marks.getValue(missed).box); assertEquals(1, marks.getValue(missed).missed); assertEquals(3, marks.values.count { it.box == 1 })
+        assertEquals(4, marks.size); assertTrue(marks.getValue(missed).missed >= 1)
+        tries.forEach { (id, l) -> assertEquals(id, l.count { !it }, marks.getValue(id).missed); assertEquals(id, if (false in l) 0 else 1, marks.getValue(id).box) }
         tap("Back to the lessons"); waitFor("Practise again"); waitFor("Vowels 2  ·  next")
         back(); waitFor("Today's plan")
     }

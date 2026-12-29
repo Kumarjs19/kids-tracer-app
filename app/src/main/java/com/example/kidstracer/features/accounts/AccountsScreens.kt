@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.accounts
 
+import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -389,7 +390,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(52.dp)) { Text("＋  New student profile") }
-    Text("${students.size} student(s) on this phone", style = MaterialTheme.typography.bodySmall)
+    Text("${counted(students.size, "student")} on this phone", style = MaterialTheme.typography.bodySmall)
     students.forEach { s ->
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -480,7 +481,7 @@ private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignme
     val scored = rows.map { it.second.avgScore }.filter { it >= 0 }
     Text(
         "Class average: ${if (scored.isEmpty()) "–" else (scored.average().toInt().toString() + "/100")}  ·  " +
-            "${rows.count { it.second.waitingForReview > 0 }} student(s) waiting for review",
+            "${counted(rows.count { it.second.waitingForReview > 0 }, "student")} waiting for review",
         style = MaterialTheme.typography.bodyMedium,
     )
     Text("Students who need the most help are first.", style = MaterialTheme.typography.bodySmall)

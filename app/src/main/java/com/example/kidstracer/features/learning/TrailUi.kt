@@ -69,8 +69,11 @@ fun LessonTrail(stops: List<TrailStop>, onOpen: (String) -> Unit) {
                         if (s.next) TutuOwl(Owl.Mood.HAPPY, Modifier.offset(x = 14.dp).size(52.dp))
                         else if (s.finished) Text("⭐", fontSize = badge, modifier = Modifier.clearAndSetSemantics { })
                     }
-                    Text(s.journey.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                    Text("${s.met} of ${s.journey.items.size} done", style = MaterialTheme.typography.bodySmall)
+                    // The page colour behind the words keeps the dots of the trail out of them.
+                    Column(Modifier.background(MaterialTheme.colorScheme.background).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(s.journey.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        Text("${s.met} of ${s.journey.items.size} done", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }

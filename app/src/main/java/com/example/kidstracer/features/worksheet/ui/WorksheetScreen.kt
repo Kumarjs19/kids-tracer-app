@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -240,7 +241,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
 
         Spacer(Modifier.height(8.dp))
-        Text("${plan.items.size} items · ${plan.pages.size} page(s)", style = MaterialTheme.typography.bodySmall)
+        Text("${counted(plan.items.size, "item")} · ${counted(plan.pages.size, "page")}", style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(enabled = page > 0, onClick = { page-- }) { Text("‹") }
             Text("Page ${page + 1} / ${plan.pages.size}")

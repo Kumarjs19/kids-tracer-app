@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.progress
 
+import com.example.kidstracer.ui.counted
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -212,7 +213,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Section("Week by week")
             val day = DateFormat.getDateInstance(DateFormat.SHORT)
             weeks.forEach { w ->
-                Text("${day.format(Date(w.fromMs))} – ${day.format(Date(w.toMs))}: " + if (w.lessons == 0) "no lessons" else "${w.lessons} lessons, ${w.newThings} new things" + (w.percent?.let { ", $it% right first time" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+                Text("${day.format(Date(w.fromMs))} – ${day.format(Date(w.toMs))}: " + if (w.lessons == 0) "no lessons" else "${counted(w.lessons, "lesson")}, ${counted(w.newThings, "new thing")}" + (w.percent?.let { ", $it% right first time" } ?: ""), style = MaterialTheme.typography.bodyMedium)
             }
             Text("New lessons are harder than repeats, so a lower percentage in a week with many new things is normal.", style = MaterialTheme.typography.bodySmall)
         }

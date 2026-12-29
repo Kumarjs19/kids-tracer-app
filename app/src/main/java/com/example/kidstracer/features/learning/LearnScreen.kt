@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.counted
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInHorizontally
@@ -281,7 +282,7 @@ private fun LessonScreen(
                 Text(rec.level.blurb)
                 if (rec.dueMs > 0) {
                     val d = daysUntil(rec.dueMs, System.currentTimeMillis())
-                    Text(if (d == 0) "We'll practise it again very soon." else "We'll practise it again in $d day(s).", style = MaterialTheme.typography.bodyMedium)
+                    Text(if (d == 0) "We'll practise it again very soon." else "We'll practise it again in ${counted(d, "day")}.", style = MaterialTheme.typography.bodyMedium)
                 }
                 if (attempt.hinted.isNotEmpty() || attempt.answers.any { !it.correct }) Text("Practising with help is how we learn. Try again to do it all on your own!", textAlign = TextAlign.Center)
             }
