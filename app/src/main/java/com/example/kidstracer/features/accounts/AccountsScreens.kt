@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.feedback.Neatness
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import androidx.compose.ui.platform.LocalDensity
@@ -103,9 +104,9 @@ fun HandwritingView(glyph: Glyph?, strokes: List<List<Pt>>, modifier: Modifier =
     }
 }
 
-/** Everything that was traced, as the child wrote it. [marks] adds the score and the tips. */
+/** Everything that was traced, as the child wrote it. [marks] adds the score and the tips, [neat] what only a grown-up reads. */
 @Composable
-fun TracedWork(items: List<ItemResult>, library: GlyphLibrary?, marks: Boolean) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+fun TracedWork(items: List<ItemResult>, library: GlyphLibrary?, marks: Boolean, neat: Boolean = false) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     items.forEach { item ->
         val word = library?.shapes(item.item)?.singleOrNull()?.takeIf { CursiveGlyphs.isWord(item.item) }
         val skipped = item.chars.none { it.completed }
@@ -119,6 +120,7 @@ fun TracedWork(items: List<ItemResult>, library: GlyphLibrary?, marks: Boolean) 
                     else if (marks) {
                         if (word == null) Text("${CursiveGlyphs.labelled(c.ch.toString())}: ${c.score}/100")
                         Text("on the line ${c.onLinePct}% · covered ${c.coveragePct}%", style = MaterialTheme.typography.bodySmall)
+                        if (neat) (word ?: library?.glyph(c.ch))?.let { g -> remember(c) { Neatness.of(g, c.strokes) } }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         c.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
@@ -462,7 +464,7 @@ private fun ReviewDetail(
             StampRow(stampsOf(sub))
             Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
             sub.tips().forEach { Text("• $it") }
-            TracedWork(sub.items, library, marks = true)
+            TracedWork(sub.items, library, marks = true, neat = true)
         }
         OutlinedTextField(
             value = markText, onValueChange = { markText = it.filter(Char::isDigit).take(3) }, singleLine = true,

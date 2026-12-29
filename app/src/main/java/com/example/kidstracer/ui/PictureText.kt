@@ -51,8 +51,8 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, onTextLayout: (TextLayoutResult) -> Unit = {}, style: TextStyle = LocalTextStyle.current,
 ) {
     val context = LocalContext.current
-    val parts = remember(text) { PictureWords.split(text, Pictures.names(context)) }
-    if (parts.none { it.name != null }) PlainText(text, modifier, color, fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
+    val parts = remember(text) { PictureWords.split(sumsWhole(text), Pictures.names(context)) }
+    if (parts.none { it.name != null }) PlainText(sumsWhole(text), modifier, color, fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
     else {
         val drawn = remember(parts) { buildAnnotatedString { parts.forEach { if (it.name == null) append(it.text) else appendInlineContent(it.name, it.text) } } }
         val pictures = remember(parts) {

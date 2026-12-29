@@ -1,6 +1,7 @@
 package com.example.kidstracer.features.worksheet
 
 import com.example.kidstracer.features.feedback.AttemptRecorder
+import com.example.kidstracer.features.feedback.Neatness
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.feedback.TraceAttempt
 import com.example.kidstracer.features.worksheet.data.*
@@ -39,6 +40,17 @@ class StrokeRulesTest {
             assertTrue("${g.ch}", page.p.isComplete); val m = page.mark(); assertEquals("${g.ch} ${m.tips}", 3, m.stars)
         }
         assertEquals("print and cursive", listOf('i', 'j', 'i', 'j'), dotted)
+    }
+
+    @Test fun grownUpsReadWhereALetterStandsAndHowBigItIs() {
+        for (g in print + cursive) {
+            val own = g.strokes.map { it.polyline }
+            assertEquals("${g.ch}", "Place and size: like the grey letter", Neatness.of(g, own))
+            assertTrue("${g.ch}", Neatness.of(g, own.map { l -> l.map { Pt(it.x + 8f, it.y) } })!!.endsWith(": stands too far to the right"))
+            assertTrue("${g.ch}", Neatness.of(g, own.map { l -> l.map { Pt(it.x, it.y - 8f) } })!!.contains("ends 8% of the line height too high"))
+        }
+        val e = glyph('E'); val small = e.strokes.indices.map { i -> line(e, i).map { Pt(it.x, it.y * .5f) } }
+        assertTrue(Neatness.of(e, small)!!.contains("50% too short")); assertEquals(null, Neatness.of(e, emptyList()))
     }
 
     @Test fun afterUndoOnlyTheNewLineIsJudged() {

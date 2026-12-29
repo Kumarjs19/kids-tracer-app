@@ -55,7 +55,14 @@ internal fun FigureView(f: Figure) {
         // Side by side, so that the answers and what is said about them fit on the page.
         if (f.tens.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { f.tens.forEachIndexed { i, n -> Canvas(Modifier.size(((n / 10) * 20 + 60).dp, 122.dp)) { tens(n, i) } } }
         f.plates?.let { p -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) { repeat(p.loose) { dot(Offset((it % LOOSE + .5f) * size.width / LOOSE, (it / LOOSE * 26 + 13).dp.toPx())) } }
+            if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) {
+                // One short row stands in the middle. Longer heaps start at the left, so that the rows can be compared.
+                val left = if (p.loose < LOOSE) (LOOSE - p.loose) / 2f else 0f
+                repeat(p.loose) { i ->
+                    val c = Offset((i % LOOSE + .5f + left) * size.width / LOOSE, (i / LOOSE * 26 + 13).dp.toPx()); val r = 11.dp.toPx()
+                    dot(c); if (p.gone) drawLine(LINE, Offset(c.x - r, c.y + r), Offset(c.x + r, c.y - r), 4.dp.toPx(), StrokeCap.Round)
+                }
+            }
             if (p.count > 0) Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
         } }
         if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -64,6 +71,7 @@ internal fun FigureView(f: Figure) {
             }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
         }
         f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
+        if (f.lines.isNotEmpty()) Column(Modifier.padding(top = if (f.plates != null) 40.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
         f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }

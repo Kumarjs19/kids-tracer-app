@@ -11580,21 +11580,29 @@
      "symbol": "My five senses",
      "emoji": "👃",
      "quiz": {
-      "teach": "We see, hear, smell, taste and touch. These are our five senses. They tell us about the world. Some people use one sense less and the others more.",
+      "teach": "We see, hear, smell, taste and touch. These are our five senses. Some people use one sense less and the others more.",
       "hint": "Close your eyes and think. How would you find out about this thing?",
       "skill": "SORTING",
       "show": [
        {
         "emoji": "👀",
-        "text": "We see with our eyes."
+        "text": "Eyes see."
        },
        {
         "emoji": "👂",
-        "text": "We hear with our ears."
+        "text": "Ears hear."
+       },
+       {
+        "emoji": "👃",
+        "text": "The nose smells."
+       },
+       {
+        "emoji": "👅",
+        "text": "The tongue tastes."
        },
        {
         "emoji": "✋",
-        "text": "We feel with our skin."
+        "text": "Skin feels."
        }
       ],
       "cards": [
@@ -12242,7 +12250,7 @@
         "text": "Green means go."
        },
        {
-        "emoji": "🦓",
+        "emoji": "🚸",
         "text": "Cross at the zebra crossing."
        }
       ],

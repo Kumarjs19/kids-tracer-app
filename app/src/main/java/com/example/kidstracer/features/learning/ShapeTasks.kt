@@ -55,7 +55,7 @@ data class Ramp(val along: Int, val up: Int) {
 data class Shadows(val stick: Int, val tree: Int, val times: Int)
 
 /** Plates with the same number of dots. With [each] 0 the plates are empty and the [loose] dots wait to be shared. */
-data class Plates(val count: Int, val each: Int, val loose: Int = 0)
+data class Plates(val count: Int, val each: Int, val loose: Int = 0, /** The loose dots are crossed out: they went away. */ val gone: Boolean = false)
 
 /** Something round, or else a bar, that is cut into [parts]. The first [coloured] of them have a colour. When it is not [fair], the first part is much bigger. */
 data class Cut(val round: Boolean, val parts: Int, val coloured: Int = 0, val fair: Boolean = true) {
@@ -71,6 +71,8 @@ data class Figure(
     val tens: List<Int> = emptyList(), val plates: Plates? = null,
     /** A list in its order, a calendar page, or a ball and a box. */
     val names: List<String> = emptyList(), val page: MonthPage? = null, val spot: BallSpot? = null, val cut: Cut? = null,
+    /** Sums or signs in big writing, one below the other. */
+    val lines: List<String> = emptyList(),
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -311,11 +313,12 @@ object ShapeTasks {
         ShapeGoal.PLATES -> plates(Plates(3, 4))
         ShapeGoal.SHARE_OUT -> plates(Plates(3, 0, 6))
         ShapeGoal.TIMES -> plates(Plates(4, 2))
-        ShapeGoal.ZERO -> plates(Plates(0, 0, 3))
-        ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM -> null
+        ShapeGoal.ZERO -> Figure(plates = Plates(0, 0, 3, gone = true), lines = listOf("3 − 3 = 0"), spoken = "3 dots, and all of them are crossed out. 3 take away 3 is 0")
+        ShapeGoal.SIGNS -> Figure(lines = listOf("5 > 3", "3 < 5", "4 = 4"), spoken = "5 is more than 3, 3 is less than 5, 4 is the same as 4")
+        ShapeGoal.SIGN_SUM -> Figure(lines = listOf("2 + 3 = 5"), spoken = "2 and 3 is the same as 5")
         ShapeGoal.FAIR -> cut(Cut(true, 2))
         ShapeGoal.PART_NAME -> cut(Cut(true, 4, 1))
-        ShapeGoal.PART_OF -> plates(Plates(2, 0, 6))
+        ShapeGoal.PART_OF -> plates(Plates(2, 3))
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.example(task)
     }
 
