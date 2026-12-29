@@ -58,6 +58,16 @@ data class Ramp(val along: Int, val up: Int) {
 /** A stick and a tree in the same sun. Each shadow is [times] as long as the thing is tall. */
 data class Shadows(val stick: Int, val tree: Int, val times: Int)
 
+/** Where the dots of one plate lie, like the dots of a dice: steps to the right and down from its middle. */
+fun plateDots(n: Int): List<Pair<Int, Int>> {
+    val corners = listOf(-1 to -1, 1 to -1, -1 to 1, 1 to 1); val sides = listOf(-1 to 0, 1 to 0); val ends = listOf(0 to -1, 0 to 1); val middle = listOf(0 to 0)
+    return when (n) {
+        0 -> emptyList(); 1 -> middle; 2 -> sides; 3 -> listOf(0 to -1, -1 to 1, 1 to 1); 4 -> corners; 5 -> corners + middle; 6 -> corners + sides
+        7 -> corners + sides + middle; 8 -> corners + sides + ends; 9 -> corners + sides + ends + middle
+        else -> throw IllegalArgumentException("no place for $n dots on a plate")
+    }
+}
+
 /** Plates with the same number of dots. With [each] 0 the plates are empty and the [loose] dots wait to be shared. */
 data class Plates(val count: Int, val each: Int, val loose: Int = 0, /** The loose dots are crossed out: they went away. */ val gone: Boolean = false)
 

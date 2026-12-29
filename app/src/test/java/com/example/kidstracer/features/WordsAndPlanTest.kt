@@ -221,6 +221,11 @@ class WordsAndPlanTest {
         assertEquals(Skill.TIME_MONEY, Skill.of(StepKind.PAY, hands.items[0], false))
     }
 
+    @Test fun aPlateShowsAsManyDotsAsItSays() {
+        for (n in 0..9) assertEquals(n, plateDots(n).toSet().size)
+        for (g in ShapeGoal.values()) for (seed in 1..100) for (q in ShapeTasks.ask(g, Random(seed))) q.figure?.plates?.let { assertEquals("$g ${q.prompt}", it.each, plateDots(it.each).toSet().size) }
+    }
+
     @Test fun shapeQuestionsHaveOneRightAnswer() {
         // Days, months and places are checked in QuizAndCalendarTest.
         for (task in ShapeGoal.values().filter { it.step !in listOf(StepKind.CALENDAR, StepKind.WHERE) }) for (seed in 1..80) {
