@@ -61,7 +61,7 @@ private fun OneLine(id: String, line: String, where: String, voice: LessonVoice,
     fun start() {
         note = ""
         listen(line) { words, error ->
-            if (words.isEmpty()) note = VoiceAnswers.note(VoiceAnswers.Result.NotSure, words, error, practice = true)
+            if (words.isEmpty()) note = ReadCoach.silent(error)
             else {
                 tries++; val now = ReadCoach.listen(line, words)?.with(heard); if (now != null) heard = now
                 note = ReadCoach.reply(line, now, tries)
@@ -69,7 +69,7 @@ private fun OneLine(id: String, line: String, where: String, voice: LessonVoice,
             }
         }
     }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) start() else note = VoiceAnswers.note(VoiceAnswers.Result.NotSure, emptyList(), 9, practice = true) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) start() else note = ReadCoach.silent(9) }
 
     Text(where, style = MaterialTheme.typography.bodyMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -90,7 +90,7 @@ private fun OneLine(id: String, line: String, where: String, voice: LessonVoice,
     if (heard?.all != true) Button(
         enabled = !voice.listening, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         onClick = { if (micAllowed ?: (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)) start() else ask.launch(Manifest.permission.RECORD_AUDIO) },
-    ) { Text(if (voice.listening) "👂 Read now…" else if (tries == 0) "🎤 Read this line" else "🎤 Read it once more") }
+    ) { Text(if (voice.micOpen) "👂 Read now…" else if (voice.listening) "One moment…" else if (tries == 0) "🎤 Read this line" else "🎤 Read it once more") }
     val next = if (last) "I read it all" else "Next line"
     if (heard?.all == true) PrimaryActionButton(next, onNext, Modifier.fillMaxWidth()) else TextButton(onClick = onNext) { Text(next) }
 }

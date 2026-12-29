@@ -59,16 +59,18 @@ class SpeechRecognizerManager(private val context: Context) {
             onResult(h)
         }
         // Whatever the speech service does or leaves out, the child gets an answer. No callback can take this back.
-        overall.postDelayed({ finish(if (words.isNotBlank()) Heard(listOf(words), -1L, null) else Heard(emptyList(), -1L, missingNow(lang, preferOffline) ?: SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) }, WHOLE_MS)
+        overall.postDelayed({ finish(if (words.isNotBlank()) Heard(listOf(words), -1L, null) else Heard(emptyList(), -1L, missingNow(lang, preferOffline) ?: SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) }, if (reading) READING_MS else WHOLE_MS)
         val known = missingNow(lang, preferOffline)
         // Languages that this phone has just said it does not have are not asked for again.
-        val tags = (listOf(lang.tag) + lang.fallbackTags).filter { !isMissing(it, preferOffline) }.take(MAX_RETRIES + 1)
+        fun ways(onDevice: Boolean, most: Int) = (listOf(lang.tag) + lang.fallbackTags).filter { !isMissing(it, preferOffline, onDevice) }.take(most).map { it to onDevice }
+        // Asking for offline is only a wish that a phone's speech app may ignore. The recogniser on the phone itself never sends the voice away, so it comes first.
+        val tags = (if (preferOffline && hasOwn()) ways(true, 2) else emptyList()) + ways(false, MAX_RETRIES + 1)
         if (tags.isEmpty()) { overall.post { finish(Heard(emptyList(), -1L, known)) }; return }
         // A language that is missing is the real reason, also when a later try fails in another way.
         var missing: Int? = known
-        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }, reading) { heard ->
+        fun attempt(i: Int): Unit = listenOnce(tags[i].first, tags[i].second, preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }, reading) { heard ->
             val code = heard.errorCode
-            if (code != null && code in NO_LANGUAGE) { missing = missing ?: code; absent[key(tags[i], preferOffline)] = code to SystemClock.elapsedRealtime() }
+            if (code != null && code in NO_LANGUAGE) { missing = missing ?: code; absent[key(tags[i].first, preferOffline, tags[i].second)] = code to SystemClock.elapsedRealtime() }
             val instantNoMatch = code == SpeechRecognizer.ERROR_NO_MATCH &&
                 heard.alternatives.isEmpty() && heard.latencyMs in -1L..INSTANT_MS
             // A phone without this kind of English may have another one. A busy microphone is free again a moment later.
@@ -80,14 +82,18 @@ class SpeechRecognizerManager(private val context: Context) {
         attempt(0)
     }
 
-    private fun key(tag: String, offline: Boolean) = "$tag $offline"
+    /** True when this phone has a recogniser that works on the phone itself. */
+    private fun hasOwn() = Build.VERSION.SDK_INT >= 31 && runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
+
+    private fun key(tag: String, offline: Boolean, onDevice: Boolean) = "$tag $offline $onDevice"
     /** For a short time only, so that a speech pack that a grown-up adds is found without closing the app. */
-    private fun missingCode(tag: String, offline: Boolean): Int? = absent[key(tag, offline)]?.takeIf { SystemClock.elapsedRealtime() - it.second < REMEMBER_MS }?.first
-    private fun isMissing(tag: String, offline: Boolean) = missingCode(tag, offline) != null
-    private fun missingNow(lang: PilotLanguage, offline: Boolean): Int? = (listOf(lang.tag) + lang.fallbackTags).firstNotNullOfOrNull { missingCode(it, offline) }
+    private fun missingCode(tag: String, offline: Boolean, onDevice: Boolean): Int? = absent[key(tag, offline, onDevice)]?.takeIf { SystemClock.elapsedRealtime() - it.second < REMEMBER_MS }?.first
+    private fun isMissing(tag: String, offline: Boolean, onDevice: Boolean) = missingCode(tag, offline, onDevice) != null
+    private fun missingNow(lang: PilotLanguage, offline: Boolean): Int? = (listOf(lang.tag) + lang.fallbackTags).firstNotNullOfOrNull { missingCode(it, offline, false) ?: missingCode(it, offline, true) }
 
     private fun listenOnce(
         tag: String,
+        onDevice: Boolean,
         preferOffline: Boolean,
         onListening: () -> Unit,
         expect: List<String>,
@@ -98,7 +104,7 @@ class SpeechRecognizerManager(private val context: Context) {
         release()
         var soFar = ""
         var told = false
-        val r = SpeechRecognizer.createSpeechRecognizer(context)
+        val r = if (onDevice && Build.VERSION.SDK_INT >= 31) runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrElse { SpeechRecognizer.createSpeechRecognizer(context) } else SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
         endOfSpeechAt = 0L
 
@@ -176,6 +182,8 @@ class SpeechRecognizerManager(private val context: Context) {
         const val REMEMBER_MS = 120_000L
         /** The longest a child ever waits after tapping the microphone. */
         const val WHOLE_MS = 25_000L
+        /** The same for a line of a story: eleven words with a rest of three seconds between them. */
+        const val READING_MS = 45_000L
         const val PAUSE_MS = 300L
         /** How long the speech service may take to start, or to answer after the child stopped speaking. */
         const val START_MS = 6_000L

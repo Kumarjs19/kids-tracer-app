@@ -36,6 +36,10 @@ object ReadCoach {
         }
     }
 
+    /** What to do when no words came, by the number that Android gives. The names of the buttons are those of this page. */
+    fun silent(error: Int?): String = VoiceAnswers.note(VoiceAnswers.Result.NotSure, emptyList(), error, practice = true)
+        .replace("“Speak now”, then speak", "“Read now”, then read").replace("make out the word. Say it", "make out the words. Read the line").replace("with Next.", "with “Next line”.").replace("say it again", "read the line again")
+
     private fun said(alt: String): List<String> = VoiceAnswers.words(alt.lowercase().replace("cannot", "can not").replace(Regex("can['’]t"), "can not"))
 
     private fun same(want: String, said: String): Boolean =

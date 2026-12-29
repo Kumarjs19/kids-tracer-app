@@ -10,6 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.example.kidstracer.features.voice.data.PilotLanguage
 import com.example.kidstracer.features.voice.data.SpeechRecognizerManager
 import com.example.kidstracer.features.voice.data.TtsManager
@@ -18,8 +21,8 @@ import com.example.kidstracer.features.voice.data.TtsManager
  * Voice for the guided lessons: the app reads a question aloud, the child can answer by speaking.
  * It reuses the pilot's [TtsManager] and [SpeechRecognizerManager], so there is one voice layer for the whole app.
  *
- * Privacy: the microphone is open only while a child has tapped the mic button and a result is awaited, offline
- * recognition is preferred, and neither audio nor the heard words are stored.
+ * Privacy: the microphone is open only while a child has tapped the mic button and a result is awaited. The phone's own
+ * recogniser comes first; only a phone without one, or without its language, uses its speech app, which is asked to stay offline. Neither audio nor the heard words are stored.
  * The lessons speak English. [sayKannada] adds Kannada where the phone has a Kannada voice.
  */
 class LessonVoice(context: Context) {
@@ -43,6 +46,9 @@ class LessonVoice(context: Context) {
     var started by mutableStateOf(false)
         private set
     var listening by mutableStateOf(false)
+        private set
+    /** True once the microphone is really open. Until then a child who speaks is not heard. */
+    var micOpen by mutableStateOf(false)
         private set
     /** The child (or parent) can switch the voice off; the written lesson still works. */
     var soundOn by mutableStateOf(true)
@@ -147,9 +153,9 @@ class LessonVoice(context: Context) {
     /** Opens the microphone once. [expect] is every answer that may be said. [onHeard] gets what was heard (best first) and an error code, or null. */
     fun listen(expect: List<String> = emptyList(), reading: Boolean = false, onHeard: (List<String>, Int?) -> Unit) {
         stopSpeaking()
-        listening = true; hearing = ""
-        stt.listen(lang, preferOffline = true, onListening = { listening = true }, expect = expect, onHearing = { hearing = it }, reading = reading) { heard ->
-            listening = false
+        listening = true; micOpen = false; hearing = ""
+        stt.listen(lang, preferOffline = true, onListening = { micOpen = true }, expect = expect, onHearing = { micOpen = true; hearing = it }, reading = reading) { heard ->
+            listening = false; micOpen = false
             onHeard(heard.alternatives, heard.errorCode)
         }
     }
@@ -157,7 +163,7 @@ class LessonVoice(context: Context) {
     /** Stops a pending listen without delivering a result (used when the question on screen changes). */
     fun cancelListening() {
         stt.cancel()
-        listening = false
+        listening = false; micOpen = false
     }
 
     fun close() {
@@ -182,5 +188,12 @@ fun rememberLessonVoice(): LessonVoice {
     val ctx = LocalContext.current
     val voice = remember { LessonVoice(ctx.applicationContext) }
     DisposableEffect(voice) { onDispose { voice.close() } }
+    // Nobody is listened to, and nothing is read out, once the app is off the screen.
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(voice, owner) {
+        val watch = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) { voice.cancelListening(); voice.stopSpeaking() } }
+        owner.lifecycle.addObserver(watch)
+        onDispose { owner.lifecycle.removeObserver(watch) }
+    }
     return voice
 }

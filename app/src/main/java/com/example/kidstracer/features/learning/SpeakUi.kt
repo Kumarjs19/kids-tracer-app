@@ -54,7 +54,7 @@ internal fun SpeakAnswer(id: Any, q: Question, voice: LessonVoice, enabled: Bool
                 if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listen()
                 else ask.launch(Manifest.permission.RECORD_AUDIO)
             },
-        ) { Text(if (voice.listening) "👂 Speak now…" else "🎤 Say it") }
+        ) { Text(if (voice.micOpen) "👂 Speak now…" else if (voice.listening) "One moment…" else "🎤 Say it") }
         // While the child speaks the words appear as the phone hears them. Afterwards they stay, also when the answer was right.
         val shown = if (voice.listening && enabled) voice.hearing.takeIf { it.isNotBlank() }?.let { "“$it”" }.orEmpty() else note
         if (shown.isNotEmpty()) Text(shown, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)

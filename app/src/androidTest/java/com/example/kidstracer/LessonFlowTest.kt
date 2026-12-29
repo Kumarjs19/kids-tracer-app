@@ -667,7 +667,7 @@ class LessonFlowTest {
             ReadToTutu("t", listOf("The pig has a nut.", "The nut is in a bag."), rememberLessonVoice(), emptyMap(), listen = { _, done -> heard.removeFirst().let { done(it, if (it.isEmpty()) 7 else null) } }, micAllowed = true)
         } } } }
         tap("Read it to Tutu"); waitFor("Line 1 of 2"); tap("Read this line"); waitFor("I did not catch “pig”"); assertTrue(shown(hasContentDescription("pig, read it again"))); picture("tutupart")
-        tap("Read it once more"); waitFor("I could not make out the word"); tap("Read it once more"); waitFor("Now I heard every word!"); picture("tutuall")
+        tap("Read it once more"); waitFor("I could not make out the words"); tap("Read it once more"); waitFor("Now I heard every word!"); picture("tutuall")
         tap("Next line"); tap("Read this line"); waitFor("I heard every word!"); tap("I read it all"); waitFor("You read me the whole story")
     }
 

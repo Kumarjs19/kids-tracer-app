@@ -114,6 +114,7 @@ class StoryShelfTest {
         assertNull("something else", h("hello Tutu")); assertNull(h()); assertNull("only little words", h("it is in the"))
         assertTrue(ReadCoach.listen("The cub can not nap.", listOf("the cub cannot nap"))!!.all); assertTrue(ReadCoach.listen("The cub can not nap.", listOf("the cub can't nap"))!!.all)
         assertTrue("half the line, and then the other half", h("in the sun")!!.with(h("the cap is")).all)
+        assertTrue("“Read now”" in ReadCoach.silent(6)); assertTrue("“Next line”" in ReadCoach.silent(12)); assertTrue((0..14).none { "Say it" in ReadCoach.silent(it) || "Speak now" in ReadCoach.silent(it) || "your answer" in ReadCoach.silent(it) })
         assertEquals("a short word must be the word itself", listOf(4), ReadCoach.listen("The man has a hat.", listOf("the man has a hot"))!!.again)
         for (s in shelf.stories) for (l in s.lines) { assertTrue(l, ReadCoach.listen(l, listOf(l.lowercase()))!!.all); assertEquals(l.split(' ').size, ReadAlong.words(l).size) }
         val part = h("the cat is in the sun"); assertTrue("“cap”" in ReadCoach.reply(line, part, 1)); assertFalse("never wrong", listOf("wrong", "mistake").any { it in ReadCoach.reply(line, part, 1) + ReadCoach.reply(line, null, 1) })

@@ -249,7 +249,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             listen -> Text(if (heard && !solved) "👂" else item.symbol, fontSize = 72.sp, lineHeight = 108.sp, color = KidsColors.slate)
             read -> Text(item.word, fontSize = 64.sp, lineHeight = 96.sp, color = KidsColors.slate)
             item.kind == KnKind.NUMBER -> Text(apples(item.count), fontSize = 38.sp, lineHeight = 50.sp, textAlign = TextAlign.Center)
-            item.kind == KnKind.NAME -> Text(item.clue, fontSize = 34.sp, lineHeight = 52.sp, textAlign = TextAlign.Center, color = KidsColors.slate)
+            item.kind == KnKind.NAME -> Text(item.clue, fontSize = if (item.clue.length > 45) 22.sp else 34.sp, lineHeight = if (item.clue.length > 45) 32.sp else 52.sp, textAlign = TextAlign.Center, color = KidsColors.slate)
             item.rare -> Text(if (solved) item.symbol else item.roman, fontSize = 56.sp, lineHeight = 84.sp, color = KidsColors.slate)
             else -> {
                 Text(item.emoji, fontSize = 64.sp, lineHeight = 80.sp)
