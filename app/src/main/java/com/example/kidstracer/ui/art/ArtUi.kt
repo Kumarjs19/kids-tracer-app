@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -88,21 +90,31 @@ private fun DrawScope.show(marks: List<Drawn>, scale: Float, dx: Float, dy: Floa
  * whatever it means is also said in words next to it, so a screen reader passes over it.
  */
 @Composable
-fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier) {
+fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = false) {
     val blink = remember { Animatable(0f) }
     val wings = remember { Animatable(0f) }
-    LaunchedEffect(mood) {
+    val hop = remember { Animatable(0f) }
+    var taps by remember { mutableIntStateOf(0) }
+    // Tapped, it looks up in surprise, flaps and is itself again.
+    var played by remember { mutableStateOf<Owl.Mood?>(null) }
+    val face = played ?: mood
+    LaunchedEffect(taps) {
+        if (taps == 0) return@LaunchedEffect
+        played = Owl.Mood.SURPRISED; hop.animateTo(-.12f, tween(160)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+        played = Owl.Mood.CHEER; delay(1100); played = null
+    }
+    LaunchedEffect(face) {
         blink.snapTo(0f)
-        if (mood == Owl.Mood.CHEER) { wings.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)); return@LaunchedEffect }
+        if (face == Owl.Mood.CHEER) { wings.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)); return@LaunchedEffect }
         wings.animateTo(0f, tween(200))
         while (true) {
             delay(Random.nextLong(2500, 6000))
             blink.animateTo(1f, tween(90)); blink.animateTo(0f, tween(130))
         }
     }
-    Canvas(modifier.clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.graphicsLayer { translationY = hop.value * size.height }.then(if (playful) Modifier.pointerInput(Unit) { detectTapGestures { taps++ } } else Modifier)) {
         val k = min(size.width, size.height) / 100f
-        show(Owl.draw(mood, blink.value, wings.value).drawn(), k, (size.width - 100 * k) / 2, (size.height - 100 * k) / 2)
+        show(Owl.draw(face, blink.value, wings.value).drawn(), k, (size.width - 100 * k) / 2, (size.height - 100 * k) / 2)
     }
 }
 
@@ -215,6 +227,13 @@ fun SceneBox(place: Scenery.Place, height: Dp, modifier: Modifier = Modifier, cl
     }
 }
 
+/** The empty meadow of a garden. It keeps its shape, so that whatever grows there stands where it was planted. */
+@Composable
+fun MeadowPicture(modifier: Modifier = Modifier) {
+    val marks = remember { Scenery.meadow().drawn() }
+    Box(modifier.clearAndSetSemantics { }.painted { show(marks, size.width / 100f, 0f, 0f) })
+}
+
 /** A tree, a house or a pond beside a trail. Only to look at. */
 @Composable
 fun PropPicture(prop: Scenery.Prop, modifier: Modifier = Modifier) {
@@ -224,7 +243,7 @@ fun PropPicture(prop: Scenery.Prop, modifier: Modifier = Modifier) {
 
 /** The end of a lesson: Tutu cheers on a hill, with beams of light turning slowly behind it. */
 @Composable
-fun PrizeScene(modifier: Modifier = Modifier, front: @Composable BoxScope.() -> Unit = {}) {
+fun PrizeScene(modifier: Modifier = Modifier, mood: Owl.Mood = Owl.Mood.CHEER, front: @Composable BoxScope.() -> Unit = {}) {
     val beams = remember { Scenery.beams(14, 0xFFFFFF).drawn() }
     val flowers = remember { Scenery.prop(Scenery.Prop.FLOWERS).drawn() }
     val time by rememberInfiniteTransition(label = "prize").animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "time")
@@ -238,7 +257,7 @@ fun PrizeScene(modifier: Modifier = Modifier, front: @Composable BoxScope.() -> 
             val k = size.height * .32f / 40f
             show(flowers, k, size.width * .06f, size.height * .72f - 4 * k); show(flowers, k, size.width * .94f - 40 * k, size.height * .72f - 4 * k)
         }
-        TutuOwl(Owl.Mood.CHEER, Modifier.padding(bottom = 22.dp).size(132.dp))
+        TutuOwl(mood, Modifier.padding(bottom = 22.dp).size(132.dp), playful = true)
         front()
     }
 }

@@ -46,7 +46,7 @@ internal class Drawing {
 
 /** Tutu the owl, on a square of 100 by 100. */
 object Owl {
-    enum class Mood { HAPPY, THINK, CHEER }
+    enum class Mood { HAPPY, THINK, CHEER, SLEEPY, PROUD, SURPRISED }
 
     private const val BODY = 0x5B7FA6
     private const val WING = 0x43648A
@@ -83,8 +83,9 @@ object Owl {
         for (x in listOf(36f, 64f)) {
             val inward = if (x < 50f) 1f else -1f
             when {
-                mood == Mood.CHEER -> path("M ${x - 7.5f} 39 Q $x 27 ${x + 7.5f} 39", DARK, 3.4f)
-                open < 0.15f -> path("M ${x - 7.5f} 37 Q $x 41 ${x + 7.5f} 37", DARK, 3f)
+                mood == Mood.CHEER || mood == Mood.PROUD -> path("M ${x - 7.5f} 39 Q $x 27 ${x + 7.5f} 39", DARK, 3.4f)
+                mood == Mood.SURPRISED -> { oval(x, 35f, 10.4f, 11.4f, DARK); oval(x + 3f, 31f, 4f, 4.2f, WHITE); oval(x - 3.4f, 40f, 1.8f, 1.8f, WHITE) }
+                mood == Mood.SLEEPY || open < 0.15f -> path("M ${x - 7.5f} 37 Q $x 41 ${x + 7.5f} 37", DARK, 3f)
                 else -> {
                     val px = x + if (chin) lookX else inward * lookX; val py = 36f + lookY
                     oval(px, py, 8.6f, 9.6f * open, DARK)
@@ -93,6 +94,8 @@ object Owl {
                 }
             }
         }
+        if (mood == Mood.SURPRISED) { path("M 28 15 Q 35 10 43 14", WING, 2.8f); path("M 57 14 Q 65 10 72 15", WING, 2.8f) }
+        if (mood == Mood.SLEEPY) for ((x, y, s) in listOf(Triple(80f, 24f, 5f), Triple(88f, 13f, 6.5f))) path("M ${x - s / 2} ${y - s / 2} L ${x + s / 2} ${y - s / 2} L ${x - s / 2} ${y + s / 2} L ${x + s / 2} ${y + s / 2}", 0xDCE6F7, 1.8f)
         if (chin) { path("M 27 17.5 Q 34 13.5 42 17", WING, 2.8f); path("M 57 13 Q 66 9 73 13.5", WING, 2.8f) }
         // Rosy cheeks.
         oval(25.5f, 49f, 4.4f, 2.8f, 0xFFB7A0); oval(74.5f, 49f, 4.4f, 2.8f, 0xFFB7A0)
@@ -104,6 +107,11 @@ object Owl {
         path("M 24 56 Q 50 68 76 56 Q 78 60 75.5 63.5 Q 50 75 24.5 63.5 Q 22 60 24 56", SCARF)
         path("M 62 64 Q 67 72 65 81 L 74 79 Q 76 70 70 62 Q 66 62 62 64", SCARF_DARK)
         if (chin) oval(66f, 65f, 8.5f, 18f, WING, 52f)
+        // A medal on the scarf.
+        if (mood == Mood.PROUD) {
+            path("M 44 64 L 50 78 L 56 64", 0x4A9FD8, 3.4f); oval(50f, 81f, 8f, 8f, 0xF2B632); oval(50f, 81f, 6.2f, 6.2f, 0xFFD84D)
+            path((0..10).joinToString(" L ", "M ") { i -> val a = Math.toRadians(36.0 * i - 90); val r = if (i % 2 == 0) 4.4f else 1.9f; "${50 + r * cos(a).toFloat()} ${81 + r * sin(a).toFloat()}" }, WHITE)
+        }
     }.marks
 }
 
@@ -234,6 +242,18 @@ object Scenery {
     }.marks
 
     /** Something small that stands beside a lesson trail, on a square of 40 by 40. */
+    /** The meadow of the child's garden, 100 by 84: much ground, because everything on it is the child's own. */
+    fun meadow(): List<Mark> = Drawing().apply {
+        path("M 0 0 L 100 0 L 100 84 L 0 84 L 0 0", 0x9AD6F8, low = 0xE6F6FF)
+        for (r in listOf(13f, 10f)) { oval(88f, 9f, r, r, 0xFFF3B8); fade(.45f) }
+        oval(88f, 9f, 7f, 7f, 0xFFD84D)
+        cloud(24f, 9f, 1f); cloud(60f, 6f, .7f)
+        path("M 0 25 Q 16 13 34 23 Q 54 12 74 22 Q 88 15 100 21 L 100 40 L 0 40 L 0 25", 0xB9DFC4, low = 0xA6D6AE)
+        path("M 0 30 Q 24 20 50 27 Q 76 20 100 28 L 100 84 L 0 84 L 0 30", 0xA9DC97, low = 0x5FA95E)
+        for ((y, a) in listOf(42f to .3f, 56f to .25f, 70f to .2f)) path("M 0 $y Q 26 ${y - 5} 52 ${y + 1} Q 78 ${y + 6} 100 ${y - 1} L 100 ${y + 5} Q 78 ${y + 11} 52 ${y + 6} Q 26 ${y} 0 ${y + 6} L 0 $y", 0xC6EBB0, alpha = a)
+        for ((x, y) in listOf(8f to 47f, 31f to 44f, 52f to 58f, 90f to 52f, 20f to 69f, 71f to 72f, 44f to 81f, 94f to 80f)) path("M $x $y Q ${x - .4f} ${y - 1.6f} ${x - 1.4f} ${y - 2.4f} M $x $y L $x ${y - 3} M $x $y Q ${x + .4f} ${y - 1.6f} ${x + 1.4f} ${y - 2.4f}", 0x4F9A5B, .6f)
+    }.marks
+
     enum class Prop { TREE, HOUSE, BUSH, POND, MUSHROOMS, FLOWERS, BLOCKS, BOOKS, ROCKET, PLANET }
 
     fun prop(p: Prop): List<Mark> = Drawing().apply {

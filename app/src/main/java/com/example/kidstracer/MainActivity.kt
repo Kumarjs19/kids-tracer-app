@@ -147,14 +147,20 @@ private fun Home(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // The app follows the clock: in the evening the sun goes down, and at night the lamps are on.
-        val light = remember { Light.at(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) }
+        fun lightNow() = Light.at(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
+        var light by remember { mutableStateOf(lightNow()) }
+        val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+        DisposableEffect(owner) {
+            val look = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) light = lightNow() }
+            owner.lifecycle.addObserver(look); onDispose { owner.lifecycle.removeObserver(look) }
+        }
         val title = if (light.dark) Color.White else KidsColors.slate
         SceneBox(Scenery.Place.HOME, 230.dp, clouds = false, light = light) {
             Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = title)
                 Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium, color = title)
             }
-            TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).size(118.dp))
+            TutuOwl(if (light.dark) Owl.Mood.SLEEPY else Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).size(118.dp), playful = true)
         }
         // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
         var childChanges by remember { mutableIntStateOf(0) }

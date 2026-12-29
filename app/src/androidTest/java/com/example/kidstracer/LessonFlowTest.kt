@@ -45,6 +45,7 @@ import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.NumberIdeas
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
 import com.example.kidstracer.features.learning.Kannada
@@ -380,6 +381,9 @@ class LessonFlowTest {
         back(); back(); openLesson("📚  First sentences", "The cat is on the bed."); tap("Next", exact = true); tap("🐱 🛏️", exact = true); tap("Next", exact = true)
         ui.waitUntil(15_000) { shown(hasText("What is on the bed?")) || shown(hasText("Where is the cat?")) }
         tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true); waitFor("lesson done!"); picture("done")
+        repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
+        repeat(3) { if (!shown(hasText("Today's plan"))) back() }
+        tap("My garden and stickers"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {

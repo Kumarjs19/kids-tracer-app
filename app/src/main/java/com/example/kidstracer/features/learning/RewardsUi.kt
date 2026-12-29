@@ -31,6 +31,11 @@ import com.example.kidstracer.ui.PrimaryActionButton
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.abs
+import com.example.kidstracer.ui.counted
+import com.example.kidstracer.ui.art.PropPicture
+import com.example.kidstracer.ui.art.MeadowPicture
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -65,7 +70,7 @@ fun NewStickerCard(item: LearningItem) {
             Text(item.emoji, fontSize = 52.sp, modifier = Modifier.scale(pop.value))
             Column {
                 Text("New sticker!", style = MaterialTheme.typography.titleMedium)
-                Text("${item.name} is in your sticker book.", style = MaterialTheme.typography.bodyMedium)
+                Text("${item.name} is in your sticker book, and something new grows in your garden.", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -140,6 +145,26 @@ private fun PlanRow(step: DayStep, now: Boolean) {
 }
 
 /** Every item has a sticker place. Empty places are faint outlines; mastered ones get a gold ring. */
+/** The child's garden. The newest thing pops up, so that the child sees what the last sticker brought. */
+@Composable
+private fun GardenView(stickers: Int) {
+    val things = remember(stickers) { Garden.of(stickers) }
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(stickers) { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+    if (Garden.number(stickers) > 1) Text("Garden ${Garden.number(stickers)}", style = MaterialTheme.typography.titleMedium)
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(100f / Garden.HEIGHT).clip(RoundedCornerShape(24.dp)).clearAndSetSemantics { contentDescription = "Your garden, with ${counted(things.size, "thing")} in it" }) {
+        val k = maxWidth / 100
+        MeadowPicture(Modifier.matchParentSize())
+        // From back to front, so that nobody stands behind something further away.
+        things.withIndex().sortedBy { it.value.y }.forEach { (n, t) ->
+            val size = k * t.size
+            val at = Modifier.offset(k * t.x - size / 2, k * t.y - size).size(size).scale(if (n == things.lastIndex) pop.value.coerceAtLeast(0f) else 1f)
+            if (t.prop != null) PropPicture(t.prop, at)
+            else Box(at, contentAlignment = Alignment.BottomCenter) { Text(t.animal.orEmpty(), fontSize = with(LocalDensity.current) { (size * .8f).toSp() }) }
+        }
+    }
+}
+
 @Composable
 fun StickerBookScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -151,9 +176,10 @@ fun StickerBookScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
-            Text("My sticker book", style = MaterialTheme.typography.titleLarge)
+            Text("My garden and stickers", style = MaterialTheme.typography.titleLarge)
         }
-        MascotFeedback(if (stickers.isEmpty()) "Finish a lesson to win your first sticker!" else "You have ${stickers.size} stickers. Gold ones mean you can do it all by yourself!")
+        GardenView(stickers.size)
+        MascotFeedback(if (stickers.isEmpty()) "Finish a lesson to win your first sticker. Then something grows in your garden!" else "You have ${counted(stickers.size, "sticker")}. Each one makes your garden grow. Gold ones mean you can do it all by yourself!")
         content?.journeys?.forEach { j ->
             Text("${j.emoji}  ${j.title}", style = MaterialTheme.typography.titleMedium)
             j.items.chunked(5).forEach { row ->

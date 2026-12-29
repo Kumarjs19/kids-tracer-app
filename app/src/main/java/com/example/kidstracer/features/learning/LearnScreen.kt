@@ -150,7 +150,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
         }
         if (journey == null) {
             val scene = when (path) { "reading" -> Scenery.Place.READING; "maths", "shapes" -> Scenery.Place.MATHS; "science" -> Scenery.Place.SCIENCE; else -> null }
-            if (scene != null) SceneBox(scene, 170.dp) { TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(96.dp)) }
+            if (scene != null) SceneBox(scene, 170.dp) { TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(96.dp), playful = true) }
             Text("Hello, ${student.name}! 👋", style = MaterialTheme.typography.headlineSmall)
             Text("What would you like to learn today?")
             val dueItems = due.mapNotNull { r -> content.journeys.firstNotNullOfOrNull { j -> j.items.firstOrNull { it.id == r.itemId }?.let { j to it } } }
@@ -268,7 +268,8 @@ private fun LessonScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PrizeScene { Confetti(play = earned != null) }
+            // A medal when every answer was right at the first try.
+            PrizeScene(mood = if (attempt.answers.isNotEmpty() && attempt.answers.all { it.correct } && attempt.hinted.isEmpty()) Owl.Mood.PROUD else Owl.Mood.CHEER) { Confetti(play = earned != null) }
             Text("${item.name} lesson done!", style = MaterialTheme.typography.headlineMedium)
             StarRow(Stars.forLesson(attempt.answers.map { it.correct }, attempt.hinted.size))
             earned?.let { e ->
