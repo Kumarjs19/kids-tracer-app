@@ -2,10 +2,15 @@ package com.example.kidstracer
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,6 +19,9 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -30,7 +38,13 @@ import com.example.kidstracer.features.learning.PhonemeSounds
 import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.SoundClip
 import com.example.kidstracer.features.learning.TrailStop
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.CaseMode
+import com.example.kidstracer.features.worksheet.ui.TracingScreen
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
+import com.example.kidstracer.features.worksheet.ui.rememberStrokeLibrary
+import com.example.kidstracer.ui.LocalPageHeight
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -90,5 +104,30 @@ class SmallScreenTest {
         ui.onNodeWithText("Write the whole word in one go", substring = true).assertExists()
         ui.onNodeWithText("orange").assertExists()
         ui.onNodeWithText("Item 1 of 1").assertExists()
+    }
+
+    /** Tracing on phones of many sizes, drawn small so that all of them fit on this one. The letter, and what to tap next, are always there. */
+    @Test fun aLetterAndAWordFitOnEveryPhone() {
+        class Phone(val wide: Int, val high: Int, val letters: Float = 1f)
+        var phone by mutableStateOf(Phone(360, 592)); var what by mutableStateOf("g")
+        ui.setContent {
+            val real = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(real.density * .4f, phone.letters), LocalPageHeight provides phone.high.dp) {
+                Box(Modifier.requiredSize(phone.wide.dp, phone.high.dp).testTag("phone")) {
+                    val library = rememberStrokeLibrary()!!
+                    key(phone, what) { TracingScreen(AssignmentSpec(title = what, input = what, repeats = 1, caseMode = CaseMode.AS_TYPED), library, onBack = {}, saveProgress = false) }
+                }
+            }
+        }
+        for (p in listOf(Phone(320, 520), Phone(360, 592), Phone(360, 592, 1.3f), Phone(411, 850), Phone(592, 330), Phone(800, 360, 1.3f), Phone(800, 1200), Phone(1200, 750))) for (w in listOf("g", "ship", CursiveGlyphs.WORDS + "orange")) {
+            phone = p; what = w; ui.waitForIdle()
+            val name = "$w on ${p.wide} x ${p.high}, letters ${p.letters}"; val screen = ui.onNodeWithTag("phone").getUnclippedBoundsInRoot(); val one = 1.dp
+            for ((part, node) in listOf("the letter" to ui.onNodeWithContentDescription("Tracing space"), "what to tap" to ui.onNodeWithText("Skip this one", substring = true))) {
+                val at = node.getUnclippedBoundsInRoot()
+                assertTrue("$name: $part is cut off: $at of $screen", at.left >= screen.left - one && at.right <= screen.right + one && at.top >= screen.top - one && at.bottom <= screen.bottom + one)
+            }
+            val box = ui.onNodeWithContentDescription("Tracing space").getUnclippedBoundsInRoot(); val k = (screen.right - screen.left) / p.wide.dp
+            assertTrue("$name: only ${(box.bottom - box.top) / k} high", (box.bottom - box.top) / k >= (if (w.length > 4) 90.dp else 170.dp))
+        }
     }
 }
