@@ -98,7 +98,7 @@ private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}, onWords: () -> Unit = {}) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}, onWords: () -> Unit = {}, onSentences: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -179,6 +179,15 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                     Column(Modifier.weight(1f)) {
                         Text("New words", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
                         Text("Easy, medium or hard. New ones every time.", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
+                    }
+                }
+            }
+            if (path == null || path == "reading") ChunkyButton(onSentences, Modifier.fillMaxWidth(), face = Color(0xFFD6E8FF), edge = Color(0xFF9DBCE0)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("🧩", fontSize = 34.sp, modifier = Modifier.clearAndSetSemantics { })
+                    Column(Modifier.weight(1f)) {
+                        Text("Build a sentence", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
+                        Text("Put the words in order. The picture helps.", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
                     }
                 }
             }

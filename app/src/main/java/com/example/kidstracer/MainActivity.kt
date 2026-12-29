@@ -41,6 +41,7 @@ import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.StartCheckScreen
 import com.example.kidstracer.features.learning.KannadaScreen
 import com.example.kidstracer.features.learning.StoryShelfScreen
+import com.example.kidstracer.features.learning.SentenceBuilderScreen
 import com.example.kidstracer.features.learning.WordLadderScreen
 import com.example.kidstracer.features.learning.ColouringScreen
 import com.example.kidstracer.features.learning.CraftsScreen
@@ -51,7 +52,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA, WORDS, COLOURING, CRAFTS }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA, WORDS, SENTENCES, COLOURING, CRAFTS }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -114,10 +115,11 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = ::back)
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = ::back)
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = ::back)
-                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) }, onWords = { open(Screen.WORDS) })
+                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) }, onWords = { open(Screen.WORDS) }, onSentences = { open(Screen.SENTENCES) })
                         Screen.KANNADA -> KannadaScreen(onBack = ::back)
                         Screen.SHELF -> StoryShelfScreen(onBack = ::back)
                         Screen.WORDS -> WordLadderScreen(onBack = ::back)
+                        Screen.SENTENCES -> SentenceBuilderScreen(onBack = ::back)
                         Screen.COLOURING -> ColouringScreen(onBack = ::back)
                         Screen.CRAFTS -> CraftsScreen(onBack = ::back)
                         Screen.CHECK_UP -> CheckUpScreen(onBack = ::back)

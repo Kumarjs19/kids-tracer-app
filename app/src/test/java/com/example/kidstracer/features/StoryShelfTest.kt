@@ -58,6 +58,24 @@ class StoryShelfTest {
         assertEquals(5 to 6, p.kinds[ReadingAsk.FIND])
     }
 
+    @Test fun aSentenceIsBuiltFromItsWords() {
+        val b = SentenceBuilder.parse(asset("sentences.json"))
+        val items = content.journeys.flatMap { it.items }; val said = Regex("[a-z]+")
+        val taught = shelf.stories.flatMap { it.lines }.flatMap { l -> said.findAll(l.lowercase()).map { it.value }.toList() }.toSet() + items.filter { it.blend.isNotEmpty() }.map { it.symbol }
+        assertEquals(emptyList<String>(), b.problems(taught)); assertEquals(ContentReview.DRAFT, b.review)
+        assertEquals("every one has its picture", emptyList<String>(), b.levels.flatten().filter { StoryArt.of(listOf(it)).first() == null })
+        for (n in 1..b.levels.size) for (seed in 1L..40L) for (t in b.tasks(SentencePlace(n), seed)) {
+            assertEquals(t.words.sorted(), t.tiles.sorted()); assertNotEquals(t.words, t.tiles); assertNotNull(t.hint(t.tiles.indices.toList()))
+        }
+        val t = SentenceTask("The dog is on the bed.", listOf("the", "dog", "bed.", "The", "is", "on"))
+        assertNull(t.hint(listOf(3, 1, 4, 5, 0, 2))); assertTrue("big letter" in t.hint(listOf(0, 1, 4, 5, 3, 2))!!); assertTrue("full stop" in t.hint(listOf(3, 2, 4, 5, 0, 1))!!)
+        assertTrue("first 2 words" in t.hint(listOf(3, 1, 5, 4, 0, 2))!!); assertEquals(2, t.rightSoFar(listOf(3, 1, 5, 4, 0, 2)))
+        assertNull("two equal words", SentenceTask("the cat the dog.", listOf("the", "dog.", "cat", "the")).hint(listOf(3, 2, 0, 1)))
+        var p = SentencePlace(); val first = b.tasks(p, 1); p = b.after(p, first, listOf(true, true, false, true)); assertEquals(2, p.level); assertEquals(3, p.alone)
+        p = b.after(p, b.tasks(p, 2), listOf(false, false, true, false)); assertEquals(1, p.level); assertTrue("new ones first", b.tasks(p, 3).none { it.text in p.built })
+        assertEquals(1, b.after(SentencePlace(1), first, List(4) { false }).level); assertEquals(4, b.after(SentencePlace(4), first, List(4) { true }).level)
+    }
+
     @Test fun aStoryIsPutInOrder() {
         val with = shelf.stories.filter { it.order.isNotEmpty() }; assertEquals(17, with.size)
         for (s in with) for (n in 1L..30L) { val m = s.mixed(Random(n)); assertEquals(s.order, m.sorted()); assertNotEquals(s.id, s.order, m) }

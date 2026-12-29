@@ -14,6 +14,7 @@ import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.LadderBook
 import com.example.kidstracer.features.learning.PlanBook
+import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -40,6 +41,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         CheckUpBook(store).forget(studentId)
         ShelfBook(store).forget(studentId)
         LadderBook(store).forget(studentId)
+        SentenceBook(store).forget(studentId)
         KannadaBook(store).forget(studentId)
         RewardBook(store).forget(studentId)
         SavedWork(store).forget(studentId)
@@ -60,6 +62,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         CheckUpBook(store).forget(studentId)
         ShelfBook(store).forget(studentId)
         LadderBook(store).forget(studentId)
+        SentenceBook(store).forget(studentId)
         KannadaBook(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
     }

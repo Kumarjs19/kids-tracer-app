@@ -39,6 +39,7 @@ import com.example.kidstracer.features.learning.HomeActivities
 import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
+import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.LadderBook
 import com.example.kidstracer.features.learning.WordLadder
@@ -200,6 +201,11 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Section("New words")
             Text("Level ${words.level} of ${ladder.levels.size}: ${ladder.levels[words.level - 1].title}. ${words.alone} of ${counted(words.words.size, "word")} right at the first try, without a hint.")
             if (words.again.isNotEmpty()) Text("To read together: ${words.again.takeLast(8).joinToString(", ")}")
+        }
+        val sentences = remember(version) { SentenceBook(SharedPrefsStore(ctx)).of(student.id) }
+        if (sentences.level > 0) {
+            Section("Build a sentence")
+            Text("Level ${sentences.level} of 4. ${sentences.alone} of ${counted(sentences.built.size, "sentence")} built alone at the first try.")
         }
         val kannada = remember { runCatching { Kannada.parse(ctx.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
         val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }

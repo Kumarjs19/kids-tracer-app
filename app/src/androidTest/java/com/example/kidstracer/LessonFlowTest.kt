@@ -64,6 +64,8 @@ import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
+import com.example.kidstracer.features.learning.SentenceBook
+import com.example.kidstracer.features.learning.SentenceBuilder
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.ShelfStory
@@ -577,6 +579,19 @@ class LessonFlowTest {
         tap(last, exact = true); waitFor("How did it begin?")
         s.order.forEachIndexed { i, n -> tap(s.lines[n], exact = true); if (i == 0 && name != null) picture(name) }
         waitFor("You put the story in order!"); tap("Next", exact = true)
+    }
+
+    @Test fun aSentenceIsBuiltFromTiles() {
+        val all = SentenceBuilder.parse(context.assets.open("sentences.json").bufferedReader().readText()).levels[0]
+        tap("Letters, words, stories"); tap("Build a sentence")
+        repeat(SentenceBuilder.ROUND) { n ->
+            waitFor("Tap the first word.")
+            val s = all.first { l -> l.split(' ').all { w -> shown(hasText(w)) } }; val words = s.split(' ')
+            if (n == 0) { (words.drop(1) + words[0]).forEach { tap(it, exact = true) }; waitFor("Which word has a big letter?"); picture("sentence") }
+            words.forEach { tap(it, exact = true) }
+            ui.waitUntil(10_000) { shown(hasText(s, substring = true)) }; if (n == 0) picture("built"); tap("Next", exact = true)
+        }
+        waitFor("You built 4 sentences!"); assertEquals(2, SentenceBook(store).of(child()).level); back()
     }
 
     @Test fun storiesFollowTheReader() {
