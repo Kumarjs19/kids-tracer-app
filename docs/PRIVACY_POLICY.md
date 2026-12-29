@@ -7,7 +7,7 @@ Last changed: [date]. Kids Tracer is made by [legal name and address]. Questions
 ## In short
 - There are no accounts, no advertisements, and no tools that follow what a child does.
 - What a child writes, draws and learns is kept on the phone. We do not receive it.
-- **Voice is the exception.** When a child answers by voice, the phone's own speech service does the listening, and it may send the voice over the internet to the company that makes it. Every lesson can be done by touch instead.
+- **Voice stays on the phone, unless you allow otherwise.** When a child answers by voice, a recogniser on the phone itself listens. A parent can switch on online listening behind the PIN. Then the phone's speech app may send the voice over the internet to the company that makes it. Every lesson can be done by touch instead.
 
 ## What is kept on the phone
 - The child's name, and if you enter them, grade, school and an e-mail address. The e-mail address is only filled in for you when you share a paper.
@@ -19,12 +19,12 @@ Last changed: [date]. Kids Tracer is made by [legal name and address]. Questions
 
 The app is left out of Android's cloud backup. Moving to a new phone with a copying tool may still copy it.
 
+A parent or teacher can save a backup file, behind the PIN, in a place they choose. It holds the names, results, writing and photos of all children on this phone, and anyone who has the file can read it. The PIN and recorded letter sounds are not in it. The app also keeps a second copy of what it saves on the phone, and damaged text that it could not read, so that nothing is lost without a word. Removing a student removes these too.
+
 ## The microphone
 The microphone opens only after a tap on a microphone button, and Android asks for permission first. We do not receive recordings of a child's voice.
 
-- **Lessons in English.** Where the phone has a recogniser that works on the phone itself, the app tries that first. If it cannot be used, the app uses the phone's speech app and asks it to stay offline. **A speech app may ignore that and send the voice to its maker**, for example Google.
-- **Maths quiz, and the AI Maths Teacher.** These use the phone's speech app without asking it to stay offline, so the voice may be sent to its maker.
-- **Voice test for grown-ups.** It uses the phone's speech app. A switch there asks it to stay offline.
+- **Lessons in English, the maths quiz, the AI Maths Teacher and the voice test.** The app uses the recogniser that works on the phone itself, where there is one. The phone's speech app listens only after a parent has switched on online listening in the parent dashboard. It is off at first. **A speech app may send the voice to its maker**, for example Google or Samsung.
 - **Saying a Kannada word.** The app itself listens, on the phone. The sound is not saved and not sent.
 - **Recording letter sounds.** For grown-ups. The recordings stay on the phone until you share or delete them.
 
