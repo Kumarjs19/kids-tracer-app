@@ -49,7 +49,10 @@ fun SentenceBuilderScreen(onBack: () -> Unit) {
     // One letter for each sentence: a when it was built alone at the first try, n when not.
     var answers by rememberSaveable { mutableStateOf("") }
     // The place before this round, so that the round stays the same when the screen turns.
-    val tasks = rememberSaveable(seed) { (builder?.tasks(book.of(learner), seed) ?: emptyList()).flatMap { listOf(it.text) + it.tiles.joinToString(" ") } }.chunked(2).map { (t, m) -> SentenceTask(t, m.split(' ')) }
+    val tasks = rememberSaveable(seed) { (builder?.tasks(book.of(learner), seed, SentenceBuilder.today(seed)) ?: emptyList()).flatMap { listOf(it.text) + it.tiles.joinToString(" ") } }.chunked(2).map { (t, m) -> SentenceTask(t, m.split(' ')) }
+
+    // Sentences the child built on an earlier day.
+    val known = rememberSaveable(seed) { book.of(learner).built.keys.filter { s -> tasks.any { it.text == s } } }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(remember(seed, at) { ScrollState(0) }).padding(16.dp),
@@ -62,9 +65,10 @@ fun SentenceBuilderScreen(onBack: () -> Unit) {
         when {
             builder == null || tasks.isEmpty() -> Text("The sentences could not be loaded.")
             at < tasks.size -> Column(Modifier.fillMaxWidth().enters("$seed $at"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (tasks[at].text in known) Text("🔁 You have seen this one before. Can you build it now?", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 BuildSentence("$seed $at", tasks[at], voice, onDone = { alone -> answers += if (alone) "a" else "n" }) {
                     voice.stopSpeaking()
-                    if (at == tasks.lastIndex) book.save(learner, builder.after(book.of(learner), tasks, answers.map { it == 'a' }))
+                    if (at == tasks.lastIndex) book.save(learner, builder.after(book.of(learner), tasks, answers.map { it == 'a' }, SentenceBuilder.today()))
                     at++
                 }
             }

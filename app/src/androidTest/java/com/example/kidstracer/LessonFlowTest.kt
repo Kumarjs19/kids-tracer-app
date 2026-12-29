@@ -629,6 +629,18 @@ class LessonFlowTest {
         waitFor("You built 4 sentences!"); assertEquals(2, SentenceBook(store).of(child()).level); back()
     }
 
+    /** A small phone is 360 x 640 dp. The answer's page must show what comes next without scrolling. */
+    @Test fun nextIsInViewAfterAnAnswer() {
+        val m = context.resources.displayMetrics; Log.i("KTPIC", "SCREEN ${m.widthPixels} ${m.heightPixels} ${m.density}")
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        fun inView(text: String) = ui.waitUntil(5_000) { runCatching { ui.onNode(hasText(text) and hasClickAction()).assertIsDisplayed() }.isSuccess }
+        val j = content.journey("animal_life")!!; val i = j.items[1]
+        openLesson(j.title, i.symbol); tap("Next", exact = true)
+        val q = Quizzes.ask(i.quiz!!, Random(saved().seed * 31 + StepKind.QUIZ.ordinal))[0]
+        waitFor(q.prompt); picture("smallask"); tap(q.options[(q.answerIndex + 1) % q.options.size], exact = true); waitFor("Good try!"); ui.waitForIdle(); picture("smallwrong")
+        tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); inView("Next one"); picture("smallright")
+    }
+
     @Test fun storiesFollowTheReader() {
         val shelf = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText())
         fun read(wrongFirst: Boolean) {

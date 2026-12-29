@@ -774,7 +774,7 @@ private fun AbacusCard(item: LearningItem, voice: LessonVoice, onHint: () -> Uni
                 OutlinedButton(onClick = { abacus.addBead(1); tick++ }) { Text("＋ a one") }
                 TextButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
             }
-            if (note.isNotEmpty()) MascotFeedback(note)
+            if (note.isNotEmpty()) MascotFeedback(note, thinking = true)
             PrimaryActionButton("Check", { check() }, Modifier.fillMaxWidth())
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text("$tens One bead in the top row is a whole ten.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
@@ -842,7 +842,7 @@ private fun BuildCard(
             }
             if (build.misses > 0) {
                 val kept = build.slots.count { it != null }
-                MascotFeedback(if (kept > 0) "Good try! The letters that are right stayed. Listen again for the others." else "Good try! Listen again to each sound.")
+                MascotFeedback(if (kept > 0) "Good try! The letters that are right stayed. Listen again for the others." else "Good try! Listen again to each sound.", thinking = true)
             }
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text("Say the word slowly. It starts with ${item.symbol.first()}.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)

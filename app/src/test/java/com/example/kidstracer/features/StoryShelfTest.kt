@@ -64,17 +64,37 @@ class StoryShelfTest {
         val taught = shelf.stories.flatMap { it.lines }.flatMap { l -> said.findAll(l.lowercase()).map { it.value }.toList() }.toSet() + items.filter { it.blend.isNotEmpty() }.map { it.symbol }
         assertEquals(emptyList<String>(), b.problems(taught)); assertEquals(ContentReview.DRAFT, b.review)
         assertEquals("every one has its picture", emptyList<String>(), b.levels.flatten().filter { StoryArt.of(listOf(it)).first() == null })
-        for (n in 1..b.levels.size) for (seed in 1L..40L) for (t in b.tasks(SentencePlace(n), seed)) {
+        for (n in 1..b.levels.size) for (seed in 1L..40L) for (t in b.tasks(SentencePlace(n), seed, 1)) {
             assertEquals(t.words.sorted(), t.tiles.sorted()); assertNotEquals(t.words, t.tiles); assertNotNull(t.hint(t.tiles.indices.toList()))
         }
         val t = SentenceTask("The dog is on the bed.", listOf("the", "dog", "bed.", "The", "is", "on"))
         assertNull(t.hint(listOf(3, 1, 4, 5, 0, 2))); assertTrue("big letter" in t.hint(listOf(0, 1, 4, 5, 3, 2))!!); assertTrue("full stop" in t.hint(listOf(3, 2, 4, 5, 0, 1))!!)
         assertTrue("first 2 words" in t.hint(listOf(3, 1, 5, 4, 0, 2))!!); assertEquals(2, t.rightSoFar(listOf(3, 1, 5, 4, 0, 2)))
         assertNull("two equal words", SentenceTask("the cat the dog.", listOf("the", "dog.", "cat", "the")).hint(listOf(3, 2, 0, 1)))
-        var p = SentencePlace(); val first = b.tasks(p, 1); p = b.after(p, first, listOf(true, true, false, true)); assertEquals(2, p.level); assertEquals(3, p.alone)
-        p = b.after(p, b.tasks(p, 2), listOf(false, false, true, false)); assertEquals(1, p.level); assertTrue("new ones first", b.tasks(p, 3).none { it.text in p.built })
-        assertEquals(1, b.after(SentencePlace(1), first, List(4) { false }).level); assertEquals(4, b.after(SentencePlace(4), first, List(4) { true }).level)
+        var p = SentencePlace(); val first = b.tasks(p, 1, 1); p = b.after(p, first, listOf(true, true, false, true), 1); assertEquals(2, p.level); assertEquals(3, p.alone)
+        p = b.after(p, b.tasks(p, 2, 1), listOf(false, false, true, false), 1); assertEquals(1, p.level); assertTrue("new ones first", b.tasks(p, 3, 1).none { it.text in p.built })
+        assertEquals(1, b.after(SentencePlace(1), first, List(4) { false }, 1).level); assertEquals(4, b.after(SentencePlace(4), first, List(4) { true }, 1).level)
     }
+
+    @Test fun aSentenceComesBackAfterSomeDays() {
+        val b = SentenceBuilder.parse(asset("sentences.json"))
+        val first = b.tasks(SentencePlace(), 1, 10); val names = first.map { it.text }
+        val p = b.after(SentencePlace(), first, listOf(true, true, false, true), 10)
+        assertEquals(emptyList<String>(), p.due(10)); assertEquals("the hard one is due the next day", listOf(names[2]), p.due(11)); assertEquals(names.toSet(), p.due(13).toSet())
+        assertTrue("not in the same hour", b.tasks(p, 2, 10).none { it.text in names })
+        val later = b.tasks(p, 2, 13).map { it.text }; assertEquals("two old ones and two new ones", 2, later.count { it in names }); assertEquals("the longest wait first", names[2], later[0])
+        fun again(p: SentencePlace, ok: Boolean, day: Int) = b.after(p, first, List(4) { ok }, day).back.getValue(names[0]).day - day
+        assertEquals("longer each time", 7, again(p, true, 13)); assertEquals("too early to count", 3, again(p, true, 11)); assertEquals(1, again(p, false, 13))
+        // One slip in a round of mostly easier sentences does not lead up.
+        val own = b.levels[1].take(2) + names.take(2); val mixed = own.map { SentenceTask(it, it.split(' ')) }
+        assertEquals(2, b.after(p, mixed, listOf(false, true, true, true), 13).level); assertEquals(3, b.after(p, mixed, yes4, 13).level)
+        // Saved before the app kept days, and a level with nothing new left.
+        val old = SentencePlace(1, b.levels[0].associateWith { true }); assertEquals(b.levels[0].size, old.due(1).size); assertEquals(4, b.tasks(old, 1, 1).size)
+        val fresh = SentencePlace(1, b.levels[0].associateWith { it != b.levels[0][0] }, b.levels[0].associateWith { Comeback(50, 1) })
+        assertTrue("a hard one from a moment ago comes last", (1L..20L).all { n -> b.tasks(fresh, n, 49).let { l -> l.size == 4 && l.none { it.text == b.levels[0][0] } } })
+    }
+
+    private val yes4 = List(4) { true }
 
     @Test fun aLineProvesTheAnswer() {
         val s = shelf.stories[0]; val p = shelf.after(ShelfPlace(), s, yes, false, day); val q = shelf.proved(p, true, day)

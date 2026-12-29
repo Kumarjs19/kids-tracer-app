@@ -21,6 +21,7 @@ import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.KnMark
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.LadderBook
+import com.example.kidstracer.features.learning.Comeback
 import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.SentencePlace
 import com.example.kidstracer.features.learning.LadderPlace
@@ -85,7 +86,7 @@ class ChildDataTest {
         ShelfBook(store).save(id, ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))))
         KannadaBook(store).save(id, mapOf("kn:vowels-1:ಅ" to KnMark(2, 9L, 1)))
         LadderBook(store).save(id, LadderPlace(2, true, Reach.HARD, mapOf("log" to WordMark(false, 5L))))
-        SentenceBook(store).save(id, SentencePlace(2, mapOf("The dog is wet." to true)))
+        SentenceBook(store).save(id, SentencePlace(2, mapOf("The dog is wet." to true), mapOf("The dog is wet." to Comeback(9, 1))))
         PlanBook(store).save(id, StudyPlan("Grade 1", Grade.ONE.journeys))
         ColourBook(store).save(id, Colouring.PICTURES[0], List(Colouring.PICTURES[0].regions.size) { Crayon.BLUE })
         CraftBook(store).made(id, "puppet", true, 5L)

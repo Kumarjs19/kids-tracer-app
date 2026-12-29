@@ -203,7 +203,7 @@ private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Un
     PrimaryActionButton(if (written) "Next" else "Skip writing", onNext, Modifier.fillMaxWidth())
     // Below the buttons, so that nothing moves away from the finger.
     if (written) MascotFeedback("⭐ Well done!", cheer = true)
-    else if (strokes.isNotEmpty()) MascotFeedback("Keep going! Write over all of the grey ${if (item.kind == KnKind.NUMBER) "number" else "letter"}. To start again, tap Try again.", thinking = true)
+    else if (strokes.isNotEmpty()) MascotFeedback("Keep going! Write over all of the grey ${if (item.kind == KnKind.NUMBER) "number" else "letter"}. To start again, tap Try again.", thinking = true, comeIntoView = false)
 }
 
 /** Draws the grey letter small, exactly where it stands on the paper, to learn which spots belong to it. */

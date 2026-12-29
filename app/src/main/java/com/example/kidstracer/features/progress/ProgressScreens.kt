@@ -41,6 +41,7 @@ import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.SentenceBook
+import com.example.kidstracer.features.learning.SentenceBuilder
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.LadderBook
 import com.example.kidstracer.features.learning.WordLadder
@@ -207,6 +208,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         if (sentences.level > 0) {
             Section("Build a sentence")
             Text("Level ${sentences.level} of 4. ${sentences.alone} of ${counted(sentences.built.size, "sentence")} built alone at the first try.")
+            sentences.due(SentenceBuilder.today()).size.let { if (it > 0) Text("${counted(it, "sentence")} from an earlier day to build again.") }
         }
         val kannada = remember { runCatching { Kannada.parse(ctx.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
         val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }

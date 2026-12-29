@@ -1,6 +1,17 @@
 package com.example.kidstracer.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
 import com.example.kidstracer.ui.art.SubjectPicture
 import com.example.kidstracer.ui.art.SubjectArt
@@ -129,6 +140,8 @@ fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: 
  */
 @Composable
 fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boolean, wrong: Boolean, modifier: Modifier = Modifier) {
+    // On a small phone all the answers have to fit under the question.
+    val short = LocalConfiguration.current.screenHeightDp < 700
     val jump = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
     LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
@@ -137,11 +150,11 @@ fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boo
         onClick, modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }, enabled,
         face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,
         edge = if (right) Color(0xFF1B5E20) else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge,
-        line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = 64.dp,
+        line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = if (short) 56.dp else 64.dp,
     ) {
         // A picture has to be big enough to know what it is.
         val picture = text.length <= 8 && text.first().code > 0x2100 && text.none { it.isLetter() }
-        Text(text, fontSize = if (picture) 44.sp else 28.sp, lineHeight = if (picture) 52.sp else 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
+        Text(text, fontSize = if (picture) (if (short) 34.sp else 44.sp) else if (short) 24.sp else 28.sp, lineHeight = if (picture) (if (short) 40.sp else 52.sp) else if (short) 30.sp else 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
 }
 
 /** How far the lesson has come: one thick bar that fills up, and the name of the step under it. */
@@ -163,10 +176,20 @@ fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier 
  * Tutu the owl says something. [cheer] lifts its wings once, [thinking] is for "let's look again": never sad and never red.
  * Nothing it does blocks tapping.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false) {
+fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false, /** False where the page must not move, as while a child writes. */ comeIntoView: Boolean = cheer || thinking) {
+    // What an answer brought is often below the edge of a small phone. It comes into view with the button under it.
+    val self = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val below = with(LocalDensity.current) { (if (cheer) 96.dp else 8.dp).toPx() }
+    if (comeIntoView) LaunchedEffect(message, cheer) {
+        // One moment for the page to grow, or there is nothing to scroll to yet.
+        repeat(2) { withFrameNanos { } }
+        self.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
+    }
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(12.dp),
+        modifier.fillMaxWidth().bringIntoViewRequester(self).onSizeChanged { size = it }.clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.THINK else Owl.Mood.HAPPY, Modifier.size(72.dp))
