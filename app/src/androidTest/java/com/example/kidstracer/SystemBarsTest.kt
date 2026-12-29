@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -86,6 +87,7 @@ class SystemBarsTest {
 
     @Test fun nothingIsBehindTheBars() {
         waitFor(hasText("Today's plan", substring = true)); clear("home")
+        app.onActivity { a -> WindowCompat.getInsetsController(a.window, a.window.decorView).let { assertTrue("dark signs on the light bars", it.isAppearanceLightStatusBars && (Build.VERSION.SDK_INT < 26 || it.isAppearanceLightNavigationBars)) } }
         if (Build.VERSION.SDK_INT >= 35) assertTrue("this phone should draw behind the bars", insets(WindowInsetsCompat.Type.systemBars()).let { it.top > 0 && it.bottom > 0 })
         for ((card, name) in listOf(
             "Letters, words, stories" to "reading", "Numbers & sums" to "maths", "Letters, words, numbers" to "kannada", "Trace & practise" to "worksheets",
@@ -105,6 +107,14 @@ class SystemBarsTest {
         tap("Trace & practise"); tap("Write on the full worksheet"); clear("page")
         tap("Full"); SystemClock.sleep(1000); clear("page_full")
         tap("Exit"); SystemClock.sleep(1000); clear("page_after")
+    }
+
+    @Test fun zzProbe() {
+        if (Build.VERSION.SDK_INT < 35) return
+        val dump = android.os.ParcelFileDescriptor.AutoCloseInputStream(tools.uiAutomation.executeShellCommand("dumpsys statusbar")).bufferedReader().readLines().filter { "ppearance" in it || "mode" in it.lowercase() && "nav" in it.lowercase() }
+        dump.take(20).forEach { Log.i("KTPIC", "PROBE $it") }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(tools.uiAutomation.executeShellCommand("cmd overlay list")).bufferedReader().readLines().filter { "navbar" in it }.forEach { Log.i("KTPIC", "PROBE $it") }
+        tools.uiAutomation.executeShellCommand("am start -a android.settings.SETTINGS").close(); SystemClock.sleep(4000); photo("probe_settings")
     }
 
     @Test fun theKeyboardLeavesTheFieldInView() {

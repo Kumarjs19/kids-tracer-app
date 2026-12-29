@@ -633,10 +633,12 @@ class LessonFlowTest {
             .filter { val c = map[it.x.toInt(), it.y.toInt()]; abs(c.red - grey.red) + abs(c.green - grey.green) + abs(c.blue - grey.blue) < 0.03f }.toMutableList()
         assertTrue("the letter is on the paper", left.size > 20)
         paper.performTouchInput {
+            // A page that is drawn a little smaller to fit has a smaller picture, but the finger is told in full size.
+            val full = width.toFloat() / map.width
             // The hand lies on the glass the whole time.
             down(1, Offset(width * 0.95f, height * 0.95f)); advanceEventTime(400)
-            var at = left.removeAt(0); down(0, at)
-            while (left.isNotEmpty()) { at = left.minByOrNull { (it - at).getDistance() }!!; left.remove(at); moveTo(0, at) }
+            var at = left.removeAt(0); down(0, at * full)
+            while (left.isNotEmpty()) { at = left.minByOrNull { (it - at).getDistance() }!!; left.remove(at); moveTo(0, at * full) }
             up(0); up(1)
         }
         waitFor("Well done!"); tap("Next", exact = true)
