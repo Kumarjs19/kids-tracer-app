@@ -14,7 +14,7 @@ class KannadaTest {
         assertEquals(emptyList<String>(), kannada.problems())
         assertEquals(ContentReview.DRAFT, kannada.review)
         val letters = kannada.items.filter { it.kind == KnKind.LETTER }.map { it.symbol }
-        assertEquals("ಅ ಆ ಇ ಈ ಉ ಊ ಋ ಎ ಏ ಐ ಒ ಓ ಔ ಅಂ ಕ ಖ ಗ ಘ ಚ ಛ ಜ ಝ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ ಳ".split(" "), letters)
+        assertEquals("ಅ ಆ ಇ ಈ ಉ ಊ ಋ ಎ ಏ ಐ ಒ ಓ ಔ ಅಂ ಕ ಖ ಗ ಘ ಚ ಛ ಜ ಝ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ ಳ ಅಃ ಙ ಞ".split(" "), letters)
         assertEquals((1..10).toList(), kannada.items.filter { it.kind == KnKind.NUMBER }.map { it.count })
     }
 
@@ -44,6 +44,15 @@ class KannadaTest {
         assertEquals("＿ನೆ", gap("kn:vowels-1:ಆ")); assertEquals("＿ಪಿ", gap("kn:tta:ಟ")); assertEquals("ಕ＿", gap("kn:ta:ಥ"))
         assertEquals("＿ಗಿ", gap("kn:vowels-4:ಅಂ")); assertEquals("ಮ＿", gap("kn:signs-2:ನೆ"))
         kannada.items.filter { it.kind == KnKind.LETTER || it.kind == KnKind.SIGN }.forEach { assertFalse(it.id, it.symbol in it.gap) }
+    }
+
+    /** No answer, right or wrong, may use a letter or sign from a later lesson. */
+    @Test fun noQuestionUsesSomethingThatWasNotTaughtYet() {
+        val taught = HashSet<Char>()
+        kannada.sets.forEach { s ->
+            s.items.forEach { i -> when (i.kind) { KnKind.LETTER, KnKind.NUMBER -> taught += i.symbol.toSet(); KnKind.SIGN -> taught += i.sign.single(); else -> {} } }
+            repeat(20) { seed -> kannada.lesson(s, emptyList(), Random(seed)).filter { it.options.isNotEmpty() && it.right != it.item.emoji }.forEach { p -> assertEquals("${p.item.id} ${p.options}", emptySet<Char>(), p.options.flatMap { it.toList() }.toSet() - taught) } }
+        }
     }
 
     @Test fun longAndShortSignsAreAskedAgainstEachOther() {

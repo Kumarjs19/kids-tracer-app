@@ -544,6 +544,43 @@
    ]
   },
   {
+   "id": "rare",
+   "title": "ಅಃ ಙ ಞ",
+   "english": "Rare letters",
+   "items": [
+    {
+     "id": "kn:rare:ಅಃ",
+     "kind": "LETTER",
+     "symbol": "ಅಃ",
+     "say": "ಅಃ",
+     "word": "ಅಃ",
+     "roman": "aha",
+     "english": "a letter that few words use",
+     "emoji": "🔤"
+    },
+    {
+     "id": "kn:rare:ಙ",
+     "kind": "LETTER",
+     "symbol": "ಙ",
+     "say": "ಙ",
+     "word": "ಙ",
+     "roman": "nga",
+     "english": "a letter that few words use",
+     "emoji": "🔤"
+    },
+    {
+     "id": "kn:rare:ಞ",
+     "kind": "LETTER",
+     "symbol": "ಞ",
+     "say": "ಞ",
+     "word": "ಞ",
+     "roman": "nya",
+     "english": "a letter that few words use",
+     "emoji": "🔤"
+    }
+   ]
+  },
+  {
    "id": "words-1",
    "title": "ಮೊದಲ ಪದಗಳು",
    "english": "First words",

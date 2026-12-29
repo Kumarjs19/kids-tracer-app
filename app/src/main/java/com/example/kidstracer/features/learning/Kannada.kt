@@ -15,6 +15,9 @@ data class KnItem(
     val id: String, val kind: KnKind, val symbol: String, val say: String, val word: String, val roman: String, val english: String, val emoji: String,
     val sign: String = "", val inside: Boolean = false, val count: Int = 0,
 ) {
+    /** A letter that few words use is learned without a word. */
+    val rare: Boolean get() = kind == KnKind.LETTER && word == symbol
+
     /** The word with the letter that is asked for left out, together with every sign on it. */
     val gap: String get() {
         val at = if (inside) word.indexOf(symbol) else 0
@@ -76,9 +79,10 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
         val near = LOOK_ALIKE.firstOrNull { item.symbol in it }.orEmpty()
         val wrong = when (item.kind) {
             KnKind.SIGN -> {
-                // The same letter with other signs, first the short or long partner: this is what a child mixes up.
+                // The same letter with other signs that were taught by then, first the short or long partner: this is what a child mixes up.
+                val taught = met.map { it.sign }.distinct()
                 val base = item.symbol.removeSuffix(item.sign)
-                (PARTNERS.firstOrNull { item.sign in it }.orEmpty().map { it }.filter { it != item.sign } + SOME_SIGNS.shuffled(random)).map { base + it }
+                (PARTNERS.firstOrNull { item.sign in it }.orEmpty().filter { it in taught } + taught).filter { it != item.sign }.map { base + it }
             }
             KnKind.WORD -> met.shuffled(random).sortedBy { if (it in sets[here].items) 0 else 1 }.map { if (pictures) it.emoji else it.symbol }
             else -> met.shuffled(random).sortedBy { if (it.symbol in near) 0 else if (it in sets[here].items) 1 else 2 }.map { it.symbol }
@@ -92,7 +96,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
     fun problems(): List<String> = buildList {
         items.groupBy { it.id }.filter { it.value.size > 1 }.keys.forEach { add("$it is there twice") }
         sets.forEach { s ->
-            if (s.items.map { it.emoji }.distinct().size != s.items.size && s.items.none { it.kind == KnKind.NUMBER }) add("${s.id}: two things share a picture")
+            if (s.items.map { it.emoji }.distinct().size != s.items.size && s.items.none { it.kind == KnKind.NUMBER || it.rare }) add("${s.id}: two things share a picture")
             s.items.forEach { i ->
                 fun bad(why: String) = add("${i.id}: $why")
                 if (listOf(i.symbol, i.word, i.say).any { t -> t.isBlank() || t.any { it !in '\u0C80'..'\u0CFF' } }) bad("not Kannada")
@@ -117,7 +121,6 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
         /** Letters whose shapes are close to each other. */
         val LOOK_ALIKE = listOf("ಅಆ", "ಇಈ", "ಉಊ", "ಎಏಐ", "ಒಓಔ", "ಪಫಷ", "ಬಭ", "ದಧಥ", "ಡಢ", "ರಠ", "ವಮ", "ಚಛ", "ಸನ", "ಲಳ").map { g -> g.map { it.toString() } }
         private val PARTNERS = listOf(listOf("ಿ", "ೀ"), listOf("ು", "ೂ"), listOf("ೆ", "ೇ"), listOf("ೊ", "ೋ"), listOf("ೈ", "ೌ"))
-        private val SOME_SIGNS = listOf("ಾ", "ಿ", "ು", "ೆ", "ೋ")
 
         /**
          * [firstTry] holds only answers that showed something. A miss brings the thing back at once and the box goes down by one.

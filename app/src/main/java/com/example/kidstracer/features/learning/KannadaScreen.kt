@@ -85,7 +85,7 @@ private fun KannadaList(kannada: Kannada, marks: Map<String, KnMark>, voice: Les
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("Kannada  ಕನ್ನಡ", style = MaterialTheme.typography.headlineMedium)
         Text("${marks.values.count { it.known }} of ${kannada.items.size} known", style = MaterialTheme.typography.bodyMedium)
-        if (voice.started && !voice.kannadaReady) MascotFeedback("This phone has no Kannada voice yet. A grown-up can add it: Settings, Text-to-speech, Install voice data, Kannada. The lessons work without it too.")
+        if (voice.started && !voice.kannadaReady) MascotFeedback("No Kannada voice on this phone yet. Ask a grown-up: Settings, Text-to-speech, Kannada.")
         if (due.isNotEmpty()) ChunkyButton({ onOpen(PRACTICE) }, Modifier.fillMaxWidth(), face = Color(0xFFFFE9A8), edge = Color(0xFFD9BE6A)) {
             Column(Modifier.fillMaxWidth()) {
                 Text("🔁  Practise again", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
@@ -153,7 +153,7 @@ private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Uni
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (item.kind != KnKind.WORD) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
         Text(if (item.kind == KnKind.NUMBER) apples(item.count) else item.emoji, fontSize = if (item.kind == KnKind.NUMBER) 34.sp else 72.sp, lineHeight = if (item.kind == KnKind.NUMBER) 44.sp else 88.sp, textAlign = TextAlign.Center)
-        Text(item.word, fontSize = 40.sp, lineHeight = 60.sp, color = KidsColors.slate)
+        if (!item.rare) Text(item.word, fontSize = 40.sp, lineHeight = 60.sp, color = KidsColors.slate)
         Text("${item.roman}  ·  ${item.english}", style = MaterialTheme.typography.titleMedium)
         if (item.kind == KnKind.SIGN) Text("${item.symbol.removeSuffix(item.sign)}  +  ◌${item.sign}  =  ${item.symbol}", fontSize = 28.sp, lineHeight = 44.sp, color = KidsColors.slate)
         if (item.kind == KnKind.LETTER && item.inside) Text("Look for ${item.symbol} inside the word.", style = MaterialTheme.typography.bodyMedium)
@@ -201,6 +201,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
         listen -> if (heard) "Listen. Which $thing is it?" else "Find the same $thing."
         read -> "Read the word. Which picture goes with it?"
         item.kind == KnKind.NUMBER -> "How many apples?"
+        item.rare -> "Which letter is this?"
         else -> "Which letter is missing?"
     }
     // The answer is only spoken when hearing it is the question, or together with the picture of the whole word.
@@ -213,6 +214,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             listen -> Text(if (heard && !solved) "👂" else item.symbol, fontSize = 72.sp, lineHeight = 108.sp, color = KidsColors.slate)
             read -> Text(item.word, fontSize = 64.sp, lineHeight = 96.sp, color = KidsColors.slate)
             item.kind == KnKind.NUMBER -> Text(apples(item.count), fontSize = 38.sp, lineHeight = 50.sp, textAlign = TextAlign.Center)
+            item.rare -> Text(if (solved) item.symbol else item.roman, fontSize = 56.sp, lineHeight = 84.sp, color = KidsColors.slate)
             else -> {
                 Text(item.emoji, fontSize = 64.sp, lineHeight = 80.sp)
                 Text(if (solved) item.word else item.gap, fontSize = 48.sp, lineHeight = 72.sp, color = KidsColors.slate)
@@ -232,7 +234,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
         }
     }
     if (solved) {
-        MascotFeedback((if (wrong.isEmpty()) "⭐ Yes! " else "✔ That's it! ") + "${item.word}: ${item.english}", cheer = true)
+        MascotFeedback((if (wrong.isEmpty()) "⭐ Yes! " else "✔ That's it! ") + "${item.word}: ${if (item.rare) item.roman else item.english}", cheer = true)
         PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
     } else if (wrong.isNotEmpty()) MascotFeedback("Good try! Look again at the others.", thinking = true)
 }
