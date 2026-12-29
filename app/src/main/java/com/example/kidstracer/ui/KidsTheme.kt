@@ -1,5 +1,18 @@
 package com.example.kidstracer.ui
 
+import androidx.compose.runtime.getValue
+import kotlinx.coroutines.delay
+import com.example.kidstracer.ui.art.SubjectPicture
+import com.example.kidstracer.ui.art.SubjectArt
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -35,6 +48,10 @@ object KidsColors {
     val coral = c(DesignTokens.CORAL)
     val success = c(DesignTokens.SUCCESS)
     val encourage = c(DesignTokens.ENCOURAGE)
+    val coralEdge = Color(0xFFD9663F)
+    val whiteEdge = Color(0xFFDCD3C2)
+    /** The same colour, darker: the lower edge of a [ChunkyButton]. */
+    fun edgeOf(face: Color) = Color(face.red * .78f, face.green * .78f, face.blue * .78f)
 }
 
 enum class Subject(val rgb: Int) {
@@ -57,35 +74,50 @@ fun KidsTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
+/** A new page of a lesson glides in from the right. It can be used from the first moment, and stays still when the phone has animations off. */
+@Composable
+fun Modifier.enters(page: String): Modifier {
+    val way = remember(page) { Animatable(1f) }
+    LaunchedEffect(page) { way.animateTo(0f, tween(280)) }
+    return graphicsLayer { translationX = way.value * size.width * 0.18f; alpha = 1f - way.value }
+}
+
+/** A button with a thick lower edge that sinks when it is pressed, so a child feels that the tap worked. */
+@Composable
+fun ChunkyButton(
+    onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, face: Color = Color.White, edge: Color = KidsColors.whiteEdge, line: Color? = null,
+    minHeight: Dp = DesignTokens.MIN_TOUCH_DP.dp, corner: Dp = 20.dp, content: @Composable BoxScope.() -> Unit,
+) {
+    val touch = remember { MutableInteractionSource() }
+    val down by touch.collectIsPressedAsState()
+    val sink by animateDpAsState(if (down) 5.dp else 0.dp, tween(70), label = "sink")
+    val shape = RoundedCornerShape(corner)
+    Box(
+        modifier.heightIn(min = minHeight + 5.dp).clip(shape).background(if (down) Color.Transparent else edge)
+            .clickable(touch, null, enabled = enabled, role = Role.Button, onClick = onClick).padding(top = sink, bottom = 5.dp - sink),
+        propagateMinConstraints = true,
+    ) {
+        Box(Modifier.clip(shape).background(face).then(if (line != null) Modifier.border(2.dp, line, shape) else Modifier).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center, content = content)
+    }
+}
+
 /** The one big action on a screen. Slate text on coral (see DesignTokens for why). */
 @Composable
 fun PrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(
-        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(20.dp),
-        modifier = modifier.heightIn(min = DesignTokens.MIN_TOUCH_DP.dp),
-    ) { Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+    ChunkyButton(onClick, modifier, enabled, face = if (enabled) KidsColors.coral else Color(0xFFE6DFD2), edge = if (enabled) KidsColors.coralEdge else KidsColors.whiteEdge) {
+        Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = KidsColors.slate.copy(alpha = if (enabled) 1f else 0.6f))
+    }
 }
 
-/** A big, colour-coded card for a subject. [comingSoon] cards are visibly inactive and say so. */
+/** A way into the app with its own drawn picture. */
 @Composable
-fun SubjectCard(
-    subject: Subject, emoji: String, title: String, subtitle: String,
-    modifier: Modifier = Modifier, comingSoon: Boolean = false, onClick: () -> Unit,
-) {
-    val bg = if (comingSoon) subject.color.copy(alpha = DesignTokens.COMING_SOON_ALPHA.toFloat()) else subject.color
-    Column(
-        modifier
-            .heightIn(min = 120.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(bg)
-            .semantics { contentDescription = if (comingSoon) "$title, coming soon" else title }
-            .clickable(enabled = !comingSoon, role = Role.Button, onClick = onClick)
-            .padding(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Text(emoji, fontSize = 40.sp)
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
-        Text(if (comingSoon) "Coming soon" else subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
+fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = 26.dp) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            SubjectPicture(topic, Modifier.size(92.dp))
+            Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
+            Text(subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -99,30 +131,25 @@ fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boo
     val shake = remember { Animatable(0f) }
     LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
     LaunchedEffect(wrong) { if (wrong) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
-    Button(
-        enabled = enabled, onClick = onClick, shape = RoundedCornerShape(20.dp),
-        modifier = modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }.heightIn(min = 64.dp),
-        colors = if (right) ButtonDefaults.buttonColors(disabledContainerColor = KidsColors.success, disabledContentColor = Color.White) else ButtonDefaults.buttonColors(),
-    ) { Text(text, fontSize = 28.sp, textAlign = TextAlign.Center) }
+    ChunkyButton(
+        onClick, modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }, enabled,
+        face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,
+        edge = if (right) Color(0xFF1B5E20) else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge,
+        line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = 64.dp,
+    ) { Text(text, fontSize = 28.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
 }
 
-/** Shows which stage of a lesson the child is on. Filled = done, ring = now. Not colour-only: it also prints the names. */
+/** How far the lesson has come: one thick bar that fills up, and the name of the step under it. */
 @Composable
 fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().semantics { contentDescription = "Step ${current + 1} of ${stages.size}: ${stages.getOrNull(current).orEmpty()}" },
-        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top,
+    val part by animateFloatAsState((current + 0.5f) / stages.size.coerceAtLeast(1), tween(500), label = "progress")
+    Box(
+        modifier.fillMaxWidth().height(18.dp).clip(RoundedCornerShape(50)).background(Color(0xFFE6DFD2))
+            .semantics { contentDescription = "Step ${current + 1} of ${stages.size}: ${stages.getOrNull(current).orEmpty()}" },
     ) {
-        stages.forEachIndexed { i, name ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                val done = i < current
-                Box(
-                    Modifier.size(if (i == current) 30.dp else 24.dp).clip(RoundedCornerShape(50))
-                        .background(if (done) KidsColors.success else if (i == current) KidsColors.coral else Color(0xFFE6DFD2)),
-                    contentAlignment = Alignment.Center,
-                ) { Text(if (done) "✓" else "${i + 1}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (done) Color.White else KidsColors.slate) }
-                Text(name, fontSize = 11.sp, color = KidsColors.slate, maxLines = 1)
-            }
+        Box(Modifier.fillMaxHeight().fillMaxWidth(part).clip(RoundedCornerShape(50)).background(Color(0xFF58B85C))) {
+            // A line of light, so that the bar looks round.
+            Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.4f)))
         }
     }
 }
@@ -134,27 +161,32 @@ fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier 
 @Composable
 fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.THINK else Owl.Mood.HAPPY, Modifier.size(72.dp))
-        Text(message, fontSize = 18.sp, color = KidsColors.slate, modifier = Modifier.weight(1f))
+        Text(message, fontSize = 18.sp, fontWeight = if (cheer) FontWeight.Bold else FontWeight.Normal, color = KidsColors.slate, modifier = Modifier.weight(1f))
     }
 }
 
 /** Stars earned in a lesson, shown big. 1 to 3. Effort always earns at least one. */
 @Composable
 fun StarRow(stars: Int, modifier: Modifier = Modifier) {
-    Text(
-        "⭐".repeat(stars.coerceIn(1, 3)) + "☆".repeat(3 - stars.coerceIn(1, 3)),
-        fontSize = 40.sp, modifier = modifier.semantics { contentDescription = "${stars.coerceIn(1, 3)} of 3 stars" },
-    )
+    val got = stars.coerceIn(1, 3)
+    Row(modifier.clearAndSetSemantics { contentDescription = "$got of 3 stars" }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(3) { i ->
+            // One star after the other lands on its place.
+            val pop = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { delay(200L * i); pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+            Text(if (i < got) "⭐" else "☆", fontSize = 44.sp, modifier = Modifier.scale(if (i < got) pop.value else 1f))
+        }
+    }
 }
 
 /** Soft outlined card for secondary choices. */
 @Composable
 fun SoftCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val m = modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)
-    Column((if (onClick != null) m.clickable(role = Role.Button, onClick = onClick) else m).padding(14.dp), content = content)
+    Column((if (onClick != null) m.border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick) else m).padding(14.dp), content = content)
 }
 

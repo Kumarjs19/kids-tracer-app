@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -102,6 +103,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
     // Refreshed whenever we come back from tracing or the writing page.
     var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId)) }
 
+    BackHandler { onBack() }
     if (library == null) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }

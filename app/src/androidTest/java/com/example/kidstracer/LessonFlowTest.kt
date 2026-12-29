@@ -1,5 +1,12 @@
 package com.example.kidstracer
 
+import com.example.kidstracer.features.learning.ShapeGoal
+import com.example.kidstracer.features.learning.ShapeTasks
+import java.io.ByteArrayOutputStream
+import android.util.Log
+import android.util.Base64
+import android.graphics.Canvas
+import android.graphics.Bitmap
 import android.content.Context
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
@@ -303,8 +310,55 @@ class LessonFlowTest {
         }
     }
 
+    private fun back() { app.onActivity { it.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
+
+    @Test fun backGoesOneStepAtATime() {
+        tap("Geometry & algebra"); tap("Geometry", exact = true); tap("Count the sides", exact = true); waitFor("A side is a straight line")
+        back(); waitFor("Fold it in half"); waitFor("Sides, corners, folding and joining.")
+        back(); waitFor("Algebra with shapes")
+        back(); waitFor("Today's plan")
+        tap("All lessons"); tap("Find my starting place"); waitFor("‹ Back"); back(); waitFor("What would you like to learn today?")
+        back(); waitFor("Today's plan")
+        tap("Trace & practise"); waitFor("Worksheets"); back(); waitFor("Today's plan")
+    }
+
+    @Test fun shapesStandForNumbers() {
+        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!) }
+        tap("Geometry & algebra")
+        for (j in journeys) {
+            tap(j.title, exact = true)
+            for (i in j.items) {
+                tap(i.symbol, exact = true); tap("Next", exact = true); waitFor("1 of 3")
+                val step = i.hands!!.shapes!!.step
+                ShapeTasks.ask(i.hands!!.shapes!!, Random(saved().seed * 31 + step.ordinal)).forEachIndexed { n, q ->
+                    waitFor("${n + 1} of 3"); waitFor(q.prompt); tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); if (n < 2) tap("Next one") else tap("Next", exact = true)
+                }
+                waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct }); tap("Back to the list")
+            }
+            back()
+        }
+    }
+
+    /** Small pictures of the real screens, written to the device log, so that the look can be checked without a phone. */
+    @Test fun picturesOfTheScreens() {
+        fun picture(name: String) = app.onActivity { a ->
+            val v = a.window.decorView; val whole = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(whole))
+            val small = Bitmap.createScaledBitmap(whole, 360, 360 * v.height / v.width, true)
+            val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 70, out)
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
+        }
+        waitFor("Today's plan"); picture("home")
+        ui.onNode(hasText("Geometry & algebra") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
+        tap("Geometry & algebra"); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
+        tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); back()
+        tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
+        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
+        val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
+        val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right")
+    }
+
     @Test fun shapesOpenFromTheHomeScreen() {
-        tap("Shapes, size, weight & time"); tap("Shapes and measuring"); tap("How many corners?")
+        tap("Geometry & algebra"); tap("Shapes and measuring"); tap("How many corners?")
         waitFor("It is round all the way."); tap("Next", exact = true)
         assertEquals(StepKind.SORT, saved().kind)
     }
@@ -447,7 +501,7 @@ class LessonFlowTest {
 
     @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
         val before = child()
-        tap("Parent dashboard")
+        tap("For grown-ups"); tap("Parent dashboard")
         waitFor("What is ")
         val sum = ui.onNode(hasText("What is ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
         val (a, b) = Regex("(\\d+) × (\\d+)").find(sum)!!.destructured

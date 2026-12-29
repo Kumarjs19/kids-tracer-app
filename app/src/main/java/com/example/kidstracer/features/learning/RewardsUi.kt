@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.MascotFeedback
+import com.example.kidstracer.ui.PrimaryActionButton
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -92,7 +93,7 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
     // Offered while a child is new. Later it stays on the list of lessons.
     val isNew = remember { MasteryTracker(store).all(learner).size < 3 && Placement(store).all(learner).isEmpty() }
     val rewards = remember { RewardBook(store) }
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(if (plan.isNotEmpty() && now == null) "Today's plan is done 🌟" else "Today's plan", style = MaterialTheme.typography.titleLarge)
             plan.forEach { PlanRow(it, now = it == now) }
@@ -103,7 +104,7 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
                     style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                 )
                 if (pick.why.isNotEmpty()) Text(pick.why, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                Button(onClick = { onStart(pick) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("▶  Play") }
+                PrimaryActionButton("▶  Play", { onStart(pick) }, Modifier.fillMaxWidth())
             }
             if (plan.isNotEmpty() && now == null) {
                 Text(ENOUGH, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)

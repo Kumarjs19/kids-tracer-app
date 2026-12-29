@@ -19,6 +19,7 @@ data class HandsOn(
     /** Prices in rupees to pay with coins. */
     val prices: IntRange? = null,
     val money: Money = Money.PAY,
+    val shapes: ShapeGoal? = null,
 )
 
 enum class Money { PAY, FEWEST, CHANGE }
@@ -88,6 +89,7 @@ object HandsOnTasks {
         h.later -> listOf(StepKind.LATER)
         h.clock > 0 -> listOf(StepKind.CLOCK, StepKind.SET_CLOCK)
         h.prices != null -> listOf(StepKind.PAY)
+        h.shapes != null -> listOf(h.shapes.step)
         else -> listOf(StepKind.TURNED)
     }
 
@@ -164,7 +166,7 @@ object HandsOnTasks {
     }
 
     fun problems(id: String, h: HandsOn): List<String> = buildList {
-        if (listOf(h.blocks != null, h.orders.isNotEmpty(), h.turned, h.clock > 0, h.prices != null).count { it } != 1) add("$id: needs one thing to do")
+        if (listOf(h.blocks != null, h.orders.isNotEmpty(), h.turned, h.clock > 0, h.prices != null, h.shapes != null).count { it } != 1) add("$id: needs one thing to do")
         if (!h.teach.endsWith(".") || h.hint.last() !in ".?") add("$id: needs something to teach and a hint")
         h.blocks?.let { if (it.first < 1 || it.last > WIDE || it.count() < PARTS) add("$id: does not fit on the page") }
         if (h.clock !in 0..3 || h.later && h.clock == 0 || h.prices?.let { it.first < 2 || it.count() < PARTS || h.money == Money.CHANGE && it.last > 19 } == true) add("$id: needs other times or prices")

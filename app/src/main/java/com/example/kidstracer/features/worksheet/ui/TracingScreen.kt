@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,6 +107,7 @@ fun TracingScreen(
     val recorder = remember { AttemptRecorder() }
     val results = remember { mutableMapOf<String, CharResult>() }
 
+    BackHandler { onBack() }
     if (items.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }

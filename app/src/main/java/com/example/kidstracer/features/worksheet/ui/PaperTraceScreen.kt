@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,6 +69,7 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
         saver.savePaper(learner, spec, sketches.map { it.strokes })
         savedMsg = "Saved ✓"
     }
+    BackHandler { persist(); onBack() }
     DisposableEffect(plan) { onDispose { saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }

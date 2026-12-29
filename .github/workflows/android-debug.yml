@@ -97,7 +97,10 @@ jobs:
           target: aosp_atd
           arch: x86
           disable-animations: true
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            adb logcat -G 8M
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            adb logcat -d -v raw -s KTPIC:I
       - name: Upload screen test reports
         if: always()
         uses: actions/upload-artifact@v4

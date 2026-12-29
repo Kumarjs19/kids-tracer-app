@@ -25,6 +25,7 @@ data class LessonDetail(val title: String, val atMs: Long, val lines: List<Strin
             StepKind.CLOCK -> item.hands?.let { HandsOnTasks.readClock(it.clock, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.let { "Read ${it.options[it.answerIndex]}" }
             StepKind.SET_CLOCK -> item.hands?.let { HandsOnTasks.setClock(it.clock, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.let { "Move the hands to ${it.label}" }
             StepKind.LATER -> item.hands?.let { HandsOnTasks.later(it.clock, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.prompt?.trimEnd('?')
+            StepKind.GEOMETRY, StepKind.ALGEBRA -> item.hands?.shapes?.let { ShapeTasks.ask(it, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.let { q -> q.stimulus.replace("\n", ", ").ifEmpty { q.prompt.trimEnd('?') + (q.figure?.let { " (${it.spoken.replaceFirstChar { c -> c.lowercase() }})" } ?: "") } }
             StepKind.PAY -> item.hands?.let { HandsOnTasks.pay(it, Random(a.seed * 31 + x.kind.ordinal)).getOrNull(x.part) }?.let { if (it.given > 0) "Give change for ${it.rupees} out of ${it.given} rupees" else if (it.fewest) "Pay ${it.rupees} rupees with the fewest coins" else "Pay ${it.rupees} rupees" }
             StepKind.DECODE -> item.fresh.getOrNull(x.part)?.symbol
             // The same questions as the child had, because they are made from the lesson's own number.

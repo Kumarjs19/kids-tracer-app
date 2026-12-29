@@ -221,6 +221,38 @@ class WordsAndPlanTest {
         assertEquals(Skill.TIME_MONEY, Skill.of(StepKind.PAY, hands.items[0], false))
     }
 
+    @Test fun shapeQuestionsHaveOneRightAnswer() {
+        for (task in ShapeGoal.values()) for (seed in 1..80) {
+            val qs = ShapeTasks.ask(task, Random(seed)); assertEquals(3, qs.size)
+            for (q in qs) {
+                assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.answerIndex in q.options.indices); val said = q.options[q.answerIndex]
+                if (task != ShapeGoal.CLUES) assertNotNull(q.figure)
+                val right = said.toIntOrNull()
+                when (task) {
+                    ShapeGoal.SIDES -> assertEquals(q.figure!!.shapes[0].size, right)
+                    ShapeGoal.HIDDEN, ShapeGoal.SHARE -> q.figure!!.balance!!.let { b -> assertEquals(b.right, b.times * right!! + b.extra); assertEquals(1, q.options.count { b.times * it.toInt() + b.extra == b.right }) }
+                    ShapeGoal.CLUES -> {
+                        val (twice, both) = q.stimulus.lines().map { it.substringAfter("= ").toInt() }
+                        assertEquals(both - twice / 2, right); assertTrue("${twice / 2}" in q.options); assertNotEquals(twice / 2, right)
+                    }
+                    ShapeGoal.STICKS -> q.figure!!.sticks!!.let { s -> val c = (0..3).map { s.count(s.from + it) }; assertEquals(c[3], right); assertEquals(c[1] - c[0], c[3] - c[2]) }
+                    ShapeGoal.JOIN -> if (said == "a square") assertFalse("a square is a rectangle too", "a rectangle" in q.options)
+                    ShapeGoal.FOLD -> assertEquals(listOf("Yes", "No"), q.options)
+                }
+            }
+            if (task == ShapeGoal.FOLD) assertEquals("both answers are needed", 2, qs.map { it.answerIndex }.toSet().size)
+        }
+        assertEquals(listOf(3, 5, 7), (1..3).map { Sticks(3, true, 1).count(it) }); assertEquals(listOf(4, 7, 10), (1..3).map { Sticks(4, true, 1).count(it) })
+    }
+
+    @Test fun everyMirrorLineIsFolded() {
+        for ((shape, line, fits) in ShapeTasks.FOLDS) {
+            val (a, b) = line; val dx = b.x - a.x; val dy = b.y - a.y; val len = dx * dx + dy * dy
+            val folded = shape.map { p -> val t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len; Pt(2 * (a.x + t * dx) - p.x, 2 * (a.y + t * dy) - p.y) }
+            assertEquals("$shape $line", fits, folded.all { f -> shape.any { kotlin.math.abs(it.x - f.x) < .01f && kotlin.math.abs(it.y - f.y) < .01f } })
+        }
+    }
+
     @Test fun twoLettersThatMakeOneSound() {
         val teams = content.journey("letter_teams")!!; assertEquals(5, teams.items.size)
         for (i in teams.items) for (seed in 1L..60L) {
@@ -251,7 +283,7 @@ class WordsAndPlanTest {
         val w = content.journey("new_words_alone")!!.items[0]
         val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
         assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
-        for (h in hands.items + content.journey("clock_and_coins")!!.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
+        for (h in hands.items + content.journey("clock_and_coins")!!.items + content.journey("geometry")!!.items + content.journey("shape_algebra")!!.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
             val line = LessonDetail.of(content, listOf(a.copy(itemId = h.id, steps = listOf(s), answers = listOf(StepAnswer(s, null, true, part = 2))))).single().lines.single()
             assertFalse("says what was asked", line.startsWith(s.label)); assertTrue(line.endsWith(": right alone"))
         }

@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.arithmetic
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,6 +35,7 @@ fun ArithmeticQuizScreen(onBack: () -> Unit, vm: ArithmeticQuizViewModel = viewM
         if (ok) vm.startListening()
     }
 
+    BackHandler(enabled = s.phase == QuizPhase.RUNNING) { vm.backToSetup() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

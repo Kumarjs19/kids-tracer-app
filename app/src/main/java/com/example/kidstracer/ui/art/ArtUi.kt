@@ -107,6 +107,16 @@ fun StoryStage(picture: StoryPicture, modifier: Modifier = Modifier) {
     }
 }
 
+/** The drawn picture of a subject. Its name always stands next to it. */
+@Composable
+fun SubjectPicture(topic: SubjectArt.Topic, modifier: Modifier = Modifier) {
+    val marks = remember(topic) { SubjectArt.draw(topic).drawn() }
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val k = min(size.width, size.height) / 100f
+        show(marks, k, (size.width - 100 * k) / 2, (size.height - 100 * k) / 2)
+    }
+}
+
 /** A painted landscape with [content] in front of it. It always fills the space; what does not fit is cut from the sky and the sides. */
 @Composable
 fun SceneBox(place: Scenery.Place, height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {

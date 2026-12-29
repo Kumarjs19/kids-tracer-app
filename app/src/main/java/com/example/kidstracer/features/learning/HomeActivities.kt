@@ -87,6 +87,7 @@ object HomeActivities {
         Skill.NO_PICTURES -> "True or silly?" to "Write two short sentences, such as: A dog can run. A bed can run. Your child reads both and finds the true one."
         Skill.TEAMS -> "Letter team hunt" to "Look for sh, ch, ee or oo in a book or on packets. Read the word together and say the sound that the two letters make."
         Skill.TIME_MONEY -> "Shop and clock" to "Play shop with real coins: pay 7 rupees, then 12. During the day ask: where is the short hand now?"
+        Skill.ALGEBRA -> "What is in my hand?" to "Show 7 beans. Hide some in one hand and leave the rest on the table. How many are in the hand? Then swap."
         Skill.EXPERIMENTS -> "Guess, try, look" to "Before you do something at home, ask: what will happen? Look together, then ask why."
     }
 }

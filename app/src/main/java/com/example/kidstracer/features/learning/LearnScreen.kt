@@ -2,6 +2,11 @@
 
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.KidsColors
+import com.example.kidstracer.ui.enters
+import com.example.kidstracer.ui.ChunkyButton
+import androidx.compose.foundation.ScrollState
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.animation.core.tween
@@ -76,6 +81,13 @@ private fun levelColor(m: Mastery?): Color = when (m) {
 
 private fun daysUntil(ms: Long, now: Long): Int = (((ms - now) + MasteryTracker.DAY_MS - 1) / MasteryTracker.DAY_MS).toInt().coerceAtLeast(0)
 
+/** One star for a start, two when it is nearly there, three when the child can do it alone. */
+@Composable
+private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
+    val n = when (m) { null -> 0; Mastery.INTRODUCED, Mastery.PRACTISING -> 1; Mastery.DEVELOPING -> 2; Mastery.MASTERED, Mastery.RETAINED -> 3 }
+    Text("★★★".take(n) + "☆☆☆".take(3 - n), fontSize = size, color = if (n == 0) Color(0xFF9A8F7B) else Color(0xFFB26A00), modifier = Modifier.semantics { contentDescription = m?.label ?: "New" })
+}
+
 /**
  * Guided learning. A lesson is not "trace it ten times": the child meets the idea, counts or sees it,
  * traces it, finds it among look-alikes and finally remembers it with nothing to copy. What they
@@ -105,6 +117,11 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
     val journey = content.journey(journeyId ?: "")
     val item = journey?.items?.firstOrNull { it.id == itemId }
 
+    // Back goes one page up: from a lesson to its list, from the list to the trail. After that the app's own back takes over.
+    BackHandler(enabled = journey != null) { if (item != null) { itemId = null; refresh++ } else journeyId = null }
+    // Where the child was on the trail, and on each list, is kept while a lesson is open.
+    val trailScroll = rememberScrollState()
+    val listScroll = rememberSaveable(journeyId, saver = ScrollState.Saver) { ScrollState(0) }
     if (journey != null && item != null) {
         LessonScreen(
             journey = journey, item = item, pictures = content.pictures, sounds = remember { content.sounds }, onHome = onBack, revision = revision, tracker = tracker, learner = student.id,
@@ -117,7 +134,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
     val levels = remember(refresh) { tracker.all(student.id) }
     val due = remember(refresh) { tracker.due(student.id) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(if (journey == null) trailScroll else listScroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (journey != null) journeyId = null else onBack() }) { Text("‹ Back") }
             Text(journey?.title ?: content.paths.firstOrNull { it.id == path }?.title ?: "Learn", style = MaterialTheme.typography.titleLarge)
@@ -163,11 +180,14 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             // A sentence or a group of sums needs a whole line.
             val (sentences, tiles) = journey.items.partition { it.isWide }
             sentences.forEach {
-                Text(
-                    it.symbol, fontSize = 22.sp,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(levelColor(levels[it.id]?.level))
-                        .clickable { itemId = it.id; revision = false }.padding(16.dp),
-                )
+                ChunkyButton({ itemId = it.id; revision = false }, Modifier.fillMaxWidth(), line = KidsColors.whiteEdge) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // The picture of a sentence would give away what it says.
+                        if (it.sentence == null) Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFFF1D6)), contentAlignment = Alignment.Center) { Text(it.emoji, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics { }) }
+                        Text(it.symbol, Modifier.weight(1f), fontSize = 20.sp, color = KidsColors.slate)
+                        LevelStars(levels[it.id]?.level)
+                    }
+                }
             }
             tiles.chunked(5).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,13 +196,13 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                             Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
                                 .background(levelColor(levels[it.id]?.level)).clickable { itemId = it.id; revision = false },
                             contentAlignment = Alignment.Center,
-                        ) { Text(it.symbol, fontSize = if (it.symbol.length > 2) 18.sp else 28.sp) }
+                        ) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(it.symbol, fontSize = if (it.symbol.length > 2) 18.sp else 28.sp); LevelStars(levels[it.id]?.level, 10.sp) } }
                     }
                     repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Text("Colours:  grey = new · blue = seen · orange = practising · yellow = developing · green = mastered", style = MaterialTheme.typography.bodySmall)
+            Text("★ tried it   ★★ almost there   ★★★ can do it alone", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -265,17 +285,17 @@ private fun LessonScreen(
     val page = if (kind == StepKind.TRACE) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())
     Column(page.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onExit) { Text("‹ Stop") }
-            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onExit) { Text("✕ Stop") }
+            LessonStageIndicator(stages = steps.map { it.label }, current = stepIdx, modifier = Modifier.weight(1f))
             if (voice.ready) TextButton(onClick = { voice.soundOn = !voice.soundOn; if (!voice.soundOn) voice.stopSpeaking() }) {
-                Text(if (voice.soundOn) "🔊 Sound on" else "🔇 Sound off")
+                Text(if (voice.soundOn) "🔊" else "🔇", fontSize = 22.sp, modifier = Modifier.semantics { contentDescription = if (voice.soundOn) "Sound on" else "Sound off" })
             }
-            Text("Step ${stepIdx + 1} of ${steps.size}  ·  ${kind.label}")
         }
-        LessonStageIndicator(stages = steps.map { it.label }, current = stepIdx)
         if (resumed) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
 
         val rnd = remember(attempt.id, kind) { Random(attempt.seed * 31 + kind.ordinal) }
+        // Tracing fills the page, everything else is as high as it needs.
+        Column((if (kind == StepKind.TRACE) Modifier.weight(1f) else Modifier.fillMaxWidth()).enters("${attempt.id} $stepIdx"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (kind) {
             StepKind.MEET -> if (item.isText) MeetLittleWords(item, journey.littleWords, voice) { next() }
             else if (item.sums != null) MeetSums(item.sums, item.symbol, attempt.seed, voice) { next() }
@@ -321,13 +341,14 @@ private fun LessonScreen(
                 id = attempt.id, tasks = remember(attempt.id) { LetterTeams.read(item.teams, attempt.seed, rnd) }, words = remember(attempt.id) { LetterTeams.toRead(item.teams, attempt.seed) }, voice = voice,
                 onHint = { change(attempt.hint(kind)) }, onResult = { part, right, _, helped -> change(attempt.answer(kind, Skill.of(kind, item, false), right, null, part, helped)) }, onNext = { next() },
             )
-            StepKind.LAY, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> item.hands?.let { h ->
+            StepKind.LAY, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER, StepKind.GEOMETRY, StepKind.ALGEBRA -> item.hands?.let { h ->
                 val onHint = { change(attempt.hint(kind)) }
                 val onResult = { part: Int, right: Boolean, helped: Boolean -> change(attempt.answer(kind, Skill.of(kind, item, false), right, null, part, helped)) }
                 when (kind) {
                     StepKind.LAY -> LayBlocksCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.lengths(h.blocks!!, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.ORDER -> OrderCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.orders(h, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.CLOCK -> ChoiceParts(attempt.id, remember(attempt.id) { HandsOnTasks.readClock(h.clock, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
+                    StepKind.GEOMETRY, StepKind.ALGEBRA -> ChoiceParts(attempt.id, remember(attempt.id) { ShapeTasks.ask(h.shapes!!, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
                     StepKind.LATER -> ChoiceParts(attempt.id, remember(attempt.id) { HandsOnTasks.later(h.clock, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
                     StepKind.SET_CLOCK -> SetClockCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.setClock(h.clock, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.PAY -> PayCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.pay(h, rnd) }, voice, onHint, onResult) { next() }
@@ -377,6 +398,7 @@ private fun LessonScreen(
                     if (attempt.guess.isNotEmpty() && attempt.answers.any { it.kind == kind }) Text(Experiments.afterGuess(e, attempt.guess), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 } else ask()
             }
+        }
         }
     }
 }

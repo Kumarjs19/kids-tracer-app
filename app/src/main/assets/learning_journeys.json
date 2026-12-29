@@ -1,5 +1,5 @@
 {
- "schema_version": "1.20.0",
+ "schema_version": "1.21.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -259,7 +259,9 @@
    "turn": 1,
    "journeys": [
     "shapes_and_measuring",
-    "measure_and_order"
+    "measure_and_order",
+    "geometry",
+    "shape_algebra"
    ]
   }
  ],
@@ -2633,6 +2635,104 @@
       "teach": "You can turn a shape or make it bigger. It is still the same kind of shape. Count its sides.",
       "hint": "Count the straight sides of each shape. Tilt your head if that helps.",
       "turned": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Geometry",
+   "emoji": "🔷",
+   "blurb": "Sides, corners, folding and joining.",
+   "steps": [
+    "MEET",
+    "GEOMETRY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:sides",
+     "symbol": "Count the sides",
+     "emoji": "🏠",
+     "hands": {
+      "teach": "A side is a straight line at the edge of a shape. A corner is where two sides meet. This shape has 5 sides and 5 corners.",
+      "hint": "Put your finger on the orange dot. Go round once and count. Stop when you are back at the dot.",
+      "shapes": "SIDES"
+     }
+    },
+    {
+     "id": "shape:fold",
+     "symbol": "Fold it in half",
+     "emoji": "🦋",
+     "hands": {
+      "teach": "When you fold this triangle along the dotted line, both halves fit on each other. A line like that is called a mirror line.",
+      "hint": "Think of a paper shape. Fold one half over. Does a corner stick out?",
+      "shapes": "FOLD"
+     }
+    },
+    {
+     "id": "shape:join",
+     "symbol": "Join the pieces",
+     "emoji": "🧩",
+     "hands": {
+      "teach": "Shapes can be put together to make a new shape. Two squares side by side make a rectangle.",
+      "hint": "Close the gap in your head. Look only at the outside. How many sides are there now?",
+      "shapes": "JOIN"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shape_algebra",
+   "title": "Algebra with shapes",
+   "emoji": "⚖️",
+   "blurb": "Find the number that a shape hides.",
+   "steps": [
+    "MEET",
+    "ALGEBRA"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:hidden",
+     "symbol": "The hidden number",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "This scale is level, so both sides weigh the same. The triangle and 2 blocks weigh as much as 5 blocks. So the triangle is 3.",
+      "hint": "Take the loose blocks away on the left. Take just as many away on the right. What is left?",
+      "shapes": "HIDDEN"
+     }
+    },
+    {
+     "id": "shape:share",
+     "symbol": "The same shape again",
+     "emoji": "🟣",
+     "hands": {
+      "teach": "The same shape always stands for the same number. Two circles weigh as much as 6 blocks. So one circle is 3.",
+      "hint": "Share the blocks on the right, one by one, so that each shape gets the same.",
+      "shapes": "SHARE"
+     }
+    },
+    {
+     "id": "shape:clues",
+     "symbol": "Two clues",
+     "emoji": "🔎",
+     "hands": {
+      "teach": "Sometimes you need two clues. If ■ + ■ = 4, the square is 2. If ■ + ▲ = 5, the triangle must be 3.",
+      "hint": "Work out the first line. Then use that number in the second line.",
+      "shapes": "CLUES"
+     }
+    },
+    {
+     "id": "shape:sticks",
+     "symbol": "Patterns that grow",
+     "emoji": "📈",
+     "hands": {
+      "teach": "One triangle needs 3 sticks, two need 6 and three need 9. Each new picture needs 3 more sticks.",
+      "hint": "How many more sticks does each picture have than the one before? Add that many again.",
+      "shapes": "STICKS"
      }
     }
    ]

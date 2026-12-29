@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.accounts
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -199,6 +200,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
     val subs = remember(version) { classes.submissions() }
     val open = reviewing?.let { id -> subs.firstOrNull { it.id == id } }
     if (open != null) {
+        BackHandler { reviewing = null }
         ReviewDetail(
             sub = open, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",

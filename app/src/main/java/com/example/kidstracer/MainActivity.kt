@@ -1,5 +1,10 @@
 package com.example.kidstracer
 
+import com.example.kidstracer.ui.art.SubjectArt
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.*
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -55,38 +60,54 @@ class MainActivity : ComponentActivity() {
                     var startItem by rememberSaveable { mutableStateOf<String?>(null) }
                     var startPath by rememberSaveable { mutableStateOf<String?>(null) }
                     var startRevision by rememberSaveable { mutableStateOf(false) }
-                    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
-                    when (screen) {
-                        Screen.HOME -> Home(
-                            onLearn = { path -> startPath = path; startJourney = null; startItem = null; startRevision = false; screen = Screen.LEARN },
-                            onStart = { startPath = null; startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; screen = Screen.LEARN },
-                            onStickers = { screen = Screen.STICKERS },
-                            onCheck = { screen = Screen.START_CHECK },
-                            onCheckUp = { screen = Screen.CHECK_UP },
-                            onTeacher = { screen = Screen.MATH_TEACHER },
-                            onWorksheets = { screen = Screen.WORKSHEETS },
-                            onArithmetic = { screen = Screen.ARITHMETIC },
-                            onAbacus = { screen = Screen.ABACUS },
-                            onDashboard = { screen = Screen.DASHBOARD },
-                            onMyWork = { screen = Screen.MY_WORK },
-                            onTeacherDesk = { screen = Screen.TEACHER_DESK },
-                            onFreeTrace = { screen = Screen.FREE_TRACE },
-                        )
-                        Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = { screen = Screen.HOME })
-                        Screen.MATH_TEACHER -> MathTeacherScreen(onBack = { screen = Screen.HOME })
-                        Screen.WORKSHEETS -> WorksheetScreen(onBack = { screen = Screen.HOME })
-                        Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = { screen = Screen.HOME })
-                        Screen.ABACUS -> AbacusScreen(onBack = { screen = Screen.HOME })
-                        Screen.DASHBOARD -> DashboardScreen(onBack = { screen = Screen.HOME }, onVoiceTest = { screen = Screen.VOICE_QUIZ }, onRecordSounds = { screen = Screen.RECORD_SOUNDS })
-                        Screen.RECORD_SOUNDS -> RecordSoundsScreen(onBack = { screen = Screen.HOME })
-                        Screen.MY_WORK -> MyAssignmentsScreen(onBack = { screen = Screen.HOME })
-                        Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = { screen = Screen.HOME })
-                        Screen.FREE_TRACE -> FreeTraceScreen(onBack = { screen = Screen.HOME })
-                        Screen.LEARN -> LearnScreen(onBack = { screen = Screen.HOME }, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { screen = Screen.START_CHECK })
-                        Screen.CHECK_UP -> CheckUpScreen(onBack = { screen = Screen.HOME })
-                        Screen.START_CHECK -> StartCheckScreen(onBack = { screen = Screen.HOME })
-                        Screen.STICKERS -> StickerBookScreen(onBack = { screen = Screen.HOME })
+                    // Back goes to the screen that opened this one. Screens with pages of their own take the press first.
+                    var under by rememberSaveable { mutableStateOf(listOf<String>()) }
+                    val kept = rememberSaveableStateHolder()
+                    fun open(next: Screen) { under = under + screen.name; screen = next }
+                    fun back() {
+                        // A screen that is left is forgotten, so the parents' page asks for its PIN again. The one under it is as it was.
+                        val left = screen
+                        screen = Screen.valueOf(under.lastOrNull() ?: Screen.HOME.name); under = under.dropLast(1)
+                        kept.removeState(left.name)
                     }
+                    BackHandler(enabled = screen != Screen.HOME) { back() }
+                    AnimatedContent(
+                        targetState = screen, label = "screen",
+                        transitionSpec = {
+                            val side = if (targetState == Screen.HOME) -1 else 1
+                            (slideInHorizontally(tween(260)) { side * it / 5 } + fadeIn(tween(260))) togetherWith (slideOutHorizontally(tween(200)) { -side * it / 8 } + fadeOut(tween(160)))
+                        },
+                    ) { shown -> kept.SaveableStateProvider(shown.name) { when (shown) {
+                        Screen.HOME -> Home(
+                            onLearn = { path -> startPath = path; startJourney = null; startItem = null; startRevision = false; open(Screen.LEARN) },
+                            onStart = { startPath = null; startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; open(Screen.LEARN) },
+                            onStickers = { open(Screen.STICKERS) },
+                            onCheck = { open(Screen.START_CHECK) },
+                            onCheckUp = { open(Screen.CHECK_UP) },
+                            onTeacher = { open(Screen.MATH_TEACHER) },
+                            onWorksheets = { open(Screen.WORKSHEETS) },
+                            onArithmetic = { open(Screen.ARITHMETIC) },
+                            onAbacus = { open(Screen.ABACUS) },
+                            onDashboard = { open(Screen.DASHBOARD) },
+                            onMyWork = { open(Screen.MY_WORK) },
+                            onTeacherDesk = { open(Screen.TEACHER_DESK) },
+                            onFreeTrace = { open(Screen.FREE_TRACE) },
+                        )
+                        Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = ::back)
+                        Screen.MATH_TEACHER -> MathTeacherScreen(onBack = ::back)
+                        Screen.WORKSHEETS -> WorksheetScreen(onBack = ::back)
+                        Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = ::back)
+                        Screen.ABACUS -> AbacusScreen(onBack = ::back)
+                        Screen.DASHBOARD -> DashboardScreen(onBack = ::back, onVoiceTest = { open(Screen.VOICE_QUIZ) }, onRecordSounds = { open(Screen.RECORD_SOUNDS) })
+                        Screen.RECORD_SOUNDS -> RecordSoundsScreen(onBack = ::back)
+                        Screen.MY_WORK -> MyAssignmentsScreen(onBack = ::back)
+                        Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = ::back)
+                        Screen.FREE_TRACE -> FreeTraceScreen(onBack = ::back)
+                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) })
+                        Screen.CHECK_UP -> CheckUpScreen(onBack = ::back)
+                        Screen.START_CHECK -> StartCheckScreen(onBack = ::back)
+                        Screen.STICKERS -> StickerBookScreen(onBack = ::back)
+                    } } }
                 }
             }
         }
@@ -123,29 +144,34 @@ private fun Home(
             }
             TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).size(118.dp))
         }
-        SoftCard { Text("Hello! I'm Tutu. Let's learn something new today.", style = MaterialTheme.typography.titleMedium) }
         // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
         var childChanges by remember { mutableIntStateOf(0) }
         StudentChip(repo, onChanged = { childChanges++ })
         key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp, onStickers = onStickers) }
-        PrimaryActionButton("✍  Worksheets & tracing", onWorksheets, Modifier.fillMaxWidth())
-        OutlinedButton(onClick = { onLearn(null) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("📖  All lessons") }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubjectCard(Subject.READING, "🔤", "Reading", "Letters, words, stories", Modifier.weight(1f), onClick = { onLearn("reading") })
-            SubjectCard(Subject.MATHS, "🔢", "Maths", "Numbers & sums", Modifier.weight(1f), onClick = { onLearn("maths") })
+        val gap = Arrangement.spacedBy(14.dp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.READING, "Reading", "Letters, words, stories", Color(0xFFFFE9A8), Modifier.weight(1f)) { onLearn("reading") }
+            PictureCard(SubjectArt.Topic.MATHS, "Maths", "Numbers & sums", Color(0xFFCDEFCB), Modifier.weight(1f)) { onLearn("maths") }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SubjectCard(Subject.SCIENCE, "🔬", "Science", "Sort & try things", Modifier.weight(1f), onClick = { onLearn("science") })
-            SubjectCard(Subject.CREATIVITY, "🎨", "Creativity", "Trace a picture", Modifier.weight(1f), onClick = onFreeTrace)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.SHAPES, "Shapes", "Geometry & algebra", Color(0xFFFFD6C7), Modifier.weight(1f)) { onLearn("shapes") }
+            PictureCard(SubjectArt.Topic.SCIENCE, "Science", "Sort & try things", Color(0xFFC9E6FA), Modifier.weight(1f)) { onLearn("science") }
         }
-        SubjectCard(Subject.MATHS, "📐", "Shapes", "Shapes, size, weight & time", Modifier.fillMaxWidth(), onClick = { onLearn("shapes") })
-        Text("More to do", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.WRITING, "Writing", "Trace & practise", Color(0xFFF6E3C5), Modifier.weight(1f), onWorksheets)
+            PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f), onFreeTrace)
+        }
+        SoftCard(onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onAbacus) { Text("🧮  Abacus", style = MaterialTheme.typography.titleMedium) }
-        Text("For grown-ups", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }
-        SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)", style = MaterialTheme.typography.titleMedium) }
-        SoftCard(onClick = onTeacher) { Text("🎓  Ask the Maths Teacher (AI)", style = MaterialTheme.typography.titleMedium) }
+        // Closed at first, so that the page belongs to the child.
+        var grownUps by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { grownUps = !grownUps }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (grownUps) "👪  For grown-ups  ▴" else "👪  For grown-ups  ▾", style = MaterialTheme.typography.titleMedium) }
+        if (grownUps) {
+            SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }
+            SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)", style = MaterialTheme.typography.titleMedium) }
+            SoftCard(onClick = onTeacher) { Text("🎓  Ask the Maths Teacher (AI)", style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }

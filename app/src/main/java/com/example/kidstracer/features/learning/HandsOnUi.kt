@@ -37,6 +37,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.kidstracer.ui.AnswerButton
 import com.example.kidstracer.ui.MascotFeedback
+import com.example.kidstracer.ui.enters
 import com.example.kidstracer.ui.PrimaryActionButton
 import kotlin.math.cos
 import kotlin.math.sin
@@ -54,6 +55,7 @@ internal fun MeetHandsOn(h: HandsOn, title: String, voice: LessonVoice, onNext: 
         if (h.blocks != null) { LongLine(4, "A line that is 4 blocks long"); BlockRow(4) }
         if (h.clock > 0) ClockFace(ClockTime(if (h.clock == 3) 13 else 12), Modifier.size(180.dp))
         if (h.prices != null) CoinRow(HandsOnTasks.COINS)
+        h.shapes?.let { ShapeTasks.example(it) }?.let { FigureView(it) }
         if (h.turned) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(0, 40, 200).forEach { ShapeView(TurnedShape(ShapeKind.TRIANGLE, it, it % 3, 0.9f), Modifier.size(84.dp)) }
         }
@@ -101,7 +103,7 @@ private fun Parts(
     var note by rememberSaveable(id, at) { mutableStateOf("") }
     val last = at == count - 1
     LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(speak(at)) }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().enters("$id $at"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(ask(at), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text("${at + 1} of $count", style = MaterialTheme.typography.bodyMedium)
         if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
@@ -248,6 +250,7 @@ internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> Strin
     Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }) { at, solved, right, wrong ->
         val q = tasks[at]
         var missed by rememberSaveable { mutableStateOf(setOf<Int>()) }
+        q.figure?.let { FigureView(it) }
         q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
         if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
