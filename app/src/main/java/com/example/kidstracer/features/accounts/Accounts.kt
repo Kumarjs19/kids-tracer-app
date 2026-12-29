@@ -84,6 +84,8 @@ data class Submission(
     val teacherScore: Int = -1,
     /** What was written on the worksheet pages, when the child chose the page. It has no automatic score. */
     val paper: List<List<SketchStroke>> = emptyList(),
+    /** When the teacher last checked it. 0 when nobody has, or when it was checked before the app kept this. */
+    val reviewedMs: Long = 0L,
 ) {
     /** False until somebody has marked a worksheet page. */
     val marked: Boolean get() = paper.isEmpty() || teacherScore >= 0
@@ -155,7 +157,7 @@ class ClassRepository(
         store.putString(K_SUBS, encodeSubmissions(submissions().map {
             if (it.id == submissionId) it.copy(
                 reviewed = true, comment = comment.trim().take(300), teacherStars = stars.coerceIn(0, 3),
-                teacherScore = if (score < 0) -1 else score.coerceAtMost(100),
+                teacherScore = if (score < 0) -1 else score.coerceAtMost(100), reviewedMs = now(),
             ) else it
         }))
     }
@@ -207,7 +209,7 @@ class ClassRepository(
         fun encodeSubmissions(l: List<Submission>): String = JSONArray().also { a ->
             l.forEach { s ->
                 a.put(JSONObject().put("id", s.id).put("a", s.assignmentId).put("s", s.studentId).put("t", s.submittedMs)
-                    .put("r", s.reviewed).put("c", s.comment).put("ts", s.teacherStars).put("tm", s.teacherScore)
+                    .put("r", s.reviewed).put("c", s.comment).put("ts", s.teacherStars).put("tm", s.teacherScore).put("rt", s.reviewedMs)
                     .put("paper", SavedWork.encodePages(s.paper))
                     .put("items", JSONArray().also { ia -> s.items.forEach { ia.put(encodeItem(it)) } }))
             }
@@ -219,7 +221,7 @@ class ClassRepository(
                 o.getString("id"), o.getString("a"), o.getString("s"), o.getLong("t"),
                 (0 until ia.length()).map { decodeItem(ia.getJSONObject(it)) },
                 o.optBoolean("r", false), o.optString("c", ""), o.optInt("ts", 0), o.optInt("tm", -1),
-                o.optJSONArray("paper")?.let(SavedWork::decodePages).orEmpty(),
+                o.optJSONArray("paper")?.let(SavedWork::decodePages).orEmpty(), o.optLong("rt", 0L),
             )
         }
 

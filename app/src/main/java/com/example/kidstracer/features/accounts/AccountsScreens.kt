@@ -61,6 +61,9 @@ fun rememberClassRepository(): ClassRepository {
 private fun stars(n: Int) = "⭐".repeat(n.coerceIn(0, 3))
 private fun dayText(ms: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
 private const val DAY_MS = 24L * 60 * 60 * 1000
+/** When it was handed in and, once the teacher has looked at it, when that was. */
+private fun datesOf(s: Submission) = "Sent ${whenText(s.submittedMs)}" + if (s.reviewed && s.reviewedMs > 0) "\nChecked ${whenText(s.reviewedMs)}" else ""
+
 private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
 
 /** The grey guide letter with the child's own strokes drawn over it. */
@@ -114,6 +117,7 @@ private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibr
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("My work: ${a.spec.title}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(if (sub.paper.isEmpty()) "Grey is the letter. Blue is your own line." else "This is what you wrote.", style = MaterialTheme.typography.bodyMedium)
+        Text(datesOf(sub), style = MaterialTheme.typography.bodySmall)
         if (sub.reviewed && sub.comment.isNotBlank()) Text("Your teacher says: “${sub.comment}”")
         if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper) else TracedWork(sub.items, library, marks = sub.visibleToStudent(a))
     }
@@ -185,6 +189,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
                             if (!latest?.comment.isNullOrBlank()) Text("“${latest?.comment}”")
                         }
                     }
+                    if (latest != null) Text(datesOf(latest), style = MaterialTheme.typography.bodySmall)
                     // The whole page first: that is the worksheet as the teacher made it.
                     Button(enabled = library != null, onClick = { onPaper = true; activeId = asg.id }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text(if (status == ReviewStatus.NOT_STARTED) "📝 Write on the worksheet" else "📝 Do the worksheet again")
@@ -381,7 +386,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
     if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
     done.forEach { s ->
         TextButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
-            Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}")
+            Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}\n${datesOf(s)}")
         }
     }
 }
@@ -398,6 +403,7 @@ private fun ReviewDetail(
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("$name — $title", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text("Submitted ${whenText(sub.submittedMs)}" + if (sub.paper.isEmpty()) "  ·  automatic score ${sub.score}/100" else "  ·  written on the worksheet", style = MaterialTheme.typography.bodySmall)
+        if (sub.reviewed && sub.reviewedMs > 0) Text("Checked ${whenText(sub.reviewedMs)}", style = MaterialTheme.typography.bodySmall)
         if (sub.paper.isNotEmpty()) {
             Text("The app does not mark a written page. Please look at it and give a mark.", style = MaterialTheme.typography.bodyMedium)
             if (library != null && spec != null) PaperWork(spec, library, sub.paper)

@@ -302,6 +302,17 @@ class ProfileAndLifecycleTest {
         assertTrue(c.submit(a.id, "s1", listOf(ItemResult("A", listOf(char('A', 60))))).marked)
     }
 
+    @Test fun handingInAndCheckingBothKeepTheirTime() {
+        var t = 1000L; var n = 0; val st = AStore(); val c = ClassRepository(st, { t }, { "id${n++}" })
+        val a = c.assign(AssignmentSpec(title = "T", input = "A"), "G1", emptyList(), "")!!
+        t = 2000L; val sub = c.submit(a.id, "s1", listOf(ItemResult("A", listOf(char('A', 60)))))
+        assertEquals(0L, ClassRepository(st).submissions().single().reviewedMs)
+        t = 3000L; c.review(sub.id, "Good", 2)
+        val back = ClassRepository(st).submissions().single(); assertEquals(2000L, back.submittedMs); assertEquals(3000L, back.reviewedMs)
+        // Work that was checked by an older version has no time of checking, and still loads.
+        assertEquals(0L, ClassRepository.decodeSubmissions(ClassRepository.encodeSubmissions(listOf(back)).replace("\"rt\":3000,", "").replace(",\"rt\":3000", "")).single().reviewedMs)
+    }
+
     @Test fun lettersTracedBeforeStoppingAreKept() {
         val w = SavedWork(AStore()); val spec = AssignmentSpec(title = "T", input = "cat sun")
         val done = mapOf("0:0" to char('c', 70), "0:1" to char('a', 80))

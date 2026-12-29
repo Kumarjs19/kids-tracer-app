@@ -433,6 +433,8 @@ class LessonFlowTest {
         val traced = classes.submissions().first { it.paper.isEmpty() }
         assertEquals(2, traced.items.size); assertTrue("${traced.items.map { it.score }}", traced.items.all { it.score > 50 })
         tap("See my work"); waitFor("Blue is your own line"); picture("mywork")
+        waitFor("Sent "); classes.review(traced.id, "Neat work", 3); back(); back()
+        tap("My assignments"); waitFor("Checked by your teacher"); waitFor("\nChecked "); picture("checked")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {
