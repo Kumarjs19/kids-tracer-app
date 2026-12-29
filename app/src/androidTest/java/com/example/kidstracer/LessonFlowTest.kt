@@ -534,9 +534,16 @@ class LessonFlowTest {
             assertEquals("written, traced, written, empty", 4, pdf.pageCount)
             for (i in 0 until 4) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("pdf$i", b) }
         }
+        // A comment too long for the foot of the page stands in full on a page of its own. Scores that are kept back stay out.
+        val long = classes.submissions().first { it.id == traced.id }.copy(comment = "Lovely round letters, keep going like this. ".repeat(10))
+        PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "long.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), long, scores = false))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+            assertEquals("the work and the comment", 2, pdf.pageCount)
+            for (i in 0 until 2) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("long$i", b) }
+        }
+        val ben = people.addStudent("Ben")!!; classes.submit(set.id, ben.id, emptyList(), page.paper)
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
-        tap("Assign", exact = true); tap("Share papers"); waitFor("First try"); waitFor("Send to Asha's parent"); waitFor("One PDF for 1 student"); picture("papers")
+        tap("Assign", exact = true); tap("Share papers"); waitFor("First try"); waitFor("Send to Asha's parent"); picture("papers"); tap("One PDF for 2 students"); waitFor("Do not send it to a parent."); tapInDialog("Not now")
         tap("Every try"); waitFor("3 papers"); back(); waitFor("New assignment")
     }
 

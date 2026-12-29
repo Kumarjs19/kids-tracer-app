@@ -36,9 +36,10 @@ fun SharePapersScreen(a: ClassAssignment, students: List<Student>, subs: List<Su
     var out by rememberSaveable { mutableStateOf(listOf<String>()) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
+    var asking by rememberSaveable { mutableStateOf(false) }
     val set = students.filter { a.appliesTo(it) || subs.any { s -> s.assignmentId == a.id && s.studentId == it.id } }
     fun papers(s: Student): List<Paper> =
-        if (pick == PaperPick.EMPTY) listOf(Paper(Papers.owner(s), null)) else pick.of(subs, a.id, s.id).map { Paper(Papers.owner(s, dayText(it.submittedMs)), it) }
+        if (pick == PaperPick.EMPTY) listOf(Paper(Papers.owner(s), null)) else pick.of(subs, a.id, s.id).map { Paper(Papers.owner(s, dayText(it.submittedMs)), it, it.visibleToStudent(a)) }
     val ready = set.filter { papers(it).isNotEmpty() }
     val chosen = ready.filter { it.id !in out }
 
@@ -52,6 +53,24 @@ fun SharePapersScreen(a: ClassAssignment, students: List<Student>, subs: List<Su
             busy = false
         }
     }
+
+    fun sendAll() = send(chosen, Papers.fileName(a.spec.title, if (chosen.size == 1) chosen[0].name else "${chosen.size} students"), a.spec.title)
+
+    // One wrong tap would show a family the work of other children, so the teacher sees first whose work it is.
+    if (asking && chosen.size > 1) AlertDialog(
+        onDismissRequest = { asking = false }, title = { Text("One PDF with ${chosen.size} children?") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("It holds the names and work of all of them. Do not send it to a parent.")
+                chosen.forEach { s ->
+                    val l = papers(s).mapNotNull { it.sub }
+                    Text(s.name + l.lastOrNull()?.let { p -> ", " + (if (l.size > 1) counted(l.size, "paper") else dayText(p.submittedMs)) + if (p.reviewed && p.marked) ", mark ${p.finalScore}" else "" }.orEmpty(), fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { asking = false; sendAll() }) { Text("Make the PDF") } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text("Not now") } },
+    )
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onBack) { Text("‹ Back") }
@@ -91,7 +110,7 @@ fun SharePapersScreen(a: ClassAssignment, students: List<Student>, subs: List<Su
             }
         }
         if (chosen.isNotEmpty()) {
-            Button(enabled = !busy, onClick = { send(chosen, Papers.fileName(a.spec.title, if (chosen.size == 1) chosen[0].name else "${chosen.size} students"), a.spec.title) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Button(enabled = !busy, onClick = { if (chosen.size == 1) sendAll() else asking = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(if (busy) "Making the PDF…" else "One PDF for ${counted(chosen.size, "student")}")
             }
             if (chosen.size > 1) Text("This PDF holds the work of several children. Keep it for yourself or the school, and use the button under a name for a parent.", style = MaterialTheme.typography.bodySmall)

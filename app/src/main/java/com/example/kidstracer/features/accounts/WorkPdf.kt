@@ -26,8 +26,8 @@ import com.example.kidstracer.features.worksheet.ui.glyphSpan
 import com.example.kidstracer.features.worksheet.ui.stampsWidth
 import java.io.File
 
-/** One child's paper, or an empty sheet with the child's name when [sub] is null. */
-class Paper(val owner: SheetOwner?, val sub: Submission?)
+/** One child's paper, or an empty sheet with the child's name when [sub] is null. [scores] is false while the assignment keeps them back until the teacher has checked it. */
+class Paper(val owner: SheetOwner?, val sub: Submission?, val scores: Boolean = true)
 
 /** Worksheets and handed-in work as a PDF, to send to a parent or to print. Nothing leaves the phone until an adult picks an app to send it with. */
 object WorkPdf {
@@ -36,8 +36,11 @@ object WorkPdf {
     private const val H = SheetPlanner.A4_H
     private const val M = 36f
 
+    /** How long a copy stays, so that a slow mail or upload can still read it. */
+    const val KEEP_MS = 24 * 60 * 60 * 1000L
+
     fun make(ctx: Context, name: String, spec: AssignmentSpec, library: GlyphLibrary, papers: List<Paper>): File {
-        clear(ctx, olderThanMs = 60 * 60 * 1000L)
+        clear(ctx, KEEP_MS)
         // A folder of its own, so that two files with the same name do not replace each other while one is being sent.
         val file = File(File(File(ctx.cacheDir, DIR), System.currentTimeMillis().toString()).apply { mkdirs() }, name)
         val doc = PdfDocument()
@@ -52,7 +55,7 @@ object WorkPdf {
             for (p in papers) {
                 val stamps = p.sub?.let(::stampsOf).orEmpty()
                 val room = W - M - maxOf(M, stampsWidth(stamps.size) + 18f)
-                if (p.sub != null && p.sub.paper.isEmpty()) traced(p.sub, library).let { rows ->
+                if (p.sub != null && p.sub.paper.isEmpty()) traced(p.sub, library, p.scores).let { rows ->
                     rows.forEachIndexed { i, row ->
                         page { c ->
                             renderer.drawHeader(c, spec, W, M, room, p.owner)
@@ -69,6 +72,13 @@ object WorkPdf {
                         drawStamps(c, stamps, W - 10f, STAMP_TOP)
                         if (i == 0) p.sub?.let { words(c, it) }
                     }
+                }
+                // A comment that is too long for the foot of the page gets a page of its own, so that nothing the teacher wrote is lost.
+                val said = p.sub?.let { lines(told(it)) }.orEmpty()
+                if (p.sub != null && said.size > FOOT_LINES) page { c ->
+                    renderer.drawHeader(c, spec, W, M, room, p.owner)
+                    drawStamps(c, stamps, W - 10f, STAMP_TOP)
+                    lines(told(p.sub), 12f).take(38).forEachIndexed { k, l -> c.drawText(l, M, 120f + k * 17f, green(12f)) }
                 }
             }
             file.outputStream().use { doc.writeTo(it) }
@@ -107,23 +117,34 @@ object WorkPdf {
 
     private fun foot(c: Canvas, s: String) = c.drawText(s, W / 2f, H - M / 2f, text(9f).apply { textAlign = Paint.Align.CENTER; color = 0xFF616161.toInt() })
 
-    /** The mark and what the teacher wrote, in up to three lines at the bottom. */
-    private fun words(c: Canvas, s: Submission) {
-        if (!s.reviewed) return
-        val mark = if (s.marked) "Mark: ${s.finalScore}/100" else ""
-        var rest = listOf(mark, if (s.comment.isNotBlank()) "Teacher: “${s.comment.replace('\n', ' ')}”" else "").filter { it.isNotEmpty() }.joinToString("     ")
-        val p = text(9f, bold = true).apply { color = 0xFF2E7D32.toInt() }
-        for (k in 0 until 3) {
-            if (rest.isEmpty()) return
-            val fits = p.breakText(rest, true, W - 2 * M, null)
+    private const val FOOT_LINES = 3
+
+    private fun green(size: Float) = text(size, bold = true).apply { color = 0xFF2E7D32.toInt() }
+
+    /** The mark and what the teacher wrote, or nothing before the work was checked. */
+    private fun told(s: Submission): String = if (!s.reviewed) "" else
+        listOf(if (s.marked) "Mark: ${s.finalScore}/100" else "", if (s.comment.isNotBlank()) "Teacher: “${s.comment.trim().replace(Regex("\\s+"), " ")}”" else "").filter { it.isNotEmpty() }.joinToString("     ")
+
+    /** [t] in lines that fit the page, broken between words. */
+    private fun lines(t: String, size: Float = 9f): List<String> {
+        val p = green(size); val out = mutableListOf<String>(); var rest = t
+        while (rest.isNotEmpty()) {
+            val fits = p.breakText(rest, true, W - 2 * M, null).coerceAtLeast(1)
             val cut = if (fits >= rest.length) rest.length else rest.lastIndexOf(' ', fits).takeIf { it > 0 } ?: fits
-            c.drawText(if (k == 2 && cut < rest.length) rest.take((cut - 1).coerceAtLeast(1)) + "…" else rest.take(cut), M, 790f + k * 11f, p)
-            rest = rest.drop(cut).trim()
+            out += rest.take(cut); rest = rest.drop(cut).trim()
         }
+        return out
+    }
+
+    /** At the foot of the first page. A longer comment starts here and stands in full on a page of its own. */
+    private fun words(c: Canvas, s: Submission) {
+        val all = lines(told(s))
+        val here = if (all.size <= FOOT_LINES) all else all.take(FOOT_LINES - 1) + "… The whole comment is on the last page of this work."
+        here.forEachIndexed { k, l -> c.drawText(l, M, 790f + k * 11f, green(9f)) }
     }
 
     /** Work that was traced letter by letter: pages of things to draw. */
-    private fun traced(sub: Submission, library: GlyphLibrary): List<List<(Canvas) -> Unit>> {
+    private fun traced(sub: Submission, library: GlyphLibrary, scores: Boolean): List<List<(Canvas) -> Unit>> {
         val pages = mutableListOf(mutableListOf<(Canvas) -> Unit>())
         var y = 104f
         fun room(h: Float) { if (y + h > 776f) { pages += mutableListOf<(Canvas) -> Unit>(); y = 104f } }
@@ -133,7 +154,7 @@ object WorkPdf {
             val boxes = if (skipped) emptyList() else item.chars.map { (word ?: library.glyph(it.ch)) to it }
             val size = if (word != null) minOf(150f, (W - 2 * M) * 100f / glyphSpan(word)) else 96f
             room(18f + if (boxes.isEmpty()) 0f else size)
-            val label = CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else "  —  ${item.score}/100"
+            val label = CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else if (scores) "  —  ${item.score}/100" else ""
             y.let { at -> pages.last() += { c -> c.drawText(label, M, at + 10f, text(11f, bold = true)) } }
             y += 16f
             var x = M

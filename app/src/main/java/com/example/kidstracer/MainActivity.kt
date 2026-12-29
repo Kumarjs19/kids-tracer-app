@@ -33,6 +33,7 @@ import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
+import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.learning.CheckUpScreen
 import com.example.kidstracer.features.learning.LearnScreen
 import com.example.kidstracer.features.learning.NextUp
@@ -61,6 +62,8 @@ private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMET
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Copies of papers that were shared a day ago or longer.
+        if (savedInstanceState == null) kotlin.concurrent.thread { runCatching { WorkPdf.clear(applicationContext, WorkPdf.KEEP_MS) } }
         setContent {
             KidsTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {

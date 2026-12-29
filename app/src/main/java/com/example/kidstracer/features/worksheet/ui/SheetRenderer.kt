@@ -58,7 +58,7 @@ class SheetRenderer(private val library: GlyphLibrary) {
     }
     private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF616161.toInt(); textSize = 9f }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A237E.toInt(); typeface = Typeface.DEFAULT_BOLD }
-    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f }
+    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11f }
     private val fieldPaint = line(0xFF9E9E9E.toInt(), 0.7f)
 
     /** [titleRoom] is the width left for the title when stamps stand beside it. [owner] fills in the lines for name, class, school and date. */

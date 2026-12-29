@@ -259,7 +259,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
 
     if (creating) {
         WorksheetScreen(onBack = { creating = false }, onAssign = { pendingSpec = it }, onShare = { spec, lib ->
-            runCatching { WorkPdf.share(ctx, WorkPdf.make(ctx, Papers.fileName(spec.title, ""), spec, lib, listOf(Paper(null, null))), spec.title, "Worksheet: ${spec.title}") }
+            runCatching { WorkPdf.share(ctx, WorkPdf.make(ctx, Papers.fileName(spec.title, ""), spec, lib, listOf(Paper(null, null))), spec.title, "Worksheet: ${spec.title}") }.onFailure { noPdf(ctx) }
         })
         pendingSpec?.let { spec ->
             AssignDialog(spec, students, onCancel = { pendingSpec = null }, onAssign = { grade, ids, note, due, reveal ->
@@ -280,7 +280,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
         ReviewDetail(
             sub = open, student = students.firstOrNull { it.id == open.studentId }, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
-            spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, onBack = { reviewing = null },
+            spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, scores = classes.assignments().firstOrNull { it.id == open.assignmentId }?.let(open::visibleToStudent) ?: true, onBack = { reviewing = null },
             onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
         )
         return
@@ -424,7 +424,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
 @Composable
 private fun ReviewDetail(
     sub: Submission, student: Student?, name: String, title: String, spec: AssignmentSpec?, library: GlyphLibrary?,
-    onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
+    /** Whether the parent may see the automatic scores yet. */ scores: Boolean, onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
 ) {
     var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
     var comment by remember { mutableStateOf(sub.comment) }
@@ -463,13 +463,15 @@ private fun ReviewDetail(
         if (library != null && spec != null && student != null) OutlinedButton(
             onClick = {
                 runCatching {
-                    val file = WorkPdf.make(ctx, Papers.fileName(title, student.name), spec, library, listOf(Paper(Papers.owner(student, dayText(sub.submittedMs)), sub)))
+                    val file = WorkPdf.make(ctx, Papers.fileName(title, student.name), spec, library, listOf(Paper(Papers.owner(student, dayText(sub.submittedMs)), sub, scores)))
                     WorkPdf.share(ctx, file, title, Papers.mail(title, student, PaperPick.LATEST), student.email)
-                }
+                }.onFailure { noPdf(ctx) }
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text("📤 Send this paper to the parent") }
     }
 }
+
+private fun noPdf(ctx: android.content.Context) = android.widget.Toast.makeText(ctx, "The PDF could not be made. Is there space left on this phone?", android.widget.Toast.LENGTH_LONG).show()
 
 @Composable
 private fun StudentsTab(progress: com.example.kidstracer.features.progress.ProgressRepository, classes: ClassRepository, students: List<Student>, onChanged: () -> Unit) {
