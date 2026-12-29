@@ -125,7 +125,7 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
             if (checkUp) OutlinedButton(onClick = onCheckUp, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🏅  Show what you know") }
             if (isNew) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val count = remember { rewards.stickers(learner).size }
-            OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌟  My sticker book ($count)") }
+            OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌻  My garden and stickers ($count)") }
         }
     }
 }
