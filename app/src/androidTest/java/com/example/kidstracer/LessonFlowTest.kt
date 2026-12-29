@@ -1,0 +1,583 @@
+package com.example.kidstracer
+
+import com.example.kidstracer.features.learning.ShapeGoal
+import com.example.kidstracer.features.learning.ShapeTasks
+import java.io.ByteArrayOutputStream
+import android.util.Log
+import android.util.Base64
+import android.graphics.Canvas
+import android.graphics.Bitmap
+import android.content.Context
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.learning.CheckUpBook
+import com.example.kidstracer.features.learning.Content
+import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.HandsOnTasks
+import com.example.kidstracer.features.learning.LessonAttempts
+import com.example.kidstracer.features.learning.LessonOutcome
+import com.example.kidstracer.features.learning.LetterTeams
+import com.example.kidstracer.features.learning.Mastery
+import com.example.kidstracer.features.learning.MasteryTracker
+import com.example.kidstracer.features.learning.NumberIdeas
+import com.example.kidstracer.features.learning.Placement
+import com.example.kidstracer.features.learning.QuestionFactory
+import com.example.kidstracer.features.learning.Skill
+import com.example.kidstracer.features.learning.SortingQuestions
+import com.example.kidstracer.features.learning.Kannada
+import com.example.kidstracer.features.learning.KannadaBook
+import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.ShelfPlace
+import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.StoryShelf
+import com.example.kidstracer.features.learning.Truths
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.ProgressRepository
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import kotlin.random.Random
+
+/** Opens the real app on a device and checks what only a screen can get wrong. Rules and scores are covered by the unit tests. */
+@RunWith(AndroidJUnit4::class)
+class LessonFlowTest {
+    @get:Rule val ui = createEmptyComposeRule()
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val store = SharedPrefsStore(context)
+    private lateinit var app: ActivityScenario<MainActivity>
+
+    private fun child() = ProgressRepository(store).current().id
+    private fun saved() = LessonAttempts(store).all(child()).first()
+
+    @Before fun start() {
+        context.getSharedPreferences("math_teacher", Context.MODE_PRIVATE).edit().clear().commit()
+        app = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After fun stop() = app.close()
+
+    private fun shown(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+    private fun await(m: SemanticsMatcher) = try {
+        ui.waitUntil(15_000) { shown(m) }
+    } catch (e: ComposeTimeoutException) {
+        val seen = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .flatMap { n -> n.config[SemanticsProperties.Text].map { it.text } }
+        throw AssertionError("Never saw ${m.description}. On screen: $seen", e)
+    }
+    private fun waitFor(text: String) = await(hasText(text, substring = true))
+    private fun tap(text: String, exact: Boolean = false) {
+        val m = hasText(text, substring = !exact) and hasClickAction()
+        await(m)
+        ui.onNode(m).performScrollTo().performClick()
+        ui.waitForIdle()
+    }
+
+    /** Dialog buttons are not inside anything that scrolls. */
+    private fun tapInDialog(text: String) { waitFor(text); ui.onNode(hasText(text) and hasClickAction()).performClick(); ui.waitForIdle() }
+
+    private fun openLesson(journey: String, symbol: String) { tap("All lessons"); tap(journey); tap(symbol, exact = true) }
+
+    @Test fun aMistakeSurvivesARestartAndLeavingTheLesson() {
+        openLesson("Numbers to maths", "1")
+        tap("Next", exact = true)
+        tap("2", exact = true)                       // there is one, so this is wrong
+        waitFor("Good try!")
+        app.recreate()
+        waitFor("How many are there?")
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+        tap("Stop"); tap("1", exact = true)
+        waitFor("Carrying on where you stopped.")
+        tap("1", exact = true)                       // right this time, but the first answer stands
+        assertEquals(StepKind.COUNT, saved().kind)
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+    }
+
+    @Test fun backInTracingLeavesTheLessonAndSkipMovesOn() {
+        openLesson("Letters to reading", "A")
+        tap("Next", exact = true)
+        waitFor("Skip tracing")
+        tap("Back")
+        waitFor("See it, say it, trace it")          // the list of letters
+        assertEquals(StepKind.TRACE, saved().kind)
+        assertTrue(MasteryTracker(store).all(child()).isEmpty())
+        tap("A", exact = true)
+        tap("Skip tracing")
+        waitFor("Which letter does this start with?")
+        assertEquals(StepKind.FIND, saved().kind); assertFalse(saved().traced)
+    }
+
+    @Test fun aSentenceIsReadThenUnderstood() {
+        openLesson("📚  First sentences", "The cat is on the bed.")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        waitFor("Which picture goes with it?")
+        tap("🐱 🛏️", exact = true); tap("Next", exact = true)
+        ui.waitUntil(15_000) { shown(hasText("What is on the bed?")) || shown(hasText("Where is the cat?")) }
+        tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true)
+        waitFor("cat + bed lesson done!")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct }); assertTrue(saved().done)
+    }
+
+    @Test fun aStoryIsReadLineByLineThenRemembered() {
+        openLesson("📗  First stories", "The bus")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        repeat(4) { tap("I read it", exact = true) }
+        waitFor("The hen is on the bus!"); tap("I read the story", exact = true)
+        waitFor("Who is on top?"); tap("hen", exact = true); tap("Next", exact = true)
+        waitFor("Who was in there with the cat and the dog?")
+        assertFalse("the story is hidden now", shown(hasText("The pig is in the bus.", substring = true)))
+        tap("pig", exact = true); tap("Next", exact = true)
+        waitFor("The bus lesson done!")
+        tap("Watch the story"); waitFor("The cat is in the bus.")
+        repeat(4) { tap("What happens next?") }
+        waitFor("The hen is on the bus!"); tap("The end"); waitFor("Watch it again")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct })
+    }
+
+    @Test fun tappingAWordOfAStoryCountsAsHelp() {
+        openLesson("📗  First stories", "The bus")
+        waitFor("Little words to know"); tap("Next", exact = true)
+        waitFor("The cat is in the bus.")
+        // Without a voice there is nothing to tap for.
+        assumeTrue("this device has no English voice", runCatching { ui.waitUntil(15_000) { shown(hasText("Stuck on a word? Tap it.")) } }.isSuccess)
+        val line = ui.onNode(hasText("The cat is in the bus.")).performScrollTo()
+        val drawn = ArrayList<TextLayoutResult>()
+        line.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(drawn)
+        line.performTouchInput { click(drawn.single().getBoundingBox(5).center) }   // the a of cat
+        ui.waitForIdle()
+        assertTrue(StepKind.STORY in saved().hinted)
+    }
+
+    @Test fun aChainOfWordsIsMadeOneLetterAtATime() {
+        openLesson("Change a letter", "From pig to bin")
+        waitFor("Change one letter, and it says pin!"); tap("Next", exact = true)
+        waitFor("1 of 2"); tap("n", exact = true)
+        waitFor("Now it says pin!"); assertTrue("one answer for the whole chain", saved().answers.isEmpty())
+        tap("Next word"); waitFor("2 of 2")
+        app.recreate(); waitFor("2 of 2")
+        tap("b", exact = true); waitFor("Now it says bin!"); tap("Next", exact = true)
+        waitFor("Read the word. Which picture is it?")
+        assertEquals(listOf(StepKind.CHANGE to true), saved().answers.map { it.kind to it.correct })
+    }
+
+    @Test fun newWordsAreReadAloneAndThenTakenApart() {
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("new_words_alone")!!.items[0]
+        openLesson("Read new words", item.symbol)
+        waitFor("These words are new."); tap("Next", exact = true)
+        item.fresh.forEachIndexed { n, w ->
+            waitFor("Word ${n + 1} of ${item.fresh.size}")
+            tap(w.emoji, exact = true); waitFor("You read ${w.symbol} on your own!")
+            if (n < item.fresh.lastIndex) tap("Next word") else tap("Next", exact = true)
+        }
+        waitFor("of this word?")
+        assertEquals(item.fresh.map { Triple(StepKind.DECODE, Skill.NEW_WORDS, true) }, saved().answers.map { Triple(it.kind, it.skill, it.correct) })
+    }
+
+    @Test fun anExperimentIsGuessedWatchedAndExplained() {
+        val e = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("try_and_see")!!.items[0].experiment!!
+        openLesson("Try it and see", "Does it float?")
+        waitFor("First you guess."); tap("Next", exact = true)
+        waitFor("Any guess is a good guess."); tap("They both sink", exact = true)
+        waitFor("You guessed: They both sink."); tap("Try it!")
+        app.recreate(); waitFor("We let go."); tap("I saw it")
+        waitFor("What did you see?"); tap(e.guess.right, exact = true); waitFor("That is not what you guessed."); tap("Next", exact = true)
+        waitFor(e.explain.ask); tap("It is round", exact = true); waitFor("A round stone sinks"); tap(e.explain.right, exact = true); tap("Next", exact = true)
+        waitFor(e.apply.ask); tap(e.apply.right, exact = true); tap("Next", exact = true)
+        waitFor("Try it for real")
+        assertEquals("the guess is not marked", listOf(StepKind.WATCH to true, StepKind.EXPLAIN to false, StepKind.APPLY to true), saved().answers.map { it.kind to it.correct })
+    }
+
+    @Test fun trueSentencesAreFoundWithoutPictures() {
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("read_and_think")!!.items[0]
+        openLesson("True or silly?", item.symbol)
+        waitFor("There are no pictures to help you"); tap("Next", exact = true)
+        Truths.ask(item, Random(saved().seed * 31 + StepKind.TRUTH.ordinal)).forEachIndexed { n, q ->
+            waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); waitFor("You read it, and it is true.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!")
+        assertEquals(List(3) { Triple(StepKind.TRUTH, Skill.NO_PICTURES, true) }, saved().answers.map { Triple(it.kind, it.skill, it.correct) })
+    }
+
+    @Test fun linesAreReadBeforeTheTrueSentenceIsFound() {
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("read_and_find_out")!!.items[0]
+        openLesson("Read and find out", item.symbol)
+        waitFor("First read the lines at the top."); tap("Next", exact = true)
+        val q = Truths.ask(item, Random(saved().seed * 31 + StepKind.TRUTH.ordinal))
+        waitFor(q[0].stimulus.substringBefore("."))
+        tap("💡 Hint"); tap(q[0].options[q[0].answerIndex], exact = true); tap("Next one")
+        waitFor("2 of 3"); tap(q[1].options[(q[1].answerIndex + 1) % 3], exact = true); waitFor("Good try!")
+        app.recreate(); waitFor("2 of 3"); waitFor("Good try!"); tap(q[1].options[q[1].answerIndex], exact = true); tap("Next one")
+        waitFor("3 of 3"); tap(q[2].options[q[2].answerIndex], exact = true); tap("Next", exact = true)
+        waitFor("lesson done!")
+        assertEquals("each on its own", listOf(true to true, false to false, true to false), saved().answers.map { it.correct to it.helped!! })
+    }
+
+    @Test fun linesAreMeasuredOrderedAndShapesFound() {
+        val journey = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("measure_and_order")!!
+        fun rnd(k: StepKind) = Random(saved().seed * 31 + k.ordinal)
+        val m = journey.items.first { it.hands!!.blocks != null }
+        openLesson("Measure and order", m.symbol); tap("Next", exact = true); waitFor("Put blocks under it.")
+        val lengths = HandsOnTasks.lengths(m.hands!!.blocks!!, rnd(StepKind.LAY))
+        tap("Check", exact = true); waitFor("There is still some line without a block.")
+        lengths.forEachIndexed { n, l ->
+            waitFor("${n + 1} of 3"); repeat(l) { tap("＋ a block") }; tap("Check", exact = true); waitFor("The line is $l blocks long.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        val q = HandsOnTasks.differ(m.hands!!.blocks!!, rnd(StepKind.DIFFER))
+        tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true); waitFor("lesson done!")
+        assertEquals(listOf(false, true, true, true), saved().answers.map { it.correct })
+        tap("Back to the list")
+
+        val o = journey.items.single { it.symbol == "What comes first?" }
+        tap(o.symbol, exact = true); tap("Next", exact = true)
+        waitFor("1 of 3")
+        HandsOnTasks.orders(o.hands!!, rnd(StepKind.ORDER)).forEachIndexed { n, t ->
+            waitFor(t.ask); t.right.forEach { tap(t.things[it].word, exact = true) }; waitFor("That is the right order.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
+        tap("Back to the list")
+
+        val s = journey.items.last(); tap(s.symbol, exact = true); tap("Next", exact = true); waitFor("Some are turned.")
+        HandsOnTasks.shapes(rnd(StepKind.TURNED)).forEachIndexed { n, t ->
+            waitFor(t.ask)
+            t.right.forEach { ui.onNode(hasContentDescription("Shape ${it + 1}: ", substring = true)).performScrollTo().performClick() }
+            tap("Check", exact = true); waitFor("Turning a shape does not change what it is.")
+            if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun lettersThatWorkTogetherAreFoundAndRead() {
+        val i = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("letter_teams")!!.items[0]
+        openLesson("Letters that work together", i.symbol)
+        waitFor("two letters work together"); tap("Next", exact = true)
+        val seed = saved().seed
+        val heard = LetterTeams.hear(i.teams, seed, Random(seed * 31 + StepKind.TEAM.ordinal))
+        heard.forEachIndexed { n, q -> waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); if (n < 2) tap("Next one") else tap("Next", exact = true) }
+        val words = LetterTeams.toRead(i.teams, seed)
+        words.forEachIndexed { n, w ->
+            waitFor("Word ${n + 1} of ${words.size}"); tap(w.emoji, exact = true); waitFor("You read ${w.symbol} on your own!")
+            if (n < words.lastIndex) tap("Next word") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3 + words.size) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun theClockIsSetAndCoinsArePaid() {
+        val journey = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("clock_and_coins")!!
+        fun rnd(k: StepKind) = Random(saved().seed * 31 + k.ordinal)
+        fun on(n: Int) { if (n < 2) tap("Next one") else tap("Next", exact = true) }
+        val half = journey.items[1]
+        openLesson("Clock and coins", half.symbol); tap("Next", exact = true); waitFor("What time is it?")
+        HandsOnTasks.readClock(2, rnd(StepKind.CLOCK)).forEachIndexed { n, q -> waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); on(n) }
+        waitFor("Make the clock say"); tap("Check", exact = true); waitFor("Your clock says 12 o'clock.")
+        HandsOnTasks.setClock(2, rnd(StepKind.SET_CLOCK)).forEachIndexed { n, t ->
+            waitFor("${n + 1} of 3"); repeat(t.quarters / 4) { tap("＋ 1 hour") }; if (t.level == 2) tap("＋ half an hour")
+            tap("Check", exact = true); waitFor("That is ${t.label}."); on(n)
+        }
+        waitFor("lesson done!"); assertEquals(listOf(true, true, true, false, true, true), saved().answers.map { it.correct })
+        tap("Back to the list")
+        for ((id, tooMany) in listOf("hands:coins10" to false, "hands:fewest" to true, "hands:change" to false)) {
+            val pay = journey.items.single { it.id == id }; tap(pay.symbol, exact = true); tap("Next", exact = true); waitFor("Your coins go here.")
+            fun coin(c: Int) { ui.onNode(hasContentDescription("$c rupee coin") and hasClickAction()).performScrollTo().performClick(); ui.waitForIdle() }
+            HandsOnTasks.pay(pay.hands!!, rnd(StepKind.PAY)).forEachIndexed { n, p ->
+                waitFor(p.ask)
+                if (tooMany && n == 0) { repeat(p.total) { if (it < 12) coin(1) }; if (p.total <= 12) { tap("Check", exact = true); waitFor("Now do it with fewer coins.") }; repeat(minOf(p.total, 12)) { tap("Take one back") } }
+                HandsOnTasks.fewest(p.total).forEach(::coin)
+                tap("Check", exact = true); waitFor("just right."); on(n)
+            }
+            waitFor("lesson done!"); assertEquals(3, saved().answers.size); assertTrue(saved().answers.drop(1).all { it.correct })
+            if (id != "hands:change") tap("Back to the list")
+        }
+    }
+
+    private fun back() { app.onActivity { it.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
+
+    @Test fun backGoesOneStepAtATime() {
+        tap("Geometry & algebra"); tap("Geometry", exact = true); tap("Count the sides", exact = true); waitFor("A side is a straight line")
+        back(); waitFor("Fold it in half"); waitFor("Sides, corners, folding and joining.")
+        back(); waitFor("Algebra with shapes")
+        back(); waitFor("Today's plan")
+        tap("All lessons"); tap("Find my starting place"); waitFor("‹ Back"); back(); waitFor("What would you like to learn today?")
+        back(); waitFor("Today's plan")
+        tap("Trace & practise"); waitFor("Worksheets"); back(); waitFor("Today's plan")
+    }
+
+    @Test fun shapesStandForNumbers() {
+        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!) }
+        tap("Geometry & algebra")
+        for (j in journeys) {
+            tap(j.title, exact = true)
+            for (i in j.items) {
+                tap(i.symbol, exact = true); tap("Next", exact = true); waitFor("1 of 3")
+                val step = i.hands!!.shapes!!.step
+                ShapeTasks.ask(i.hands!!.shapes!!, Random(saved().seed * 31 + step.ordinal)).forEachIndexed { n, q ->
+                    waitFor("${n + 1} of 3"); waitFor(q.prompt); tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); if (n < 2) tap("Next one") else tap("Next", exact = true)
+                }
+                waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct }); tap("Back to the list")
+            }
+            back()
+        }
+    }
+
+    /** Small pictures of the real screens, written to the device log, so that the look can be checked without a phone. */
+    @Test fun picturesOfTheScreens() {
+        fun picture(name: String) = app.onActivity { a ->
+            val v = a.window.decorView; val whole = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(whole))
+            val small = Bitmap.createScaledBitmap(whole, 360, 360 * v.height / v.width, true)
+            val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 70, out)
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
+        }
+        waitFor("Today's plan"); picture("home")
+        ui.onNode(hasText("Geometry & algebra") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
+        tap("Geometry & algebra"); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
+        tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); back()
+        tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
+        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
+        val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
+        val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
+        tap("Letters, words, stories"); picture("reading"); tap("Stories just for me"); picture("shelf")
+        val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
+        tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
+        s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
+        tap("Watch the story"); picture("story")
+        ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
+        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
+        tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
+        tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
+        back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
+    }
+
+    @Test fun aKannadaLessonIsMetWrittenAndAsked() {
+        val kannada = Kannada.parse(context.assets.open("kannada.json").bufferedReader().readText()); val set = kannada.sets[0]
+        tap("Letters, words, numbers"); tap("Vowels 1")
+        set.items.forEach { waitFor("${it.roman}  ·  ${it.english}"); tap("Next", exact = true); waitFor("Write over the letter"); tap("Skip writing") }
+        // The test phone has no Kannada voice, so the first round shows the letter and counts for nothing.
+        repeat(4) {
+            waitFor("Find the same letter."); val i = set.items.first { i -> shown(hasText(i.symbol, substring = false) and !hasClickAction()) }
+            tap(i.symbol, exact = true); tap("Next", exact = true)
+        }
+        var missed = ""
+        repeat(4) { n ->
+            waitFor("Which letter is missing?"); val i = set.items.first { i -> shown(hasText(i.gap)) }
+            if (n == 0) { missed = i.id; val w = set.items.first { o -> o != i && shown(hasText(o.symbol) and hasClickAction()) }; tap(w.symbol, exact = true); waitFor("Good try!") }
+            tap(i.symbol, exact = true); waitFor(i.word); tap("Next", exact = true)
+        }
+        waitFor("3 of 4 right at the first try")
+        val marks = KannadaBook(store).of(child())
+        assertEquals(4, marks.size); assertEquals(0, marks.getValue(missed).box); assertEquals(1, marks.getValue(missed).missed); assertEquals(3, marks.values.count { it.box == 1 })
+        tap("Back to the lessons"); waitFor("Practise again"); waitFor("Vowels 2  ·  next")
+        back(); waitFor("Today's plan")
+    }
+
+    @Test fun storiesFollowTheReader() {
+        val shelf = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText())
+        fun read(wrongFirst: Boolean) {
+            val story = shelf.next(ShelfBook(store).of(child()))!!
+            waitFor(story.title); tap("I read the story")
+            story.questions.forEach { q ->
+                waitFor(q.ask)
+                if (wrongFirst) { tap(q.wrong[0], exact = true); waitFor("Read the yellow line again") }
+                tap(q.right, exact = true); waitFor(q.because); tap("Next", exact = true)
+            }
+            waitFor("You read \"${story.title}\"!")
+        }
+        tap("Letters, words, stories"); tap("Stories just for me")
+        read(false); assertEquals(2, ShelfBook(store).of(child()).level)
+        tap("Watch the story"); tap("What happens next?"); tap("Another story")
+        read(true); assertTrue(ShelfBook(store).of(child()).hard); assertEquals(2, ShelfBook(store).of(child()).level)
+        tap("Another story"); read(true); assertEquals("two hard ones: easier", 1, ShelfBook(store).of(child()).level)
+        back(); waitFor("Stories just for me")
+    }
+
+    @Test fun shapesOpenFromTheHomeScreen() {
+        tap("Geometry & algebra"); tap("Shapes and measuring"); tap("How many corners?")
+        waitFor("It is round all the way."); tap("Next", exact = true)
+        assertEquals(StepKind.SORT, saved().kind)
+    }
+
+    @Test fun aLittleWordGoesBackIntoItsSentence() {
+        openLesson("🔑  Little words", "the")
+        waitFor("You will see this little word"); tap("Next", exact = true)
+        tap("the", exact = true); tap("Next", exact = true)
+        tap("Skip tracing")
+        waitFor("A cat is on ___ bed."); tap("the", exact = true)
+        waitFor("A cat is on the bed."); tap("Next", exact = true)
+        waitFor("the lesson done!")
+        assertEquals(listOf(true, true), saved().answers.map { it.correct })
+        tap("Back to today's plan"); waitFor("Today's plan")
+    }
+
+    @Test fun todaysPlanEndsAndSaysItIsEnough() {
+        waitFor("Today's plan"); waitFor("A game")
+        val plan = DayPlans(store).today(Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()), child())
+        assertEquals(3, plan.size)
+        plan.forEach { MasteryTracker(store).apply(child(), LessonOutcome(it.pick.item.id, listOf(true), 0, true)) }
+        app.recreate()
+        waitFor("Today's plan is done"); waitFor("That is enough for today.")
+        assertFalse(shown(hasText("▶  Play")))
+    }
+
+    @Test fun aNumberIsMadeOnTheAbacus() {
+        openLesson("Numbers 11 to 20", "13")
+        waitFor("One ten and three more."); tap("Next", exact = true)
+        waitFor("How many dots are there?"); tap("13", exact = true); tap("Next", exact = true)
+        waitFor("Make 13 on the abacus."); tap("＋ a ten"); tap("Check", exact = true)
+        waitFor("You made 10.")
+        repeat(3) { tap("＋ a one") }
+        tap("Check", exact = true); tap("Next", exact = true)
+        assertEquals(StepKind.TRACE, saved().kind)
+        assertEquals("the first check counts", listOf(true, false), saved().answers.map { it.correct })
+    }
+
+    @Test fun aSumIsSeenHeardAndWorkedOut() {
+        openLesson("Add and take away", "Adding up to 5")
+        waitFor("put them together"); tap("Next", exact = true)
+        for (kind in listOf(StepKind.SHOW, StepKind.PROBLEM, StepKind.SUM, StepKind.MISSING)) {
+            assertEquals(kind, saved().kind)
+            val sums = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("adding_and_taking_away")!!
+            val f = QuestionFactory.factFor(kind, sums.items[0].sums!!, saved().seed)
+            tap(if (kind == StepKind.MISSING) "${f.b}" else "${f.a + f.b}", exact = true); tap("Next", exact = true)
+        }
+        waitFor("Adding up to 5 lesson done!")
+        assertEquals(List(4) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun theNumberLineAndOddAndEvenLessonsRunToTheEnd() {
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        for ((card, title) in listOf("📏  Number line" to "Jump back from 20", "🔁  Number patterns" to "Odd and even, up to 10")) {
+            val item = content.journeys.flatMap { it.items }.first { it.symbol == title }
+            openLesson(card, title)
+            waitFor(item.idea!!.teach); tap("Next", exact = true)
+            for (kind in item.idea!!.steps) {
+                assertEquals(kind, saved().kind)
+                val q = NumberIdeas.ask(kind, item.idea!!, Random(saved().seed * 31 + kind.ordinal), saved().seed)!!
+                tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+            }
+            waitFor("$title lesson done!")
+            assertTrue(saved().answers.size == item.idea!!.steps.size && saved().answers.all { it.correct })
+            tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
+        }
+    }
+
+    @Test fun eachSubjectOnTheHomeScreenOpensItsOwnLessons() {
+        tap("Sort & try things"); waitFor("The world around us")
+        assertFalse(shown(hasText("Numbers to maths", substring = true)))
+        tap("‹ Back"); tap("Numbers & sums"); waitFor("Numbers to maths")
+        assertFalse(shown(hasText("The world around us", substring = true)))
+        // The last stop is the one furthest down the trail.
+        tap("Number patterns"); waitFor("Odd and even, up to 10")
+    }
+
+    @Test fun scienceAndListeningLessonsRunToTheEnd() {
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        for ((card, id) in listOf("🔬  The world around us" to "science:alive", "👂  Listening games" to "listen:rhyme-1")) {
+            val item = content.journeys.flatMap { it.items }.first { it.id == id }
+            openLesson(card, item.symbol)
+            waitFor(item.sorting!!.groups[1].why); tap("Next", exact = true)
+            for (kind in SortingQuestions.steps) {
+                assertEquals(kind, saved().kind)
+                val q = SortingQuestions.ask(kind, item.sorting!!, Random(saved().seed * 31 + kind.ordinal), saved().seed)!!
+                tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+            }
+            waitFor("${item.symbol} lesson done!")
+            assertEquals(List(3) { if (item.sorting!!.listen) Skill.LISTENING else Skill.SORTING }, saved().answers.map { it.skill })
+            tap("Back to the list"); tap("‹ Back"); tap("‹ Back")
+        }
+    }
+
+    @Test fun aWrongAnswerShowsWhyAndTheChildCanClapAlong() {
+        openLesson("👂  Listening games", "Clap the word")
+        ui.onNode(hasContentDescription("tiger, 2 claps")).performScrollTo().performClick()
+        tap("Next", exact = true)
+        val item = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journeys.flatMap { it.items }.first { it.id == "listen:claps" }
+        val q = SortingQuestions.ask(StepKind.SORT, item.sorting!!, Random(saved().seed * 31 + StepKind.SORT.ordinal), saved().seed)!!
+        val wrong = q.options.indices.first { it != q.answerIndex }
+        fun beats(i: Int) = q.beats[i].let { hasContentDescription("${it.word}, ${it.parts.size} ${if (it.parts.size == 1) "clap" else "claps"}") }
+        tap("Clap here")
+        ui.onNode(hasContentDescription("1 clap. ", substring = true), useUnmergedTree = true).assertExists()
+        assertFalse("the beats would give the answer", shown(beats(0)))
+        assertTrue("tapping the drum is not an answer", saved().answers.isEmpty())
+        tap(q.options[wrong], exact = true)
+        waitFor(q.why[wrong])
+        q.options.indices.forEach { ui.onNode(beats(it)).assertExists() }
+        tap(q.options[q.answerIndex], exact = true); tap("Next", exact = true)
+        assertEquals(listOf(false), saved().answers.map { it.correct })
+    }
+
+    @Test fun theStartingCheckChoosesTheNextLesson() {
+        tap("Find my starting place"); tap("🔢  Maths")
+        val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
+        waitFor("I don't know this yet")
+        tap("I don't know this yet")
+        waitFor("Your starting place is ${content.journeys.first { it.id == "numbers_to_maths" }.title}.")
+        assertEquals(mapOf("maths" to "numbers_to_maths"), Placement(store).all(child()))
+        assertTrue("nothing is counted as learned", MasteryTracker(store).all(child()).isEmpty())
+        tap("Finish"); waitFor("▶  Play")
+    }
+
+    @Test fun newQuestionsShowWhatAChildKnows() {
+        // Two clean lessons on two days for a few sums, so there is something to ask about.
+        for (day in 1L..2L) for (id in listOf("sums:add-5", "sums:take-5", "bond:5", "line:10"))
+            MasteryTracker(store) { day * MasteryTracker.DAY_MS }.apply(child(), LessonOutcome(id, listOf(true, true), 0, false))
+        DayPlans(store).forget(child())   // the plan made at the start of this test knew nothing of those lessons
+        app.recreate()
+        tap("Show what you know")
+        val total = Regex("1 of (\\d+)").let { r -> await(hasText("1 of ", substring = true)); ui.onNode(hasText("1 of ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text.let { r.find(it)!!.groupValues[1].toInt() } }
+        repeat(total) { n -> waitFor("${n + 1} of $total"); tap("I don't know this yet") }
+        waitFor("We will practise the others together.")
+        val e = CheckUpBook(store).all(child())
+        assertEquals(total, e.values.sumOf { it.asked }); assertEquals(0, e.values.sumOf { it.right })
+        assertTrue("levels stay", MasteryTracker(store).all(child()).values.all { it.level == Mastery.DEVELOPING })
+        tap("Finish"); waitFor("Let's remember")
+    }
+
+    @Test fun aGrownUpSetsThePinAndDeletesTheOnlyChild() {
+        val before = child()
+        tap("For grown-ups"); tap("Parent dashboard")
+        waitFor("What is ")
+        val sum = ui.onNode(hasText("What is ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        val (a, b) = Regex("(\\d+) × (\\d+)").find(sum)!!.destructured
+        ui.onNode(hasSetTextAction()).performTextInput("1"); tapInDialog("Continue")
+        waitFor("Not quite")
+        val next = ui.onNode(hasText("What is ", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        val (c, d) = Regex("(\\d+) × (\\d+)").find(next)!!.destructured
+        assertTrue("$a × $b", a.toInt() * b.toInt() != 1)
+        ui.onNode(hasSetTextAction()).performTextInput("${c.toInt() * d.toInt()}"); tapInDialog("Continue")
+        waitFor("Choose a 4-digit PIN")
+        ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Set PIN")
+        tap("Remove student")
+        tapInDialog("Delete")
+        assertNotEquals(before, child())
+        assertEquals(1, ProgressRepository(store).students().size)
+        ui.onNodeWithTextShown("Progress – Student 1")
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeTestRule.onNodeWithTextShown(text: String) {
+        waitFor(text); onNode(hasText(text)).performScrollTo().assertIsDisplayed()
+    }
+}

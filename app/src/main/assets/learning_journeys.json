@@ -1,0 +1,7915 @@
+{
+ "schema_version": "1.22.0",
+ "review_status": "draft - wording to be reviewed by an early-years educator before release",
+ "phonemes": [
+  {
+   "id": "a",
+   "ipa": "æ",
+   "kind": "VOWEL",
+   "example": "apple",
+   "guide": "Short, mouth wide open, as in apple and cat. Not \"ah\" as in father.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "b",
+   "ipa": "b",
+   "kind": "STOP",
+   "example": "ball",
+   "guide": "Lips together, then a quick pop. Stop before any \"uh\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "k",
+   "ipa": "k",
+   "kind": "STOP",
+   "example": "cat, kite",
+   "guide": "A quick click at the back of the mouth. No voice after it.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "d",
+   "ipa": "d",
+   "kind": "STOP",
+   "example": "dog",
+   "guide": "Tongue behind the top teeth, then a quick tap. Stop before any \"uh\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "e",
+   "ipa": "ɛ",
+   "kind": "VOWEL",
+   "example": "egg",
+   "guide": "Short, as in egg and bed.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "f",
+   "ipa": "f",
+   "kind": "HOLD",
+   "example": "fish",
+   "guide": "Top teeth on the lip and blow for about a second. No voice.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "g",
+   "ipa": "ɡ",
+   "kind": "STOP",
+   "example": "goat",
+   "guide": "Quick, from the back of the mouth. Stop before any \"uh\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "h",
+   "ipa": "h",
+   "kind": "GLIDE",
+   "example": "house",
+   "guide": "A soft breath out. No voice after it.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "i",
+   "ipa": "ɪ",
+   "kind": "VOWEL",
+   "example": "idli",
+   "guide": "Short, as in idli and pig. Not \"ee\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "j",
+   "ipa": "dʒ",
+   "kind": "GLIDE",
+   "example": "jug",
+   "guide": "Short, as at the start of jug. Stop before any \"uh\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "l",
+   "ipa": "l",
+   "kind": "HOLD",
+   "example": "leaf",
+   "guide": "Tongue behind the top teeth and hold the sound.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "m",
+   "ipa": "m",
+   "kind": "HOLD",
+   "example": "mango",
+   "guide": "Lips closed and hum for about a second. Do not open the mouth at the end.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "n",
+   "ipa": "n",
+   "kind": "HOLD",
+   "example": "nest",
+   "guide": "Tongue behind the top teeth and hum for about a second.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "o",
+   "ipa": "ɒ",
+   "kind": "VOWEL",
+   "example": "orange",
+   "guide": "Short, as in orange and dog. Not \"aw\" and not \"oh\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "p",
+   "ipa": "p",
+   "kind": "STOP",
+   "example": "peacock",
+   "guide": "Lips together, then a quick puff of air. No voice after it.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "kw",
+   "ipa": "kw",
+   "kind": "GLIDE",
+   "example": "queen",
+   "guide": "Two quick sounds together, k and w, as at the start of queen.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "r",
+   "ipa": "r",
+   "kind": "HOLD",
+   "example": "rose",
+   "guide": "Hold the sound at the start of rose.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "s",
+   "ipa": "s",
+   "kind": "HOLD",
+   "example": "sun",
+   "guide": "Hiss for about a second. No voice.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "t",
+   "ipa": "t",
+   "kind": "STOP",
+   "example": "tiger",
+   "guide": "A quick tap behind the top teeth. No voice after it.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "u",
+   "ipa": "ʌ",
+   "kind": "VOWEL",
+   "example": "umbrella",
+   "guide": "Short, as in umbrella and sun. Not \"oo\".",
+   "review": "DRAFT"
+  },
+  {
+   "id": "v",
+   "ipa": "v",
+   "kind": "HOLD",
+   "example": "van",
+   "guide": "Like f, but with your voice on. Hold it.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "w",
+   "ipa": "w",
+   "kind": "GLIDE",
+   "example": "water",
+   "guide": "Round lips, very short, as at the start of water.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "ks",
+   "ipa": "ks",
+   "kind": "GLIDE",
+   "example": "fox (at the end)",
+   "guide": "Two quick sounds together, k and s, as at the end of fox. No voice.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "y",
+   "ipa": "j",
+   "kind": "GLIDE",
+   "example": "yak",
+   "guide": "Very short, as at the start of yak.",
+   "review": "DRAFT"
+  },
+  {
+   "id": "z",
+   "ipa": "z",
+   "kind": "HOLD",
+   "example": "zebra",
+   "guide": "Like s, but with your voice on. Hold it.",
+   "review": "DRAFT"
+  }
+ ],
+ "paths": [
+  {
+   "id": "reading",
+   "title": "Reading",
+   "emoji": "📖",
+   "journeys": [
+    "letters_to_reading",
+    "listening_games",
+    "letter_sounds",
+    "blend_and_read",
+    "little_words",
+    "first_sentences",
+    "first_stories",
+    "more_listening",
+    "more_words",
+    "word_changes",
+    "more_little_words",
+    "new_words_alone",
+    "read_and_think",
+    "more_sentences",
+    "more_stories",
+    "read_and_find_out",
+    "longer_words",
+    "letter_teams"
+   ]
+  },
+  {
+   "id": "maths",
+   "title": "Maths",
+   "emoji": "🔢",
+   "journeys": [
+    "numbers_to_maths",
+    "numbers_to_20",
+    "number_line",
+    "number_bonds",
+    "adding_and_taking_away",
+    "number_patterns",
+    "clock_and_coins"
+   ]
+  },
+  {
+   "id": "science",
+   "title": "Science",
+   "emoji": "🔬",
+   "turn": 1,
+   "journeys": [
+    "world_around_us",
+    "try_and_see"
+   ]
+  },
+  {
+   "id": "shapes",
+   "title": "Shapes",
+   "emoji": "📐",
+   "turn": 1,
+   "journeys": [
+    "shapes_and_measuring",
+    "measure_and_order",
+    "geometry",
+    "shape_algebra"
+   ]
+  }
+ ],
+ "journeys": [
+  {
+   "id": "letters_to_reading",
+   "title": "Letters to reading",
+   "emoji": "🔤",
+   "blurb": "See it, say it, trace it, find it, remember it.",
+   "steps": [
+    "MEET",
+    "TRACE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "letter:A",
+     "symbol": "A",
+     "cue": "Apple",
+     "emoji": "🍎",
+     "confusable": []
+    },
+    {
+     "id": "letter:B",
+     "symbol": "B",
+     "cue": "Ball",
+     "emoji": "⚽",
+     "confusable": [
+      "P",
+      "R"
+     ]
+    },
+    {
+     "id": "letter:C",
+     "symbol": "C",
+     "cue": "Cat",
+     "emoji": "🐱",
+     "confusable": [
+      "G",
+      "O"
+     ]
+    },
+    {
+     "id": "letter:D",
+     "symbol": "D",
+     "cue": "Drum",
+     "emoji": "🥁",
+     "confusable": []
+    },
+    {
+     "id": "letter:E",
+     "symbol": "E",
+     "cue": "Egg",
+     "emoji": "🥚",
+     "confusable": [
+      "F"
+     ]
+    },
+    {
+     "id": "letter:F",
+     "symbol": "F",
+     "cue": "Flower",
+     "emoji": "🌸",
+     "confusable": [
+      "E"
+     ]
+    },
+    {
+     "id": "letter:G",
+     "symbol": "G",
+     "cue": "Grapes",
+     "emoji": "🍇",
+     "confusable": [
+      "C",
+      "Q"
+     ]
+    },
+    {
+     "id": "letter:H",
+     "symbol": "H",
+     "cue": "House",
+     "emoji": "🏠",
+     "confusable": []
+    },
+    {
+     "id": "letter:I",
+     "symbol": "I",
+     "cue": "Idli",
+     "emoji": "🍚",
+     "confusable": [
+      "L",
+      "T"
+     ]
+    },
+    {
+     "id": "letter:J",
+     "symbol": "J",
+     "cue": "Jug",
+     "emoji": "🏺",
+     "confusable": []
+    },
+    {
+     "id": "letter:K",
+     "symbol": "K",
+     "cue": "Kite",
+     "emoji": "🪁",
+     "confusable": []
+    },
+    {
+     "id": "letter:L",
+     "symbol": "L",
+     "cue": "Leaf",
+     "emoji": "🍃",
+     "confusable": [
+      "I",
+      "T"
+     ]
+    },
+    {
+     "id": "letter:M",
+     "symbol": "M",
+     "cue": "Mango",
+     "emoji": "🥭",
+     "confusable": [
+      "N",
+      "W"
+     ]
+    },
+    {
+     "id": "letter:N",
+     "symbol": "N",
+     "cue": "Nest",
+     "emoji": "🪺",
+     "confusable": [
+      "M",
+      "H"
+     ]
+    },
+    {
+     "id": "letter:O",
+     "symbol": "O",
+     "cue": "Orange",
+     "emoji": "🍊",
+     "confusable": [
+      "Q",
+      "C"
+     ]
+    },
+    {
+     "id": "letter:P",
+     "symbol": "P",
+     "cue": "Peacock",
+     "emoji": "🦚",
+     "confusable": [
+      "R",
+      "B"
+     ]
+    },
+    {
+     "id": "letter:Q",
+     "symbol": "Q",
+     "cue": "Queen",
+     "emoji": "👸",
+     "confusable": [
+      "O",
+      "G"
+     ]
+    },
+    {
+     "id": "letter:R",
+     "symbol": "R",
+     "cue": "Rose",
+     "emoji": "🌹",
+     "confusable": [
+      "P",
+      "B"
+     ]
+    },
+    {
+     "id": "letter:S",
+     "symbol": "S",
+     "cue": "Star",
+     "emoji": "⭐",
+     "confusable": [
+      "Z"
+     ]
+    },
+    {
+     "id": "letter:T",
+     "symbol": "T",
+     "cue": "Tree",
+     "emoji": "🌳",
+     "confusable": [
+      "I",
+      "L"
+     ]
+    },
+    {
+     "id": "letter:U",
+     "symbol": "U",
+     "cue": "Umbrella",
+     "emoji": "☂️",
+     "confusable": []
+    },
+    {
+     "id": "letter:V",
+     "symbol": "V",
+     "cue": "Van",
+     "emoji": "🚐",
+     "confusable": []
+    },
+    {
+     "id": "letter:W",
+     "symbol": "W",
+     "cue": "Water",
+     "emoji": "💧",
+     "confusable": [
+      "M",
+      "V"
+     ]
+    },
+    {
+     "id": "letter:X",
+     "symbol": "X",
+     "cue": "Xylophone",
+     "emoji": "🎵",
+     "confusable": []
+    },
+    {
+     "id": "letter:Y",
+     "symbol": "Y",
+     "cue": "Yak",
+     "emoji": "🐂",
+     "confusable": []
+    },
+    {
+     "id": "letter:Z",
+     "symbol": "Z",
+     "cue": "Zebra",
+     "emoji": "🦓",
+     "confusable": [
+      "S"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "listening_games",
+   "title": "Listening games",
+   "emoji": "👂",
+   "blurb": "Hear rhymes, clap words and find words that start the same. No reading needed.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "listen:rhyme-1",
+     "symbol": "Words that rhyme",
+     "emoji": "🎵",
+     "sorting": {
+      "ask": "Listen: {it}. What does it rhyme with?",
+      "odd": "Two of these rhyme. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "cat",
+        "emoji": "🐱",
+        "ask": "Which one rhymes with cat?",
+        "fact": "Listen: {it}, cat. They rhyme.",
+        "why": "Listen to the end: cat, hat, bat.",
+        "things": [
+         [
+          "hat",
+          "🎩"
+         ],
+         [
+          "bat",
+          "🦇"
+         ]
+        ],
+        "new": [
+         [
+          "rat",
+          "🐀"
+         ]
+        ]
+       },
+       {
+        "name": "bee",
+        "emoji": "🐝",
+        "ask": "Which one rhymes with bee?",
+        "fact": "Listen: {it}, bee. They rhyme.",
+        "why": "Listen to the end: bee, tree, key.",
+        "things": [
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "sea",
+          "🌊"
+         ]
+        ]
+       },
+       {
+        "name": "hen",
+        "emoji": "🐔",
+        "ask": "Which one rhymes with hen?",
+        "fact": "Listen: {it}, hen. They rhyme.",
+        "why": "Listen to the end: hen, pen, ten.",
+        "things": [
+         [
+          "pen",
+          "🖊️"
+         ],
+         [
+          "ten",
+          "🔟"
+         ]
+        ],
+        "new": [
+         [
+          "men",
+          "👬"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:rhyme-2",
+     "symbol": "More rhymes",
+     "emoji": "🎶",
+     "sorting": {
+      "ask": "Listen: {it}. What does it rhyme with?",
+      "odd": "Two of these rhyme. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "bug",
+        "emoji": "🐛",
+        "ask": "Which one rhymes with bug?",
+        "fact": "Listen: {it}, bug. They rhyme.",
+        "why": "Listen to the end: bug, mug, hug.",
+        "things": [
+         [
+          "mug",
+          "☕"
+         ],
+         [
+          "hug",
+          "🤗"
+         ]
+        ],
+        "new": [
+         [
+          "plug",
+          "🔌"
+         ]
+        ]
+       },
+       {
+        "name": "whale",
+        "emoji": "🐳",
+        "ask": "Which one rhymes with whale?",
+        "fact": "Listen: {it}, whale. They rhyme.",
+        "why": "Listen to the end: whale, snail, nail.",
+        "things": [
+         [
+          "snail",
+          "🐌"
+         ],
+         [
+          "nail",
+          "💅"
+         ]
+        ],
+        "new": [
+         [
+          "mail",
+          "✉️"
+         ]
+        ]
+       },
+       {
+        "name": "train",
+        "emoji": "🚂",
+        "ask": "Which one rhymes with train?",
+        "fact": "Listen: {it}, train. They rhyme.",
+        "why": "Listen to the end: train, rain, plane.",
+        "things": [
+         [
+          "rain",
+          "🌧️"
+         ],
+         [
+          "plane",
+          "✈️"
+         ]
+        ],
+        "new": [
+         [
+          "chain",
+          "⛓️"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:claps",
+     "symbol": "Clap the word",
+     "emoji": "👏",
+     "sorting": {
+      "ask": "Clap the word {it}. How many claps?",
+      "odd": "Two of these have the same number of claps. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "1 clap",
+        "emoji": "👏",
+        "ask": "Which word has 1 clap?",
+        "fact": "The word {it} has 1 clap.",
+        "why": "Say it and clap once: cat.",
+        "things": [
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ],
+        "new": [
+         [
+          "star",
+          "⭐"
+         ]
+        ]
+       },
+       {
+        "name": "2 claps",
+        "emoji": "👏👏",
+        "ask": "Which word has 2 claps?",
+        "fact": "The word {it} has 2 claps.",
+        "why": "Say it and clap: tiger. You clap 2 times.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "monkey",
+          "🐵"
+         ],
+         [
+          "apple",
+          "🍎"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ]
+        ]
+       },
+       {
+        "name": "3 claps",
+        "emoji": "👏👏👏",
+        "ask": "Which word has 3 claps?",
+        "fact": "The word {it} has 3 claps.",
+        "why": "Say it and clap: banana. You clap 3 times.",
+        "things": [
+         [
+          "banana",
+          "🍌"
+         ],
+         [
+          "elephant",
+          "🐘"
+         ]
+        ],
+        "new": [
+         [
+          "umbrella",
+          "☂️"
+         ]
+        ]
+       }
+      ],
+      "beats": {
+       "fish": "fish",
+       "tree": "tree",
+       "bus": "bus",
+       "star": "star",
+       "tiger": "ti-ger",
+       "monkey": "mon-key",
+       "apple": "ap-ple",
+       "rabbit": "rab-bit",
+       "banana": "ba-na-na",
+       "elephant": "el-e-phant",
+       "umbrella": "um-brel-la"
+      }
+     }
+    },
+    {
+     "id": "listen:first-1",
+     "symbol": "It starts like",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word starts the same?",
+      "odd": "Two of these start the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "ball",
+        "emoji": "⚽",
+        "ask": "Which one starts like ball?",
+        "fact": "Listen: {it}, ball. They start the same.",
+        "why": "Listen to the start: ball, bear, bus.",
+        "things": [
+         [
+          "bear",
+          "🐻"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ],
+        "new": [
+         [
+          "book",
+          "📖"
+         ]
+        ]
+       },
+       {
+        "name": "cat",
+        "emoji": "🐱",
+        "ask": "Which one starts like cat?",
+        "fact": "Listen: {it}, cat. They start the same.",
+        "why": "Listen to the start: cat, car, key.",
+        "things": [
+         [
+          "car",
+          "🚗"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "corn",
+          "🌽"
+         ]
+        ]
+       },
+       {
+        "name": "moon",
+        "emoji": "🌙",
+        "ask": "Which one starts like moon?",
+        "fact": "Listen: {it}, moon. They start the same.",
+        "why": "Listen to the start: moon, monkey, mouse.",
+        "things": [
+         [
+          "monkey",
+          "🐵"
+         ],
+         [
+          "mouse",
+          "🐭"
+         ]
+        ],
+        "new": [
+         [
+          "milk",
+          "🥛"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:first-2",
+     "symbol": "More words that start the same",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word starts the same?",
+      "odd": "Two of these start the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "dog",
+        "emoji": "🐶",
+        "ask": "Which one starts like dog?",
+        "fact": "Listen: {it}, dog. They start the same.",
+        "why": "Listen to the start: dog, dolphin, door.",
+        "things": [
+         [
+          "dolphin",
+          "🐬"
+         ],
+         [
+          "door",
+          "🚪"
+         ]
+        ],
+        "new": [
+         [
+          "doughnut",
+          "🍩"
+         ]
+        ]
+       },
+       {
+        "name": "pig",
+        "emoji": "🐷",
+        "ask": "Which one starts like pig?",
+        "fact": "Listen: {it}, pig. They start the same.",
+        "why": "Listen to the start: pig, panda, pizza.",
+        "things": [
+         [
+          "panda",
+          "🐼"
+         ],
+         [
+          "pizza",
+          "🍕"
+         ]
+        ],
+        "new": [
+         [
+          "pen",
+          "🖊️"
+         ]
+        ]
+       },
+       {
+        "name": "tiger",
+        "emoji": "🐯",
+        "ask": "Which one starts like tiger?",
+        "fact": "Listen: {it}, tiger. They start the same.",
+        "why": "Listen to the start: tiger, turtle, tomato.",
+        "things": [
+         [
+          "turtle",
+          "🐢"
+         ],
+         [
+          "tomato",
+          "🍅"
+         ]
+        ],
+        "new": [
+         [
+          "ten",
+          "🔟"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "numbers_to_maths",
+   "title": "Numbers to maths",
+   "emoji": "🔢",
+   "blurb": "Count objects, then write the number.",
+   "steps": [
+    "MEET",
+    "COUNT",
+    "TRACE",
+    "COMPARE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "number:1",
+     "symbol": "1",
+     "cue": "",
+     "emoji": "🍎",
+     "quantity": 1,
+     "confusable": [
+      "2"
+     ]
+    },
+    {
+     "id": "number:2",
+     "symbol": "2",
+     "cue": "",
+     "emoji": "⭐",
+     "quantity": 2,
+     "confusable": [
+      "1",
+      "3"
+     ]
+    },
+    {
+     "id": "number:3",
+     "symbol": "3",
+     "cue": "",
+     "emoji": "🐱",
+     "quantity": 3,
+     "confusable": [
+      "2",
+      "4"
+     ]
+    },
+    {
+     "id": "number:4",
+     "symbol": "4",
+     "cue": "",
+     "emoji": "🌸",
+     "quantity": 4,
+     "confusable": [
+      "3",
+      "5"
+     ]
+    },
+    {
+     "id": "number:5",
+     "symbol": "5",
+     "cue": "",
+     "emoji": "🍊",
+     "quantity": 5,
+     "confusable": [
+      "4",
+      "6"
+     ]
+    },
+    {
+     "id": "number:6",
+     "symbol": "6",
+     "cue": "",
+     "emoji": "🎈",
+     "quantity": 6,
+     "confusable": [
+      "9"
+     ]
+    },
+    {
+     "id": "number:7",
+     "symbol": "7",
+     "cue": "",
+     "emoji": "🐦",
+     "quantity": 7,
+     "confusable": [
+      "6",
+      "8"
+     ]
+    },
+    {
+     "id": "number:8",
+     "symbol": "8",
+     "cue": "",
+     "emoji": "🍌",
+     "quantity": 8,
+     "confusable": [
+      "7",
+      "9"
+     ]
+    },
+    {
+     "id": "number:9",
+     "symbol": "9",
+     "cue": "",
+     "emoji": "🦋",
+     "quantity": 9,
+     "confusable": [
+      "6"
+     ]
+    },
+    {
+     "id": "number:10",
+     "symbol": "10",
+     "cue": "",
+     "emoji": "🐟",
+     "quantity": 10,
+     "confusable": [
+      "9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numbers_to_20",
+   "title": "Numbers 11 to 20",
+   "emoji": "🔟",
+   "blurb": "See the ten inside every big number.",
+   "steps": [
+    "MEET",
+    "COUNT",
+    "ABACUS",
+    "TRACE",
+    "COMPARE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "number:11",
+     "symbol": "11",
+     "cue": "",
+     "emoji": "🍓",
+     "quantity": 11,
+     "confusable": [
+      "12"
+     ]
+    },
+    {
+     "id": "number:12",
+     "symbol": "12",
+     "cue": "",
+     "emoji": "🐞",
+     "quantity": 12,
+     "confusable": [
+      "11",
+      "20"
+     ]
+    },
+    {
+     "id": "number:13",
+     "symbol": "13",
+     "cue": "",
+     "emoji": "🐥",
+     "quantity": 13,
+     "confusable": [
+      "12",
+      "15"
+     ]
+    },
+    {
+     "id": "number:14",
+     "symbol": "14",
+     "cue": "",
+     "emoji": "🍇",
+     "quantity": 14,
+     "confusable": [
+      "15",
+      "16"
+     ]
+    },
+    {
+     "id": "number:15",
+     "symbol": "15",
+     "cue": "",
+     "emoji": "🌻",
+     "quantity": 15,
+     "confusable": [
+      "14",
+      "16"
+     ]
+    },
+    {
+     "id": "number:16",
+     "symbol": "16",
+     "cue": "",
+     "emoji": "🐢",
+     "quantity": 16,
+     "confusable": [
+      "14",
+      "19"
+     ]
+    },
+    {
+     "id": "number:17",
+     "symbol": "17",
+     "cue": "",
+     "emoji": "🍪",
+     "quantity": 17,
+     "confusable": [
+      "16",
+      "18"
+     ]
+    },
+    {
+     "id": "number:18",
+     "symbol": "18",
+     "cue": "",
+     "emoji": "🚗",
+     "quantity": 18,
+     "confusable": [
+      "17",
+      "19"
+     ]
+    },
+    {
+     "id": "number:19",
+     "symbol": "19",
+     "cue": "",
+     "emoji": "🌈",
+     "quantity": 19,
+     "confusable": [
+      "16",
+      "18"
+     ]
+    },
+    {
+     "id": "number:20",
+     "symbol": "20",
+     "cue": "",
+     "emoji": "🎁",
+     "quantity": 20,
+     "confusable": [
+      "12",
+      "19"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "number_line",
+   "title": "Number line",
+   "emoji": "📏",
+   "blurb": "Find numbers, then jump forward and back.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "MISSING",
+    "SUM"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "line:10",
+     "symbol": "Numbers to 10 on the line",
+     "cue": "",
+     "emoji": "🐸",
+     "confusable": [],
+     "idea": {
+      "kind": "LINE",
+      "low": 1,
+      "high": 10,
+      "teach": "The numbers stand in order. Each mark is one more than the mark before.",
+      "example": []
+     }
+    },
+    {
+     "id": "line:on-10",
+     "symbol": "Jump forward to 10",
+     "cue": "",
+     "emoji": "🐇",
+     "confusable": [],
+     "idea": {
+      "kind": "FORWARD",
+      "low": 2,
+      "high": 10,
+      "teach": "Start at 2. Make 3 jumps forward. You land on 5.",
+      "example": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "id": "line:back-10",
+     "symbol": "Jump back from 10",
+     "cue": "",
+     "emoji": "🦀",
+     "confusable": [],
+     "idea": {
+      "kind": "BACK",
+      "low": 2,
+      "high": 10,
+      "teach": "Start at 7. Make 3 jumps back. You land on 4.",
+      "example": [
+       7,
+       3
+      ]
+     }
+    },
+    {
+     "id": "line:20",
+     "symbol": "Numbers to 20 on the line",
+     "cue": "",
+     "emoji": "🦒",
+     "confusable": [],
+     "idea": {
+      "kind": "LINE",
+      "low": 11,
+      "high": 20,
+      "teach": "The line goes on past 10. Each mark is still one more than the mark before.",
+      "example": []
+     }
+    },
+    {
+     "id": "line:on-20",
+     "symbol": "Jump forward past 10",
+     "cue": "",
+     "emoji": "🦘",
+     "confusable": [],
+     "idea": {
+      "kind": "FORWARD",
+      "low": 11,
+      "high": 20,
+      "teach": "Start at 9. Make 4 jumps forward. You land on 13.",
+      "example": [
+       9,
+       4
+      ]
+     }
+    },
+    {
+     "id": "line:back-20",
+     "symbol": "Jump back from 20",
+     "cue": "",
+     "emoji": "🐿️",
+     "confusable": [],
+     "idea": {
+      "kind": "BACK",
+      "low": 11,
+      "high": 20,
+      "teach": "Start at 13. Make 4 jumps back. You land on 9.",
+      "example": [
+       13,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "number_bonds",
+   "title": "Parts of a number",
+   "emoji": "🧩",
+   "blurb": "Find two parts that make one number.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "MISSING"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "bond:3",
+     "symbol": "Make 3",
+     "cue": "",
+     "emoji": "🍀",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 3,
+      "high": 3
+     }
+    },
+    {
+     "id": "bond:4",
+     "symbol": "Make 4",
+     "cue": "",
+     "emoji": "🧦",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 4,
+      "high": 4
+     }
+    },
+    {
+     "id": "bond:5",
+     "symbol": "Make 5",
+     "cue": "",
+     "emoji": "🖐️",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 5,
+      "high": 5
+     }
+    },
+    {
+     "id": "bond:6",
+     "symbol": "Make 6",
+     "cue": "",
+     "emoji": "🎲",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 6,
+      "high": 6
+     }
+    },
+    {
+     "id": "bond:7",
+     "symbol": "Make 7",
+     "cue": "",
+     "emoji": "🎨",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 7,
+      "high": 7
+     }
+    },
+    {
+     "id": "bond:8",
+     "symbol": "Make 8",
+     "cue": "",
+     "emoji": "🐙",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 8,
+      "high": 8
+     }
+    },
+    {
+     "id": "bond:9",
+     "symbol": "Make 9",
+     "cue": "",
+     "emoji": "🎳",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 9,
+      "high": 9
+     }
+    },
+    {
+     "id": "bond:10",
+     "symbol": "Make 10",
+     "cue": "",
+     "emoji": "🙌",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "PARTS"
+      ],
+      "low": 10,
+      "high": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "adding_and_taking_away",
+   "title": "Add and take away",
+   "emoji": "➕",
+   "blurb": "See it with dots, hear it in a story, then use numbers.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "PROBLEM",
+    "SUM",
+    "MISSING"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "problems": [
+    {
+     "kind": "ADD",
+     "emoji": "🐦",
+     "text": "{a} birds are in a tree. {b} more birds come. How many birds are in the tree now?"
+    },
+    {
+     "kind": "ADD",
+     "emoji": "🥭",
+     "text": "Mum has {a} mangoes. Dad has {b} mangoes. How many mangoes do they have altogether?"
+    },
+    {
+     "kind": "ADD",
+     "emoji": "🚗",
+     "text": "{a} cars are parked. {b} more cars park next to them. How many cars are parked now?"
+    },
+    {
+     "kind": "ADD",
+     "emoji": "🌸",
+     "text": "You pick {a} flowers. Then you pick {b} more flowers. How many flowers do you have?"
+    },
+    {
+     "kind": "TAKE_AWAY",
+     "emoji": "🦆",
+     "text": "{a} ducks are on the water. {b} ducks fly away. How many ducks are still on the water?"
+    },
+    {
+     "kind": "TAKE_AWAY",
+     "emoji": "🍌",
+     "text": "There are {a} bananas. A monkey eats {b} bananas. How many bananas are left?"
+    },
+    {
+     "kind": "TAKE_AWAY",
+     "emoji": "🎈",
+     "text": "You have {a} balloons. {b} balloons pop. How many balloons are left?"
+    },
+    {
+     "kind": "TAKE_AWAY",
+     "emoji": "🍪",
+     "text": "There are {a} biscuits on a plate. You give {b} biscuits to a friend. How many biscuits are left on the plate?"
+    }
+   ],
+   "items": [
+    {
+     "id": "sums:add-5",
+     "symbol": "Adding up to 5",
+     "cue": "",
+     "emoji": "🐣",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD"
+      ],
+      "low": 2,
+      "high": 5
+     }
+    },
+    {
+     "id": "sums:take-5",
+     "symbol": "Taking away from 5",
+     "cue": "",
+     "emoji": "🍌",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "TAKE_AWAY"
+      ],
+      "low": 2,
+      "high": 5
+     }
+    },
+    {
+     "id": "sums:add-10",
+     "symbol": "Adding up to 10",
+     "cue": "",
+     "emoji": "🐦",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD"
+      ],
+      "low": 6,
+      "high": 10
+     }
+    },
+    {
+     "id": "sums:take-10",
+     "symbol": "Taking away from 10",
+     "cue": "",
+     "emoji": "🎈",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "TAKE_AWAY"
+      ],
+      "low": 6,
+      "high": 10
+     }
+    },
+    {
+     "id": "sums:mixed-10",
+     "symbol": "Add or take away, up to 10",
+     "cue": "",
+     "emoji": "🦊",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD",
+       "TAKE_AWAY"
+      ],
+      "low": 2,
+      "high": 10
+     }
+    },
+    {
+     "id": "ten:98",
+     "symbol": "Make ten with 9 and 8",
+     "cue": "",
+     "emoji": "🥚",
+     "confusable": [],
+     "idea": {
+      "kind": "MAKE_TEN",
+      "low": 8,
+      "high": 9,
+      "teach": "9 and 5. One orange dot fills the first frame. Now it is 10 and 4 more. That makes 14.",
+      "example": [
+       9,
+       5
+      ]
+     }
+    },
+    {
+     "id": "ten:76",
+     "symbol": "Make ten with 7 and 6",
+     "cue": "",
+     "emoji": "🍩",
+     "confusable": [],
+     "idea": {
+      "kind": "MAKE_TEN",
+      "low": 6,
+      "high": 7,
+      "teach": "7 and 5. Three orange dots fill the first frame. Now it is 10 and 2 more. That makes 12.",
+      "example": [
+       7,
+       5
+      ]
+     }
+    },
+    {
+     "id": "sums:add-20",
+     "symbol": "Adding past 10",
+     "cue": "",
+     "emoji": "🥭",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD"
+      ],
+      "low": 11,
+      "high": 20
+     }
+    },
+    {
+     "id": "sums:take-20",
+     "symbol": "Taking away from 20",
+     "cue": "",
+     "emoji": "🦆",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "TAKE_AWAY"
+      ],
+      "low": 11,
+      "high": 20
+     }
+    },
+    {
+     "id": "sums:mixed-20",
+     "symbol": "Add or take away, up to 20",
+     "cue": "",
+     "emoji": "🦉",
+     "confusable": [],
+     "sums": {
+      "kinds": [
+       "ADD",
+       "TAKE_AWAY"
+      ],
+      "low": 11,
+      "high": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "number_patterns",
+   "title": "Number patterns",
+   "emoji": "🔁",
+   "blurb": "Count in 2s, 5s and 10s. Find odd and even numbers.",
+   "steps": [
+    "MEET",
+    "SHOW",
+    "MISSING",
+    "SUM",
+    "PROBLEM"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "pattern:2",
+     "symbol": "Count in 2s",
+     "cue": "",
+     "emoji": "🚲",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 2,
+      "high": 20,
+      "step": 2,
+      "story": "There are {n} bikes. Every bike has two wheels. How many wheels are there?",
+      "story_emoji": "🚲",
+      "teach": "Count in 2s. 2, 4, 6, 8, 10. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:10",
+     "symbol": "Count in 10s",
+     "cue": "",
+     "emoji": "🖍️",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 10,
+      "high": 100,
+      "step": 10,
+      "story": "There are {n} boxes. Every box has ten crayons. How many crayons are there?",
+      "story_emoji": "📦",
+      "teach": "Count in 10s. 10, 20, 30, 40, 50. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:5",
+     "symbol": "Count in 5s",
+     "cue": "",
+     "emoji": "✋",
+     "confusable": [],
+     "idea": {
+      "kind": "COUNT_IN",
+      "low": 5,
+      "high": 50,
+      "step": 5,
+      "story": "{n} hands go up. Every hand has five fingers. How many fingers are there?",
+      "story_emoji": "✋",
+      "teach": "Count in 5s. 5, 10, 15, 20, 25. That was 5 jumps.",
+      "example": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "pattern:odd-10",
+     "symbol": "Odd and even, up to 10",
+     "cue": "",
+     "emoji": "🧦",
+     "confusable": [],
+     "idea": {
+      "kind": "PAIRS",
+      "low": 1,
+      "high": 10,
+      "story": "Children walk in twos and hold hands. In which group does everyone have a partner?",
+      "story_emoji": "👫",
+      "teach": "Put things in twos. In 6 everyone has a partner, so 6 is even. In 7 one is left over, so 7 is odd.",
+      "example": [
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "id": "pattern:odd-20",
+     "symbol": "Odd and even, up to 20",
+     "cue": "",
+     "emoji": "🧤",
+     "confusable": [],
+     "idea": {
+      "kind": "PAIRS",
+      "low": 11,
+      "high": 20,
+      "story": "Children walk in twos and hold hands. In which group does everyone have a partner?",
+      "story_emoji": "👫",
+      "teach": "It works for big numbers too. In 12 everyone has a partner, so 12 is even. In 13 one is left over, so 13 is odd.",
+      "example": [
+       12,
+       13
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "clock_and_coins",
+   "title": "Clock and coins",
+   "emoji": "🕒",
+   "blurb": "Tell the time and pay with rupees.",
+   "steps": [
+    "MEET",
+    "CLOCK",
+    "SET_CLOCK",
+    "PAY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "hands:hours",
+     "symbol": "Whole hours",
+     "emoji": "🕒",
+     "hands": {
+      "teach": "The short orange hand shows the hour. When the long hand points to 12, we say o'clock. This clock says 3 o'clock.",
+      "hint": "Look at the short orange hand first. Which number does it point to?",
+      "clock": 1
+     }
+    },
+    {
+     "id": "hands:halves",
+     "symbol": "Half past",
+     "emoji": "🕞",
+     "hands": {
+      "teach": "When the long hand points to 6, half an hour has gone by. The short hand is half way to the next number. We say half past.",
+      "hint": "Is the long hand at 12 or at 6? Then look which number the short hand has already passed.",
+      "clock": 2
+     }
+    },
+    {
+     "id": "hands:quarters",
+     "symbol": "Quarter hours",
+     "emoji": "🕒",
+     "hands": {
+      "teach": "The long hand goes all the way round in one hour. At 3 it has gone a quarter of the way: quarter past. At 9 there is a quarter still to go: quarter to. This clock says quarter past 3.",
+      "hint": "Look at the long hand. At 3 it is quarter past. At 9 it is quarter to the next number.",
+      "clock": 3
+     }
+    },
+    {
+     "id": "hands:later",
+     "symbol": "What time is it later?",
+     "emoji": "⏰",
+     "hands": {
+      "teach": "In one hour, the short hand moves on to the next number, and the long hand goes all the way round once. In half an hour, the long hand goes half the way round.",
+      "hint": "Put your finger on the short hand. Move it on one number for each hour.",
+      "clock": 2,
+      "later": true
+     }
+    },
+    {
+     "id": "hands:coins10",
+     "symbol": "Pay up to 10 rupees",
+     "emoji": "👛",
+     "hands": {
+      "teach": "These are coins of 1, 2, 5 and 10 rupees. Put coins together to pay. There can be more than one right way.",
+      "hint": "Begin with the biggest coin that is not too much. Then count on with smaller coins.",
+      "prices": [
+       3,
+       10
+      ]
+     }
+    },
+    {
+     "id": "hands:coins20",
+     "symbol": "Pay up to 20 rupees",
+     "emoji": "💰",
+     "hands": {
+      "teach": "You can pay a bigger price with more coins. 10 rupees and 5 rupees make 15 rupees.",
+      "hint": "Begin with 10 rupees. Then count on with smaller coins.",
+      "prices": [
+       11,
+       20
+      ]
+     }
+    },
+    {
+     "id": "hands:fewest",
+     "symbol": "Pay with few coins",
+     "emoji": "💳",
+     "hands": {
+      "teach": "You can pay 10 rupees with ten small coins or with just one big coin. Now try to pay with as few coins as you can.",
+      "hint": "Always take the biggest coin that still fits.",
+      "prices": [
+       6,
+       19
+      ],
+      "money": "FEWEST"
+     }
+    },
+    {
+     "id": "hands:change",
+     "symbol": "Give change",
+     "emoji": "🏪",
+     "hands": {
+      "teach": "You are the shopkeeper. A sweet costs 7 rupees and you get 10 rupees. 7 and 3 make 10, so you give 3 rupees back.",
+      "hint": "Start at the price and count on until you reach the money you got. Give back what you counted.",
+      "prices": [
+       2,
+       9
+      ],
+      "money": "CHANGE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shapes_and_measuring",
+   "title": "Shapes and measuring",
+   "emoji": "📐",
+   "blurb": "Shapes, corners, size, weight and time.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:flat",
+     "symbol": "Shapes around us",
+     "emoji": "🔵",
+     "sorting": {
+      "measures": true,
+      "ask": "Which shape is the {it}?",
+      "odd": "Two have the same shape. Which one does not?",
+      "groups": [
+       {
+        "name": "circle",
+        "emoji": "",
+        "ask": "Which one is a circle?",
+        "fact": "The {it} is a circle.",
+        "why": "A circle is round. It has no corners.",
+        "things": [
+         [
+          "clock",
+          "🕒"
+         ],
+         [
+          "target",
+          "🎯"
+         ]
+        ],
+        "new": [
+         [
+          "disc",
+          "💿"
+         ]
+        ]
+       },
+       {
+        "name": "triangle",
+        "emoji": "",
+        "ask": "Which one is a triangle?",
+        "fact": "The {it} is a triangle.",
+        "why": "A triangle has 3 sides and 3 corners.",
+        "things": [
+         [
+          "pizza slice",
+          "🍕"
+         ],
+         [
+          "warning sign",
+          "⚠️"
+         ]
+        ],
+        "new": [
+         [
+          "set square",
+          "📐"
+         ]
+        ]
+       },
+       {
+        "name": "rectangle",
+        "emoji": "",
+        "ask": "Which one is a rectangle?",
+        "fact": "The {it} is a rectangle.",
+        "why": "A rectangle has 4 straight sides and 4 corners.",
+        "things": [
+         [
+          "envelope",
+          "✉️"
+         ],
+         [
+          "picture",
+          "🖼️"
+         ]
+        ],
+        "new": [
+         [
+          "door",
+          "🚪"
+         ],
+         [
+          "banknote",
+          "💵"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:corners",
+     "symbol": "How many corners?",
+     "emoji": "🔺",
+     "sorting": {
+      "measures": true,
+      "ask": "How many corners does the {it} have?",
+      "odd": "Two have the same number of corners. Which one does not?",
+      "groups": [
+       {
+        "name": "0 corners",
+        "emoji": "",
+        "ask": "Which one has 0 corners?",
+        "fact": "The {it} has 0 corners.",
+        "why": "It is round all the way.",
+        "things": [
+         [
+          "red circle",
+          "🔴"
+         ],
+         [
+          "blue circle",
+          "🔵"
+         ]
+        ],
+        "new": [
+         [
+          "black circle",
+          "⚫"
+         ]
+        ]
+       },
+       {
+        "name": "3 corners",
+        "emoji": "",
+        "ask": "Which one has 3 corners?",
+        "fact": "The {it} has 3 corners.",
+        "why": "A triangle has 3 corners, also when it is upside down.",
+        "things": [
+         [
+          "red triangle",
+          "🔺"
+         ],
+         [
+          "upside-down triangle",
+          "🔻"
+         ]
+        ],
+        "new": [
+         [
+          "black triangle",
+          "▲"
+         ]
+        ]
+       },
+       {
+        "name": "4 corners",
+        "emoji": "",
+        "ask": "Which one has 4 corners?",
+        "fact": "The {it} has 4 corners.",
+        "why": "It has 4 sides and 4 corners, also when it stands on one of them.",
+        "things": [
+         [
+          "blue diamond",
+          "🔷"
+         ],
+         [
+          "black square",
+          "⬛"
+         ]
+        ],
+        "new": [
+         [
+          "orange diamond",
+          "🔶"
+         ],
+         [
+          "white square",
+          "⬜"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:solid",
+     "symbol": "Solid shapes",
+     "emoji": "🎲",
+     "sorting": {
+      "measures": true,
+      "ask": "What is the {it} shaped like?",
+      "odd": "Two have the same shape. Which one does not?",
+      "groups": [
+       {
+        "name": "a ball",
+        "emoji": "",
+        "ask": "Which one is shaped like a ball?",
+        "fact": "The {it} is shaped like a ball.",
+        "why": "It is round on every side, so it rolls every way.",
+        "things": [
+         [
+          "globe",
+          "🌍"
+         ],
+         [
+          "orange",
+          "🍊"
+         ]
+        ],
+        "new": [
+         [
+          "baseball",
+          "⚾"
+         ],
+         [
+          "tennis ball",
+          "🎾"
+         ]
+        ]
+       },
+       {
+        "name": "a box",
+        "emoji": "",
+        "ask": "Which one is shaped like a box?",
+        "fact": "The {it} is shaped like a box.",
+        "why": "It has flat sides and edges. It can tumble, but it does not roll like a ball.",
+        "things": [
+         [
+          "parcel",
+          "📦"
+         ],
+         [
+          "dice",
+          "🎲"
+         ]
+        ],
+        "new": [
+         [
+          "present",
+          "🎁"
+         ]
+        ]
+       },
+       {
+        "name": "a can",
+        "emoji": "",
+        "ask": "Which one is shaped like a can?",
+        "fact": "The {it} is shaped like a can.",
+        "why": "It is round, with a flat top and bottom.",
+        "things": [
+         [
+          "drum",
+          "🥁"
+         ],
+         [
+          "battery",
+          "🔋"
+         ]
+        ],
+        "new": [
+         [
+          "candle",
+          "🕯️"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:size",
+     "symbol": "How big is it?",
+     "emoji": "🦒",
+     "sorting": {
+      "measures": true,
+      "ask": "How big is a real {it}?",
+      "odd": "Two belong to the same size group. Which one does not?",
+      "groups": [
+       {
+        "name": "fits in your hand",
+        "emoji": "",
+        "ask": "Which one fits in your hand?",
+        "fact": "A real {it} fits in your hand.",
+        "why": "It is smaller than your hand.",
+        "things": [
+         [
+          "ladybird",
+          "🐞"
+         ],
+         [
+          "cherry",
+          "🍒"
+         ],
+         [
+          "key",
+          "🔑"
+         ]
+        ],
+        "new": [
+         [
+          "walnut",
+          "🌰"
+         ]
+        ]
+       },
+       {
+        "name": "between a hand and a door",
+        "emoji": "",
+        "ask": "Which one is bigger than your hand but not as tall as a door?",
+        "fact": "A real {it} is bigger than your hand but not as tall as a door.",
+        "why": "You could stand next to it and see over it or across it.",
+        "things": [
+         [
+          "bicycle",
+          "🚲"
+         ],
+         [
+          "guitar",
+          "🎸"
+         ],
+         [
+          "dog",
+          "🐕"
+         ]
+        ],
+        "new": [
+         [
+          "penguin",
+          "🐧"
+         ]
+        ]
+       },
+       {
+        "name": "taller than a door",
+        "emoji": "",
+        "ask": "Which one is taller than a door?",
+        "fact": "A real {it} is taller than a door.",
+        "why": "It would not fit through a door standing up.",
+        "things": [
+         [
+          "giraffe",
+          "🦒"
+         ],
+         [
+          "palm tree",
+          "🌴"
+         ]
+        ],
+        "new": [
+         [
+          "castle",
+          "🏰"
+         ],
+         [
+          "tower",
+          "🗼"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:weight",
+     "symbol": "Light or heavy?",
+     "emoji": "🎈",
+     "sorting": {
+      "measures": true,
+      "ask": "How heavy is a real {it}?",
+      "odd": "Two belong to the same weight group. Which one does not?",
+      "groups": [
+       {
+        "name": "light",
+        "emoji": "",
+        "ask": "Which one is light?",
+        "fact": "A real {it} is light. You can hold it in one hand.",
+        "why": "Light things are easy to lift.",
+        "things": [
+         [
+          "leaf",
+          "🍃"
+         ],
+         [
+          "pencil",
+          "✏️"
+         ],
+         [
+          "balloon",
+          "🎈"
+         ]
+        ],
+        "new": [
+         [
+          "key",
+          "🔑"
+         ]
+        ]
+       },
+       {
+        "name": "heavy",
+        "emoji": "",
+        "ask": "Which one takes two hands to lift?",
+        "fact": "A real {it} is heavy. It takes two hands.",
+        "why": "You can lift it, but it is hard work.",
+        "things": [
+         [
+          "television",
+          "📺"
+         ],
+         [
+          "backpack full of books",
+          "🎒"
+         ]
+        ],
+        "new": [
+         [
+          "big pumpkin",
+          "🎃"
+         ]
+        ]
+       },
+       {
+        "name": "too heavy to lift",
+        "emoji": "",
+        "ask": "Which one can nobody lift alone?",
+        "fact": "A real {it} is too heavy to lift.",
+        "why": "Nobody can lift it alone.",
+        "things": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "car",
+          "🚗"
+         ]
+        ],
+        "new": [
+         [
+          "bus",
+          "🚌"
+         ],
+         [
+          "ship",
+          "🚢"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "shape:time",
+     "symbol": "How long does it take?",
+     "emoji": "⏰",
+     "sorting": {
+      "measures": true,
+      "ask": "How long does it take to {it}?",
+      "odd": "Two take about the same time. Which one does not?",
+      "groups": [
+       {
+        "name": "seconds",
+        "emoji": "",
+        "ask": "Which one takes only seconds?",
+        "fact": "It takes only seconds to {it}.",
+        "why": "You can count to ten while you do it.",
+        "things": [
+         [
+          "clap",
+          "👏"
+         ],
+         [
+          "sneeze",
+          "🤧"
+         ]
+        ],
+        "new": [
+         [
+          "wave",
+          "👋"
+         ]
+        ]
+       },
+       {
+        "name": "minutes",
+        "emoji": "",
+        "ask": "Which one takes minutes?",
+        "fact": "It takes minutes to {it}.",
+        "why": "It is longer than counting to ten, but soon over.",
+        "things": [
+         [
+          "eat an apple",
+          "🍎"
+         ],
+         [
+          "have a bath",
+          "🛁"
+         ]
+        ],
+        "new": [
+         [
+          "have a shower",
+          "🚿"
+         ]
+        ]
+       },
+       {
+        "name": "hours",
+        "emoji": "",
+        "ask": "Which one takes hours?",
+        "fact": "It takes hours to {it}.",
+        "why": "A big part of the day or the night goes by.",
+        "things": [
+         [
+          "sleep all night",
+          "🛌"
+         ],
+         [
+          "spend a day at school",
+          "🏫"
+         ]
+        ],
+        "new": [
+         [
+          "play a cricket match",
+          "🏏"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_and_order",
+   "title": "Measure and order",
+   "emoji": "📏",
+   "blurb": "Lay blocks, put things in order and find turned shapes.",
+   "steps": [
+    "MEET",
+    "LAY",
+    "DIFFER",
+    "ORDER",
+    "TURNED"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "hands:short",
+     "symbol": "Put lines in order",
+     "emoji": "📏",
+     "hands": {
+      "teach": "Some lines are short and some are long. A line does not get longer when you move it.",
+      "hint": "Put a finger at each end of a line. Compare how far apart your fingers are.",
+      "orders": [
+       {
+        "ask": "Tap the lines from the shortest to the longest."
+       },
+       {
+        "ask": "Tap the lines from the longest to the shortest."
+       },
+       {
+        "ask": "Look closely. Tap from the shortest to the longest."
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:blocks5",
+     "symbol": "Measure with blocks, up to 5",
+     "emoji": "🔶",
+     "hands": {
+      "teach": "Put blocks along a line, one next to the other. Count the blocks. That is how long it is.",
+      "hint": "Begin at the start of the line. Leave no gaps, and stop at the end of the line.",
+      "blocks": [
+       2,
+       5
+      ]
+     }
+    },
+    {
+     "id": "hands:blocks9",
+     "symbol": "Measure with blocks, up to 9",
+     "emoji": "🔷",
+     "hands": {
+      "teach": "A longer line needs more blocks. Every block has the same size, so counting them is fair.",
+      "hint": "Begin at the start of the line. Leave no gaps, and stop at the end of the line.",
+      "blocks": [
+       4,
+       9
+      ]
+     }
+    },
+    {
+     "id": "hands:time",
+     "symbol": "What comes first?",
+     "emoji": "🌅",
+     "hands": {
+      "teach": "Things happen in an order. First, next, last.",
+      "hint": "Think of the very beginning. What was there before the others?",
+      "orders": [
+       {
+        "ask": "How does a hen grow? Start with the youngest.",
+        "things": [
+         [
+          "an egg",
+          "🥚"
+         ],
+         [
+          "a chick",
+          "🐣"
+         ],
+         [
+          "a hen",
+          "🐔"
+         ]
+        ]
+       },
+       {
+        "ask": "How does a tree grow? Start at the beginning.",
+        "things": [
+         [
+          "a seed",
+          "🌰"
+         ],
+         [
+          "a small shoot",
+          "🌱"
+         ],
+         [
+          "a tall tree",
+          "🌳"
+         ]
+        ]
+       },
+       {
+        "ask": "What happens in one day? Start in the morning.",
+        "things": [
+         [
+          "sunrise",
+          "🌅"
+         ],
+         [
+          "midday",
+          "☀️"
+         ],
+         [
+          "night",
+          "🌙"
+         ]
+        ]
+       },
+       {
+        "ask": "How do people grow? Start with the youngest.",
+        "things": [
+         [
+          "a baby",
+          "👶"
+         ],
+         [
+          "a child",
+          "👧"
+         ],
+         [
+          "a grandmother",
+          "👵"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:weight",
+     "symbol": "From light to heavy",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "Some things are easy to lift and some are too heavy for anyone. Big things are often heavy, but not always.",
+      "hint": "Think of the real thing. Could you lift it with one finger, with two hands, or not at all?",
+      "orders": [
+       {
+        "ask": "Tap the real things from the lightest to the heaviest.",
+        "things": [
+         [
+          "a leaf",
+          "🍃"
+         ],
+         [
+          "an apple",
+          "🍎"
+         ],
+         [
+          "an elephant",
+          "🐘"
+         ]
+        ]
+       },
+       {
+        "ask": "Which is lightest? Tap from light to heavy.",
+        "things": [
+         [
+          "a pencil",
+          "✏️"
+         ],
+         [
+          "a bicycle",
+          "🚲"
+         ],
+         [
+          "a bus",
+          "🚌"
+         ]
+        ]
+       },
+       {
+        "ask": "Tap from the lightest to the heaviest.",
+        "things": [
+         [
+          "an ant",
+          "🐜"
+         ],
+         [
+          "a cat",
+          "🐈"
+         ],
+         [
+          "a cow",
+          "🐄"
+         ]
+        ]
+       },
+       {
+        "ask": "Which is heaviest? Tap from heavy to light.",
+        "things": [
+         [
+          "a ship",
+          "🚢"
+         ],
+         [
+          "a car",
+          "🚗"
+         ],
+         [
+          "a key",
+          "🔑"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "hands:turned",
+     "symbol": "Turned shapes",
+     "emoji": "🔺",
+     "hands": {
+      "teach": "You can turn a shape or make it bigger. It is still the same kind of shape. Count its sides.",
+      "hint": "Count the straight sides of each shape. Tilt your head if that helps.",
+      "turned": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Geometry",
+   "emoji": "🔷",
+   "blurb": "Sides, corners, folding and joining.",
+   "steps": [
+    "MEET",
+    "GEOMETRY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:sides",
+     "symbol": "Count the sides",
+     "emoji": "🏠",
+     "hands": {
+      "teach": "A side is a straight line at the edge of a shape. A corner is where two sides meet. This shape has 5 sides and 5 corners.",
+      "hint": "Put your finger on the orange dot. Go round once and count. Stop when you are back at the dot.",
+      "shapes": "SIDES"
+     }
+    },
+    {
+     "id": "shape:fold",
+     "symbol": "Fold it in half",
+     "emoji": "🦋",
+     "hands": {
+      "teach": "When you fold this triangle along the dotted line, both halves fit on each other. A line like that is called a mirror line.",
+      "hint": "Think of a paper shape. Fold one half over. Does a corner stick out?",
+      "shapes": "FOLD"
+     }
+    },
+    {
+     "id": "shape:join",
+     "symbol": "Join the pieces",
+     "emoji": "🧩",
+     "hands": {
+      "teach": "Shapes can be put together to make a new shape. Two squares side by side make a rectangle.",
+      "hint": "Close the gap in your head. Look only at the outside. How many sides are there now?",
+      "shapes": "JOIN"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shape_algebra",
+   "title": "Algebra with shapes",
+   "emoji": "⚖️",
+   "blurb": "Find the number that a shape hides.",
+   "steps": [
+    "MEET",
+    "ALGEBRA"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "shape:hidden",
+     "symbol": "The hidden number",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "This scale is level, so both sides weigh the same. The triangle and 2 blocks weigh as much as 5 blocks. So the triangle is 3.",
+      "hint": "Take the loose blocks away on the left. Take just as many away on the right. What is left?",
+      "shapes": "HIDDEN"
+     }
+    },
+    {
+     "id": "shape:share",
+     "symbol": "The same shape again",
+     "emoji": "🟣",
+     "hands": {
+      "teach": "The same shape always stands for the same number. Two circles weigh as much as 6 blocks. So one circle is 3.",
+      "hint": "Share the blocks on the right, one by one, so that each shape gets the same.",
+      "shapes": "SHARE"
+     }
+    },
+    {
+     "id": "shape:clues",
+     "symbol": "Two clues",
+     "emoji": "🔎",
+     "hands": {
+      "teach": "Sometimes you need two clues. If ■ + ■ = 4, the square is 2. If ■ + ▲ = 5, the triangle must be 3.",
+      "hint": "Work out the first line. Then use that number in the second line.",
+      "shapes": "CLUES"
+     }
+    },
+    {
+     "id": "shape:sticks",
+     "symbol": "Patterns that grow",
+     "emoji": "📈",
+     "hands": {
+      "teach": "One triangle needs 3 sticks, two need 6 and three need 9. Each new picture needs 3 more sticks.",
+      "hint": "How many more sticks does each picture have than the one before? Add that many again.",
+      "shapes": "STICKS"
+     }
+    }
+   ]
+  },
+  {
+   "id": "letter_sounds",
+   "title": "Letter sounds",
+   "emoji": "🔊",
+   "blurb": "Hear the sound each letter makes, then find it, write it and remember it.",
+   "steps": [
+    "MEET",
+    "SOUND",
+    "TRACE",
+    "FIND",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "sound:a",
+     "symbol": "a",
+     "cue": "Apple",
+     "emoji": "🍎",
+     "quantity": 0,
+     "sound": "a",
+     "confusable": []
+    },
+    {
+     "id": "sound:b",
+     "symbol": "b",
+     "cue": "Ball",
+     "emoji": "⚽",
+     "quantity": 0,
+     "sound": "b",
+     "confusable": [
+      "d",
+      "p"
+     ]
+    },
+    {
+     "id": "sound:c",
+     "symbol": "c",
+     "cue": "Cat",
+     "emoji": "🐱",
+     "quantity": 0,
+     "sound": "k",
+     "confusable": []
+    },
+    {
+     "id": "sound:d",
+     "symbol": "d",
+     "cue": "Dog",
+     "emoji": "🐶",
+     "quantity": 0,
+     "sound": "d",
+     "confusable": [
+      "b",
+      "p"
+     ]
+    },
+    {
+     "id": "sound:e",
+     "symbol": "e",
+     "cue": "Egg",
+     "emoji": "🥚",
+     "quantity": 0,
+     "sound": "e",
+     "confusable": []
+    },
+    {
+     "id": "sound:f",
+     "symbol": "f",
+     "cue": "Fish",
+     "emoji": "🐟",
+     "quantity": 0,
+     "sound": "f",
+     "confusable": []
+    },
+    {
+     "id": "sound:g",
+     "symbol": "g",
+     "cue": "Goat",
+     "emoji": "🐐",
+     "quantity": 0,
+     "sound": "g",
+     "confusable": [
+      "q"
+     ]
+    },
+    {
+     "id": "sound:h",
+     "symbol": "h",
+     "cue": "House",
+     "emoji": "🏠",
+     "quantity": 0,
+     "sound": "h",
+     "confusable": []
+    },
+    {
+     "id": "sound:i",
+     "symbol": "i",
+     "cue": "Idli",
+     "emoji": "🍚",
+     "quantity": 0,
+     "sound": "i",
+     "confusable": [
+      "l"
+     ]
+    },
+    {
+     "id": "sound:j",
+     "symbol": "j",
+     "cue": "Jug",
+     "emoji": "🏺",
+     "quantity": 0,
+     "sound": "j",
+     "confusable": []
+    },
+    {
+     "id": "sound:k",
+     "symbol": "k",
+     "cue": "Kite",
+     "emoji": "🪁",
+     "quantity": 0,
+     "sound": "k",
+     "confusable": []
+    },
+    {
+     "id": "sound:l",
+     "symbol": "l",
+     "cue": "Leaf",
+     "emoji": "🍃",
+     "quantity": 0,
+     "sound": "l",
+     "confusable": [
+      "i"
+     ]
+    },
+    {
+     "id": "sound:m",
+     "symbol": "m",
+     "cue": "Mango",
+     "emoji": "🥭",
+     "quantity": 0,
+     "sound": "m",
+     "confusable": [
+      "n"
+     ]
+    },
+    {
+     "id": "sound:n",
+     "symbol": "n",
+     "cue": "Nest",
+     "emoji": "🪺",
+     "quantity": 0,
+     "sound": "n",
+     "confusable": [
+      "m"
+     ]
+    },
+    {
+     "id": "sound:o",
+     "symbol": "o",
+     "cue": "Orange",
+     "emoji": "🍊",
+     "quantity": 0,
+     "sound": "o",
+     "confusable": []
+    },
+    {
+     "id": "sound:p",
+     "symbol": "p",
+     "cue": "Peacock",
+     "emoji": "🦚",
+     "quantity": 0,
+     "sound": "p",
+     "confusable": [
+      "b",
+      "q"
+     ]
+    },
+    {
+     "id": "sound:q",
+     "symbol": "q",
+     "cue": "Queen",
+     "emoji": "👸",
+     "quantity": 0,
+     "sound": "kw",
+     "confusable": [
+      "p",
+      "g"
+     ]
+    },
+    {
+     "id": "sound:r",
+     "symbol": "r",
+     "cue": "Rose",
+     "emoji": "🌹",
+     "quantity": 0,
+     "sound": "r",
+     "confusable": []
+    },
+    {
+     "id": "sound:s",
+     "symbol": "s",
+     "cue": "Sun",
+     "emoji": "☀️",
+     "quantity": 0,
+     "sound": "s",
+     "confusable": []
+    },
+    {
+     "id": "sound:t",
+     "symbol": "t",
+     "cue": "Tiger",
+     "emoji": "🐯",
+     "quantity": 0,
+     "sound": "t",
+     "confusable": []
+    },
+    {
+     "id": "sound:u",
+     "symbol": "u",
+     "cue": "Umbrella",
+     "emoji": "☂️",
+     "quantity": 0,
+     "sound": "u",
+     "confusable": [
+      "v"
+     ]
+    },
+    {
+     "id": "sound:v",
+     "symbol": "v",
+     "cue": "Van",
+     "emoji": "🚐",
+     "quantity": 0,
+     "sound": "v",
+     "confusable": [
+      "u"
+     ]
+    },
+    {
+     "id": "sound:w",
+     "symbol": "w",
+     "cue": "Water",
+     "emoji": "💧",
+     "quantity": 0,
+     "sound": "w",
+     "confusable": []
+    },
+    {
+     "id": "sound:x",
+     "symbol": "x",
+     "cue": "Fox",
+     "emoji": "🦊",
+     "quantity": 0,
+     "sound": "ks",
+     "confusable": [],
+     "sound_at": "end"
+    },
+    {
+     "id": "sound:y",
+     "symbol": "y",
+     "cue": "Yak",
+     "emoji": "🐂",
+     "quantity": 0,
+     "sound": "y",
+     "confusable": []
+    },
+    {
+     "id": "sound:z",
+     "symbol": "z",
+     "cue": "Zebra",
+     "emoji": "🦓",
+     "quantity": 0,
+     "sound": "z",
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "blend_and_read",
+   "title": "Blend and read",
+   "emoji": "📖",
+   "blurb": "Put sounds together to read your first words.",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "BUILD",
+    "TRACE",
+    "HEAR",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:cat",
+     "symbol": "cat",
+     "cue": "",
+     "emoji": "🐱",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "a",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:dog",
+     "symbol": "dog",
+     "cue": "",
+     "emoji": "🐶",
+     "quantity": 0,
+     "blend": [
+      "d",
+      "o",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:pig",
+     "symbol": "pig",
+     "cue": "",
+     "emoji": "🐷",
+     "quantity": 0,
+     "blend": [
+      "p",
+      "i",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:sun",
+     "symbol": "sun",
+     "cue": "",
+     "emoji": "☀️",
+     "quantity": 0,
+     "blend": [
+      "s",
+      "u",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bus",
+     "symbol": "bus",
+     "cue": "",
+     "emoji": "🚌",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "u",
+      "s"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hat",
+     "symbol": "hat",
+     "cue": "",
+     "emoji": "🎩",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "a",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bed",
+     "symbol": "bed",
+     "cue": "",
+     "emoji": "🛏️",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "e",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:fox",
+     "symbol": "fox",
+     "cue": "",
+     "emoji": "🦊",
+     "quantity": 0,
+     "blend": [
+      "f",
+      "o",
+      "ks"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bug",
+     "symbol": "bug",
+     "cue": "",
+     "emoji": "🐛",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hen",
+     "symbol": "hen",
+     "cue": "",
+     "emoji": "🐔",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "e",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:cap",
+     "symbol": "cap",
+     "cue": "",
+     "emoji": "🧢",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:map",
+     "symbol": "map",
+     "cue": "",
+     "emoji": "🗺️",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "little_words",
+   "title": "Little words",
+   "emoji": "🔑",
+   "blurb": "Small words that are in almost every sentence.",
+   "steps": [
+    "MEET",
+    "HEAR",
+    "TRACE",
+    "GAP"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "little:the",
+     "symbol": "the",
+     "cue": "",
+     "emoji": "👉",
+     "quantity": 0,
+     "gap": {
+      "text": "A cat is on ___ bed.",
+      "wrong": [
+       "is",
+       "not"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:is",
+     "symbol": "is",
+     "cue": "",
+     "emoji": "✨",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog ___ in the bus.",
+      "wrong": [
+       "the",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:on",
+     "symbol": "on",
+     "cue": "",
+     "emoji": "🛏️",
+     "quantity": 0,
+     "gap": {
+      "text": "The pig is ___ the bed.",
+      "wrong": [
+       "the",
+       "a"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:in",
+     "symbol": "in",
+     "cue": "",
+     "emoji": "🚌",
+     "quantity": 0,
+     "gap": {
+      "text": "The fox is ___ the bus.",
+      "wrong": [
+       "is",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:a",
+     "symbol": "a",
+     "cue": "",
+     "emoji": "☝️",
+     "quantity": 0,
+     "gap": {
+      "text": "The hen is in ___ bus.",
+      "wrong": [
+       "is",
+       "and"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:not",
+     "symbol": "not",
+     "cue": "",
+     "emoji": "🙅",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog is ___ in the bed.",
+      "wrong": [
+       "the",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:and",
+     "symbol": "and",
+     "cue": "",
+     "emoji": "🤝",
+     "quantity": 0,
+     "gap": {
+      "text": "The map is on the cat ___ the dog.",
+      "wrong": [
+       "is",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:has",
+     "symbol": "has",
+     "cue": "",
+     "emoji": "🎁",
+     "quantity": 0,
+     "gap": {
+      "text": "The pig ___ the map.",
+      "wrong": [
+       "a",
+       "not"
+      ]
+     },
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "first_sentences",
+   "title": "First sentences",
+   "emoji": "📚",
+   "blurb": "Read a whole sentence. Best after Blend and read.",
+   "steps": [
+    "MEET",
+    "SENTENCE",
+    "ANSWER"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in"
+   ],
+   "items": [
+    {
+     "id": "sentence:cat-on-bed",
+     "symbol": "The cat is on the bed.",
+     "sentence": {
+      "who": "cat",
+      "link": "on",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:bug-on-hat",
+     "symbol": "The bug is on the hat.",
+     "sentence": {
+      "who": "bug",
+      "link": "on",
+      "where": "hat"
+     }
+    },
+    {
+     "id": "sentence:dog-in-bus",
+     "symbol": "The dog is in the bus.",
+     "sentence": {
+      "who": "dog",
+      "link": "in",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:pig-in-bed",
+     "symbol": "The pig is in the bed.",
+     "sentence": {
+      "who": "pig",
+      "link": "in",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:hen-on-bus",
+     "symbol": "The hen is on the bus.",
+     "sentence": {
+      "who": "hen",
+      "link": "on",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:map-on-bed",
+     "symbol": "The map is on the bed.",
+     "sentence": {
+      "who": "map",
+      "link": "on",
+      "where": "bed"
+     }
+    },
+    {
+     "id": "sentence:cap-on-dog",
+     "symbol": "The cap is on the dog.",
+     "sentence": {
+      "who": "cap",
+      "link": "on",
+      "where": "dog"
+     }
+    },
+    {
+     "id": "sentence:hat-on-pig",
+     "symbol": "The hat is on the pig.",
+     "sentence": {
+      "who": "hat",
+      "link": "on",
+      "where": "pig"
+     }
+    },
+    {
+     "id": "sentence:fox-in-bus",
+     "symbol": "The fox is in the bus.",
+     "sentence": {
+      "who": "fox",
+      "link": "in",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:sun-on-map",
+     "symbol": "The sun is on the map.",
+     "sentence": {
+      "who": "sun",
+      "link": "on",
+      "where": "map"
+     }
+    }
+   ]
+  },
+  {
+   "id": "first_stories",
+   "title": "First stories",
+   "emoji": "📗",
+   "blurb": "Read a little story all by yourself. Best after First sentences.",
+   "steps": [
+    "MEET",
+    "STORY",
+    "ANSWER",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in",
+    "not"
+   ],
+   "items": [
+    {
+     "id": "story:bus",
+     "symbol": "The bus",
+     "emoji": "🚌",
+     "story": {
+      "lines": [
+       "The cat is in the bus.",
+       "The dog is in the bus.",
+       "The pig is in the bus.",
+       "The hen is not in the bus.",
+       "The hen is on the bus!"
+      ],
+      "first": {
+       "ask": "Who is on top?",
+       "answer": "hen",
+       "wrong": [
+        "cat",
+        "dog"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who was in there with the cat and the dog?",
+       "answer": "pig",
+       "wrong": [
+        "hen",
+        "fox"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:bug",
+     "symbol": "The bug",
+     "emoji": "🐛",
+     "story": {
+      "lines": [
+       "The pig is in the bed.",
+       "The hen is in the bed.",
+       "The fox is in the bed.",
+       "The bug is not in the bed.",
+       "The bug is in the hat!"
+      ],
+      "first": {
+       "ask": "Where is the bug?",
+       "answer": "hat",
+       "wrong": [
+        "bed",
+        "bus"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who was in the bed with the pig and the hen?",
+       "answer": "fox",
+       "wrong": [
+        "bug",
+        "dog"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:hat",
+     "symbol": "The hat",
+     "emoji": "🎩",
+     "story": {
+      "lines": [
+       "The hat is on the dog.",
+       "The dog is on the bed.",
+       "The cat is on the bed.",
+       "The hat is not on the dog.",
+       "The hat is on the cat!"
+      ],
+      "first": {
+       "ask": "Who has the hat at the end?",
+       "answer": "cat",
+       "wrong": [
+        "dog",
+        "pig"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who had the hat first?",
+       "answer": "dog",
+       "wrong": [
+        "cat",
+        "fox"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:map",
+     "symbol": "The map",
+     "emoji": "🗺️",
+     "story": {
+      "lines": [
+       "The map is on the bed.",
+       "The cap is on the map.",
+       "The bug is in the cap.",
+       "The sun is on the bug."
+      ],
+      "first": {
+       "ask": "What is on the map?",
+       "answer": "cap",
+       "wrong": [
+        "hat",
+        "pig"
+       ],
+       "line": 1
+      },
+      "later": {
+       "ask": "What was the cap on?",
+       "answer": "map",
+       "wrong": [
+        "hat",
+        "bus"
+       ],
+       "line": 1
+      }
+     }
+    },
+    {
+     "id": "story:sun",
+     "symbol": "In the sun",
+     "emoji": "🌞",
+     "story": {
+      "lines": [
+       "The hen is in the sun.",
+       "The pig is in the sun.",
+       "The dog is not in the sun.",
+       "The dog is in the bus."
+      ],
+      "first": {
+       "ask": "Who is not in the sun?",
+       "answer": "dog",
+       "wrong": [
+        "hen",
+        "pig"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "Where did the dog go?",
+       "answer": "bus",
+       "wrong": [
+        "bed",
+        "hat"
+       ],
+       "line": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_listening",
+   "title": "More listening games",
+   "emoji": "🎧",
+   "blurb": "Trickier rhymes, longer words to clap, and words that end the same. No reading needed.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "listen:rhyme-3",
+     "symbol": "Tricky rhymes",
+     "emoji": "🎵",
+     "sorting": {
+      "ask": "Listen: {it}. What does it rhyme with?",
+      "odd": "Two of these rhyme. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "cat",
+        "emoji": "🐱",
+        "ask": "Which one rhymes with cat?",
+        "fact": "Listen: {it}, cat. They rhyme.",
+        "why": "Listen to the end: cat, hat, bat.",
+        "things": [
+         [
+          "hat",
+          "🎩"
+         ],
+         [
+          "bat",
+          "🦇"
+         ]
+        ],
+        "new": [
+         [
+          "rat",
+          "🐀"
+         ]
+        ]
+       },
+       {
+        "name": "man",
+        "emoji": "👨",
+        "ask": "Which one rhymes with man?",
+        "fact": "Listen: {it}, man. They rhyme.",
+        "why": "Listen to the end: man, van, can.",
+        "things": [
+         [
+          "van",
+          "🚐"
+         ],
+         [
+          "can",
+          "🥫"
+         ]
+        ],
+        "new": [
+         [
+          "pan",
+          "🍳"
+         ]
+        ]
+       },
+       {
+        "name": "map",
+        "emoji": "🗺️",
+        "ask": "Which one rhymes with map?",
+        "fact": "Listen: {it}, map. They rhyme.",
+        "why": "Listen to the end: map, cap, tap.",
+        "things": [
+         [
+          "cap",
+          "🧢"
+         ],
+         [
+          "tap",
+          "🚰"
+         ]
+        ],
+        "new": [
+         [
+          "nap",
+          "😴"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:claps-2",
+     "symbol": "Clap longer words",
+     "emoji": "👏",
+     "sorting": {
+      "ask": "Clap the word {it}. How many claps?",
+      "odd": "Two of these have the same number of claps. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "2 claps",
+        "emoji": "👏👏",
+        "ask": "Which word has 2 claps?",
+        "fact": "The word {it} has 2 claps.",
+        "why": "Say it and clap: carrot. You clap 2 times.",
+        "things": [
+         [
+          "carrot",
+          "🥕"
+         ],
+         [
+          "penguin",
+          "🐧"
+         ]
+        ],
+        "new": [
+         [
+          "robot",
+          "🤖"
+         ]
+        ]
+       },
+       {
+        "name": "3 claps",
+        "emoji": "👏👏👏",
+        "ask": "Which word has 3 claps?",
+        "fact": "The word {it} has 3 claps.",
+        "why": "Say it and clap: dinosaur. You clap 3 times.",
+        "things": [
+         [
+          "dinosaur",
+          "🦕"
+         ],
+         [
+          "potato",
+          "🥔"
+         ]
+        ],
+        "new": [
+         [
+          "butterfly",
+          "🦋"
+         ]
+        ]
+       },
+       {
+        "name": "4 claps",
+        "emoji": "👏👏👏👏",
+        "ask": "Which word has 4 claps?",
+        "fact": "The word {it} has 4 claps.",
+        "why": "Say it and clap: caterpillar. You clap 4 times.",
+        "things": [
+         [
+          "caterpillar",
+          "🐛"
+         ],
+         [
+          "helicopter",
+          "🚁"
+         ]
+        ],
+        "new": [
+         [
+          "watermelon",
+          "🍉"
+         ]
+        ]
+       }
+      ],
+      "beats": {
+       "carrot": "car-rot",
+       "penguin": "pen-guin",
+       "robot": "ro-bot",
+       "dinosaur": "di-no-saur",
+       "potato": "po-ta-to",
+       "butterfly": "but-ter-fly",
+       "caterpillar": "cat-er-pil-lar",
+       "helicopter": "hel-i-cop-ter",
+       "watermelon": "wa-ter-mel-on"
+      }
+     }
+    },
+    {
+     "id": "listen:last-1",
+     "symbol": "It ends like",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word ends the same?",
+      "odd": "Two of these end the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "hat",
+        "emoji": "🎩",
+        "ask": "Which one ends like hat?",
+        "fact": "Listen: {it}, hat. They end the same.",
+        "why": "Listen to the end: hat, boat, foot.",
+        "things": [
+         [
+          "boat",
+          "⛵"
+         ],
+         [
+          "foot",
+          "🦶"
+         ]
+        ],
+        "new": [
+         [
+          "nut",
+          "🥜"
+         ]
+        ]
+       },
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "ask": "Which one ends like sun?",
+        "fact": "Listen: {it}, sun. They end the same.",
+        "why": "Listen to the end: sun, pen, moon.",
+        "things": [
+         [
+          "pen",
+          "🖊️"
+         ],
+         [
+          "moon",
+          "🌙"
+         ]
+        ],
+        "new": [
+         [
+          "lion",
+          "🦁"
+         ]
+        ]
+       },
+       {
+        "name": "dog",
+        "emoji": "🐶",
+        "ask": "Which one ends like dog?",
+        "fact": "Listen: {it}, dog. They end the same.",
+        "why": "Listen to the end: dog, pig, egg.",
+        "things": [
+         [
+          "pig",
+          "🐷"
+         ],
+         [
+          "egg",
+          "🥚"
+         ]
+        ],
+        "new": [
+         [
+          "bug",
+          "🐛"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:last-2",
+     "symbol": "More words that end the same",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word ends the same?",
+      "odd": "Two of these end the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "bus",
+        "emoji": "🚌",
+        "ask": "Which one ends like bus?",
+        "fact": "Listen: {it}, bus. They end the same.",
+        "why": "Listen to the end: bus, house, dress.",
+        "things": [
+         [
+          "house",
+          "🏠"
+         ],
+         [
+          "dress",
+          "👗"
+         ]
+        ],
+        "new": [
+         [
+          "octopus",
+          "🐙"
+         ]
+        ]
+       },
+       {
+        "name": "cup",
+        "emoji": "🥤",
+        "ask": "Which one ends like cup?",
+        "fact": "Listen: {it}, cup. They end the same.",
+        "why": "Listen to the end: cup, map, ship.",
+        "things": [
+         [
+          "map",
+          "🗺️"
+         ],
+         [
+          "ship",
+          "🚢"
+         ]
+        ],
+        "new": [
+         [
+          "sheep",
+          "🐑"
+         ]
+        ]
+       },
+       {
+        "name": "ball",
+        "emoji": "⚽",
+        "ask": "Which one ends like ball?",
+        "fact": "Listen: {it}, ball. They end the same.",
+        "why": "Listen to the end: ball, snail, whale.",
+        "things": [
+         [
+          "snail",
+          "🐌"
+         ],
+         [
+          "whale",
+          "🐳"
+         ]
+        ],
+        "new": [
+         [
+          "nail",
+          "💅"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "listen:first-3",
+     "symbol": "Tricky first sounds",
+     "emoji": "👂",
+     "sorting": {
+      "ask": "Listen: {it}. Which word starts the same?",
+      "odd": "Two of these start the same. Which one does not?",
+      "listen": true,
+      "groups": [
+       {
+        "name": "ship",
+        "emoji": "🚢",
+        "ask": "Which one starts like ship?",
+        "fact": "Listen: {it}, ship. They start the same.",
+        "why": "Listen to the start: ship, sheep, shoe.",
+        "things": [
+         [
+          "sheep",
+          "🐑"
+         ],
+         [
+          "shoe",
+          "👟"
+         ]
+        ],
+        "new": [
+         [
+          "shell",
+          "🐚"
+         ]
+        ]
+       },
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "ask": "Which one starts like sun?",
+        "fact": "Listen: {it}, sun. They start the same.",
+        "why": "Listen to the start: sun, sock, snake.",
+        "things": [
+         [
+          "sock",
+          "🧦"
+         ],
+         [
+          "snake",
+          "🐍"
+         ]
+        ],
+        "new": [
+         [
+          "spoon",
+          "🥄"
+         ]
+        ]
+       },
+       {
+        "name": "cheese",
+        "emoji": "🧀",
+        "ask": "Which one starts like cheese?",
+        "fact": "Listen: {it}, cheese. They start the same.",
+        "why": "Listen to the start: cheese, chicken, cherry.",
+        "things": [
+         [
+          "chicken",
+          "🐔"
+         ],
+         [
+          "cherry",
+          "🍒"
+         ]
+        ],
+        "new": [
+         [
+          "chocolate",
+          "🍫"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_words",
+   "title": "More words",
+   "emoji": "🧩",
+   "blurb": "More words to sound out, with things to do and feel. Best after First stories.",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "BUILD",
+    "TRACE",
+    "HEAR",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:man",
+     "symbol": "man",
+     "cue": "",
+     "emoji": "👨",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "a",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bat",
+     "symbol": "bat",
+     "cue": "",
+     "emoji": "🦇",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "a",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bag",
+     "symbol": "bag",
+     "cue": "",
+     "emoji": "👜",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "a",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:red",
+     "symbol": "red",
+     "cue": "",
+     "emoji": "🔴",
+     "quantity": 0,
+     "blend": [
+      "r",
+      "e",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:sad",
+     "symbol": "sad",
+     "cue": "",
+     "emoji": "😢",
+     "quantity": 0,
+     "blend": [
+      "s",
+      "a",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:wet",
+     "symbol": "wet",
+     "cue": "",
+     "emoji": "💦",
+     "quantity": 0,
+     "blend": [
+      "w",
+      "e",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:net",
+     "symbol": "net",
+     "cue": "",
+     "emoji": "🥅",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "e",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:ten",
+     "symbol": "ten",
+     "cue": "",
+     "emoji": "🔟",
+     "quantity": 0,
+     "blend": [
+      "t",
+      "e",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:bin",
+     "symbol": "bin",
+     "cue": "",
+     "emoji": "🗑️",
+     "quantity": 0,
+     "blend": [
+      "b",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:pin",
+     "symbol": "pin",
+     "cue": "",
+     "emoji": "📌",
+     "quantity": 0,
+     "blend": [
+      "p",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:run",
+     "symbol": "run",
+     "cue": "",
+     "emoji": "🏃",
+     "quantity": 0,
+     "blend": [
+      "r",
+      "u",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hug",
+     "symbol": "hug",
+     "cue": "",
+     "emoji": "🤗",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:mug",
+     "symbol": "mug",
+     "cue": "",
+     "emoji": "☕",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:nut",
+     "symbol": "nut",
+     "cue": "",
+     "emoji": "🥜",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "u",
+      "t"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:nap",
+     "symbol": "nap",
+     "cue": "",
+     "emoji": "😴",
+     "quantity": 0,
+     "blend": [
+      "n",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:cab",
+     "symbol": "cab",
+     "cue": "",
+     "emoji": "🚕",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "a",
+      "b"
+     ],
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "word_changes",
+   "title": "Change a letter",
+   "emoji": "🪄",
+   "blurb": "Swap one letter and make a new word.",
+   "steps": [
+    "MEET",
+    "CHANGE",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "chain:pig-bin",
+     "symbol": "From pig to bin",
+     "emoji": "🎯",
+     "chain": [
+      "pig",
+      "pin",
+      "bin"
+     ]
+    },
+    {
+     "id": "chain:nut-wet",
+     "symbol": "From nut to wet",
+     "emoji": "🪁",
+     "chain": [
+      "nut",
+      "net",
+      "wet"
+     ]
+    },
+    {
+     "id": "chain:bag-mug",
+     "symbol": "From bag to mug",
+     "emoji": "🎠",
+     "chain": [
+      "bag",
+      "bug",
+      "hug",
+      "mug"
+     ]
+    },
+    {
+     "id": "chain:cat-bug",
+     "symbol": "From cat to bug",
+     "emoji": "🎩",
+     "chain": [
+      "cat",
+      "hat",
+      "bat",
+      "bag",
+      "bug"
+     ]
+    },
+    {
+     "id": "chain:cab-man",
+     "symbol": "From cab to man",
+     "emoji": "🧩",
+     "chain": [
+      "cab",
+      "cap",
+      "nap",
+      "map",
+      "man"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more_little_words",
+   "title": "More little words",
+   "emoji": "🗝️",
+   "blurb": "More small words, for longer sentences.",
+   "steps": [
+    "MEET",
+    "HEAR",
+    "TRACE",
+    "GAP"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "little:can",
+     "symbol": "can",
+     "cue": "",
+     "emoji": "💪",
+     "quantity": 0,
+     "gap": {
+      "text": "The dog ___ run.",
+      "wrong": [
+       "the",
+       "is"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:it",
+     "symbol": "it",
+     "cue": "",
+     "emoji": "🧸",
+     "quantity": 0,
+     "gap": {
+      "text": "Can ___ run?",
+      "wrong": [
+       "is",
+       "on"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:he",
+     "symbol": "he",
+     "cue": "",
+     "emoji": "👦",
+     "quantity": 0,
+     "gap": {
+      "text": "___ has a mug.",
+      "wrong": [
+       "can",
+       "on"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:she",
+     "symbol": "she",
+     "cue": "",
+     "emoji": "👧",
+     "quantity": 0,
+     "gap": {
+      "text": "___ is sad.",
+      "wrong": [
+       "and",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:we",
+     "symbol": "we",
+     "cue": "",
+     "emoji": "👫",
+     "quantity": 0,
+     "gap": {
+      "text": "Can ___ nap?",
+      "wrong": [
+       "is",
+       "has"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:see",
+     "symbol": "see",
+     "cue": "",
+     "emoji": "👀",
+     "quantity": 0,
+     "gap": {
+      "text": "The man can ___ the bus.",
+      "wrong": [
+       "is",
+       "a"
+      ]
+     },
+     "confusable": []
+    },
+    {
+     "id": "little:my",
+     "symbol": "my",
+     "cue": "",
+     "emoji": "🙋",
+     "quantity": 0,
+     "gap": {
+      "text": "The cat is on ___ bed.",
+      "wrong": [
+       "is",
+       "can"
+      ]
+     },
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "new_words_alone",
+   "title": "Read new words",
+   "emoji": "🔎",
+   "blurb": "Words nobody has told you. Sound them out!",
+   "steps": [
+    "MEET",
+    "DECODE",
+    "SPLIT"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "fresh:set-1",
+     "symbol": "New words 1",
+     "emoji": "🥇",
+     "words": [
+      {
+       "symbol": "dot",
+       "emoji": "⚫",
+       "blend": [
+        "d",
+        "o",
+        "t"
+       ]
+      },
+      {
+       "symbol": "tag",
+       "emoji": "🏷️",
+       "blend": [
+        "t",
+        "a",
+        "g"
+       ]
+      },
+      {
+       "symbol": "kid",
+       "emoji": "🧒",
+       "blend": [
+        "k",
+        "i",
+        "d"
+       ]
+      },
+      {
+       "symbol": "ant",
+       "emoji": "🐜",
+       "blend": [
+        "a",
+        "n",
+        "t"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-2",
+     "symbol": "New words 2",
+     "emoji": "🥈",
+     "words": [
+      {
+       "symbol": "cub",
+       "emoji": "🐻",
+       "blend": [
+        "k",
+        "u",
+        "b"
+       ]
+      },
+      {
+       "symbol": "cog",
+       "emoji": "⚙️",
+       "blend": [
+        "k",
+        "o",
+        "g"
+       ]
+      },
+      {
+       "symbol": "dig",
+       "emoji": "⛏️",
+       "blend": [
+        "d",
+        "i",
+        "g"
+       ]
+      },
+      {
+       "symbol": "tin",
+       "emoji": "🥫",
+       "blend": [
+        "t",
+        "i",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-3",
+     "symbol": "New words 3",
+     "emoji": "🥉",
+     "words": [
+      {
+       "symbol": "gas",
+       "emoji": "⛽",
+       "blend": [
+        "g",
+        "a",
+        "s"
+       ]
+      },
+      {
+       "symbol": "ham",
+       "emoji": "🍖",
+       "blend": [
+        "h",
+        "a",
+        "m"
+       ]
+      },
+      {
+       "symbol": "six",
+       "emoji": "6️⃣",
+       "blend": [
+        "s",
+        "i",
+        "ks"
+       ]
+      },
+      {
+       "symbol": "hop",
+       "emoji": "🐇",
+       "blend": [
+        "h",
+        "o",
+        "p"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fresh:set-4",
+     "symbol": "New words 4",
+     "emoji": "🏆",
+     "words": [
+      {
+       "symbol": "win",
+       "emoji": "🏅",
+       "blend": [
+        "w",
+        "i",
+        "n"
+       ]
+      },
+      {
+       "symbol": "zip",
+       "emoji": "🤐",
+       "blend": [
+        "z",
+        "i",
+        "p"
+       ]
+      },
+      {
+       "symbol": "hot",
+       "emoji": "🔥",
+       "blend": [
+        "h",
+        "o",
+        "t"
+       ]
+      },
+      {
+       "symbol": "lip",
+       "emoji": "👄",
+       "blend": [
+        "l",
+        "i",
+        "p"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "read_and_think",
+   "title": "True or silly?",
+   "emoji": "🤔",
+   "blurb": "Read every word. There are no pictures to help you.",
+   "steps": [
+    "MEET",
+    "TRUTH"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "truth:can",
+     "symbol": "Who can do it?",
+     "emoji": "🏃",
+     "truths": [
+      {
+       "right": "A dog can run.",
+       "wrong": [
+        "A bed can run.",
+        "A map can run."
+       ]
+      },
+      {
+       "right": "A dog can dig.",
+       "wrong": [
+        "A mug can dig.",
+        "A hat can dig."
+       ]
+      },
+      {
+       "right": "A hen can run.",
+       "wrong": [
+        "A pin can run.",
+        "A bag can run."
+       ]
+      },
+      {
+       "right": "A man can hug.",
+       "wrong": [
+        "A bin can hug.",
+        "A nut can hug."
+       ]
+      },
+      {
+       "right": "A kid can hop.",
+       "wrong": [
+        "A cap can hop.",
+        "A mug can hop."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:is",
+     "symbol": "What is it?",
+     "emoji": "🐜",
+     "truths": [
+      {
+       "right": "The sun is hot.",
+       "wrong": [
+        "The sun is wet.",
+        "The sun is sad."
+       ]
+      },
+      {
+       "right": "The ant is a bug.",
+       "wrong": [
+        "The ant is a bus.",
+        "The ant is a bag."
+       ]
+      },
+      {
+       "right": "A cat is not a dog.",
+       "wrong": [
+        "A cat is a dog.",
+        "A cat is a bat."
+       ]
+      },
+      {
+       "right": "A bus is not a man.",
+       "wrong": [
+        "A bus is a man.",
+        "A bus is a map."
+       ]
+      },
+      {
+       "right": "A fox is not a hen.",
+       "wrong": [
+        "A fox is a hen.",
+        "A fox is a hat."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:order",
+     "symbol": "Look at every word",
+     "emoji": "🔎",
+     "truths": [
+      {
+       "right": "A man can nap in a bed.",
+       "wrong": [
+        "A man can nap in a mug.",
+        "A man can nap in a hat."
+       ]
+      },
+      {
+       "right": "We can zip a bag.",
+       "wrong": [
+        "We can zip a nut.",
+        "We can zip a pig."
+       ]
+      },
+      {
+       "right": "A pig can see a hen.",
+       "wrong": [
+        "A pin can see a hen.",
+        "A mug can see a hen."
+       ]
+      },
+      {
+       "right": "A dog can nap on a bed.",
+       "wrong": [
+        "A bed can nap on a dog.",
+        "A bed can nap on a hat."
+       ]
+      },
+      {
+       "right": "A man can run in the sun.",
+       "wrong": [
+        "The sun can run in a man.",
+        "The sun can run in a bag."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "truth:long",
+     "symbol": "Longer sentences",
+     "emoji": "📜",
+     "truths": [
+      {
+       "right": "Ten is not six.",
+       "wrong": [
+        "Ten is six.",
+        "Six is ten."
+       ]
+      },
+      {
+       "right": "The man can hug the kid.",
+       "wrong": [
+        "The map can hug the kid.",
+        "The man can hug the sun."
+       ]
+      },
+      {
+       "right": "The sun is not in my bag.",
+       "wrong": [
+        "The sun is in my bag.",
+        "The sun is in my mug."
+       ]
+      },
+      {
+       "right": "A fox can run and dig.",
+       "wrong": [
+        "A nut can run and dig.",
+        "A pin can run and dig."
+       ]
+      },
+      {
+       "right": "It is hot in the sun.",
+       "wrong": [
+        "The sun is in the bin.",
+        "The sun is in my cap."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "more_sentences",
+   "title": "More sentences",
+   "emoji": "📝",
+   "blurb": "New sentences with your new words. Best after More words.",
+   "steps": [
+    "MEET",
+    "SENTENCE",
+    "ANSWER"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in"
+   ],
+   "items": [
+    {
+     "id": "sentence:man-in-cab",
+     "symbol": "The man is in the cab.",
+     "sentence": {
+      "who": "man",
+      "link": "in",
+      "where": "cab"
+     }
+    },
+    {
+     "id": "sentence:bat-in-net",
+     "symbol": "The bat is in the net.",
+     "sentence": {
+      "who": "bat",
+      "link": "in",
+      "where": "net"
+     }
+    },
+    {
+     "id": "sentence:nut-in-bag",
+     "symbol": "The nut is in the bag.",
+     "sentence": {
+      "who": "nut",
+      "link": "in",
+      "where": "bag"
+     }
+    },
+    {
+     "id": "sentence:bug-on-nut",
+     "symbol": "The bug is on the nut.",
+     "sentence": {
+      "who": "bug",
+      "link": "on",
+      "where": "nut"
+     }
+    },
+    {
+     "id": "sentence:mug-on-bag",
+     "symbol": "The mug is on the bag.",
+     "sentence": {
+      "who": "mug",
+      "link": "on",
+      "where": "bag"
+     }
+    },
+    {
+     "id": "sentence:pin-in-bin",
+     "symbol": "The pin is in the bin.",
+     "sentence": {
+      "who": "pin",
+      "link": "in",
+      "where": "bin"
+     }
+    },
+    {
+     "id": "sentence:man-on-bus",
+     "symbol": "The man is on the bus.",
+     "sentence": {
+      "who": "man",
+      "link": "on",
+      "where": "bus"
+     }
+    },
+    {
+     "id": "sentence:cap-on-man",
+     "symbol": "The cap is on the man.",
+     "sentence": {
+      "who": "cap",
+      "link": "on",
+      "where": "man"
+     }
+    },
+    {
+     "id": "sentence:cap-in-bin",
+     "symbol": "The cap is in the bin.",
+     "sentence": {
+      "who": "cap",
+      "link": "in",
+      "where": "bin"
+     }
+    },
+    {
+     "id": "sentence:cat-in-cab",
+     "symbol": "The cat is in the cab.",
+     "sentence": {
+      "who": "cat",
+      "link": "in",
+      "where": "cab"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_stories",
+   "title": "More stories",
+   "emoji": "📕",
+   "blurb": "Stories where something happens. Best after More sentences.",
+   "steps": [
+    "MEET",
+    "STORY",
+    "ANSWER",
+    "RECALL"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "little_words": [
+    "the",
+    "is",
+    "on",
+    "in",
+    "not",
+    "a",
+    "and",
+    "has",
+    "can"
+   ],
+   "items": [
+    {
+     "id": "story:wet-dog",
+     "symbol": "The wet dog",
+     "emoji": "🐶",
+     "story": {
+      "lines": [
+       "The dog can run in the sun.",
+       "The man has a mug.",
+       "The mug is on the dog!",
+       "The dog is wet.",
+       "The dog can hug the man.",
+       "The man is wet!"
+      ],
+      "first": {
+       "ask": "What did the man have?",
+       "answer": "mug",
+       "wrong": [
+        "bag",
+        "nut"
+       ],
+       "line": 1
+      },
+      "later": {
+       "ask": "What did the dog do to the man?",
+       "answer": "hug",
+       "wrong": [
+        "nap",
+        "net"
+       ],
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "story:red-bag",
+     "symbol": "The red bag",
+     "emoji": "👜",
+     "story": {
+      "lines": [
+       "The pig is sad.",
+       "The man has a red bag.",
+       "A nut is in the bag.",
+       "The pig has the nut.",
+       "The pig is not sad!"
+      ],
+      "first": {
+       "ask": "What was in the bag?",
+       "answer": "nut",
+       "wrong": [
+        "mug",
+        "map"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "How did the pig feel at the start?",
+       "answer": "sad",
+       "wrong": [
+        "red",
+        "wet"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:nap",
+     "symbol": "The nap",
+     "emoji": "😴",
+     "story": {
+      "lines": [
+       "The man is in the bed.",
+       "The cat and the dog nap.",
+       "The hen can run.",
+       "The hen is on the man!",
+       "The man can not nap."
+      ],
+      "first": {
+       "ask": "Who is on the man?",
+       "answer": "hen",
+       "wrong": [
+        "cat",
+        "dog"
+       ],
+       "line": 3
+      },
+      "later": {
+       "ask": "What can the man not do now?",
+       "answer": "nap",
+       "wrong": [
+        "run",
+        "hug"
+       ],
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "story:net",
+     "symbol": "The net",
+     "emoji": "🥅",
+     "story": {
+      "lines": [
+       "The bat is in the net.",
+       "The bat is sad.",
+       "The fox has the net.",
+       "The bat is not in the net.",
+       "The bat can hug the fox!"
+      ],
+      "first": {
+       "ask": "Who got the net?",
+       "answer": "fox",
+       "wrong": [
+        "man",
+        "bat"
+       ],
+       "line": 2
+      },
+      "later": {
+       "ask": "Where was the bat at the start?",
+       "answer": "net",
+       "wrong": [
+        "bag",
+        "bin"
+       ],
+       "line": 0
+      }
+     }
+    },
+    {
+     "id": "story:cab",
+     "symbol": "The red cab",
+     "emoji": "🚕",
+     "story": {
+      "lines": [
+       "The man is in a red cab.",
+       "The pig can run and run.",
+       "The pig is in the cab.",
+       "The hen can run and run.",
+       "The hen is on the cab!"
+      ],
+      "first": {
+       "ask": "Who is on top of it?",
+       "answer": "hen",
+       "wrong": [
+        "pig",
+        "man"
+       ],
+       "line": 4
+      },
+      "later": {
+       "ask": "Who got in with the man?",
+       "answer": "pig",
+       "wrong": [
+        "hen",
+        "fox"
+       ],
+       "line": 2
+      }
+     }
+    },
+    {
+     "id": "story:bin",
+     "symbol": "The bin",
+     "emoji": "🗑️",
+     "story": {
+      "lines": [
+       "The man has a cap.",
+       "The cap is not on the man.",
+       "The man is sad.",
+       "The dog is in the bin.",
+       "The dog has the cap!"
+      ],
+      "first": {
+       "ask": "Where is the dog?",
+       "answer": "bin",
+       "wrong": [
+        "bag",
+        "cab"
+       ],
+       "line": 3
+      },
+      "later": {
+       "ask": "What did the dog find?",
+       "answer": "cap",
+       "wrong": [
+        "pin",
+        "mug"
+       ],
+       "line": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "read_and_find_out",
+   "title": "Read and find out",
+   "emoji": "🕵",
+   "blurb": "Read two or three lines, then work out what is true. Best after More stories.",
+   "steps": [
+    "MEET",
+    "TRUTH"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "find:who",
+     "symbol": "Who has it?",
+     "emoji": "🎒",
+     "truths": [
+      {
+       "text": "The man has a red hat. The kid has a red bag.",
+       "right": "The kid has a bag.",
+       "wrong": [
+        "The man has a bag.",
+        "The kid has a hat."
+       ]
+      },
+      {
+       "text": "The cat and the dog nap. The cat is in a bag. The dog is on a bed.",
+       "right": "The cat has a nap in the bag.",
+       "wrong": [
+        "The dog has a nap in the bag.",
+        "The cat has a nap on the bed."
+       ]
+      },
+      {
+       "text": "The hen is not in the bus. The pig is in it.",
+       "right": "The pig is in the bus.",
+       "wrong": [
+        "The hen is in the bus.",
+        "The bus is in the pig."
+       ]
+      },
+      {
+       "text": "My bag has a map and a cap in it.",
+       "right": "The cap is in my bag.",
+       "wrong": [
+        "My bag is in the cap.",
+        "The map is not in my bag."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:not",
+     "symbol": "Is it so, or not?",
+     "emoji": "🚦",
+     "truths": [
+      {
+       "text": "The bug is not on the man. It is on the kid.",
+       "right": "The bug is on the kid.",
+       "wrong": [
+        "The bug is on the man.",
+        "The kid is on the bug."
+       ]
+      },
+      {
+       "text": "The fox can see the hen. The hen can not see the fox.",
+       "right": "The fox can see a hen.",
+       "wrong": [
+        "The hen can see the fox.",
+        "The fox can not see the hen."
+       ]
+      },
+      {
+       "text": "She has a red cap. He has a red bag.",
+       "right": "The bag is red.",
+       "wrong": [
+        "She has the bag.",
+        "The cap is not red."
+       ]
+      },
+      {
+       "text": "The pig is sad. It can not see the sun.",
+       "right": "The sad pig can not see the sun.",
+       "wrong": [
+        "The sad pig can see the sun.",
+        "The pig is not sad."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:work",
+     "symbol": "Work it out",
+     "emoji": "🧠",
+     "truths": [
+      {
+       "text": "The dog can dig. The pig can dig. The hen can not.",
+       "right": "The pig and the dog can dig.",
+       "wrong": [
+        "The hen can dig.",
+        "The dog can not dig."
+       ]
+      },
+      {
+       "text": "The bin has a tin in it. The tin has a bug in it.",
+       "right": "The bug is in the bin.",
+       "wrong": [
+        "The bin is in the tin.",
+        "The tin is in the bug."
+       ]
+      },
+      {
+       "text": "The dot is red. The pin is on the dot.",
+       "right": "The pin is on a red dot.",
+       "wrong": [
+        "The dot is on the pin.",
+        "The dot is on a red pin."
+       ]
+      },
+      {
+       "text": "My dog can run and hop. My cat can hop.",
+       "right": "The cat and the dog can hop.",
+       "wrong": [
+        "My cat can not hop.",
+        "My dog can not hop."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:she",
+     "symbol": "He, she and it",
+     "emoji": "👫",
+     "truths": [
+      {
+       "text": "The man has a dog. It is not sad. He is.",
+       "right": "The man is sad.",
+       "wrong": [
+        "The dog is sad.",
+        "The man is not sad."
+       ]
+      },
+      {
+       "text": "The hen has a red hat. She can not see the bug on it.",
+       "right": "The bug is on a hat.",
+       "wrong": [
+        "The hen can see the bug.",
+        "The hat is on the bug."
+       ]
+      },
+      {
+       "text": "My dog is not on the bed. It is in the cab. My cat is on the bed.",
+       "right": "The dog is in a cab.",
+       "wrong": [
+        "The cat is in the cab.",
+        "The dog is on the bed."
+       ]
+      },
+      {
+       "text": "The kid has a tin. It has a nut in it. The nut is not red.",
+       "right": "The kid has a nut in the tin.",
+       "wrong": [
+        "The kid has a red nut.",
+        "The tin is in the nut."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find:three",
+     "symbol": "Three lines",
+     "emoji": "📰",
+     "truths": [
+      {
+       "text": "We see a bus. A man is on it. He has a pig.",
+       "right": "The man on the bus has a pig.",
+       "wrong": [
+        "The pig has a man.",
+        "The man is not on the bus."
+       ]
+      },
+      {
+       "text": "The bug is on the bat. The bat is in the bin. The bin is hot.",
+       "right": "The bug is in a hot bin.",
+       "wrong": [
+        "The bug is not in the bin.",
+        "The bin is on the bat."
+       ]
+      },
+      {
+       "text": "The dog can see a net. The cat is in it. The dog is not.",
+       "right": "The cat is in the net.",
+       "wrong": [
+        "The dog is in the net.",
+        "The cat is not in the net."
+       ]
+      },
+      {
+       "text": "The man can hop. The kid can hop. The hen can not hop. It can run.",
+       "right": "The hen can run.",
+       "wrong": [
+        "The hen can hop.",
+        "The man can not hop."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "longer_words",
+   "title": "Longer words",
+   "emoji": "🐸",
+   "blurb": "Four sounds in one word. Say every one!",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "BUILD",
+    "HEAR",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:frog",
+     "symbol": "frog",
+     "cue": "",
+     "emoji": "🐸",
+     "quantity": 0,
+     "blend": [
+      "f",
+      "r",
+      "o",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:crab",
+     "symbol": "crab",
+     "cue": "",
+     "emoji": "🦀",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "r",
+      "a",
+      "b"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:flag",
+     "symbol": "flag",
+     "cue": "",
+     "emoji": "🚩",
+     "quantity": 0,
+     "blend": [
+      "f",
+      "l",
+      "a",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:plug",
+     "symbol": "plug",
+     "cue": "",
+     "emoji": "🔌",
+     "quantity": 0,
+     "blend": [
+      "p",
+      "l",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:swim",
+     "symbol": "swim",
+     "cue": "",
+     "emoji": "🏊",
+     "quantity": 0,
+     "blend": [
+      "s",
+      "w",
+      "i",
+      "m"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:clap",
+     "symbol": "clap",
+     "cue": "",
+     "emoji": "👏",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "l",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:grin",
+     "symbol": "grin",
+     "cue": "",
+     "emoji": "😁",
+     "quantity": 0,
+     "blend": [
+      "g",
+      "r",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:drum",
+     "symbol": "drum",
+     "cue": "",
+     "emoji": "🥁",
+     "quantity": 0,
+     "blend": [
+      "d",
+      "r",
+      "u",
+      "m"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hand",
+     "symbol": "hand",
+     "cue": "",
+     "emoji": "✋",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "a",
+      "n",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:milk",
+     "symbol": "milk",
+     "cue": "",
+     "emoji": "🥛",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "i",
+      "l",
+      "k"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:lamp",
+     "symbol": "lamp",
+     "cue": "",
+     "emoji": "💡",
+     "quantity": 0,
+     "blend": [
+      "l",
+      "a",
+      "m",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:tent",
+     "symbol": "tent",
+     "cue": "",
+     "emoji": "⛺",
+     "quantity": 0,
+     "blend": [
+      "t",
+      "e",
+      "n",
+      "t"
+     ],
+     "confusable": []
+    }
+   ]
+  },
+  {
+   "id": "letter_teams",
+   "title": "Letters that work together",
+   "emoji": "🤝",
+   "blurb": "sh, ee, ck: two letters that make one sound.",
+   "steps": [
+    "MEET",
+    "TEAM",
+    "TEAM_READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "team:sh",
+     "symbol": "sh, ch and th",
+     "emoji": "🚢",
+     "teams": [
+      {
+       "letters": "sh",
+       "words": [
+        [
+         "sh-i-p",
+         "🚢"
+        ],
+        [
+         "f-i-sh",
+         "🐟"
+        ],
+        [
+         "sh-o-p",
+         "🏪"
+        ]
+       ]
+      },
+      {
+       "letters": "ch",
+       "words": [
+        [
+         "ch-a-t",
+         "💬"
+        ],
+        [
+         "ch-i-p-s",
+         "🍟"
+        ],
+        [
+         "ch-eese",
+         "🧀",
+         false
+        ],
+        [
+         "bea-ch",
+         "🏖️",
+         false
+        ]
+       ]
+      },
+      {
+       "letters": "th",
+       "words": [
+        [
+         "th-umb",
+         "👍",
+         false
+        ],
+        [
+         "ba-th",
+         "🛁",
+         false
+        ],
+        [
+         "th-ree",
+         "3️⃣",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:ck",
+     "symbol": "ck, ng and ll",
+     "emoji": "🦆",
+     "teams": [
+      {
+       "letters": "ck",
+       "words": [
+        [
+         "d-u-ck",
+         "🦆"
+        ],
+        [
+         "l-o-ck",
+         "🔒"
+        ],
+        [
+         "s-o-ck",
+         "🧦"
+        ]
+       ]
+      },
+      {
+       "letters": "ng",
+       "words": [
+        [
+         "r-i-ng",
+         "💍"
+        ],
+        [
+         "k-i-ng",
+         "👑"
+        ],
+        [
+         "s-i-ng",
+         "🎤"
+        ]
+       ]
+      },
+      {
+       "letters": "ll",
+       "words": [
+        [
+         "b-e-ll",
+         "🔔"
+        ],
+        [
+         "h-i-ll",
+         "⛰️"
+        ],
+        [
+         "sh-e-ll",
+         "🐚"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:ee",
+     "symbol": "ee, oo and ss",
+     "emoji": "🐝",
+     "teams": [
+      {
+       "letters": "ee",
+       "words": [
+        [
+         "b-ee",
+         "🐝"
+        ],
+        [
+         "f-ee-t",
+         "👣"
+        ],
+        [
+         "sh-ee-p",
+         "🐑"
+        ],
+        [
+         "t-r-ee",
+         "🌳"
+        ]
+       ]
+      },
+      {
+       "letters": "oo",
+       "words": [
+        [
+         "m-oo-n",
+         "🌙"
+        ],
+        [
+         "b-oo-t",
+         "👢"
+        ],
+        [
+         "s-p-oo-n",
+         "🥄"
+        ]
+       ]
+      },
+      {
+       "letters": "ss",
+       "words": [
+        [
+         "k-i-ss",
+         "💋"
+        ],
+        [
+         "d-r-e-ss",
+         "👗"
+        ],
+        [
+         "ch-e-ss",
+         "♟️"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:ai",
+     "symbol": "ai, oa and ar",
+     "emoji": "🌧️",
+     "teams": [
+      {
+       "letters": "ai",
+       "words": [
+        [
+         "r-ai-n",
+         "🌧️"
+        ],
+        [
+         "t-r-ai-n",
+         "🚆"
+        ],
+        [
+         "s-n-ai-l",
+         "🐌"
+        ]
+       ]
+      },
+      {
+       "letters": "oa",
+       "words": [
+        [
+         "b-oa-t",
+         "⛵"
+        ],
+        [
+         "g-oa-t",
+         "🐐"
+        ],
+        [
+         "r-oa-d",
+         "🛣️"
+        ]
+       ]
+      },
+      {
+       "letters": "ar",
+       "words": [
+        [
+         "c-ar",
+         "🚗"
+        ],
+        [
+         "s-t-ar",
+         "⭐"
+        ],
+        [
+         "sh-ar-k",
+         "🦈"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:or",
+     "symbol": "or, ir and ou",
+     "emoji": "🌽",
+     "teams": [
+      {
+       "letters": "or",
+       "words": [
+        [
+         "f-or-k",
+         "🍴"
+        ],
+        [
+         "c-or-n",
+         "🌽"
+        ],
+        [
+         "s-t-or-m",
+         "⛈️"
+        ]
+       ]
+      },
+      {
+       "letters": "ir",
+       "words": [
+        [
+         "sh-ir-t",
+         "👕"
+        ],
+        [
+         "b-ir-d",
+         "🐦"
+        ],
+        [
+         "g-ir-l",
+         "👧"
+        ]
+       ]
+      },
+      {
+       "letters": "ou",
+       "words": [
+        [
+         "c-l-ou-d",
+         "☁️"
+        ],
+        [
+         "m-ou-th",
+         "👄"
+        ],
+        [
+         "m-ou-se",
+         "🐭",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world_around_us",
+   "title": "The world around us",
+   "emoji": "🔬",
+   "blurb": "Look closely, sort things into groups and say why. No reading needed.",
+   "steps": [
+    "MEET",
+    "SORT",
+    "ODD_ONE",
+    "PLACE"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "science:alive",
+     "symbol": "Is it alive?",
+     "emoji": "🌱",
+     "sorting": {
+      "ask": "What is the {it}?",
+      "odd": "Two are the same: both animals, both plants, or both not alive. Which one is different?",
+      "groups": [
+       {
+        "name": "an animal",
+        "emoji": "🐾",
+        "ask": "Which one is an animal?",
+        "fact": "The {it} is an animal.",
+        "why": "Animals are alive. They eat, breathe and move.",
+        "things": [
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "bird",
+          "🐦"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ],
+         [
+          "frog",
+          "🐸"
+         ],
+         [
+          "snail",
+          "🐌"
+         ]
+        ]
+       },
+       {
+        "name": "a plant",
+        "emoji": "🌿",
+        "ask": "Which one is a plant?",
+        "fact": "The {it} is a plant.",
+        "why": "Plants are alive too. They grow, and they need light and water.",
+        "things": [
+         [
+          "tree",
+          "🌳"
+         ],
+         [
+          "sunflower",
+          "🌻"
+         ],
+         [
+          "cactus",
+          "🌵"
+         ]
+        ],
+        "new": [
+         [
+          "palm tree",
+          "🌴"
+         ],
+         [
+          "tulip",
+          "🌷"
+         ]
+        ]
+       },
+       {
+        "name": "not alive",
+        "emoji": "",
+        "ask": "Which one is not alive?",
+        "fact": "The {it} is not alive.",
+        "why": "It does not eat, grow or breathe.",
+        "things": [
+         [
+          "ball",
+          "⚽"
+         ],
+         [
+          "key",
+          "🔑"
+         ],
+         [
+          "car",
+          "🚗"
+         ]
+        ],
+        "new": [
+         [
+          "book",
+          "📖"
+         ],
+         [
+          "clock",
+          "⏰"
+         ],
+         [
+          "bus",
+          "🚌"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:legs",
+     "symbol": "How many legs?",
+     "emoji": "🐞",
+     "sorting": {
+      "ask": "How many legs does the {it} have?",
+      "odd": "Two of these have the same number of legs. Which one does not?",
+      "groups": [
+       {
+        "name": "2 legs",
+        "emoji": "",
+        "ask": "Which one has 2 legs?",
+        "fact": "The {it} has 2 legs.",
+        "why": "Birds have 2 legs and 2 wings.",
+        "things": [
+         [
+          "bird",
+          "🐦"
+         ],
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "penguin",
+          "🐧"
+         ]
+        ],
+        "new": [
+         [
+          "chick",
+          "🐤"
+         ],
+         [
+          "turkey",
+          "🦃"
+         ]
+        ]
+       },
+       {
+        "name": "4 legs",
+        "emoji": "",
+        "ask": "Which one has 4 legs?",
+        "fact": "The {it} has 4 legs.",
+        "why": "These animals walk on 4 legs.",
+        "things": [
+         [
+          "dog",
+          "🐕"
+         ],
+         [
+          "cow",
+          "🐄"
+         ],
+         [
+          "horse",
+          "🐎"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "sheep",
+          "🐑"
+         ],
+         [
+          "tiger",
+          "🐅"
+         ]
+        ]
+       },
+       {
+        "name": "6 legs",
+        "emoji": "",
+        "ask": "Which one has 6 legs?",
+        "fact": "The {it} has 6 legs.",
+        "why": "Insects have 6 legs.",
+        "things": [
+         [
+          "bee",
+          "🐝"
+         ],
+         [
+          "ant",
+          "🐜"
+         ],
+         [
+          "ladybird",
+          "🐞"
+         ]
+        ],
+        "new": [
+         [
+          "butterfly",
+          "🦋"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:cover",
+     "symbol": "Feathers, fur or scales?",
+     "emoji": "🐧",
+     "sorting": {
+      "ask": "What covers the {it}?",
+      "odd": "Two of these have the same kind of cover. Which one does not?",
+      "groups": [
+       {
+        "name": "feathers",
+        "emoji": "",
+        "ask": "Which one has feathers?",
+        "fact": "The {it} has feathers.",
+        "why": "All birds have feathers. Feathers keep them warm, and help many birds to fly.",
+        "things": [
+         [
+          "bird",
+          "🐦"
+         ],
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "penguin",
+          "🐧"
+         ]
+        ],
+        "new": [
+         [
+          "chick",
+          "🐤"
+         ],
+         [
+          "turkey",
+          "🦃"
+         ]
+        ]
+       },
+       {
+        "name": "fur",
+        "emoji": "",
+        "ask": "Which one has fur?",
+        "fact": "The {it} has fur.",
+        "why": "Fur is soft hair. It keeps an animal warm.",
+        "things": [
+         [
+          "cat",
+          "🐱"
+         ],
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "bear",
+          "🐻"
+         ]
+        ],
+        "new": [
+         [
+          "rabbit",
+          "🐰"
+         ],
+         [
+          "koala",
+          "🐨"
+         ],
+         [
+          "tiger",
+          "🐯"
+         ]
+        ]
+       },
+       {
+        "name": "scales",
+        "emoji": "",
+        "ask": "Which one has scales?",
+        "fact": "The {it} has scales.",
+        "why": "Scales are small plates that protect the skin.",
+        "things": [
+         [
+          "fish",
+          "🐟"
+         ],
+         [
+          "snake",
+          "🐍"
+         ]
+        ],
+        "new": [
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:homes",
+     "symbol": "Where do animals live?",
+     "emoji": "🐘",
+     "sorting": {
+      "ask": "Where does the {it} live?",
+      "odd": "Two of these live in the same kind of place. Which one does not?",
+      "groups": [
+       {
+        "name": "in the sea",
+        "emoji": "🌊",
+        "ask": "Which one lives in the sea?",
+        "fact": "The {it} lives in the sea.",
+        "why": "Sea animals find their food in the water.",
+        "things": [
+         [
+          "whale",
+          "🐳"
+         ],
+         [
+          "octopus",
+          "🐙"
+         ],
+         [
+          "shark",
+          "🦈"
+         ]
+        ],
+        "new": [
+         [
+          "dolphin",
+          "🐬"
+         ],
+         [
+          "crab",
+          "🦀"
+         ]
+        ]
+       },
+       {
+        "name": "on a farm",
+        "emoji": "🏡",
+        "ask": "Which one lives on a farm?",
+        "fact": "The {it} lives on a farm.",
+        "why": "People on a farm look after these animals.",
+        "things": [
+         [
+          "cow",
+          "🐮"
+         ],
+         [
+          "pig",
+          "🐷"
+         ],
+         [
+          "hen",
+          "🐔"
+         ]
+        ],
+        "new": [
+         [
+          "sheep",
+          "🐑"
+         ],
+         [
+          "goat",
+          "🐐"
+         ]
+        ]
+       },
+       {
+        "name": "in the forest",
+        "emoji": "🌳",
+        "ask": "Which one lives in the forest?",
+        "fact": "The {it} lives in the forest.",
+        "why": "No one looks after them there. They find their own food and places to hide.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "monkey",
+          "🐵"
+         ]
+        ],
+        "new": [
+         [
+          "bear",
+          "🐻"
+         ],
+         [
+          "panda",
+          "🐼"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:food",
+     "symbol": "Where does food come from?",
+     "emoji": "🍎",
+     "sorting": {
+      "ask": "Is the {it} food? Where does it come from?",
+      "odd": "Two are the same: both food from plants, both food from animals, or both not food. Which one is different?",
+      "groups": [
+       {
+        "name": "from a plant",
+        "emoji": "🌿",
+        "ask": "Which food comes from a plant?",
+        "fact": "The {it} comes from a plant.",
+        "why": "Plants give us fruit, vegetables and grain.",
+        "things": [
+         [
+          "apple",
+          "🍎"
+         ],
+         [
+          "banana",
+          "🍌"
+         ],
+         [
+          "corn",
+          "🌽"
+         ]
+        ],
+        "new": [
+         [
+          "grapes",
+          "🍇"
+         ],
+         [
+          "orange",
+          "🍊"
+         ]
+        ]
+       },
+       {
+        "name": "from an animal",
+        "emoji": "🐾",
+        "ask": "Which food comes from an animal?",
+        "fact": "The {it} comes from an animal.",
+        "why": "Hens lay eggs, cows give milk, and cheese is made from milk. Bees make honey.",
+        "things": [
+         [
+          "egg",
+          "🥚"
+         ],
+         [
+          "cheese",
+          "🧀"
+         ]
+        ],
+        "new": [
+         [
+          "honey",
+          "🍯"
+         ],
+         [
+          "milk",
+          "🥛"
+         ]
+        ]
+       },
+       {
+        "name": "not food",
+        "emoji": "",
+        "ask": "Which one is not food?",
+        "fact": "The {it} is not food.",
+        "why": "We cannot eat it.",
+        "things": [
+         [
+          "ball",
+          "⚽"
+         ],
+         [
+          "key",
+          "🔑"
+         ],
+         [
+          "car",
+          "🚗"
+         ]
+        ],
+        "new": [
+         [
+          "clock",
+          "⏰"
+         ],
+         [
+          "bell",
+          "🔔"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:start",
+     "symbol": "How does it start life?",
+     "emoji": "🥚",
+     "sorting": {
+      "ask": "How does the {it} start life?",
+      "odd": "Two of these start life in the same way. Which one does not?",
+      "groups": [
+       {
+        "name": "from an egg",
+        "emoji": "",
+        "ask": "Which one hatches from an egg?",
+        "fact": "The {it} hatches from an egg.",
+        "why": "The baby grows inside the egg until it is ready to hatch.",
+        "things": [
+         [
+          "hen",
+          "🐔"
+         ],
+         [
+          "turtle",
+          "🐢"
+         ],
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ],
+        "new": [
+         [
+          "penguin",
+          "🐧"
+         ]
+        ]
+       },
+       {
+        "name": "inside its mother",
+        "emoji": "",
+        "ask": "Which one grows inside its mother?",
+        "fact": "The {it} grows inside its mother.",
+        "why": "The baby is born when it is big enough, and then it drinks milk.",
+        "things": [
+         [
+          "dog",
+          "🐶"
+         ],
+         [
+          "cat",
+          "🐱"
+         ],
+         [
+          "cow",
+          "🐮"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "whale",
+          "🐳"
+         ]
+        ]
+       },
+       {
+        "name": "from a seed",
+        "emoji": "🌱",
+        "ask": "Which one grows from a seed?",
+        "fact": "The {it} grows from a seed.",
+        "why": "A seed needs water, air and warmth to start growing.",
+        "things": [
+         [
+          "sunflower",
+          "🌻"
+         ],
+         [
+          "corn",
+          "🌽"
+         ],
+         [
+          "watermelon",
+          "🍉"
+         ]
+        ],
+        "new": [
+         [
+          "tomato",
+          "🍅"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:eats",
+     "symbol": "What do animals eat?",
+     "emoji": "🌿",
+     "sorting": {
+      "ask": "What does the {it} eat?",
+      "odd": "Two of these eat the same kind of food. Which one does not?",
+      "groups": [
+       {
+        "name": "plants",
+        "emoji": "🌿",
+        "ask": "Which one eats plants?",
+        "fact": "The {it} eats plants.",
+        "why": "Animals that eat plants look for grass, leaves and fruit.",
+        "things": [
+         [
+          "cow",
+          "🐮"
+         ],
+         [
+          "horse",
+          "🐴"
+         ],
+         [
+          "rabbit",
+          "🐰"
+         ]
+        ],
+        "new": [
+         [
+          "elephant",
+          "🐘"
+         ],
+         [
+          "sheep",
+          "🐑"
+         ]
+        ]
+       },
+       {
+        "name": "other animals",
+        "emoji": "",
+        "ask": "Which one eats other animals?",
+        "fact": "The {it} eats other animals.",
+        "why": "These animals hunt. Many of them have sharp teeth.",
+        "things": [
+         [
+          "tiger",
+          "🐯"
+         ],
+         [
+          "shark",
+          "🦈"
+         ],
+         [
+          "crocodile",
+          "🐊"
+         ]
+        ],
+        "new": [
+         [
+          "lion",
+          "🦁"
+         ]
+        ]
+       },
+       {
+        "name": "both",
+        "emoji": "",
+        "ask": "Which one eats plants and other animals too?",
+        "fact": "The {it} eats plants and other animals too.",
+        "why": "These animals eat many different things.",
+        "things": [
+         [
+          "pig",
+          "🐷"
+         ],
+         [
+          "hen",
+          "🐔"
+         ]
+        ],
+        "new": [
+         [
+          "bear",
+          "🐻"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:travel",
+     "symbol": "How does it travel?",
+     "emoji": "🚲",
+     "sorting": {
+      "ask": "How does the {it} travel?",
+      "odd": "Two of these travel in the same way. Which one does not?",
+      "groups": [
+       {
+        "name": "on the road",
+        "emoji": "",
+        "ask": "Which one travels on the road?",
+        "fact": "The {it} travels on the road.",
+        "why": "Its wheels roll along the ground.",
+        "things": [
+         [
+          "bus",
+          "🚌"
+         ],
+         [
+          "car",
+          "🚗"
+         ],
+         [
+          "bicycle",
+          "🚲"
+         ]
+        ],
+        "new": [
+         [
+          "lorry",
+          "🚚"
+         ]
+        ]
+       },
+       {
+        "name": "on water",
+        "emoji": "🌊",
+        "ask": "Which one travels on water?",
+        "fact": "The {it} travels on water.",
+        "why": "It floats, because the water pushes it up.",
+        "things": [
+         [
+          "ship",
+          "🚢"
+         ],
+         [
+          "sailing boat",
+          "⛵"
+         ]
+        ],
+        "new": [
+         [
+          "speedboat",
+          "🚤"
+         ]
+        ]
+       },
+       {
+        "name": "through the air",
+        "emoji": "☁️",
+        "ask": "Which one travels through the air?",
+        "fact": "The {it} travels through the air.",
+        "why": "It flies above the ground.",
+        "things": [
+         [
+          "plane",
+          "✈️"
+         ],
+         [
+          "helicopter",
+          "🚁"
+         ]
+        ],
+        "new": [
+         [
+          "bird",
+          "🐦"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "science:helps",
+     "symbol": "What does it help us do?",
+     "emoji": "👓",
+     "sorting": {
+      "ask": "What do we use the {it} for?",
+      "odd": "Two of these help us do the same thing. Which one does not?",
+      "groups": [
+       {
+        "name": "to see",
+        "emoji": "",
+        "ask": "Which one helps us see?",
+        "fact": "We use the {it} to see.",
+        "why": "We see with our eyes. Some tools help our eyes.",
+        "things": [
+         [
+          "eye",
+          "👁️"
+         ],
+         [
+          "glasses",
+          "👓"
+         ]
+        ],
+        "new": [
+         [
+          "telescope",
+          "🔭"
+         ]
+        ]
+       },
+       {
+        "name": "to hear",
+        "emoji": "",
+        "ask": "Which one helps us hear?",
+        "fact": "We use the {it} to hear.",
+        "why": "We hear with our ears. Sounds go into them.",
+        "things": [
+         [
+          "ear",
+          "👂"
+         ],
+         [
+          "headphones",
+          "🎧"
+         ]
+        ],
+        "new": [
+         [
+          "radio",
+          "📻"
+         ]
+        ]
+       },
+       {
+        "name": "to write",
+        "emoji": "",
+        "ask": "Which one helps us write?",
+        "fact": "We use the {it} to write.",
+        "why": "We hold it in our hand to make marks on paper.",
+        "things": [
+         [
+          "pencil",
+          "✏️"
+         ],
+         [
+          "pen",
+          "🖊️"
+         ]
+        ],
+        "new": [
+         [
+          "crayon",
+          "🖍️"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try_and_see",
+   "title": "Try it and see",
+   "emoji": "💡",
+   "blurb": "Guess first, watch what happens, then say why. No reading needed.",
+   "steps": [
+    "MEET",
+    "PREDICT",
+    "WATCH",
+    "EXPLAIN",
+    "APPLY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "try:float",
+     "symbol": "Does it float?",
+     "emoji": "⚽",
+     "experiment": {
+      "setup": "We have a ball full of air, a metal key and some water.",
+      "place": "water",
+      "actors": [
+       {
+        "name": "ball",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.3,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.3,
+          0.44,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "key",
+        "emoji": "🔑",
+        "at": [
+         [
+          0.7,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.7,
+          0.84,
+          1,
+          40
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold them over the water.",
+       "We let go. Watch closely!"
+      ],
+      "shows": [
+       "The ball and the key are above the water.",
+       "The ball is on top of the water. The key is at the bottom."
+      ],
+      "guess": {
+       "ask": "We drop them in the water. What do you think will happen?",
+       "right": "The key sinks and the ball floats",
+       "wrong": [
+        "They both sink",
+        "They both float"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the ball float?",
+       "right": "It is full of air",
+       "wrong": [
+        "It is round",
+        "It is a toy"
+       ],
+       "why_not": [
+        "A round stone sinks, so being round is not the reason.",
+        "A metal toy sinks, so being a toy is not the reason."
+       ]
+      },
+      "because": "The ball is full of air, so it is light for its size. The key is solid metal, so it is heavy for its size.",
+      "apply": {
+       "ask": "Which one of these will float?",
+       "right": "An empty bottle with its lid on",
+       "wrong": [
+        "A stone",
+        "A metal spoon"
+       ],
+       "why_not": [
+        "A stone is heavy for its size, so it sinks.",
+        "A metal spoon is heavy for its size, like the key."
+       ]
+      },
+      "applied": "The closed bottle is full of air, just like the ball.",
+      "home": "With a grown-up, fill a bowl with water. Guess first, then try a spoon, a leaf and a closed empty bottle. Empty the bowl when you finish."
+     }
+    },
+    {
+     "id": "try:melt",
+     "symbol": "What does warm sun do to snow?",
+     "emoji": "⛄",
+     "experiment": {
+      "setup": "We have a snowman made of snow. It is a cold day.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.15,
+          0.2,
+          0,
+          0
+         ],
+         [
+          0.5,
+          0.17,
+          1,
+          0
+         ],
+         [
+          0.5,
+          0.17,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "puddle",
+        "emoji": "",
+        "at": [
+         [
+          0.5,
+          0.86,
+          0,
+          0
+         ],
+         [
+          0.5,
+          0.86,
+          0.8,
+          0
+         ],
+         [
+          0.5,
+          0.86,
+          1.8,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "snowman",
+        "emoji": "⛄",
+        "at": [
+         [
+          0.5,
+          0.62,
+          1.3,
+          0
+         ],
+         [
+          0.5,
+          0.68,
+          0.9,
+          0
+         ],
+         [
+          0.5,
+          0.82,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "It is cold.",
+       "The warm sun comes out. Watch closely!",
+       "The sun stays all day."
+      ],
+      "shows": [
+       "A big snowman and no sun.",
+       "The sun shines. The snowman is smaller, and there is a little water on the ground.",
+       "There is no snowman, only a big puddle of water."
+      ],
+      "guess": {
+       "ask": "The warm sun comes out. What do you think will happen to the snowman?",
+       "right": "It turns into water",
+       "wrong": [
+        "It grows bigger",
+        "It stays the same"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the snowman change?",
+       "right": "The sun made it warm",
+       "wrong": [
+        "It was too heavy",
+        "The rain washed it away"
+       ],
+       "why_not": [
+        "It was just as heavy in the cold, and then it did not melt.",
+        "There was no rain. Only the sun came out."
+       ]
+      },
+      "because": "Snow is frozen water. When it gets warm, it melts and is water again.",
+      "apply": {
+       "ask": "Where will an ice cube stay frozen the longest?",
+       "right": "In the freezer",
+       "wrong": [
+        "On a sunny window",
+        "In your warm hand"
+       ],
+       "why_not": [
+        "The sun warms it there, so it melts.",
+        "Your hand is warm, so it melts."
+       ]
+      },
+      "applied": "It is very cold in the freezer, so the ice does not melt.",
+      "home": "With a grown-up, put one ice cube in the sun and one in the shade. Guess which melts first, then look."
+     }
+    },
+    {
+     "id": "try:shadow",
+     "symbol": "Where is the shadow?",
+     "emoji": "🌳",
+     "experiment": {
+      "setup": "We have a tree. It is cloudy, so there is no shadow.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "shadow",
+        "emoji": "",
+        "at": [
+         [
+          0.75,
+          0.82,
+          0,
+          0
+         ],
+         [
+          0.75,
+          0.82,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "tree",
+        "emoji": "🌳",
+        "at": [
+         [
+          0.5,
+          0.6,
+          1.6,
+          0
+         ],
+         [
+          0.5,
+          0.6,
+          1.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.13,
+          0.2,
+          0,
+          0
+         ],
+         [
+          0.13,
+          0.2,
+          1.1,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "It is cloudy.",
+       "The sun comes out on one side. Watch the ground!"
+      ],
+      "shows": [
+       "A tree under a grey sky. The ground has no dark place.",
+       "The sun is on the left. There is a dark place on the ground on the right of the tree."
+      ],
+      "guess": {
+       "ask": "The sun shines from one side. Where will the tree's shadow be?",
+       "right": "On the side away from the sun",
+       "wrong": [
+        "On the side next to the sun",
+        "All around the tree"
+       ]
+      },
+      "explain": {
+       "ask": "Why is there a shadow?",
+       "right": "The tree blocks the light",
+       "wrong": [
+        "The tree is painted on the ground",
+        "The ground is wet there"
+       ],
+       "why_not": [
+        "Nothing is painted. The dark place moves when the sun moves.",
+        "A shadow can be on dry ground too."
+       ]
+      },
+      "because": "Light cannot go through the tree. Behind it, the ground gets less light, so it looks dark.",
+      "apply": {
+       "ask": "Later the sun is on the other side of the tree. What does the shadow do?",
+       "right": "It changes sides too",
+       "wrong": [
+        "It stays where it was",
+        "It moves next to the sun"
+       ],
+       "why_not": [
+        "Light comes from a new side now, so the dark place moves.",
+        "The tree blocks the light behind it, not in front."
+       ]
+      },
+      "applied": "The shadow is on the side away from the sun, so it moves when the sun moves.",
+      "home": "Shine a torch on a toy in a dark room. Move the torch and watch the shadow. Outside, never look straight at the sun."
+     }
+    },
+    {
+     "id": "try:water",
+     "symbol": "What if a plant gets no water?",
+     "emoji": "🌻",
+     "experiment": {
+      "setup": "We have two plants in the same sunny place. Only the left one will get water.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "left plant",
+        "emoji": "🌻",
+        "at": [
+         [
+          0.25,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.25,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.25,
+          0.56,
+          1.3,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "right plant",
+        "emoji": "🌻",
+        "at": [
+         [
+          0.75,
+          0.58,
+          1.2,
+          0
+         ],
+         [
+          0.75,
+          0.6,
+          1.1,
+          20
+         ],
+         [
+          0.75,
+          0.7,
+          0.9,
+          80
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.25,
+          0.14,
+          0,
+          0
+         ],
+         [
+          0.25,
+          0.14,
+          0.7,
+          0
+         ],
+         [
+          0.25,
+          0.3,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Today both plants look the same.",
+       "We water only the left one.",
+       "A week goes by. Look at both plants!"
+      ],
+      "shows": [
+       "Two plants stand up straight.",
+       "Water falls on the left plant. The right plant hangs a little.",
+       "The left plant stands up straight. The right plant is bent down to the ground."
+      ],
+      "guess": {
+       "ask": "A week goes by. What do you think will happen?",
+       "right": "The plant without water droops",
+       "wrong": [
+        "The plant with water droops",
+        "Both plants stay the same"
+       ]
+      },
+      "explain": {
+       "ask": "Why did one plant droop?",
+       "right": "It had no water",
+       "wrong": [
+        "It had no sun",
+        "It was angry"
+       ],
+       "why_not": [
+        "Both plants stood in the same sun.",
+        "A plant droops when it is dry, not because of feelings."
+       ]
+      },
+      "because": "Both plants had the same sun. Only the water was different, so the water made the difference.",
+      "apply": {
+       "ask": "You want to find out if plants need light. What do you do?",
+       "right": "Put one in the light and one in the dark",
+       "wrong": [
+        "Put both in the light",
+        "Water only one of them"
+       ],
+       "why_not": [
+        "Then both are the same, and you learn nothing about light.",
+        "Then you test water and not light."
+       ]
+      },
+      "applied": "Change only one thing, the light. Then you know what made the difference.",
+      "home": "Put a few dry beans on two pieces of cotton wool. Keep only one wet, and look every day."
+     }
+    },
+    {
+     "id": "try:dry",
+     "symbol": "Where does the water go?",
+     "emoji": "👕",
+     "experiment": {
+      "setup": "We have a wet shirt on a sunny day.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "sun",
+        "emoji": "☀️",
+        "at": [
+         [
+          0.85,
+          0.18,
+          1,
+          0
+         ],
+         [
+          0.85,
+          0.18,
+          1.2,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "shirt",
+        "emoji": "👕",
+        "at": [
+         [
+          0.4,
+          0.45,
+          1.6,
+          0
+         ],
+         [
+          0.4,
+          0.45,
+          1.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.3,
+          0.72,
+          0.5,
+          0
+         ],
+         [
+          0.25,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.42,
+          0.76,
+          0.5,
+          0
+         ],
+         [
+          0.42,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "water",
+        "emoji": "💧",
+        "at": [
+         [
+          0.52,
+          0.72,
+          0.5,
+          0
+         ],
+         [
+          0.58,
+          0.05,
+          0,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "The shirt is dripping.",
+       "It hangs in the sun until the evening. Watch the drops!"
+      ],
+      "shows": [
+       "A shirt in the sun, with drops of water under it.",
+       "The shirt in the sun. There are no more drops."
+      ],
+      "guess": {
+       "ask": "The wet shirt hangs in the sun all day. What do you think will happen?",
+       "right": "It gets dry",
+       "wrong": [
+        "It gets wetter",
+        "It stays just as wet"
+       ]
+      },
+      "explain": {
+       "ask": "Where did the water go?",
+       "right": "Into the air",
+       "wrong": [
+        "It is still in the shirt",
+        "The sun drank it"
+       ],
+       "why_not": [
+        "Then the shirt would still be wet.",
+        "The sun is far away and cannot drink. It only makes the water warm."
+       ]
+      },
+      "because": "The water turned into a gas that we cannot see, and it went into the air. Warm, moving air makes this faster.",
+      "apply": {
+       "ask": "The floor is wet. What helps it dry faster?",
+       "right": "Warm air from an open window",
+       "wrong": [
+        "More water",
+        "A cold and closed room"
+       ],
+       "why_not": [
+        "Then there is even more water to dry.",
+        "Water dries slowly in cold, still air."
+       ]
+      },
+      "applied": "Warm, moving air takes the water away faster.",
+      "home": "Draw around a small puddle with chalk. Look again every hour, and see if it got smaller."
+     }
+    },
+    {
+     "id": "try:push",
+     "symbol": "Which car goes further?",
+     "emoji": "🚗",
+     "experiment": {
+      "setup": "We have two toy cars that are just the same. The top one gets a small push. The bottom one gets a big push.",
+      "place": "floor",
+      "actors": [
+       {
+        "name": "top car",
+        "emoji": "🚗",
+        "at": [
+         [
+          0.85,
+          0.28,
+          1,
+          0
+         ],
+         [
+          0.65,
+          0.28,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "bottom car",
+        "emoji": "🚗",
+        "at": [
+         [
+          0.85,
+          0.72,
+          1,
+          0
+         ],
+         [
+          0.13,
+          0.72,
+          1,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Both cars start at the same place.",
+       "Push! Watch how far they go."
+      ],
+      "shows": [
+       "Two cars next to each other on the right.",
+       "The top car moved a little way. The bottom car is far away on the left."
+      ],
+      "guess": {
+       "ask": "Which car do you think will go further?",
+       "right": "The car with the big push",
+       "wrong": [
+        "The car with the small push",
+        "Both go just as far"
+       ]
+      },
+      "explain": {
+       "ask": "Why did that car go further?",
+       "right": "It got a stronger push",
+       "wrong": [
+        "It is a better car",
+        "It wanted to win"
+       ],
+       "why_not": [
+        "The cars are just the same.",
+        "A toy car cannot want anything."
+       ]
+      },
+      "because": "The cars were the same. Only the push was different, and a stronger push sends a car further.",
+      "apply": {
+       "ask": "You want a ball to roll only a little way. What do you do?",
+       "right": "Push it gently",
+       "wrong": [
+        "Kick it hard",
+        "Throw it with all your strength"
+       ],
+       "why_not": [
+        "A hard kick is a strong push, so it goes far.",
+        "A strong throw sends it far."
+       ]
+      },
+      "applied": "A gentle push moves it only a little way.",
+      "home": "Roll a toy car with a small push, then with a big push. Count your steps to see how far it went."
+     }
+    },
+    {
+     "id": "try:mix",
+     "symbol": "What happens to sugar in water?",
+     "emoji": "🍬",
+     "experiment": {
+      "setup": "We have a sweet made of sugar, a metal key and some water.",
+      "place": "water",
+      "actors": [
+       {
+        "name": "sweet",
+        "emoji": "🍬",
+        "at": [
+         [
+          0.3,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.3,
+          0.8,
+          0.9,
+          0
+         ],
+         [
+          0.3,
+          0.84,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "key",
+        "emoji": "🔑",
+        "at": [
+         [
+          0.7,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.7,
+          0.8,
+          1,
+          40
+         ],
+         [
+          0.7,
+          0.8,
+          1,
+          40
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold them over the water.",
+       "We drop them in.",
+       "We stir for a long time. Look closely!"
+      ],
+      "shows": [
+       "A sweet and a key are above the water.",
+       "Both are at the bottom of the water.",
+       "The key is still there. There is no sweet to be seen."
+      ],
+      "guess": {
+       "ask": "We drop them in and stir for a long time. What do you think will happen?",
+       "right": "The sweet gets smaller until we cannot see it",
+       "wrong": [
+        "The key gets smaller until we cannot see it",
+        "Both stay the same"
+       ]
+      },
+      "explain": {
+       "ask": "Where is the sugar now?",
+       "right": "Still in the water",
+       "wrong": [
+        "It is gone for ever",
+        "It went into the key"
+       ],
+       "why_not": [
+        "When the water dries up, the sugar is left behind.",
+        "A metal key cannot soak up sugar."
+       ]
+      },
+      "because": "The sugar spread through the water in tiny bits. We cannot see them, but the sugar is still there.",
+      "apply": {
+       "ask": "What else spreads through water like sugar when you stir it in?",
+       "right": "Salt",
+       "wrong": [
+        "A marble",
+        "A wooden spoon"
+       ],
+       "why_not": [
+        "Glass does not mix into water.",
+        "Wood does not mix into water."
+       ]
+      },
+      "applied": "Salt does the same as sugar. You cannot see it, but it is still there.",
+      "home": "With a grown-up, stir a spoon of sugar into one glass of water and a spoon of rice into another. Look which one you can still see."
+     }
+    },
+    {
+     "id": "try:rough",
+     "symbol": "Grass or smooth floor?",
+     "emoji": "⚽",
+     "experiment": {
+      "setup": "We have two balls that are just the same. One is on grass. One is on a smooth floor.",
+      "place": "floor",
+      "actors": [
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.3,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.3,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.55,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.55,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.8,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.8,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "ball on grass",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.13,
+          0.25,
+          0.8,
+          0
+         ],
+         [
+          0.42,
+          0.25,
+          0.8,
+          300
+         ]
+        ]
+       },
+       {
+        "name": "ball on the floor",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.13,
+          0.72,
+          0.8,
+          0
+         ],
+         [
+          0.87,
+          0.72,
+          0.8,
+          900
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Both balls wait on the left.",
+       "Both get the same push. Watch how far they roll!"
+      ],
+      "shows": [
+       "Two balls are on the left, one on grass and one on a smooth floor.",
+       "The ball on grass stopped before the middle. The ball on the floor is far away on the right."
+      ],
+      "guess": {
+       "ask": "Both balls get the same push. Which one do you think will roll further?",
+       "right": "The ball on the smooth floor",
+       "wrong": [
+        "The ball on the grass",
+        "Both roll just as far"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the other ball stop sooner?",
+       "right": "The grass slowed it down",
+       "wrong": [
+        "It was tired",
+        "It got a smaller push"
+       ],
+       "why_not": [
+        "A ball cannot get tired.",
+        "Both balls got the same push."
+       ]
+      },
+      "because": "Grass is rough. It rubs against the ball and slows it down.",
+      "apply": {
+       "ask": "Where is it hardest to slide in your socks?",
+       "right": "On a thick carpet",
+       "wrong": [
+        "On a shiny floor",
+        "On ice"
+       ],
+       "why_not": [
+        "A shiny floor is smooth, so you slide easily.",
+        "Ice is very smooth, so you slide easily."
+       ]
+      },
+      "applied": "A carpet is rough and rubs against your socks, just like the grass.",
+      "home": "Roll a ball with the same push on a carpet and on a smooth floor. Count the steps to where it stops."
+     }
+    },
+    {
+     "id": "try:seesaw",
+     "symbol": "Which side goes down?",
+     "emoji": "🐘",
+     "experiment": {
+      "setup": "An elephant and a mouse sit on a seesaw. We hold it level.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "seesaw",
+        "emoji": "",
+        "at": [
+         [
+          0.5,
+          0.62,
+          1,
+          0
+         ],
+         [
+          0.5,
+          0.62,
+          1,
+          -18
+         ]
+        ]
+       },
+       {
+        "name": "elephant",
+        "emoji": "🐘",
+        "at": [
+         [
+          0.25,
+          0.45,
+          1,
+          0
+         ],
+         [
+          0.25,
+          0.56,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "mouse",
+        "emoji": "🐭",
+        "at": [
+         [
+          0.75,
+          0.46,
+          0.8,
+          0
+         ],
+         [
+          0.75,
+          0.35,
+          0.8,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold the seesaw level.",
+       "We let go. Watch both sides!"
+      ],
+      "shows": [
+       "The elephant and the mouse are equally high.",
+       "The side with the elephant is down. The side with the mouse is up."
+      ],
+      "guess": {
+       "ask": "We let go. What do you think will happen?",
+       "right": "The elephant goes down",
+       "wrong": [
+        "The mouse goes down",
+        "It stays level"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the elephant go down?",
+       "right": "The elephant is heavier",
+       "wrong": [
+        "The elephant is grey",
+        "The elephant sat down first"
+       ],
+       "why_not": [
+        "The colour of an animal does not make it heavy.",
+        "They sat down at the same time."
+       ]
+      },
+      "because": "The heavier side pushes down harder, so the lighter side goes up.",
+      "apply": {
+       "ask": "A big balloon and a small stone sit on a seesaw. Which one goes down?",
+       "right": "The stone",
+       "wrong": [
+        "The balloon",
+        "Neither of them"
+       ],
+       "why_not": [
+        "The balloon is big, but it is very light.",
+        "They do not weigh the same, so it cannot stay level."
+       ]
+      },
+      "applied": "The stone is small but heavier. Big things are not always heavy.",
+      "home": "Put a ruler across a pencil to make a seesaw. Put one coin on one end and three of the same coins on the other. Guess first."
+     }
+    }
+   ]
+  }
+ ],
+ "new_words": [
+  {
+   "symbol": "rat",
+   "emoji": "🐀",
+   "blend": [
+    "r",
+    "a",
+    "t"
+   ]
+  },
+  {
+   "symbol": "van",
+   "emoji": "🚐",
+   "blend": [
+    "v",
+    "a",
+    "n"
+   ]
+  },
+  {
+   "symbol": "web",
+   "emoji": "🕸️",
+   "blend": [
+    "w",
+    "e",
+    "b"
+   ]
+  },
+  {
+   "symbol": "box",
+   "emoji": "📦",
+   "blend": [
+    "b",
+    "o",
+    "ks"
+   ]
+  },
+  {
+   "symbol": "pen",
+   "emoji": "🖊️",
+   "blend": [
+    "p",
+    "e",
+    "n"
+   ]
+  },
+  {
+   "symbol": "tub",
+   "emoji": "🛁",
+   "blend": [
+    "t",
+    "u",
+    "b"
+   ]
+  },
+  {
+   "symbol": "jet",
+   "emoji": "🛩️",
+   "blend": [
+    "j",
+    "e",
+    "t"
+   ]
+  }
+ ],
+ "new_sentences": {
+  "who": [
+   "bug",
+   "cap",
+   "cat",
+   "dog",
+   "fox",
+   "hat",
+   "hen",
+   "map",
+   "pig"
+  ],
+  "where": [
+   "bed",
+   "bus"
+  ]
+ }
+}

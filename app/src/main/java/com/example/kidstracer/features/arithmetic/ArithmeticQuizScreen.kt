@@ -1,0 +1,133 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.kidstracer.features.arithmetic
+
+import androidx.activity.compose.BackHandler
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.kidstracer.features.common.NumberPad
+import com.example.kidstracer.features.voice.data.PilotLanguage
+
+@Composable
+fun ArithmeticQuizScreen(onBack: () -> Unit, vm: ArithmeticQuizViewModel = viewModel()) {
+    val s by vm.ui.collectAsState()
+    val ctx = LocalContext.current
+    var micGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+    }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        micGranted = ok
+        if (ok) vm.startListening()
+    }
+
+    BackHandler(enabled = s.phase == QuizPhase.RUNNING) { vm.backToSetup() }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { if (s.phase == QuizPhase.RUNNING) vm.backToSetup() else onBack() }) {
+                Text(if (s.phase == QuizPhase.RUNNING) "‹ Stop" else "‹ Back")
+            }
+            Spacer(Modifier.weight(1f))
+            if (s.studentName.isNotEmpty()) Text(s.studentName, style = MaterialTheme.typography.labelLarge)
+        }
+        Text("Maths Quiz", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+
+        when (s.phase) {
+            QuizPhase.SETUP -> Setup(s, vm)
+            QuizPhase.RUNNING -> Running(s, vm, micGranted) {
+                if (micGranted) vm.startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+            QuizPhase.DONE -> Done(s, vm, onBack)
+        }
+    }
+}
+
+@Composable
+private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
+    Text("Language", style = MaterialTheme.typography.labelLarge)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PilotLanguage.values().forEach { l ->
+            FilterChip(selected = s.language == l, onClick = { vm.setLanguage(l) }, label = { Text(l.label) })
+        }
+    }
+    Text("Sums to practise", style = MaterialTheme.typography.labelLarge)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Op.values().forEach { op ->
+            FilterChip(selected = op in s.ops, onClick = { vm.toggleOp(op) }, label = { Text("${op.symbol}  ${op.label}") })
+        }
+    }
+    Text("Numbers", style = MaterialTheme.typography.labelLarge)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Level.values().forEach { l ->
+            FilterChip(selected = s.level == l, onClick = { vm.setLevel(l) }, label = { Text(l.label) })
+        }
+    }
+    if (Op.MUL in s.ops || Op.DIV in s.ops) {
+        Text("Times tables: " + when (s.level) {
+            Level.L1 -> "1 to 3"; Level.L2 -> "2 to 5"; Level.L3 -> "2 to 10"
+        }, style = MaterialTheme.typography.bodySmall)
+    }
+    Text("Questions", style = MaterialTheme.typography.labelLarge)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(5, 10, 20).forEach { n ->
+            FilterChip(selected = s.count == n, onClick = { vm.setCount(n) }, label = { Text("$n") })
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("▶  Start quiz", fontSize = 20.sp) }
+    Text("The app asks aloud. Answer by tapping the mic and speaking, or by typing.", style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun Running(s: ArithmeticUi, vm: ArithmeticQuizViewModel, micGranted: Boolean, onMic: () -> Unit) {
+    val q = s.question ?: return
+    LinearProgressIndicator(progress = s.index.toFloat() / s.count, modifier = Modifier.fillMaxWidth())
+    Text("Question ${s.index + 1} of ${s.count}", style = MaterialTheme.typography.bodySmall)
+    Text("${q.a} ${q.op.symbol} ${q.b} = ?", fontSize = 48.sp, fontWeight = FontWeight.Bold)
+    Text(if (s.typed.isEmpty()) "—" else s.typed, fontSize = 36.sp)
+    if (s.heard.isNotEmpty()) Text("Heard: ${s.heard}", style = MaterialTheme.typography.bodySmall)
+    if (s.message.isNotEmpty()) Text(s.message, style = MaterialTheme.typography.titleMedium)
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = vm::speakQuestion, modifier = Modifier.weight(1f).height(52.dp)) { Text("🔊 Again") }
+        if (vm.recognizerAvailable) {
+            Button(
+                onClick = { if (s.listening) vm.stopListening() else onMic() },
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) { Text(if (s.listening) "👂 Listening…" else "🎤 Speak") }
+        }
+        OutlinedButton(onClick = vm::skip, modifier = Modifier.weight(1f).height(52.dp)) { Text("Skip ›") }
+    }
+    NumberPad(onDigit = vm::typeDigit, onBackspace = vm::backspace, onOk = vm::submitTyped)
+}
+
+@Composable
+private fun Done(s: ArithmeticUi, vm: ArithmeticQuizViewModel, onBack: () -> Unit) {
+    Text("★".repeat(s.stars) + "☆".repeat(3 - s.stars), fontSize = 44.sp)
+    Text("Quiz finished!", style = MaterialTheme.typography.headlineSmall)
+    s.scores.forEach {
+        Text("${it.op.symbol} ${it.op.label}: ${it.correct} of ${it.total} right first time", style = MaterialTheme.typography.bodyLarge)
+    }
+    Text("Saved to the progress dashboard.", style = MaterialTheme.typography.bodySmall)
+    Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Play again") }
+    OutlinedButton(onClick = vm::backToSetup, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Change settings") }
+    TextButton(onClick = onBack) { Text("Home") }
+}

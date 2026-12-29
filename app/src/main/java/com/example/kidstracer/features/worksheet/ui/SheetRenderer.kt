@@ -1,0 +1,153 @@
+package com.example.kidstracer.features.worksheet.ui
+
+import android.graphics.Canvas
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import com.example.kidstracer.features.worksheet.data.Glyph
+import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.PathSink
+import com.example.kidstracer.features.worksheet.data.StrokePath
+import com.example.kidstracer.features.worksheet.engine.RowKind
+import com.example.kidstracer.features.worksheet.engine.RowPlan
+import com.example.kidstracer.features.worksheet.data.PictureCues
+import com.example.kidstracer.features.worksheet.engine.Ruling
+import com.example.kidstracer.features.worksheet.engine.SheetPlan
+import kotlin.math.cos
+import kotlin.math.sin
+
+class AndroidPathSink(private val path: Path) : PathSink {
+    override fun moveTo(x: Float, y: Float) = path.moveTo(x, y)
+    override fun lineTo(x: Float, y: Float) = path.lineTo(x, y)
+    override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) =
+        path.cubicTo(x1, y1, x2, y2, x3, y3)
+}
+
+/**
+ * Draws a [SheetPlan] page onto any android Canvas, in page points (1/72 inch).
+ * The same code serves the on-screen preview and the printed/PDF page, so what the
+ * parent sees is exactly what comes out of the printer.
+ */
+class SheetRenderer(private val library: GlyphLibrary) {
+
+    private fun line(color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color; strokeWidth = width; style = Paint.Style.STROKE
+    }
+
+    private val topPaint = line(0xFFE57373.toInt(), 0.8f)
+    private val tailPaint = line(0xFFE57373.toInt(), 0.8f)
+    private val midPaint = line(0xFF64B5F6.toInt(), 0.8f).apply { pathEffect = DashPathEffect(floatArrayOf(4f, 3f), 0f) }
+    private val basePaint = line(0xFF1E88E5.toInt(), 1.2f)
+    private val modelPaint = line(0xFF212121.toInt(), 1.7f).apply {
+        strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
+    private val tracePaint = line(0xFFB8B8B8.toInt(), 3.2f).apply {
+        strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
+    private val badgeFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF212121.toInt() }
+    private val arrowFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFD32F2F.toInt() }
+    private val badgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFFFFFF.toInt(); textSize = 6f; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD
+    }
+    private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFF212121.toInt(); textSize = 18f; typeface = Typeface.DEFAULT_BOLD
+    }
+    private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF616161.toInt(); textSize = 9f }
+    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f }
+    private val fieldPaint = line(0xFF9E9E9E.toInt(), 0.7f)
+
+    fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int) {
+        drawHeader(canvas, plan)
+        plan.pages.getOrNull(pageIndex)?.rows?.forEach { drawRow(canvas, plan, it) }
+        val footer = "KidsTracer  •  page ${pageIndex + 1} of ${plan.pages.size}"
+        smallPaint.textAlign = Paint.Align.CENTER
+        canvas.drawText(footer, plan.pageWidth / 2f, plan.pageHeight - plan.margin / 2f, smallPaint)
+        smallPaint.textAlign = Paint.Align.LEFT
+    }
+
+    private fun drawHeader(canvas: Canvas, plan: SheetPlan) {
+        val m = plan.margin
+        canvas.drawText(plan.spec.title, m, m + 14f, titlePaint)
+        if (plan.spec.showNameLine) {
+            val y = m + 40f
+            canvas.drawText("Name", m, y, smallPaint)
+            canvas.drawLine(m + 32f, y + 2f, m + 260f, y + 2f, fieldPaint)
+            canvas.drawText("Date", m + 290f, y, smallPaint)
+            canvas.drawLine(m + 320f, y + 2f, plan.pageWidth - m, y + 2f, fieldPaint)
+        }
+    }
+
+    private fun drawRow(canvas: Canvas, plan: SheetPlan, row: RowPlan) {
+        val mt = library.metrics
+        val s = row.scale
+        val left = plan.margin
+        val right = plan.pageWidth - plan.margin
+        fun y(u: Float) = row.top + (u - mt.top) * s
+
+        val rl = plan.spec.ruling
+        if (rl.grid) {
+            // Squares between the top and base lines.
+            val cell = (mt.baseline - mt.top) / 4f * s
+            var gx = left
+            while (gx <= right + 0.5f) { canvas.drawLine(gx, y(mt.top), gx, y(mt.baseline), midPaint); gx += cell }
+            for (k in 1..3) canvas.drawLine(left, y(mt.top) + k * cell, right, y(mt.top) + k * cell, midPaint)
+        }
+        if (rl.top) canvas.drawLine(left, y(mt.top), right, y(mt.top), topPaint)
+        if (rl.mid) canvas.drawLine(left, y(mt.mid), right, y(mt.mid), midPaint)
+        if (rl.base) canvas.drawLine(left, y(mt.baseline), right, y(mt.baseline), basePaint)
+        if (rl.descender) canvas.drawLine(left, y(mt.descender), right, y(mt.descender), tailPaint)
+        row.caption?.let { cap ->
+            var cx = left
+            val pic = if (cap.length > 6 && cap.startsWith("${cap[0]} for ")) PictureCues.emoji(cap[0]) else null
+            if (pic != null && EmojiSupport.canDraw(pic)) {
+                canvas.drawText(pic, cx, row.top - 8f, emojiPaint)
+                cx += 20f
+            }
+            canvas.drawText(cap, cx, row.top - 9f, smallPaint)
+        }
+
+        for (cell in row.cells) {
+            var x = cell.x
+            for (g in library.shapes(cell.text)) {
+                drawGlyph(canvas, g, x, row, if (row.kind == RowKind.MODEL && cell.model) 2 else 1)
+                x += g.advance * s
+            }
+        }
+    }
+
+    /** mode 2 = model (numbered, with arrows), 1 = grey trace. */
+    private fun drawGlyph(canvas: Canvas, g: Glyph, x: Float, row: RowPlan, mode: Int) {
+        val s = row.scale
+        val ox = x + g.originX * s
+        val oy = row.top - library.metrics.top * s
+        val paint = if (mode == 2) modelPaint else tracePaint
+        for (st in g.strokes) {
+            val path = Path()
+            StrokePath.emit(st.segments, AndroidPathSink(path), s, s, ox, oy)
+            canvas.drawPath(path, paint)
+        }
+        if (mode != 2) return
+        for (st in g.strokes) {
+            // Arrow head at the stroke end, pointing along the end tangent.
+            val ex = ox + st.end.x * s
+            val ey = oy + st.end.y * s
+            val a = Math.toRadians(st.arrowAngleDeg.toDouble())
+            val dx = cos(a).toFloat()
+            val dy = sin(a).toFloat()
+            val tri = Path().apply {
+                moveTo(ex + dx * 4f, ey + dy * 4f)
+                lineTo(ex - dx * 2f - dy * 3f, ey - dy * 2f + dx * 3f)
+                lineTo(ex - dx * 2f + dy * 3f, ey - dy * 2f - dx * 3f)
+                close()
+            }
+            canvas.drawPath(tri, arrowFill)
+        }
+        for (st in g.strokes) {
+            val bx = ox + st.start.x * s
+            val by = oy + st.start.y * s
+            canvas.drawCircle(bx, by, 4f, badgeFill)
+            canvas.drawText(st.order.toString(), bx, by + 2.2f, badgeText)
+        }
+    }
+}

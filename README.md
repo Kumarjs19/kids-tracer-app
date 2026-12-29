@@ -1,100 +1,43 @@
-# Kids Tracer App
+# Kids Tracer
 
-## Project Overview
-The Kids Tracer App is an educational Android application designed to help young children learn tracing skills. This app provides a fun and engaging way for kids to practice writing letters, numbers, and shapes using a touch interface.
+An Android learning app for children aged 5-8 (Kotlin, Jetpack Compose; English now, Kannada planned).
 
-## Features
-- **Letter Tracing**: Practice writing uppercase and lowercase letters
-- **Number Tracing**: Learn to write numbers 0-9
-- **Interactive Canvas**: Real-time feedback while tracing
-- **Progress Tracking**: Track completed letters and numbers
-- **Kid-Friendly UI**: Colorful and engaging interface
-- **Offline Mode**: Works without internet connection
+## What works today
+| Feature | Where | Notes |
+|---|---|---|
+| **Worksheets and tracing** | `features/worksheet` | Build any sheet from typed letters, words or numbers (`A-Z`, `CAT, dog`, `1-20`) or joined-up cursive words, preview it, print or save as PDF, or trace it on screen. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md). |
+| **Guided lessons** | `features/learning` | Letters, listening games (rhymes, claps, first and last sounds, at two levels), letter sounds, 12 first words, ten short sentences, five little stories made from those words, then 16 more words, word chains that change one letter at a time (cat, hat, bat, bag, bug), ten more sentences and six longer stories, 15 little words such as "the", and 16 new words that the voice does not say before the child has read them. In a story each word lights up as it is read aloud, on Android 8 or newer with a voice that reports its words, and a tapped word is said. Every day has a plan of three lessons (remember, something new, a game), and then the app says it is enough. There are also numbers 1 to 20 with ten frames and an abacus, parts of a number, and a number line, adding and taking away up to 20 (dots first, then a story, then signs), making ten, counting in 2s, 5s and 10s, and odd and even. A shapes journey is about shapes, corners, size, weight and time. A first science journey sorts living things, animals and food into groups and says why. A short check finds each child's starting place, "Show what you know" asks about words, sentences, sums and pictures no lesson has, and the next lesson is chosen by simple rules that the dashboard explains. Results are kept per skill, and the dashboard says what the mistakes have in common and offers up to three short activities to do at home without the phone; an interrupted lesson carries on. Lessons use the phone's voice, which says whole words. Single letter sounds are only ever real recordings, made in the parent dashboard and used once an adult switches them on there; none come with the app. All content is a draft until a teacher approves it. |
+| **Maths quiz (voice)** | `features/arithmetic` | Add, subtract, multiply, divide at 3 levels. The app asks aloud in English or Kannada; answer by voice or the on-screen keypad. Questions are plain integer maths, always whole answers. |
+| **Abacus** | `features/abacus` | Counting frame (tens and ones) and soroban; play, "make this number" and "read this number". |
+| **Teacher / parent dashboard** | `features/progress` | PIN-protected, on this phone only: per-child sessions, streak, tracing practised, quiz accuracy per operation, what needs practice, progress week by week, shareable text report. Several children supported. |
+| **Maths Teacher (AI)** | `features/mathteacher` + `backend/math_teacher` | Child asks a sum aloud in English or Kannada. A server validates every answer with real arithmetic. Parent PIN and daily limit. See [backend README](backend/math_teacher/README.md). |
+| **Voice quiz pilot** | `features/voice` | Experiment for Kannada/English speech recognition. See [docs/voice-pilot-test-sheet.md](docs/voice-pilot-test-sheet.md). |
 
-## Technology Stack
-- **Language**: Kotlin
-- **Framework**: Android (Jetpack Compose or XML Layouts)
-- **Architecture**: MVVM (Model-View-ViewModel)
-- **Database**: Room Database
-- **UI**: Jetpack Compose
+Not built yet: Kannada stroke data (waiting for a teacher to confirm stroke order), cloud accounts / multi-device teacher view, a polished home screen.
 
-## Project Structure
+## Build
+- Android Studio (current), JDK 17, Android SDK 34. Open the folder and run the `app` configuration.
+- Or let GitHub Actions build it: Actions -> latest run -> artifact `kids-tracer-debug-apk`.
+- Tests: `./gradlew :app:testDebugUnitTest`, screen tests on a device or emulator with `./gradlew :app:connectedDebugAndroidTest`, and, for the backend, `cd backend/math_teacher && pytest`.
+
+## Layout
 ```
-kids-tracer-app/
-├── app/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/example/kidstracer/
-│   │   │   │   ├── ui/
-│   │   │   │   ├── data/
-│   │   │   │   ├── viewmodel/
-│   │   │   │   └── MainActivity.kt
-│   │   │   └── res/
-│   │   └── test/
-│   └── build.gradle.kts
-├── build.gradle.kts
-├── settings.gradle.kts
-└── README.md
+app/src/main/java/com/example/kidstracer/
+  MainActivity.kt            temporary home screen
+  features/worksheet/        stroke data, assignment parser, sheet planner, renderer, tracing
+  features/arithmetic/       maths quiz engine, voice/keypad quiz screen
+  features/abacus/           abacus model and screen
+  features/progress/         students, records, summaries, dashboard
+  features/mathteacher/      AI maths teacher client, answer validator, parent controls
+  features/voice/            speech pilot
+  ui/art/                    our own drawings as shapes: Tutu the owl, scenery, story pictures
+app/src/main/assets/kidstracer_stroke_data.json   English A-Z, a-z, 0-9 stroke paths (v1.2.0)
+backend/math_teacher/        FastAPI service (keeps API keys off the phone)
 ```
 
-## Setup Instructions
-
-### Prerequisites
-- Android Studio (latest version)
-- Android SDK 21 or higher
-- Kotlin 1.8+
-
-### Installation
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Kumarjs19/kids-tracer-app.git
-   cd kids-tracer-app
-   ```
-
-2. **Open in Android Studio**:
-   - Launch Android Studio
-   - Select 'Open an existing project'
-   - Navigate to the cloned folder
-
-3. **Sync and Build**:
-   - Android Studio will automatically sync Gradle files
-   - Wait for dependencies to download
-
-4. **Run the app**:
-   - Connect an Android device or start an emulator
-   - Click 'Run' (Shift + F10)
-
-## Core Components
-
-### 1. Data Models
-- **Letter.kt**: Data class for letter information
-- **Number.kt**: Data class for number information
-- **UserProgress.kt**: Tracks user completion
-
-### 2. UI Components
-- **TracingCanvas.kt**: Custom view for drawing/tracing
-- **TracingScreen.kt**: Main screen for tracing activity
-- **HomeScreen.kt**: App home screen
-
-### 3. ViewModel
-- **TracingViewModel.kt**: Manages UI state and business logic
-
-### 4. Database
-- **AppDatabase.kt**: Room database configuration
-- **ProgressDao.kt**: Data access object
-
-## Usage
-1. Launch the app
-2. Select a letter or number to trace
-3. Follow the dotted lines to trace the character
-4. Get feedback on your tracing accuracy
-5. Track your progress in the progress screen
-
-## Contributing
-Contributions are welcome! Please fork the repository and submit a pull request with your changes.
-
-## License
-This project is licensed under the MIT License. See the LICENSE file for more information.
-
-## Contact
-For questions or suggestions, please open an issue on GitHub.
+## Rules we follow
+- The phone's voice is never asked for a single letter sound; it would say "buh".
+- What the maths quiz hears is not kept unless a parent turns the voice log on.
+- API keys live on the backend only, never in the APK.
+- Maths answers are computed by code and rechecked in the app; the AI never has the final say.
+- Kannada stroke order is never guessed; it comes from a teacher-verified review sheet.

@@ -1,0 +1,1661 @@
+{
+  "schema_version": "1.0.0",
+  "app": "KidsTracer",
+  "style": "cursive_single_line",
+  "coordinate_system": {
+    "viewbox": [
+      0,
+      0,
+      100,
+      100
+    ],
+    "top_ascender_y": 0.0,
+    "mid_x_height_y": 33.33,
+    "baseline_y": 66.67,
+    "descender_y": 100.0,
+    "note": "Single centre-line cursive Bézier paths (zero hollow outlines). Capitals & ascenders touch 0.0, x-height 33.33, baseline 66.67, descenders 100.0."
+  },
+  "canonical_word_cues": {
+    "A": "Apple",
+    "B": "Ball",
+    "C": "Cat",
+    "D": "Drum",
+    "E": "Egg",
+    "F": "Flower",
+    "G": "Grapes",
+    "H": "House",
+    "I": "Idli",
+    "J": "Jug",
+    "K": "Kite",
+    "L": "Leaf",
+    "M": "Mango",
+    "N": "Nest",
+    "O": "Orange",
+    "P": "Peacock",
+    "Q": "Queen",
+    "R": "Rose",
+    "S": "Star",
+    "T": "Tree",
+    "U": "Umbrella",
+    "V": "Van",
+    "W": "Water",
+    "X": "Xylophone",
+    "Y": "Yak",
+    "Z": "Zebra"
+  },
+  "total_glyphs": 52,
+  "glyphs": [
+    {
+      "id": "cursive_capital_A",
+      "char": "A",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Apple",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 66.67 C 32 45 48 12 58 0 C 60 22 64 52 72 66.67 C 75 66.67 80 62 84 55",
+          "start": [
+            22.0,
+            66.7
+          ],
+          "end": [
+            84.0,
+            55.0
+          ],
+          "arrow_angle_deg": -60.3
+        },
+        {
+          "order": 2,
+          "path": "M 34 45 Q 50 42 66 44",
+          "start": [
+            34.0,
+            45.0
+          ],
+          "end": [
+            66.0,
+            44.0
+          ],
+          "arrow_angle_deg": 7.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_B",
+      "char": "B",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Ball",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 30 6 C 34 0 40 0 38 14 C 36 32 32 52 28 66.67 C 24 66.67 20 62 22 57",
+          "start": [
+            30.0,
+            6.0
+          ],
+          "end": [
+            22.0,
+            57.0
+          ],
+          "arrow_angle_deg": -68.2
+        },
+        {
+          "order": 2,
+          "path": "M 36 6 C 60 0 74 10 68 24 C 63 33 48 34 38 33 C 58 32 76 42 70 57 C 64 68 42 68 30 62",
+          "start": [
+            36.0,
+            6.0
+          ],
+          "end": [
+            30.0,
+            62.0
+          ],
+          "arrow_angle_deg": -153.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_C",
+      "char": "C",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Cat",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 66 12 C 62 0 42 0 28 18 C 16 34 18 58 36 66.67 C 52 68 68 58 78 48",
+          "start": [
+            66.0,
+            12.0
+          ],
+          "end": [
+            78.0,
+            48.0
+          ],
+          "arrow_angle_deg": -45.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_D",
+      "char": "D",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Drum",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 40 4 C 38 26 32 52 26 66.67 C 18 66.67 16 58 26 56 C 48 56 76 48 76 26 C 76 6 58 0 40 0 C 26 0 20 8 24 14",
+          "start": [
+            40.0,
+            4.0
+          ],
+          "end": [
+            24.0,
+            14.0
+          ],
+          "arrow_angle_deg": 56.3
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_E",
+      "char": "E",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Egg",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 68 10 C 60 0 38 0 32 14 C 28 24 38 32 52 32 C 34 32 22 44 26 58 C 30 68 54 68 74 52",
+          "start": [
+            68.0,
+            10.0
+          ],
+          "end": [
+            74.0,
+            52.0
+          ],
+          "arrow_angle_deg": -38.7
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_F",
+      "char": "F",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Flower",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 14 C 30 0 58 2 76 4",
+          "start": [
+            24.0,
+            14.0
+          ],
+          "end": [
+            76.0,
+            4.0
+          ],
+          "arrow_angle_deg": 6.3
+        },
+        {
+          "order": 2,
+          "path": "M 50 4 C 48 28 42 52 36 66.67 C 28 66.67 22 60 28 54",
+          "start": [
+            50.0,
+            4.0
+          ],
+          "end": [
+            28.0,
+            54.0
+          ],
+          "arrow_angle_deg": -45.0
+        },
+        {
+          "order": 3,
+          "path": "M 32 34 Q 46 32 60 33",
+          "start": [
+            32.0,
+            34.0
+          ],
+          "end": [
+            60.0,
+            33.0
+          ],
+          "arrow_angle_deg": 4.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_G",
+      "char": "G",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Grapes",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 68 14 C 64 0 42 0 28 18 C 16 36 20 60 38 66.67 C 56 68 72 56 74 36 L 52 36",
+          "start": [
+            68.0,
+            14.0
+          ],
+          "end": [
+            52.0,
+            36.0
+          ],
+          "arrow_angle_deg": 180.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_H",
+      "char": "H",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "House",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 10 C 26 0 34 0 32 14 C 28 34 24 52 20 66.67",
+          "start": [
+            22.0,
+            10.0
+          ],
+          "end": [
+            20.0,
+            66.7
+          ],
+          "arrow_angle_deg": 105.3
+        },
+        {
+          "order": 2,
+          "path": "M 68 0 C 64 24 58 50 56 66.67 C 64 66.67 74 60 80 50",
+          "start": [
+            68.0,
+            0.0
+          ],
+          "end": [
+            80.0,
+            50.0
+          ],
+          "arrow_angle_deg": -59.0
+        },
+        {
+          "order": 3,
+          "path": "M 26 36 Q 44 33 62 35",
+          "start": [
+            26.0,
+            36.0
+          ],
+          "end": [
+            62.0,
+            35.0
+          ],
+          "arrow_angle_deg": 6.3
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_I",
+      "char": "I",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Idli",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 28 14 C 38 0 64 0 66 8 C 56 26 44 50 36 66.67 C 24 66.67 20 56 32 52 C 42 50 54 58 68 56",
+          "start": [
+            28.0,
+            14.0
+          ],
+          "end": [
+            68.0,
+            56.0
+          ],
+          "arrow_angle_deg": -8.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_J",
+      "char": "J",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Jug",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 36 12 C 44 0 66 0 64 12 C 60 34 52 54 44 66.67 C 32 68 20 60 28 50 C 36 44 52 52 68 52",
+          "start": [
+            36.0,
+            12.0
+          ],
+          "end": [
+            68.0,
+            52.0
+          ],
+          "arrow_angle_deg": 0.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_K",
+      "char": "K",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Kite",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 10 C 26 0 34 0 32 14 C 28 34 24 52 20 66.67",
+          "start": [
+            22.0,
+            10.0
+          ],
+          "end": [
+            20.0,
+            66.7
+          ],
+          "arrow_angle_deg": 105.3
+        },
+        {
+          "order": 2,
+          "path": "M 70 4 C 58 14 42 28 30 35 C 44 36 58 54 66 66.67 C 72 66.67 78 60 82 52",
+          "start": [
+            70.0,
+            4.0
+          ],
+          "end": [
+            82.0,
+            52.0
+          ],
+          "arrow_angle_deg": -63.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_L",
+      "char": "L",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Leaf",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 44 12 C 52 0 66 2 62 16 C 56 36 38 56 24 66.67 C 18 64 20 56 30 56 C 44 56 58 68 78 58",
+          "start": [
+            44.0,
+            12.0
+          ],
+          "end": [
+            78.0,
+            58.0
+          ],
+          "arrow_angle_deg": -26.6
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_M",
+      "char": "M",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Mango",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 16 14 C 20 0 30 0 28 14 L 20 66.67 C 28 42 42 12 52 0 C 52 24 46 48 44 66.67 C 54 42 66 12 74 0 C 74 26 70 52 68 66.67 C 74 66.67 80 60 84 52",
+          "start": [
+            16.0,
+            14.0
+          ],
+          "end": [
+            84.0,
+            52.0
+          ],
+          "arrow_angle_deg": -63.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_N",
+      "char": "N",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Nest",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 14 C 24 0 34 0 32 14 L 24 66.67 C 34 40 52 12 66 0 C 66 26 60 50 58 66.67 C 66 66.67 74 60 80 50",
+          "start": [
+            20.0,
+            14.0
+          ],
+          "end": [
+            80.0,
+            50.0
+          ],
+          "arrow_angle_deg": -59.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_O",
+      "char": "O",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Orange",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 56 4 C 42 -2 24 10 20 34 C 16 58 32 68 50 66.67 C 68 64 80 46 78 24 C 76 6 62 0 50 4 C 44 8 48 18 58 14",
+          "start": [
+            56.0,
+            4.0
+          ],
+          "end": [
+            58.0,
+            14.0
+          ],
+          "arrow_angle_deg": -21.8
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_P",
+      "char": "P",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Peacock",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 28 8 C 32 0 40 0 38 14 C 34 34 30 52 26 66.67",
+          "start": [
+            28.0,
+            8.0
+          ],
+          "end": [
+            26.0,
+            66.7
+          ],
+          "arrow_angle_deg": 105.3
+        },
+        {
+          "order": 2,
+          "path": "M 34 8 C 56 0 76 8 72 24 C 68 38 48 40 34 36",
+          "start": [
+            34.0,
+            8.0
+          ],
+          "end": [
+            34.0,
+            36.0
+          ],
+          "arrow_angle_deg": -164.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_Q",
+      "char": "Q",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Queen",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 54 4 C 38 -2 22 12 20 34 C 18 58 34 68 52 66.67 C 70 64 80 44 76 22 C 74 6 62 0 54 4",
+          "start": [
+            54.0,
+            4.0
+          ],
+          "end": [
+            54.0,
+            4.0
+          ],
+          "arrow_angle_deg": 153.4
+        },
+        {
+          "order": 2,
+          "path": "M 46 56 C 52 50 62 56 66 64 C 70 68 78 66 84 58",
+          "start": [
+            46.0,
+            56.0
+          ],
+          "end": [
+            84.0,
+            58.0
+          ],
+          "arrow_angle_deg": -53.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_R",
+      "char": "R",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Rose",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 26 8 C 30 0 38 0 36 14 C 32 34 28 52 24 66.67",
+          "start": [
+            26.0,
+            8.0
+          ],
+          "end": [
+            24.0,
+            66.7
+          ],
+          "arrow_angle_deg": 105.3
+        },
+        {
+          "order": 2,
+          "path": "M 32 8 C 56 0 74 8 70 24 C 66 36 46 38 34 35 C 46 38 56 54 64 66.67 C 70 66.67 76 60 82 52",
+          "start": [
+            32.0,
+            8.0
+          ],
+          "end": [
+            82.0,
+            52.0
+          ],
+          "arrow_angle_deg": -53.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_S",
+      "char": "S",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Star",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 60 C 30 68 54 68 62 52 C 68 38 54 32 42 26 C 32 20 34 4 50 0 C 64 0 72 8 66 18",
+          "start": [
+            22.0,
+            60.0
+          ],
+          "end": [
+            66.0,
+            18.0
+          ],
+          "arrow_angle_deg": 121.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_T",
+      "char": "T",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Tree",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 12 C 32 0 58 2 78 4",
+          "start": [
+            22.0,
+            12.0
+          ],
+          "end": [
+            78.0,
+            4.0
+          ],
+          "arrow_angle_deg": 5.7
+        },
+        {
+          "order": 2,
+          "path": "M 52 4 C 48 26 42 50 38 66.67 C 28 66.67 22 60 28 52",
+          "start": [
+            52.0,
+            4.0
+          ],
+          "end": [
+            28.0,
+            52.0
+          ],
+          "arrow_angle_deg": -53.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_U",
+      "char": "U",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Umbrella",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 12 C 24 0 34 0 32 14 C 28 34 24 52 28 62 C 34 68 52 68 62 50 C 68 34 72 16 74 0 C 70 26 66 48 64 66.67 C 70 66.67 78 60 82 50",
+          "start": [
+            20.0,
+            12.0
+          ],
+          "end": [
+            82.0,
+            50.0
+          ],
+          "arrow_angle_deg": -68.2
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_V",
+      "char": "V",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Van",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 18 12 C 22 0 32 0 32 14 C 34 34 40 54 46 66.67 C 56 46 68 20 76 4 C 78 0 82 4 82 10",
+          "start": [
+            18.0,
+            12.0
+          ],
+          "end": [
+            82.0,
+            10.0
+          ],
+          "arrow_angle_deg": 90.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_W",
+      "char": "W",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Water",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 12 12 C 16 0 24 0 24 14 L 30 66.67 C 38 46 46 24 50 12 C 54 30 58 50 62 66.67 C 70 46 78 22 84 4",
+          "start": [
+            12.0,
+            12.0
+          ],
+          "end": [
+            84.0,
+            4.0
+          ],
+          "arrow_angle_deg": -71.6
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_X",
+      "char": "X",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Xylophone",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 6 C 34 0 44 10 48 34 C 52 56 62 68 76 60",
+          "start": [
+            24.0,
+            6.0
+          ],
+          "end": [
+            76.0,
+            60.0
+          ],
+          "arrow_angle_deg": -29.7
+        },
+        {
+          "order": 2,
+          "path": "M 76 4 C 60 24 40 48 22 66.67",
+          "start": [
+            76.0,
+            4.0
+          ],
+          "end": [
+            22.0,
+            66.7
+          ],
+          "arrow_angle_deg": 134.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_Y",
+      "char": "Y",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Yak",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 10 C 24 0 32 0 32 14 C 32 30 38 40 50 40 C 62 40 70 24 74 0 C 68 28 60 50 54 66.67 C 46 68 38 66 34 60",
+          "start": [
+            20.0,
+            10.0
+          ],
+          "end": [
+            34.0,
+            60.0
+          ],
+          "arrow_angle_deg": -123.7
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_capital_Z",
+      "char": "Z",
+      "script": "latin_cursive",
+      "category": "capital",
+      "height_class": "capital",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Zebra",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 10 C 34 0 58 0 70 4 C 56 26 38 48 22 66.67 C 38 64 58 68 78 60",
+          "start": [
+            24.0,
+            10.0
+          ],
+          "end": [
+            78.0,
+            60.0
+          ],
+          "arrow_angle_deg": -21.8
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_a",
+      "char": "a",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Apple",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 54 C 30 44 38 36 52 34 C 38 32 24 44 26 58 C 28 68 48 68 60 50 L 62 34 L 58 64 C 58 68 68 66 78 52",
+          "start": [
+            24.0,
+            54.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -54.5
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_b",
+      "char": "b",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Ball",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 52 C 38 34 52 10 50 0 C 44 0 38 20 34 46 C 32 62 38 68 50 66.67 C 60 66 64 54 60 44 C 56 38 46 42 48 50 C 52 54 68 52 78 44",
+          "start": [
+            22.0,
+            52.0
+          ],
+          "end": [
+            78.0,
+            44.0
+          ],
+          "arrow_angle_deg": -38.7
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_c",
+      "char": "c",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Cat",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 58 C 30 46 42 34 58 34 C 42 32 26 42 26 56 C 26 68 46 68 76 50",
+          "start": [
+            22.0,
+            58.0
+          ],
+          "end": [
+            76.0,
+            50.0
+          ],
+          "arrow_angle_deg": -31.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_d",
+      "char": "d",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Drum",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 56 C 28 42 40 34 54 34 C 38 32 24 44 26 58 C 28 68 46 68 58 48 C 66 30 72 10 70 0 C 66 0 60 22 56 54 C 56 68 68 66 78 52",
+          "start": [
+            22.0,
+            56.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -54.5
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_e",
+      "char": "e",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Egg",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 60 C 42 54 62 44 58 36 C 54 30 40 36 36 50 C 32 64 46 68 76 52",
+          "start": [
+            22.0,
+            60.0
+          ],
+          "end": [
+            76.0,
+            52.0
+          ],
+          "arrow_angle_deg": -28.1
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_f",
+      "char": "f",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "full_height",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 100.0,
+      "word_cue": "Flower",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 26 56 C 42 34 58 10 58 0 C 54 0 46 22 42 54 C 38 80 34 98 42 100 C 50 100 56 86 52 70 C 48 64 62 62 76 52",
+          "start": [
+            26.0,
+            56.0
+          ],
+          "end": [
+            76.0,
+            52.0
+          ],
+          "arrow_angle_deg": -35.5
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_g",
+      "char": "g",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Grapes",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 58 36 C 44 30 28 42 28 56 C 28 68 44 68 56 50 L 58 34 C 54 58 48 86 42 100 C 36 100 32 90 42 80 C 52 70 66 64 78 54",
+          "start": [
+            58.0,
+            36.0
+          ],
+          "end": [
+            78.0,
+            54.0
+          ],
+          "arrow_angle_deg": -39.8
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_h",
+      "char": "h",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "House",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 56 C 36 34 50 10 48 0 C 42 0 36 22 30 66.67 C 38 50 48 34 58 34 C 62 34 62 46 58 60 C 56 68 66 66 78 52",
+          "start": [
+            20.0,
+            56.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -49.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_i",
+      "char": "i",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Idli",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 28 58 C 36 48 44 40 48 34 L 44 62 C 44 68 56 66 70 52",
+          "start": [
+            28.0,
+            58.0
+          ],
+          "end": [
+            70.0,
+            52.0
+          ],
+          "arrow_angle_deg": -45.0
+        },
+        {
+          "order": 2,
+          "path": "M 50 20 L 51 22",
+          "start": [
+            50.0,
+            20.0
+          ],
+          "end": [
+            51.0,
+            22.0
+          ],
+          "arrow_angle_deg": 63.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_j",
+      "char": "j",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Jug",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 30 58 C 38 48 46 40 50 34 C 46 58 42 86 36 100 C 30 100 28 88 38 78 C 48 68 60 62 72 52",
+          "start": [
+            30.0,
+            58.0
+          ],
+          "end": [
+            72.0,
+            52.0
+          ],
+          "arrow_angle_deg": -39.8
+        },
+        {
+          "order": 2,
+          "path": "M 52 20 L 53 22",
+          "start": [
+            52.0,
+            20.0
+          ],
+          "end": [
+            53.0,
+            22.0
+          ],
+          "arrow_angle_deg": 63.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_k",
+      "char": "k",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Kite",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 18 56 C 34 34 48 10 46 0 C 40 0 34 22 28 66.67 C 38 50 52 34 62 36 C 68 40 60 50 48 52 C 56 54 62 66 68 66.67 C 74 66.67 80 60 84 52",
+          "start": [
+            18.0,
+            56.0
+          ],
+          "end": [
+            84.0,
+            52.0
+          ],
+          "arrow_angle_deg": -63.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_l",
+      "char": "l",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Leaf",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 26 58 C 44 36 58 10 56 0 C 50 0 42 22 38 52 C 36 66 48 68 74 52",
+          "start": [
+            26.0,
+            58.0
+          ],
+          "end": [
+            74.0,
+            52.0
+          ],
+          "arrow_angle_deg": -31.6
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_m",
+      "char": "m",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Mango",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 10 60 C 16 46 22 34 28 34 L 22 66.67 C 30 48 40 34 48 34 L 42 66.67 C 50 48 60 34 68 34 L 62 62 C 62 68 72 66 86 52",
+          "start": [
+            10.0,
+            60.0
+          ],
+          "end": [
+            86.0,
+            52.0
+          ],
+          "arrow_angle_deg": -45.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_n",
+      "char": "n",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Nest",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 18 60 C 26 46 34 34 40 34 L 34 66.67 C 44 48 54 34 62 34 L 56 62 C 56 68 68 66 80 52",
+          "start": [
+            18.0,
+            60.0
+          ],
+          "end": [
+            80.0,
+            52.0
+          ],
+          "arrow_angle_deg": -49.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_o",
+      "char": "o",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Orange",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 58 C 28 42 40 34 52 34 C 36 34 26 46 28 58 C 30 68 50 68 58 54 C 66 42 58 32 48 36 C 46 42 58 46 78 40",
+          "start": [
+            24.0,
+            58.0
+          ],
+          "end": [
+            78.0,
+            40.0
+          ],
+          "arrow_angle_deg": -16.7
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_p",
+      "char": "p",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Peacock",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 56 C 30 44 40 36 44 34 C 40 58 34 84 30 100 C 34 84 40 58 44 42 C 52 32 68 34 68 48 C 68 60 54 68 44 62 C 56 68 68 64 78 52",
+          "start": [
+            20.0,
+            56.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -50.2
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_q",
+      "char": "q",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Queen",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 56 36 C 42 30 26 42 28 56 C 28 68 44 68 56 50 L 58 34 C 54 58 48 84 44 100 C 52 96 62 84 58 72 C 56 68 68 64 78 54",
+          "start": [
+            56.0,
+            36.0
+          ],
+          "end": [
+            78.0,
+            54.0
+          ],
+          "arrow_angle_deg": -45.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_r",
+      "char": "r",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Rose",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 60 C 32 48 40 38 42 34 C 48 38 56 38 62 34 C 58 46 56 56 56 62 C 56 68 66 66 78 52",
+          "start": [
+            22.0,
+            60.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -49.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_s",
+      "char": "s",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Star",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 60 C 32 48 44 38 50 34 C 56 42 64 52 60 62 C 56 68 42 68 34 62 C 44 68 62 66 78 52",
+          "start": [
+            22.0,
+            60.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -41.2
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_t",
+      "char": "t",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "ascender",
+      "baseline_y": 66.67,
+      "top_y": 0.0,
+      "descender_y": 66.67,
+      "word_cue": "Tree",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 28 58 C 40 38 50 18 52 8 L 44 62 C 44 68 56 66 72 52",
+          "start": [
+            28.0,
+            58.0
+          ],
+          "end": [
+            72.0,
+            52.0
+          ],
+          "arrow_angle_deg": -41.2
+        },
+        {
+          "order": 2,
+          "path": "M 34 28 Q 48 26 64 26",
+          "start": [
+            34.0,
+            28.0
+          ],
+          "end": [
+            64.0,
+            26.0
+          ],
+          "arrow_angle_deg": 0.0
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_u",
+      "char": "u",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Umbrella",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 56 C 28 46 34 38 36 34 L 30 58 C 30 68 46 68 56 52 L 62 34 L 56 62 C 56 68 68 66 80 52",
+          "start": [
+            20.0,
+            56.0
+          ],
+          "end": [
+            80.0,
+            52.0
+          ],
+          "arrow_angle_deg": -49.4
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_v",
+      "char": "v",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Van",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 52 C 26 40 34 34 38 34 C 40 46 42 58 46 66.67 C 54 56 62 42 64 34 C 66 42 74 42 82 36",
+          "start": [
+            20.0,
+            52.0
+          ],
+          "end": [
+            82.0,
+            36.0
+          ],
+          "arrow_angle_deg": -36.9
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_w",
+      "char": "w",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Water",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 12 50 C 18 40 24 34 26 34 L 28 66.67 C 36 52 44 40 48 34 L 50 66.67 C 58 52 66 40 70 34 C 72 42 80 42 88 36",
+          "start": [
+            12.0,
+            50.0
+          ],
+          "end": [
+            88.0,
+            36.0
+          ],
+          "arrow_angle_deg": -36.9
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_x",
+      "char": "x",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "x_height",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 66.67,
+      "word_cue": "Xylophone",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 24 44 C 30 34 38 34 44 46 C 50 58 58 68 72 60",
+          "start": [
+            24.0,
+            44.0
+          ],
+          "end": [
+            72.0,
+            60.0
+          ],
+          "arrow_angle_deg": -29.7
+        },
+        {
+          "order": 2,
+          "path": "M 66 34 C 52 46 36 58 22 66.67",
+          "start": [
+            66.0,
+            34.0
+          ],
+          "end": [
+            22.0,
+            66.7
+          ],
+          "arrow_angle_deg": 148.2
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_y",
+      "char": "y",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Yak",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 20 52 C 26 40 32 34 36 34 L 32 58 C 32 68 46 68 56 52 L 62 34 C 56 58 48 86 42 100 C 36 100 32 88 44 78 C 54 70 68 62 80 52",
+          "start": [
+            20.0,
+            52.0
+          ],
+          "end": [
+            80.0,
+            52.0
+          ],
+          "arrow_angle_deg": -39.8
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "cursive_small_z",
+      "char": "z",
+      "script": "latin_cursive",
+      "category": "small",
+      "height_class": "descender",
+      "baseline_y": 66.67,
+      "top_y": 33.33,
+      "descender_y": 100.0,
+      "word_cue": "Zebra",
+      "strokes": [
+        {
+          "order": 1,
+          "path": "M 22 44 C 32 34 48 34 58 38 C 46 46 36 56 34 62 C 48 64 56 76 52 94 C 48 102 38 100 42 88 C 46 76 62 64 78 52",
+          "start": [
+            22.0,
+            44.0
+          ],
+          "end": [
+            78.0,
+            52.0
+          ],
+          "arrow_angle_deg": -36.9
+        }
+      ],
+      "note": ""
+    }
+  ]
+}

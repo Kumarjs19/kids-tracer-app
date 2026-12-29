@@ -1,0 +1,217 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.kidstracer.features.worksheet.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import com.example.kidstracer.features.worksheet.engine.ViewState
+import com.example.kidstracer.features.worksheet.engine.ViewTransform
+import androidx.compose.ui.unit.dp
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.sketch.Sketch
+import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.Pt
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SheetPlanner
+
+private val PAPER_COLORS = listOf(0xFF1565C0L, 0xFFD32F2FL, 0xFF2E7D32L, 0xFF212121L)
+
+/**
+ * The whole printed worksheet on screen. Write or trace straight onto the page with a finger:
+ * grey letters, blank rows, lines, pictures - exactly as printed. One finger writes; two fingers zoom and slide
+ * without ever leaving a mark. Full screen and landscape give the page more room. Each page keeps its own
+ * writing, with undo and eraser.
+ */
+@Composable
+fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val learner = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
+    val saver = remember { SavedWork(SharedPrefsStore(context)) }
+    val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
+    val renderer = remember(library) { SheetRenderer(library) }
+    // Writing from an earlier visit comes back automatically.
+    val sketches = remember(plan) {
+        val saved = saver.loadPaper(learner, spec)
+        List(plan.pages.size) { i -> Sketch().also { sk -> saved?.getOrNull(i)?.let { sk.load(it) } } }
+    }
+    var savedMsg by remember { mutableStateOf(if (saver.loadPaper(learner, spec) != null) "Continuing your saved work" else "") }
+    fun persist() {
+        saver.savePaper(learner, spec, sketches.map { it.strokes })
+        savedMsg = "Saved ✓"
+    }
+    BackHandler { persist(); onBack() }
+    DisposableEffect(plan) { onDispose { saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    var tick by remember { mutableIntStateOf(0) }
+    var pen by remember { mutableStateOf(true) }
+    var erasing by remember { mutableStateOf(false) }
+    var color by remember { mutableStateOf(PAPER_COLORS[0]) }
+    var vs by remember { mutableStateOf(ViewState.FIT) }
+    var fullScreen by rememberSaveable { mutableStateOf(false) }
+    FullScreenEffect(fullScreen)
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val pageIdx = page.coerceIn(0, plan.pages.size - 1)
+    val sketch = sketches[pageIdx]
+    val inkOn = pen && !erasing
+
+    // Each control takes a Modifier so the same buttons serve the portrait row and the landscape side panel.
+    @Composable fun PenChip(m: Modifier) = FilterChip(selected = pen && !erasing, onClick = { pen = true; erasing = false }, label = { Text("✏ Pen") }, modifier = m)
+    @Composable fun RubChip(m: Modifier) = FilterChip(selected = pen && erasing, onClick = { pen = true; erasing = true }, label = { Text("⌫ Rub") }, modifier = m)
+    @Composable fun MoveChip(m: Modifier) = FilterChip(selected = !pen, onClick = { pen = false }, label = { Text("✋ Slide") }, modifier = m)
+    @Composable fun UndoBtn(m: Modifier) = Button(enabled = sketch.canUndo, onClick = { sketch.undo(); tick++; persist() }, modifier = m) { Text("↶ Undo") }
+    @Composable fun Dot(c: Long) = Box(
+        Modifier.size(40.dp).clip(CircleShape).background(Color(c))
+            .border(if (c == color && inkOn) 4.dp else 1.dp, if (c == color && inkOn) Color.Black else Color.Gray, CircleShape)
+            .clickable { color = c; pen = true; erasing = false },
+    )
+    @Composable fun SaveBtn(m: Modifier) = OutlinedButton(onClick = { persist() }, modifier = m) { Text("💾 Save") }
+    @Composable fun ClearBtn(m: Modifier) = OutlinedButton(onClick = { sketch.clear(); tick++; persist() }, modifier = m) { Text("Clear") }
+    @Composable fun FitBtn(m: Modifier) = OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = m) { Text("Fit") }
+    @Composable fun FullBtn(m: Modifier) = OutlinedButton(onClick = { fullScreen = !fullScreen }, modifier = m) { Text(if (fullScreen) "⤡ Exit" else "⛶ Full") }
+
+    @Composable fun PageArea(m: Modifier) {
+        BoxWithConstraints(m.border(1.dp, Color.LightGray)) {
+            val wPx = constraints.maxWidth.toFloat()
+            val hPx = constraints.maxHeight.toFloat()
+            val fit = minOf(wPx / plan.pageWidth, hPx / plan.pageHeight)
+            val ox = ViewTransform.originX(vs, wPx, plan.pageWidth, fit)
+            val oy = ViewTransform.originY(vs, hPx, plan.pageHeight, fit)
+            val s = fit * vs.zoom
+            // The handlers must not restart while a pinch is in progress, so they read the latest view through this holder.
+            val view by rememberUpdatedState(floatArrayOf(ox, oy, s, fit))
+            val current by rememberUpdatedState(vs)
+
+            Canvas(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFFEEEEEE))
+                    .clipToBounds()
+                    .pointerInput(pen, erasing, color, pageIdx) {
+                        fun px(o: Offset) = (o.x - view[0]) / view[2]
+                        fun py(o: Offset) = (o.y - view[1]) / view[2]
+                        fun zoomBy(c: Offset, pan: Offset, z: Float) {
+                            vs = ViewTransform.pinch(
+                                current, size.width.toFloat(), size.height.toFloat(), plan.pageWidth, plan.pageHeight,
+                                view[3], c.x, c.y, pan.x, pan.y, z, maxZoom = PAPER_MAX_ZOOM,
+                            )
+                        }
+                        if (pen) {
+                            // One finger writes; two fingers only zoom and slide, and cancel any stroke in progress.
+                            detectDrawOrPinch(
+                                onDrawStart = { o ->
+                                    if (!erasing) sketch.beginStroke(px(o), py(o), color, 2.4f)
+                                    else { sketch.beginErase(); sketch.erase(px(o), py(o), 9f) }
+                                    tick++
+                                },
+                                onDraw = { o ->
+                                    if (!erasing) sketch.extend(px(o), py(o)) else sketch.erase(px(o), py(o), 9f)
+                                    tick++
+                                },
+                                onDrawEnd = { if (!erasing) sketch.endStroke(); tick++; persist() },
+                                onDrawCancel = { sketch.cancelStroke(); tick++ },
+                                onPinch = { c, pan, z -> zoomBy(c, pan, z) },
+                                onDoubleTap = { vs = ViewState.FIT },
+                            )
+                        } else {
+                            detectTransformGestures { centroid, pan, gz, _ -> zoomBy(centroid, pan, gz) }
+                        }
+                    },
+            ) {
+                tick.let { }
+                withTransform({ translate(ox, oy); scale(s, s, pivot = Offset.Zero) }) {
+                    drawRect(Color.White, size = androidx.compose.ui.geometry.Size(plan.pageWidth, plan.pageHeight))
+                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, pageIdx) }
+                    sketch.strokes.forEach { paperStroke(it.points, Color(it.color), it.width) }
+                    if (sketch.liveStroke.size > 1) paperStroke(sketch.liveStroke, Color(color), 2.4f)
+                }
+            }
+        }
+    }
+
+    val hint = if (pen) "One finger writes. Two fingers zoom and slide. Double-tap to fit the page."
+    else "Slide the page with one finger or pinch to zoom. Tap ✏ Pen to write again."
+
+    if (landscape) {
+        // Landscape: the page takes the whole height, the tools sit in a side panel.
+        Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PageArea(Modifier.weight(1f).fillMaxHeight())
+            Column(Modifier.width(190.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!fullScreen) {
+                    TextButton(onClick = { persist(); onBack() }) { Text("‹ Back") }
+                    Text("Page ${pageIdx + 1}/${plan.pages.size}", style = MaterialTheme.typography.titleSmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(enabled = pageIdx > 0, onClick = { page = pageIdx - 1 }, modifier = Modifier.weight(1f)) { Text("‹") }
+                    OutlinedButton(enabled = pageIdx < plan.pages.size - 1, onClick = { page = pageIdx + 1 }, modifier = Modifier.weight(1f)) { Text("›") }
+                }
+                PenChip(Modifier.fillMaxWidth()); RubChip(Modifier.fillMaxWidth()); MoveChip(Modifier.fillMaxWidth())
+                UndoBtn(Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { PAPER_COLORS.take(2).forEach { Dot(it) } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { PAPER_COLORS.drop(2).forEach { Dot(it) } }
+                SaveBtn(Modifier.fillMaxWidth()); ClearBtn(Modifier.fillMaxWidth()); FitBtn(Modifier.fillMaxWidth()); FullBtn(Modifier.fillMaxWidth())
+                if (savedMsg.isNotEmpty()) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
+                if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    } else {
+        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!fullScreen) Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { persist(); onBack() }) { Text("‹ Back") }
+                Text("Worksheet", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton(enabled = pageIdx > 0, onClick = { page = pageIdx - 1 }) { Text("‹") }
+                Text("Page ${pageIdx + 1}/${plan.pages.size}")
+                TextButton(enabled = pageIdx < plan.pages.size - 1, onClick = { page = pageIdx + 1 }) { Text("›") }
+            }
+            // Everything a child needs is on screen at once: nothing hides off to the side.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PenChip(Modifier.weight(1f)); RubChip(Modifier.weight(1f)); MoveChip(Modifier.weight(1f)); UndoBtn(Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                PAPER_COLORS.forEach { Dot(it) }
+                SaveBtn(Modifier); ClearBtn(Modifier); FitBtn(Modifier); FullBtn(Modifier)
+            }
+            if (savedMsg.isNotEmpty() && !fullScreen) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
+            PageArea(Modifier.weight(1f).fillMaxWidth())
+            if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private const val PAPER_MAX_ZOOM = 4f
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.paperStroke(pts: List<Pt>, color: Color, width: Float) {
+    if (pts.size < 2) return
+    val p = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
+    drawPath(p, color, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
