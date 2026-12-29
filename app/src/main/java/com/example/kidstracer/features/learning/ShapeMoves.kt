@@ -33,6 +33,9 @@ object ShapeMoves {
         return Pt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
     }
 
+    /** Where each loose dot of [p] goes when they are dealt out one by one: the plate and the place on it. Null for a dot that is left over. */
+    fun deal(p: Plates): List<Pair<Int, Pair<Int, Int>>?> { val each = p.loose / p.count; val places = plateDots(each); return List(p.loose) { i -> if (i < each * p.count) i % p.count to places[i / p.count] else null } }
+
     fun size(shape: List<Pt>): Float = abs(shape.indices.sumOf { i -> val a = shape[i]; val b = shape[(i + 1) % shape.size]; (a.x * b.y - b.x * a.y).toDouble() }.toFloat()) / 2
 
     private fun part(shape: List<Pt>, a: Pt, b: Pt, side: Int): List<Pt> {

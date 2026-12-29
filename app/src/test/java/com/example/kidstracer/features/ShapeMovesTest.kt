@@ -1,5 +1,6 @@
 package com.example.kidstracer.features
 
+import com.example.kidstracer.features.learning.Plates
 import com.example.kidstracer.features.learning.ShapeGoal
 import com.example.kidstracer.features.learning.ShapeMoves
 import com.example.kidstracer.features.learning.ShapeTasks
@@ -20,6 +21,14 @@ class ShapeMovesTest {
             for (p in f.whole) assertTrue("${f.spoken}: no piece reaches $p", there.flatten().any { hypot(it.x - p.x, it.y - p.y) < .012f })
             assertEquals(mapOf("a triangle" to 3, "a square" to 4, "a rectangle" to 4, "a shape with 5 sides" to 5)[q.options[q.answerIndex]], f.whole.size)
             for (at in listOf(0f, .5f, 1f)) f.shapes.indices.flatMap { ShapeMoves.pushed(f, it, at) }.forEach { assertTrue("${f.spoken} leaves the picture: $it", it.x in 0f..1f && it.y in 0f..1f) }
+        }
+    }
+
+    @Test fun dotsAreDealtOutFairly() {
+        for (count in 1..6) for (loose in count..count * 9 + count - 1) {
+            val where = ShapeMoves.deal(Plates(count, 0, loose)); val on = where.filterNotNull()
+            assertEquals(loose, where.size); assertEquals(loose % count, where.count { it == null })
+            assertEquals("no two dots on one place", on.size, on.toSet().size); assertEquals(setOf(loose / count), on.groupBy { it.first }.values.map { it.size }.toSet())
         }
     }
 
