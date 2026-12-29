@@ -53,6 +53,16 @@ class MoreToDoTest {
         assertTrue(here.toSet().size >= 21)
     }
 
+    @Test fun knownWordsStayAwayWhileTheRangeHasNewOnes() {
+        val two = ladder.levels[1].words
+        // Two words are left on level 2, and level 1 was never asked.
+        val p = LadderPlace(level = 2, reach = Reach.EASY, words = two.drop(2).associate { it.word to WordMark(true, 1L) })
+        val r = ladder.round(p, 4); assertEquals(WordLadder.ROUND, r.size); assertTrue(r.none { it.word in p.words }); assertTrue(r.all { it in ladder.levels[0].words || it in two })
+        // Nothing new in the range: the oldest known words come back.
+        val done = p.copy(words = Reach.EASY.levels.flatMap { ladder.levels[it - 1].words }.associate { it.word to WordMark(true, 1L) })
+        assertEquals(WordLadder.ROUND, ladder.round(done, 4).size)
+    }
+
     @Test fun theWordsGetHarderAndEasier() {
         fun step(p: LadderPlace, good: Int) = ladder.round(p, 3).let { r -> ladder.after(p, r, List(r.size) { it < good }, 9L) }
         var p = step(LadderPlace(), 5); assertEquals(2, p.level)

@@ -44,7 +44,10 @@ class WordLadder(val levels: List<LadderLevel>, val review: ContentReview) {
         val near = place.reach.levels.filter { it <= here }.flatMap { l -> levels[l - 1].words }.map { it.word }.toSet()
         val back = place.again.filter { it in near }.mapNotNull(all::get).take(1)
         val new = fresh(here, place).shuffled(rnd).take(ROUND - back.size)
-        val rest = levels[here - 1].words.filter { it !in new && it !in back }.sortedBy { place.words[it.word]?.atMs ?: 0L }.take(ROUND - back.size - new.size)
+        // Then new words from the nearest other level, easier ones first. Known words come back only when nothing new is left.
+        val others = place.reach.levels.filter { it != here }.sortedBy { if (it < here) here - it else 100 + it }.flatMap { fresh(it, place).shuffled(rnd) }
+        val old = levels[here - 1].words.filter { it.word in place.words && it !in back }.sortedBy { place.words[it.word]?.atMs ?: 0L }
+        val rest = (others + old).take(ROUND - back.size - new.size)
         return new + rest + back
     }
 
