@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream
 import android.util.Log
 import android.util.Base64
 import android.graphics.Canvas
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.content.Context
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -68,6 +69,7 @@ import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.SentenceBuilder
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.ShelfPlace
+import com.example.kidstracer.features.learning.ShelfQuestion
 import com.example.kidstracer.features.learning.ShelfStory
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.learning.StoryShelf
@@ -399,10 +401,10 @@ class LessonFlowTest {
         tap("Letters, words, stories"); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")
         val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
         tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
-        s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
-        inOrder(s); tap("Watch the story"); picture("story"); tap("Now you tell the story"); picture("tell")
+        s.questions.forEachIndexed { i, q -> tap(q.right, exact = true); if (i > 0) prove(s, q, "prove"); tap("Next", exact = true) }
+        inOrder(s); tap("Watch the story"); picture("story"); tap("Now you tell the story"); picture("tell"); tap("Read it like talking"); ui.onNode(hasText("Now read it to someone.")).performScrollTo(); ui.waitForIdle(); picture("smooth")
         ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
-        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }; inOrder(t, "order")
+        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); prove(t, q); tap("Next", exact = true) }; inOrder(t, "order")
         tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
         tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
         back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
@@ -573,6 +575,14 @@ class LessonFlowTest {
         back(); waitFor("Today's plan")
     }
 
+    /** Finds the line that tells the answer, after two wrong lines when [name] is given. */
+    private fun prove(s: ShelfStory, q: ShelfQuestion, name: String? = null) {
+        if (!q.prove) return
+        waitFor("Which line tells you?")
+        if (name != null) { s.lines.filterIndexed { i, _ -> i != q.line }.take(2).forEach { tap(it, exact = true) }; waitFor("The yellow line tells you."); picture(name) }
+        tap(s.lines[q.line], exact = true); waitFor(q.because)
+    }
+
     private fun inOrder(s: ShelfStory, name: String? = null) {
         if (s.order.isEmpty()) return
         waitFor("Put the story in order"); val last = s.lines[s.order.last()]
@@ -587,7 +597,9 @@ class LessonFlowTest {
         repeat(SentenceBuilder.ROUND) { n ->
             waitFor("Tap the first word.")
             val s = all.first { l -> l.split(' ').all { w -> shown(hasText(w)) } }; val words = s.split(' ')
-            if (n == 0) { (words.drop(1) + words[0]).forEach { tap(it, exact = true) }; waitFor("Which word has a big letter?"); picture("sentence") }
+            if (n == 0) { (words.drop(1) + words[0]).forEach { tap(it, exact = true) }; waitFor("Which word has a big letter?"); picture("sentence")
+                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); waitFor("Tap the first word."); picture("sideways")
+                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; ui.waitForIdle(); waitFor("Tap the first word.") }
             words.forEach { tap(it, exact = true) }
             ui.waitUntil(10_000) { shown(hasText(s, substring = true)) }; if (n == 0) picture("built"); tap("Next", exact = true)
         }
@@ -602,7 +614,7 @@ class LessonFlowTest {
             story.questions.forEach { q ->
                 waitFor(q.ask)
                 if (wrongFirst) { tap(q.wrong[0], exact = true); waitFor("Read the yellow line again") }
-                tap(q.right, exact = true); waitFor(q.because); tap("Next", exact = true)
+                tap(q.right, exact = true); if (!wrongFirst) prove(story, q); waitFor(q.because); tap("Next", exact = true)
             }
             inOrder(story); waitFor("You read \"${story.title}\"!")
         }

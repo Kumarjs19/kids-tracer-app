@@ -106,6 +106,20 @@ class LessonVoice(context: Context) {
         step(0)
     }
 
+    /** Says [parts] one after another, with a small rest between them. [onPart] gets the number of each and -1 at the end. */
+    fun sayInParts(parts: List<String>, onPart: (Int) -> Unit) {
+        stopSpeaking()
+        if (!ready || !soundOn) return
+        val mine = turn
+        fun step(i: Int) {
+            if (mine != turn) return
+            if (i >= parts.size) { onPart(-1); return }
+            onPart(i)
+            tts.speak(parts[i], lang, NORMAL) { step(i + 1) }
+        }
+        step(0)
+    }
+
     /** Says [word], then claps [count] times. [onBeat] gets 0, 1, 2… with each clap and -1 at the end, also when the sound is off. */
     fun clap(word: String, count: Int, onBeat: (Int) -> Unit) {
         stopSpeaking()

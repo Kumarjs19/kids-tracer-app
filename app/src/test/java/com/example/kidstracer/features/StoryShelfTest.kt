@@ -76,6 +76,19 @@ class StoryShelfTest {
         assertEquals(1, b.after(SentencePlace(1), first, List(4) { false }).level); assertEquals(4, b.after(SentencePlace(4), first, List(4) { true }).level)
     }
 
+    @Test fun aLineProvesTheAnswer() {
+        val s = shelf.stories[0]; val p = shelf.after(ShelfPlace(), s, yes, false, day); val q = shelf.proved(p, true, day)
+        assertEquals(p.level, q.level); assertEquals(1 to 1, q.kinds[ReadingAsk.PROVE])
+        assertTrue(StoryShelf(shelf.stories + s.copy(id = "x", questions = s.questions.map { it.copy(prove = false) }), shelf.review).problems(emptySet(), emptySet()).any { "line the child finds" in it })
+    }
+
+    @Test fun aLineIsReadInGroupsOfWords() {
+        fun g(l: String) = Phrases.of(l).joinToString(" | ")
+        assertEquals("The pig | has a nut.", g("The pig has a nut.")); assertEquals("My cat | can nap | in the sun.", g("My cat can nap in the sun."))
+        assertEquals("It is in a net, | and it is sad.", g("It is in a net, and it is sad.")); assertEquals("The pig and the dog | hop in the cab!", g("The pig and the dog hop in the cab!"))
+        for (l in shelf.stories.flatMap { it.lines }) { val p = Phrases.of(l); assertEquals(l, p.joinToString(" ")); println("PH " + p.joinToString(" | ")) }
+    }
+
     @Test fun aStoryIsPutInOrder() {
         val with = shelf.stories.filter { it.order.isNotEmpty() }; assertEquals(17, with.size)
         for (s in with) for (n in 1L..30L) { val m = s.mixed(Random(n)); assertEquals(s.order, m.sorted()); assertNotEquals(s.id, s.order, m) }

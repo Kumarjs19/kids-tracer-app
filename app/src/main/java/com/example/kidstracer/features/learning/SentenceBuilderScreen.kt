@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -98,25 +99,35 @@ private fun BuildSentence(id: String, task: SentenceTask, voice: LessonVoice, on
         else { helped = true; hint = wrong; voice.say("Good try! $wrong"); picked = picked.take(task.rightSoFar(picked)) }
     }
 
-    if (picture != null) StoryStage(picture, Modifier.widthIn(max = 420.dp))
-    Text("Build the sentence", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-    // The line that the words go on. A tap takes a word back.
-    FlowRow(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(RoundedCornerShape(20.dp)).background(if (solved) Color(0xFFDFF5DC) else Color.White).border(2.dp, if (solved) Color(0xFF2E7D32) else Color(0xFFE0D6C8), RoundedCornerShape(20.dp)).padding(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (picked.isEmpty()) Text("Tap the first word.", Modifier.padding(12.dp), style = MaterialTheme.typography.bodyLarge)
-        picked.forEach { i -> WordTile(task.tiles[i], "Take back ${task.tiles[i]}", !solved) { picked = picked - i } }
+    val words: @Composable () -> Unit = {
+        Text("Build the sentence", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        // The line that the words go on. A tap takes a word back.
+        FlowRow(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(RoundedCornerShape(20.dp)).background(if (solved) Color(0xFFDFF5DC) else Color.White).border(2.dp, if (solved) Color(0xFF2E7D32) else Color(0xFFE0D6C8), RoundedCornerShape(20.dp)).padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (picked.isEmpty()) Text("Tap the first word.", Modifier.padding(12.dp), style = MaterialTheme.typography.bodyLarge)
+            picked.forEach { i -> WordTile(task.tiles[i], "Take back ${task.tiles[i]}", !solved) { picked = picked - i } }
+        }
+        if (!solved) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            task.tiles.forEachIndexed { i, w -> if (i !in picked) WordTile(w, w, true) { add(i) } }
+        }
+        if (solved) {
+            MascotFeedback(if (helped) "✔ That's it! ${task.text}" else "⭐ Yes! ${task.text}", cheer = true)
+            PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+        } else {
+            if (hint.isNotEmpty()) MascotFeedback("Good try! $hint", thinking = true)
+            if (voice.ready && voice.soundOn) OutlinedButton(onClick = { helped = true; voice.say(task.text, slow = true) }) { Text("🔊 Hear the sentence") }
+        }
     }
-    if (!solved) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        task.tiles.forEachIndexed { i, w -> if (i !in picked) WordTile(w, w, true) { add(i) } }
-    }
-    if (solved) {
-        MascotFeedback(if (helped) "✔ That's it! ${task.text}" else "⭐ Yes! ${task.text}", cheer = true)
-        PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+    val screen = LocalConfiguration.current
+    // Held sideways, the picture stands beside the words. Above them it would push every word off the screen.
+    if (picture != null && screen.screenWidthDp > screen.screenHeightDp) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        StoryStage(picture, Modifier.weight(0.7f))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { words() }
     } else {
-        if (hint.isNotEmpty()) MascotFeedback("Good try! $hint", thinking = true)
-        if (voice.ready && voice.soundOn) OutlinedButton(onClick = { helped = true; voice.say(task.text, slow = true) }) { Text("🔊 Hear the sentence") }
+        if (picture != null) StoryStage(picture, Modifier.widthIn(max = 420.dp))
+        words()
     }
 }
 

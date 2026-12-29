@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
@@ -52,6 +54,8 @@ fun StoryShelfScreen(onBack: () -> Unit) {
     var heard by rememberSaveable { mutableIntStateOf(0) }
     // One letter for each question: r when the first pick was right, n when not.
     var answers by rememberSaveable { mutableStateOf("") }
+    // The line that tells an answer: r when found at the first try, n when not, empty when it was not asked.
+    var proof by rememberSaveable { mutableStateOf("") }
     // False when the story was read a few days ago, so that remembering it is not counted.
     var counts by rememberSaveable { mutableStateOf(true) }
     val story = shelf?.stories?.firstOrNull { it.id == storyId }
@@ -81,13 +85,14 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                     val q = story.questions[step - 1]
                     ShelfQuestionCard(
                         id = "$storyId $step", q = q, options = remember(storyId, step, seed) { q.options(Random(seed + step)) }, story = story, voice = voice, sounds = content.sounds,
-                        onHeard = { heard++ }, onFirst = { right -> answers += if (right) "r" else "n" },
+                        onHeard = { heard++ }, onFirst = { right -> answers += if (right) "r" else "n" }, onProof = { right -> proof = if (right) "r" else "n" },
                         onNext = {
                             voice.stopSpeaking()
                             if (step == story.questions.size) {
                                 val now = System.currentTimeMillis(); val place = book.of(learner)
                                 counts = shelf.isNew(place, story, now)
-                                book.save(learner, shelf.after(place, story, answers.map { it == 'r' }, heard > StoryShelf.WORDS_HEARD, now))
+                                val after = shelf.after(place, story, answers.map { it == 'r' }, heard > StoryShelf.WORDS_HEARD, now)
+                                book.save(learner, if (counts && proof.isNotEmpty()) shelf.proved(after, proof == "r", now) else after)
                             }
                             step++
                         },
@@ -103,7 +108,8 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                     MascotFeedback("You read \"${story.title}\"!", cheer = true)
                     StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds, story.show)
                     TellAgain(story, voice)
-                    PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
+                    ReadSmoothly(story, voice)
+                    PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; proof = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }
                 }
             }
@@ -122,20 +128,24 @@ private fun StoryText(lines: List<String>, lit: Int, voice: LessonVoice, sounds:
 
 /** The story stays on the screen, because looking back is what good readers do. After a wrong pick the line that helps is marked. */
 @Composable
-private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String>, story: ShelfStory, voice: LessonVoice, sounds: Map<String, List<String>>, onHeard: () -> Unit, onFirst: (Boolean) -> Unit, onNext: () -> Unit) {
+private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String>, story: ShelfStory, voice: LessonVoice, sounds: Map<String, List<String>>, onHeard: () -> Unit, onFirst: (Boolean) -> Unit, onProof: (Boolean) -> Unit, onNext: () -> Unit) {
     var wrong by rememberSaveable(id) { mutableStateOf(listOf<Int>()) }
     var solved by rememberSaveable(id) { mutableStateOf(false) }
+    // After a right answer the child shows the line that tells it. Not after a wrong one, because then the line was marked already.
+    var proving by rememberSaveable(id) { mutableStateOf(false) }
     val right = options.indexOf(q.right)
     val lookAgain = if (q.kind == ReadingAsk.FIND) "Good try! Read the yellow line again. It tells you." else "Good try! Read the yellow line again and think about it."
-    LaunchedEffect(id, voice.ready) { if (!solved) voice.say(q.ask) }
+    LaunchedEffect(id, voice.ready) { if (!solved && !proving) voice.say(q.ask) }
 
+    if (proving) { ProveIt(id, q, story, voice, onFirst = onProof) { solved = true; proving = false; voice.say("Yes! ${q.because}") }; return }
     StoryText(story.lines, if (wrong.isNotEmpty() || solved) q.line else -1, voice, sounds, onHeard)
     Text(q.ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     if (voice.ready && voice.soundOn) OutlinedButton(onClick = { voice.say(q.ask, slow = true) }) { Text("🔊 Say the question again") }
     fun pick(i: Int) {
         if (solved || i in wrong) return
         if (wrong.isEmpty()) onFirst(i == right)
-        if (i == right) { solved = true; voice.say("Yes! ${q.because}") } else { wrong = wrong + i; voice.say(lookAgain) }
+        if (i == right && q.prove && wrong.isEmpty()) proving = true
+        else if (i == right) { solved = true; voice.say("Yes! ${q.because}") } else { wrong = wrong + i; voice.say(lookAgain) }
     }
     SpeakAnswer(id, remember(id) { Question(StepKind.READ, q.ask, "", options, right, "", "") }, voice, enabled = !solved, onPick = ::pick)
     options.forEachIndexed { i, o ->
@@ -147,6 +157,55 @@ private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String
         MascotFeedback(if (wrong.isEmpty()) "⭐ Yes! ${q.because}" else "✔ That's it! ${q.because}", cheer = true)
         PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
     } else if (wrong.isNotEmpty()) MascotFeedback(lookAgain, thinking = true)
+}
+
+/** The story again, with every line to tap. Only one line tells the answer. After two wrong lines it is marked. */
+@Composable
+private fun ProveIt(id: String, q: ShelfQuestion, story: ShelfStory, voice: LessonVoice, onFirst: (Boolean) -> Unit, onFound: () -> Unit) {
+    var missed by rememberSaveable("$id prove") { mutableStateOf(listOf<Int>()) }
+    val ask = "Which line tells you? Tap it."
+    val again = if (missed.size < 2) "Good try! Look for the line that tells you: ${q.right}" else "The yellow line tells you. Read it and tap it."
+    LaunchedEffect(id, voice.ready) { if (missed.isEmpty()) voice.say("Yes! $ask") }
+
+    MascotFeedback("⭐ Yes! You said: ${q.right}", cheer = true)
+    Text(q.ask, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    Text(ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    story.lines.forEachIndexed { i, l ->
+        val no = i in missed; val lit = missed.size >= 2 && i == q.line
+        Text(
+            l, Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (lit) Color(0xFFFFE8A3) else if (no) Color(0xFFF1ECE4) else Color.White).border(2.dp, Color(0xFFE0D6C8), RoundedCornerShape(16.dp))
+                .clickable(enabled = !no) {
+                    if (missed.isEmpty()) onFirst(i == q.line)
+                    if (i == q.line) onFound() else { missed = missed + i; voice.say(if (missed.size < 2) "Good try! Look for the line that tells you: ${q.right}" else "The yellow line tells you. Read it and tap it.") }
+                }.padding(horizontal = 14.dp, vertical = 12.dp),
+            fontSize = 24.sp,
+        )
+    }
+    if (missed.isNotEmpty()) MascotFeedback(again, thinking = true)
+}
+
+/** The story once more, in groups of words, so that it sounds like talking. Nobody marks it. */
+@Composable
+private fun ReadSmoothly(story: ShelfStory, voice: LessonVoice) {
+    var open by rememberSaveable("${story.id} smooth") { mutableStateOf(false) }
+    if (!open) { OutlinedButton(onClick = { open = true; voice.say("Read each group of words in one go, as if you are talking.") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Read it like talking") }; return }
+    val lines = remember(story) { story.lines.map(Phrases::of) }
+    val all = remember(lines) { lines.flatten() }
+    var now by remember(story) { mutableIntStateOf(-1) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Read each group of words in one go.", style = MaterialTheme.typography.titleMedium)
+        if (voice.ready && voice.soundOn) OutlinedButton(onClick = { voice.sayInParts(all) { now = it } }) { Text("🔊 Listen first") }
+        lines.forEachIndexed { row, groups ->
+            val before = lines.take(row).sumOf { it.size }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                groups.forEachIndexed { i, g ->
+                    val me = before + i
+                    Text(g, Modifier.clip(RoundedCornerShape(12.dp)).background(if (me == now) Color(0xFFFFE082) else Color(0xFFE6F2FB)).clickable { now = -1; voice.say(g) }.padding(horizontal = 12.dp, vertical = 10.dp), fontSize = 24.sp)
+                }
+            }
+        }
+        Text("Now read it to someone.", style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 private val STEPS = listOf("First", "Then", "At the end")

@@ -43,7 +43,8 @@
       "the sun"
      ],
      "line": 2,
-     "because": "The bag is on the bus, so it goes where the bus goes."
+     "because": "The bag is on the bus, so it goes where the bus goes.",
+     "prove": true
     }
    ],
    "show": [
@@ -71,7 +72,8 @@
       "the man"
      ],
      "line": 1,
-     "because": "The dog is on the bed."
+     "because": "The dog is on the bed.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -127,7 +129,8 @@
       "a bag"
      ],
      "line": 2,
-     "because": "The man has a hat."
+     "because": "The man has a hat.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -183,7 +186,8 @@
       "the pig"
      ],
      "line": 1,
-     "because": "First the hen had it. Then the fox has it."
+     "because": "First the hen had it. Then the fox has it.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -250,7 +254,8 @@
       "nap"
      ],
      "line": 1,
-     "because": "The bug can hop, so it could hop out."
+     "because": "The bug can hop, so it could hop out.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -307,7 +312,8 @@
       "red"
      ],
      "line": 3,
-     "because": "His ham is gone, so he will be sad."
+     "because": "His ham is gone, so he will be sad.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -376,7 +382,8 @@
       "in a bag"
      ],
      "line": 4,
-     "because": "The hot sun dries things, so the cap will not be wet."
+     "because": "The hot sun dries things, so the cap will not be wet.",
+     "prove": true
     }
    ],
    "show": [
@@ -423,7 +430,8 @@
       "a hat"
      ],
      "line": 2,
-     "because": "Before the hug the cub can not nap. After the hug it can."
+     "because": "Before the hug the cub can not nap. After the hug it can.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -469,7 +477,8 @@
       "a nut"
      ],
      "line": 1,
-     "because": "It has a map and a ham in it."
+     "because": "It has a map and a ham in it.",
+     "prove": true
     },
     {
      "kind": "WORD",
@@ -549,7 +558,8 @@
       "the pig"
      ],
      "line": 0,
-     "because": "The kid had the nut, and at the end the hen has it."
+     "because": "The kid had the nut, and at the end the hen has it.",
+     "prove": true
     }
    ],
    "show": [
@@ -607,7 +617,8 @@
       "wet"
      ],
      "line": 3,
-     "because": "It was sad in the net. Now it is free, so it is not sad."
+     "because": "It was sad in the net. Now it is free, so it is not sad.",
+     "prove": true
     }
    ],
    "show": [
@@ -659,7 +670,8 @@
       "He is wet."
      ],
      "line": 1,
-     "because": "A cool drink helps when you are hot."
+     "because": "A cool drink helps when you are hot.",
+     "prove": true
     }
    ],
    "show": [
@@ -718,7 +730,8 @@
       "the cat"
      ],
      "line": 0,
-     "because": "The first line says that the man has a cab."
+     "because": "The first line says that the man has a cab.",
+     "prove": true
     }
    ],
    "show": [
@@ -774,7 +787,8 @@
       "the dog"
      ],
      "line": 5,
-     "because": "The next line tells you. It is the cap."
+     "because": "The next line tells you. It is the cap.",
+     "prove": true
     }
    ],
    "show": [
@@ -835,7 +849,8 @@
       "on the bed"
      ],
      "line": 0,
-     "because": "The man has ham in a tin."
+     "because": "The man has ham in a tin.",
+     "prove": true
     }
    ],
    "show": [
@@ -885,7 +900,8 @@
       "The cat is in the hat."
      ],
      "line": 5,
-     "because": "There was a hen in the hat. She made it hop."
+     "because": "There was a hen in the hat. She made it hop.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -934,7 +950,8 @@
       "a boat"
      ],
      "line": 2,
-     "because": "The goat has a bell."
+     "because": "The goat has a bell.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -1015,7 +1032,8 @@
       "a boat"
      ],
      "line": 4,
-     "because": "The bird naps in the sock, so the sock is its bed."
+     "because": "The bird naps in the sock, so the sock is its bed.",
+     "prove": true
     }
    ],
    "show": [
@@ -1053,7 +1071,8 @@
       "the bird"
      ],
      "line": 1,
-     "because": "First the fish was in a net. The storm came later."
+     "because": "First the fish was in a net. The storm came later.",
+     "prove": true
     },
     {
      "kind": "FIND",
@@ -1125,7 +1144,8 @@
       "a goat"
      ],
      "line": 0,
-     "because": "Rain on a road is like a mirror. She saw the moon in it."
+     "because": "Rain on a road is like a mirror. She saw the moon in it.",
+     "prove": true
     },
     {
      "kind": "ORDER",
