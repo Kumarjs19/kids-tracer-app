@@ -57,7 +57,7 @@ jobs:
         run: python3 tools/release_check/check.py app/build/outputs/apk/debug/app-debug.apk "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" >> "$GITHUB_STEP_SUMMARY"
 
       # The cache is kept per branch, so push builds of an older branch can hold another key than the one on main,
-      # which pull request builds use. A phone takes an update only from one key, so only that key's APK is offered.
+      # which pull requests into main use. A phone takes an update only from one key, so only that key's APK is offered.
       - name: Check that this APK can update the installed app
         id: update
         env:
@@ -68,11 +68,11 @@ jobs:
           test -n "$apk"
           if [ "$apk" = "$TESTERS_KEY" ]; then
             echo "same=true" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
+          elif [ "$GITHUB_BASE_REF" = "main" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
             echo "::error::The signing key changed. Testers would have to uninstall and lose progress, so no APK is offered."
             exit 1
           else
-            echo "::notice::This push build has another key. Take the APK from the pull request build."
+            echo "::notice::This build has the key of another branch. Take the APK from the pull request into main."
           fi
 
       - name: Upload APK
