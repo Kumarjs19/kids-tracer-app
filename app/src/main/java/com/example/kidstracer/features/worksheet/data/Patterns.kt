@@ -53,17 +53,17 @@ object PatternGlyphs {
     fun labelFor(ch: Char): String? = if (isPattern(ch)) defs[ch.code - BASE].label else null
 
     val glyphs: Map<Char, Glyph> by lazy {
-        defs.mapIndexed { i, d ->
-            val ch = (BASE + i).toChar()
-            val segs = StrokePath.parse(d.path)
-            val poly = StrokePath.flatten(segs)
-            val start = (segs.first() as Segment.MoveTo).p
-            val end = poly.last()
-            val prev = poly[poly.size - 2]
-            val angle = Math.toDegrees(atan2((end.y - prev.y).toDouble(), (end.x - prev.x).toDouble())).toFloat()
-            ch to Glyph("pattern_${d.name}", ch, "pattern", "pattern", "", listOf(Stroke(1, segs, start, end, angle)))
-        }.toMap()
+        defs.mapIndexed { i, d -> (BASE + i).toChar().let { it to glyphOf("pattern_${d.name}", it, "pattern", listOf(d.path)) } }.toMap()
     }
+
+    /** A glyph from the paths of its strokes, in the order they are drawn. */
+    internal fun glyphOf(id: String, ch: Char, category: String, paths: List<String>) = Glyph(id, ch, category, category, "", paths.mapIndexed { n, path ->
+        val segs = StrokePath.parse(path)
+        val poly = StrokePath.flatten(segs)
+        val end = poly.last()
+        val prev = poly[poly.size - 2]
+        Stroke(n + 1, segs, (segs.first() as Segment.MoveTo).p, end, Math.toDegrees(atan2((end.y - prev.y).toDouble(), (end.x - prev.x).toDouble())).toFloat())
+    })
 
     private fun f(v: Double) = String.format(Locale.US, "%.2f", v)
 
@@ -87,6 +87,30 @@ object PatternGlyphs {
             (if (i == 0) "M " else "L ") + f(corners[k].first) + " " + f(corners[k].second)
         }.joinToString(" ")
     }
+}
+
+/** The marks that sentences and sums need, on the same lines as the letters, and the space between two words. */
+object SignGlyphs {
+    /** How wide a space is, without the free edge that every letter has. */
+    const val SPACE = 12f
+
+    private val paths = mapOf(
+        '.' to listOf("M 50 63 L 50 65"),
+        ',' to listOf("M 51 62 C 53 68, 51 74, 45 79"),
+        '!' to listOf("M 50 0 L 50 48", "M 50 63 L 50 65"),
+        '?' to listOf("M 32 14 C 34 -3, 68 -3, 68 16 C 68 30, 50 30, 50 48", "M 50 63 L 50 65"),
+        '+' to listOf("M 50 16 L 50 56", "M 30 36 L 70 36"),
+        '−' to listOf("M 30 36 L 70 36"),
+        '=' to listOf("M 30 28 L 70 28", "M 30 44 L 70 44"),
+    )
+    private val names = mapOf('.' to "full stop", ',' to "comma", '!' to "exclamation mark", '?' to "question mark", '+' to "plus", '−' to "minus", '=' to "equals")
+
+    val glyphs: Map<Char, Glyph> by lazy {
+        paths.mapValues { (ch, p) -> PatternGlyphs.glyphOf("sign_${names.getValue(ch).replace(' ', '_')}", ch, "sign", p) } + (' ' to Glyph("space", ' ', "sign", "sign", "", emptyList()))
+    }
+
+    val all: Set<Char> get() = paths.keys
+    fun nameOf(ch: Char): String? = names[ch]
 }
 
 /**
@@ -166,7 +190,7 @@ object CursiveGlyphs {
 class CompositeGlyphLibrary(
     private val base: GlyphLibrary,
     cursive: Map<Char, Glyph> = emptyMap(),
-    private val extra: Map<Char, Glyph> = PatternGlyphs.glyphs + cursive,
+    private val extra: Map<Char, Glyph> = PatternGlyphs.glyphs + SignGlyphs.glyphs + cursive,
 ) : GlyphLibrary {
     override val metrics: Metrics get() = base.metrics
     override fun glyph(ch: Char): Glyph? = extra[ch] ?: base.glyph(ch)

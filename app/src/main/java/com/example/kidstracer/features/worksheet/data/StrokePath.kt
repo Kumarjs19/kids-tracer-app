@@ -9,22 +9,22 @@ data class Pt(val x: Float, val y: Float)
 sealed class Segment {
     /** Where this piece of the path ends. */
     abstract val to: Pt
-    abstract fun moved(dx: Float): Segment
+    abstract fun moved(dx: Float, dy: Float = 0f): Segment
 
     data class MoveTo(val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = MoveTo(p.right(dx))
+        override fun moved(dx: Float, dy: Float) = MoveTo(p.by(dx, dy))
     }
     data class LineTo(val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = LineTo(p.right(dx))
+        override fun moved(dx: Float, dy: Float) = LineTo(p.by(dx, dy))
     }
     data class CubicTo(val c1: Pt, val c2: Pt, val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = CubicTo(c1.right(dx), c2.right(dx), p.right(dx))
+        override fun moved(dx: Float, dy: Float) = CubicTo(c1.by(dx, dy), c2.by(dx, dy), p.by(dx, dy))
     }
 
-    protected fun Pt.right(dx: Float) = Pt(x + dx, y)
+    protected fun Pt.by(dx: Float, dy: Float) = Pt(x + dx, y + dy)
 }
 
 /** Target-agnostic drawing surface so one path can feed android.graphics.Path and Compose Path. */

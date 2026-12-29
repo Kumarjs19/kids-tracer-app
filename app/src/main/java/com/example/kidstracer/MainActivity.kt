@@ -28,6 +28,7 @@ import com.example.kidstracer.ui.art.TutuOwl
 import com.example.kidstracer.features.mathteacher.ui.MathTeacherScreen
 import com.example.kidstracer.features.voice.ui.VoiceQuizScreen
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
+import com.example.kidstracer.features.worksheet.ui.WritingScreen
 import com.example.kidstracer.features.abacus.AbacusScreen
 import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
@@ -54,7 +55,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA, WORDS, SENTENCES, COLOURING, CRAFTS }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA, WORDS, SENTENCES, COLOURING, CRAFTS, WRITING }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -99,7 +100,7 @@ class MainActivity : ComponentActivity() {
                             onCheck = { open(Screen.START_CHECK) },
                             onCheckUp = { open(Screen.CHECK_UP) },
                             onTeacher = { open(Screen.MATH_TEACHER) },
-                            onWorksheets = { open(Screen.WORKSHEETS) },
+                            onWriting = { open(Screen.WRITING) },
                             onArithmetic = { open(Screen.ARITHMETIC) },
                             onAbacus = { open(Screen.ABACUS) },
                             onDashboard = { open(Screen.DASHBOARD) },
@@ -112,6 +113,7 @@ class MainActivity : ComponentActivity() {
                         Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = ::back)
                         Screen.MATH_TEACHER -> MathTeacherScreen(onBack = ::back)
                         Screen.WORKSHEETS -> WorksheetScreen(onBack = ::back)
+                        Screen.WRITING -> WritingScreen(onBack = ::back, onWorksheets = { open(Screen.WORKSHEETS) })
                         Screen.ARITHMETIC -> ArithmeticQuizScreen(onBack = ::back)
                         Screen.ABACUS -> AbacusScreen(onBack = ::back)
                         Screen.DASHBOARD -> DashboardScreen(onBack = ::back, onVoiceTest = { open(Screen.VOICE_QUIZ) }, onRecordSounds = { open(Screen.RECORD_SOUNDS) })
@@ -146,7 +148,7 @@ private fun Home(
     onCheck: () -> Unit,
     onCheckUp: () -> Unit,
     onTeacher: () -> Unit,
-    onWorksheets: () -> Unit,
+    onWriting: () -> Unit,
     onArithmetic: () -> Unit,
     onAbacus: () -> Unit,
     onDashboard: () -> Unit,
@@ -195,7 +197,7 @@ private fun Home(
             PictureCard(SubjectArt.Topic.SCIENCE, "Science", "Sort & try things", Color(0xFFC9E6FA), Modifier.weight(1f).fillMaxHeight()) { onLearn("science") }
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = gap) {
-            PictureCard(SubjectArt.Topic.WRITING, "Writing", "Trace & practise", Color(0xFFF6E3C5), Modifier.weight(1f).fillMaxHeight(), onWorksheets)
+            PictureCard(SubjectArt.Topic.WRITING, "Writing", "From lines to sentences", Color(0xFFF6E3C5), Modifier.weight(1f).fillMaxHeight(), onWriting)
             PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f).fillMaxHeight(), onFreeTrace)
         }
         PictureCard(SubjectArt.Topic.KANNADA, "Kannada  ಕನ್ನಡ", "Letters, words, numbers", Color(0xFFF9D3DF), Modifier.fillMaxWidth(), onKannada)

@@ -20,6 +20,7 @@ import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.worksheet.engine.WritingBook
 
 /**
  * The one place that knows everything stored about a child, so "delete" really deletes.
@@ -48,6 +49,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         KannadaBook(store).forget(studentId)
         RewardBook(store).forget(studentId)
         SavedWork(store).forget(studentId)
+        WritingBook(store).forget(studentId)
         ColourBook(store).forget(studentId)
         CraftBook(store).forget(studentId)
         photos.forget(studentId)
@@ -69,5 +71,6 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         SentenceBook(store).forget(studentId)
         KannadaBook(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
+        WritingBook(store).forget(studentId)
     }
 }

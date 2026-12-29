@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import com.example.kidstracer.features.worksheet.engine.WritingBook
 import com.example.kidstracer.features.worksheet.engine.WritingDemo
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -97,12 +98,14 @@ fun TracingScreen(
 ) {
     val context = LocalContext.current
     val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
-    val items = remember(spec, library) { SheetPlanner(library).plan(spec).items }
+    val items = remember(spec, library) { // A sentence is traced word by word.
+        SheetPlanner(library).plan(spec).items.flatMap { it.split(' ') } }
     val rounds = spec.repeats.coerceIn(1, 10)
     var finished by rememberSaveable { mutableStateOf(false) }
     var skippedAny by rememberSaveable { mutableStateOf(false) }
     val learner = remember { progressRepo.current().id }
     val saver = remember { SavedWork(SharedPrefsStore(context)) }
+    val letters = remember { WritingBook(SharedPrefsStore(context)) }
     val leave = { if (saveProgress) saver.clear(learner, spec); if (onDone != null) onDone(!skippedAny) else onBack() }
     // Stopped half way last time? Pick up at the same letter.
     val resume = remember(spec, library) {
@@ -147,6 +150,8 @@ fun TracingScreen(
         val old = results[key]
         // The best round counts, so practising more can only help.
         if (old == null || mine.score >= old.score) results[key] = mine
+        // Kept for every letter, so that one that was hard comes back on another day.
+        if (!skipped && !joined) letters.add(learner, glyph.ch, fb.score, fb.wrongDirection)
         recorder.clear()
     }
 

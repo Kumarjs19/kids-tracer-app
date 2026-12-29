@@ -14,6 +14,7 @@ import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.WritingBook
 import com.example.kidstracer.features.worksheet.ui.glyphEdge
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
 import com.example.kidstracer.features.worksheet.ui.glyphSpan
@@ -381,7 +382,7 @@ class LessonFlowTest {
         back(); waitFor("Today's plan")
         tap("All lessons"); tap("Find my starting place"); waitFor("‹ Back"); back(); waitFor("What would you like to learn today?")
         back(); waitFor("Today's plan")
-        tap("Trace & practise"); waitFor("Worksheets"); back(); waitFor("Today's plan")
+        tap("From lines to sentences"); waitFor("Warm up your hand"); tap("Worksheets"); waitFor("Quick start"); back(); tap("Letters and numbers"); waitFor("c  o  a"); back(); waitFor("Warm up your hand"); back(); waitFor("Today's plan")
     }
 
     @Test fun shapesStandForNumbers() {
@@ -545,6 +546,18 @@ class LessonFlowTest {
             down(Offset((d.x + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (d.y + e) * k)); advanceEventTime(120); up()
         }
         waitFor("Well done!"); picture("dot")
+    }
+
+    @Test fun theWritingJourneyGoesFromLinesToOwnSentences() {
+        val day = 86_400_000L
+        WritingBook(store, { System.currentTimeMillis() - day }).run { add(child(), 'g', 40, 0); add(child(), 'a', 60, 1); finish(child(), "words:cat sun hen") }
+        fun write(from: Float) { ui.onNode(hasContentDescription("Lines to write on")).performTouchInput { swipe(Offset(width * from, height * .15f), Offset(width * (from + .1f), height * .3f)) }; ui.waitForIdle() }
+        tap("From lines to sentences"); waitFor("Practise again"); waitFor("g  a"); picture("writing")
+        tap("Sentences"); picture("sentences"); tap("The cat sat.", exact = true); waitFor("Follow the grey letters"); picture("linetrace")
+        tap("Skip tracing"); waitFor("Now write it yourself"); write(.1f); write(.3f); picture("linewrite"); tap("I'm done"); waitFor("Is there a space"); picture("linelook")
+        tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
+        waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
+        tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
     }
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {

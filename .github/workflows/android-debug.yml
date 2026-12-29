@@ -137,8 +137,9 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: false
-          script: echo "The emulator state is ready to keep."
+          script: killall -9 crashpad_handler || true
       - name: Screen tests
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -150,8 +151,10 @@ jobs:
           script: |
             adb logcat -G 16M
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
-            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; exit 1; }
+            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; killall -9 crashpad_handler; exit 1; }
             cat /tmp/pictures.txt
+            # The emulator's crash reporter can outlive it, and then this step waits for ever.
+            killall -9 crashpad_handler || true
       - name: Upload screen test reports
         if: always()
         uses: actions/upload-artifact@v4

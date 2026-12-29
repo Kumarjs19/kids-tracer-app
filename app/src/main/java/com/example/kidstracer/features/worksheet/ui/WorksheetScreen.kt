@@ -53,6 +53,8 @@ private val PRESETS = listOf(
     "Aa pairs" to "A-Z",
     "Numbers 0–9" to "0-9",
     "1 to 20" to "1-20",
+    "Sentences" to "\"I can run.\" \"The cat sat.\" \"Is it hot?\"",
+    "Sums" to "1+1=2 2+1=3 2+2=4 3+2=5 5-1=4 5-2=3",
     "Lines" to "#lines",
     "Curves & loops" to "#curves",
     "Shapes" to "#shapes",
@@ -220,7 +222,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             value = spec.input,
             onValueChange = { spec = spec.copy(input = it.take(400)) },
             label = { Text("Letters, words or numbers") },
-            supportingText = { Text("Try: A-Z   or   CAT, dog, sun   or   1-10   or   b d p q") },
+            supportingText = { Text("Try: A-Z   or   CAT, dog, sun   or   1-10   or   2+3=5   or a sentence in quotes: \"The cat sat.\"") },
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )

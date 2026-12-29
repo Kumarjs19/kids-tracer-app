@@ -253,6 +253,9 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         return true
     }
 
+    /** Goes on after the first [strokes] strokes, for a page that was left or turned. */
+    fun resumeAt(strokes: Int) { reset(); strokeIndex = strokes.coerceIn(0, guides.size); for (i in 0 until strokeIndex) covered[i].fill(true) }
+
     private var savedIndex = 0
     private var savedCovered: List<BooleanArray>? = null
 
