@@ -230,7 +230,6 @@ object QuestionFactory {
             explanation = "It says: $whole",
             praise = "Yes! $whole",
             speak = "Read the sentence on your own. Which little word is missing?",
-            canSay = false,
         )
     }
 

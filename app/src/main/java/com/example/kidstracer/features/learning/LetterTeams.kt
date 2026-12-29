@@ -32,7 +32,7 @@ object LetterTeams {
         val cut = w.parts.joinToString(" · ")
         Question(StepKind.TEAM, "Which letters are missing?", "${w.emoji}\n${w.parts.joinToString("") { if (it == t.letters) "__" else it }}", options, options.indexOf(t.letters),
             hint = "Say the word slowly. Then compare: " + teams.joinToString(", ") { "${it.letters} is in ${it.example.word}" } + ".",
-            explanation = "It is ${w.word}: $cut.", praise = "$cut makes ${w.word}.", speak = "${w.word}. Which letters are missing from ${w.word}?")
+            explanation = "It is ${w.word}: $cut.", praise = "$cut makes ${w.word}.", speak = "${w.word}. Which letters are missing from ${w.word}?", canSay = false)
     }
 
     /** The words to read alone, never said before. */

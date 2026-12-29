@@ -105,6 +105,7 @@ internal fun GuessCard(e: Experiment, q: Question, voice: LessonVoice, onGuess: 
         ExperimentStage(e, 0)
         Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         HearAgain(voice) { slow -> voice.say(q.speak, slow) }
+        SpeakAnswer(q, q, voice, enabled = true) { voice.stopSpeaking(); onGuess(q.options[it]) }
         q.options.forEach { o -> key(q, o) { AnswerButton(o, { voice.stopSpeaking(); onGuess(o) }, enabled = true, right = false, wrong = false) } }
         Text("Any guess is a good guess. We will try it and see!", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }

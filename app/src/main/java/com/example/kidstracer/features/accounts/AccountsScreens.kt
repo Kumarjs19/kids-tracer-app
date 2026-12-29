@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -38,7 +39,11 @@ import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.ComposePathSink
+import com.example.kidstracer.features.worksheet.ui.PaperTraceScreen
+import com.example.kidstracer.features.worksheet.ui.PaperWork
 import com.example.kidstracer.features.worksheet.ui.TracingScreen
+import com.example.kidstracer.features.worksheet.ui.glyphEdge
+import com.example.kidstracer.features.worksheet.ui.smooth
 import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
 import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
@@ -61,24 +66,56 @@ private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIU
 /** The grey guide letter with the child's own strokes drawn over it. */
 @Composable
 fun HandwritingView(glyph: Glyph?, strokes: List<List<Pt>>, modifier: Modifier = Modifier) {
-    Canvas(modifier.background(Color.White)) {
-        val k = size.width / glyphSpan(glyph)
-        val ox = if (glyph != null) glyphOffsetX(glyph) else 0f
-        drawLine(Color(0xFF1E88E5), Offset(0f, 66.67f * k), Offset(size.width, 66.67f * k), 2f)
+    Canvas(modifier.clipToBounds().background(Color.White)) {
+        val edge = glyphEdge(glyph); val wide = 1f + 2f * edge / 100f
+        val k = size.width / (glyphSpan(glyph) * wide)
+        val ox = glyphSpan(glyph) * edge / 100f + if (glyph != null) glyphOffsetX(glyph) else 0f
+        drawLine(Color(0xFF1E88E5), Offset(0f, (66.67f + edge) * k), Offset(size.width, (66.67f + edge) * k), 2f)
         glyph?.strokes?.forEach { st ->
             val p = Path()
-            StrokePath.emit(st.segments, ComposePathSink(p), k, k, ox * k, 0f)
+            StrokePath.emit(st.segments, ComposePathSink(p), k, k, ox * k, edge * k)
             drawPath(p, Color(0xFFD0D0D0), style = Stroke(width = 9f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         strokes.forEach { s ->
-            if (s.size > 1) {
-                val p = Path().apply {
-                    moveTo((s[0].x + ox) * k, s[0].y * k)
-                    s.drop(1).forEach { lineTo((it.x + ox) * k, it.y * k) }
+            if (s.size > 1) drawPath(smooth(s.map { Offset((it.x + ox) * k, (it.y + edge) * k) }), Color(0xFF1565C0), style = Stroke(width = 3f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+}
+
+/** Everything that was traced, as the child wrote it. [marks] adds the score and the tips. */
+@Composable
+fun TracedWork(items: List<ItemResult>, library: GlyphLibrary?, marks: Boolean) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    items.forEach { item ->
+        val word = library?.shapes(item.item)?.singleOrNull()?.takeIf { CursiveGlyphs.isWord(item.item) }
+        val skipped = item.chars.none { it.completed }
+        Text(CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else if (marks) "  —  ${item.score}/100" else "", style = MaterialTheme.typography.titleMedium)
+        if (!skipped) item.chars.forEach { c ->
+            if (word != null) HandwritingView(word, c.strokes, Modifier.fillMaxWidth().aspectRatio(glyphSpan(word) / 100f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (word == null) HandwritingView(library?.glyph(c.ch), c.strokes, Modifier.size(96.dp))
+                Column {
+                    if (!c.completed) Text("${CursiveGlyphs.labelled(c.ch.toString())}: skipped")
+                    else if (marks) {
+                        if (word == null) Text("${CursiveGlyphs.labelled(c.ch.toString())}: ${c.score}/100")
+                        Text("on the line ${c.onLinePct}% · covered ${c.coveragePct}%", style = MaterialTheme.typography.bodySmall)
+                        c.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    }
                 }
-                drawPath(p, Color(0xFF1565C0), style = Stroke(width = 3f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
+    }
+}
+
+/** The child's own work once more. The marks show only when the teacher lets them. */
+@Composable
+private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibrary, onBack: () -> Unit) {
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Back") }
+        Text("My work: ${a.spec.title}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(if (sub.paper.isEmpty()) "Grey is the letter. Blue is your own line." else "This is what you wrote.", style = MaterialTheme.typography.bodyMedium)
+        if (sub.reviewed && sub.comment.isNotBlank()) Text("Your teacher says: “${sub.comment}”")
+        if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper) else TracedWork(sub.items, library, marks = sub.visibleToStudent(a))
     }
 }
 
@@ -90,15 +127,22 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
     val classes = rememberClassRepository()
     val library = rememberStrokeLibrary()
     var version by remember { mutableIntStateOf(0) }
-    var active by remember { mutableStateOf<ClassAssignment?>(null) }
+    var activeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var onPaper by rememberSaveable { mutableStateOf(false) }
+    var looking by remember { mutableStateOf<Pair<Submission, ClassAssignment>?>(null) }
     var feedback by remember { mutableStateOf<Pair<Submission, ClassAssignment>?>(null) }
     val student = remember(version) { progress.current() }
 
-    val a = active
+    val a = remember(activeId, version) { classes.assignments().firstOrNull { it.id == activeId } }
+    looking?.let { (sub, asg) -> if (library != null) { MyWorkScreen(sub, asg, library) { looking = null }; return } }
+    if (a != null && library != null && onPaper) {
+        PaperTraceScreen(a.spec, library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages) to a; activeId = null; version++ })
+        return
+    }
     if (a != null && library != null) {
         TracingScreen(
-            spec = a.spec, library = library, onBack = { active = null },
-            onSubmit = { items -> feedback = classes.submit(a.id, student.id, items) to a; active = null; version++ },
+            spec = a.spec, library = library, onBack = { activeId = null },
+            onSubmit = { items -> feedback = classes.submit(a.id, student.id, items) to a; activeId = null; version++ },
         )
         return
     }
@@ -121,7 +165,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(asg.spec.title, style = MaterialTheme.typography.titleMedium)
-                    Text("Trace: ${asg.spec.input.take(40)}  ·  ${asg.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
+                    Text("Trace: ${asg.spec.readable.take(40)}  ·  ${asg.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
                     if (asg.note.isNotBlank()) Text("Teacher's note: ${asg.note}", style = MaterialTheme.typography.bodySmall)
                     if (asg.dueMs > 0) {
                         val overdue = status == ReviewStatus.NOT_STARTED && System.currentTimeMillis() > asg.dueMs
@@ -129,7 +173,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
                             color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
                     }
                     val late = latest?.isLate(asg) == true
-                    val shown = latest?.takeIf { it.visibleToStudent(asg) }
+                    val shown = latest?.takeIf { it.visibleToStudent(asg) && it.marked }
                     when (status) {
                         ReviewStatus.NOT_STARTED -> Text("Not done yet")
                         ReviewStatus.SUBMITTED -> Text(
@@ -137,22 +181,26 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
                             else "Sent ✓ — your teacher will share your score after checking it.") + if (late) " (late)" else "",
                         )
                         ReviewStatus.REVIEWED -> {
-                            Text("Checked by your teacher ${stars(latest?.teacherStars ?: 0)}  ·  ${latest?.finalScore}/100", fontWeight = FontWeight.Bold)
+                            Text("Checked by your teacher ${stars(latest?.teacherStars ?: 0)}${if (latest?.marked == true) "  ·  ${latest.finalScore}/100" else ""}", fontWeight = FontWeight.Bold)
                             if (!latest?.comment.isNullOrBlank()) Text("“${latest?.comment}”")
                         }
                     }
-                    Button(enabled = library != null, onClick = { active = asg }) {
-                        Text(if (status == ReviewStatus.NOT_STARTED) "Start" else "Do it again")
+                    // The whole page first: that is the worksheet as the teacher made it.
+                    Button(enabled = library != null, onClick = { onPaper = true; activeId = asg.id }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                        Text(if (status == ReviewStatus.NOT_STARTED) "📝 Write on the worksheet" else "📝 Do the worksheet again")
                     }
+                    OutlinedButton(enabled = library != null, onClick = { onPaper = false; activeId = asg.id }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("✍ Trace step by step") }
+                    if (latest != null) TextButton(enabled = library != null, onClick = { looking = latest to asg }) { Text("👀 See my work") }
                 }
             }
         }
     }
     feedback?.let { (sub, asg) ->
-        val visible = sub.visibleToStudent(asg)
+        val visible = sub.visibleToStudent(asg) && sub.marked
         AlertDialog(
             onDismissRequest = { feedback = null },
             confirmButton = { TextButton(onClick = { feedback = null }) { Text("OK") } },
+            dismissButton = { TextButton(onClick = { looking = sub to asg; feedback = null }) { Text("See my work") } },
             title = { Text(if (visible) "Sent! ${stars(StrokeAnalyzer.starsFor(sub.score))}" else "Sent! ✓") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -206,7 +254,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
         ReviewDetail(
             sub = open, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
-            library = library, onBack = { reviewing = null },
+            spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, onBack = { reviewing = null },
             onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
         )
         return
@@ -237,7 +285,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(a.spec.title, style = MaterialTheme.typography.titleMedium)
                             Text("For: ${a.targetLabel(students)}", style = MaterialTheme.typography.bodySmall)
-                            Text("Trace: ${a.spec.input.take(40)}  ·  ${a.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
+                            Text("Trace: ${a.spec.readable.take(40)}  ·  ${a.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
                             Text("$done of ${targets.size} submitted" + if (a.dueMs > 0) "  ·  due ${dayText(a.dueMs)}" else "", style = MaterialTheme.typography.bodySmall)
                             Text("Score shown to student: ${a.reveal.label.lowercase()}", style = MaterialTheme.typography.bodySmall)
                             TextButton(onClick = { toDelete = a }) { Text("Delete") }
@@ -327,20 +375,20 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
     if (todo.isNotEmpty()) Text("Waiting for review", style = MaterialTheme.typography.titleMedium)
     todo.forEach { s ->
         OutlinedButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
-            Text("${name(s)} · ${title(s)} · ${s.score}/100\n${whenText(s.submittedMs)}")
+            Text("${name(s)} · ${title(s)} · ${if (s.paper.isEmpty()) "${s.score}/100" else "worksheet page"}\n${whenText(s.submittedMs)}")
         }
     }
     if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
     done.forEach { s ->
         TextButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
-            Text("${name(s)} · ${title(s)} · ${s.finalScore}/100 ${stars(s.teacherStars)}")
+            Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}")
         }
     }
 }
 
 @Composable
 private fun ReviewDetail(
-    sub: Submission, name: String, title: String, library: GlyphLibrary?,
+    sub: Submission, name: String, title: String, spec: AssignmentSpec?, library: GlyphLibrary?,
     onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
 ) {
     var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
@@ -349,28 +397,18 @@ private fun ReviewDetail(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("$name — $title", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("Submitted ${whenText(sub.submittedMs)}  ·  automatic score ${sub.score}/100", style = MaterialTheme.typography.bodySmall)
-        Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
-        sub.tips().forEach { Text("• $it") }
-        sub.items.forEach { item ->
-            Text("${CursiveGlyphs.labelled(item.item)}  —  ${item.score}/100", style = MaterialTheme.typography.titleMedium)
-            val word = library?.shapes(item.item)?.singleOrNull()?.takeIf { CursiveGlyphs.isWord(item.item) }
-            item.chars.forEach { c ->
-                val name = if (word != null) CursiveGlyphs.readable(item.item) else CursiveGlyphs.labelled(c.ch.toString())
-                if (word != null) HandwritingView(word, c.strokes, Modifier.fillMaxWidth().aspectRatio(glyphSpan(word) / 100f))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (word == null) HandwritingView(library?.glyph(c.ch), c.strokes, Modifier.size(96.dp))
-                    Column {
-                        if (!c.completed) Text("$name: skipped") else Text("$name: ${c.score}/100")
-                        if (c.completed) Text("on the line ${c.onLinePct}% · covered ${c.coveragePct}%", style = MaterialTheme.typography.bodySmall)
-                        c.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                    }
-                }
-            }
+        Text("Submitted ${whenText(sub.submittedMs)}" + if (sub.paper.isEmpty()) "  ·  automatic score ${sub.score}/100" else "  ·  written on the worksheet", style = MaterialTheme.typography.bodySmall)
+        if (sub.paper.isNotEmpty()) {
+            Text("The app does not mark a written page. Please look at it and give a mark.", style = MaterialTheme.typography.bodyMedium)
+            if (library != null && spec != null) PaperWork(spec, library, sub.paper)
+        } else {
+            Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
+            sub.tips().forEach { Text("• $it") }
+            TracedWork(sub.items, library, marks = true)
         }
         OutlinedTextField(
             value = markText, onValueChange = { markText = it.filter(Char::isDigit).take(3) }, singleLine = true,
-            label = { Text("Your mark out of 100 (leave empty to keep ${sub.score})") }, modifier = Modifier.fillMaxWidth(),
+            label = { Text(if (sub.paper.isEmpty()) "Your mark out of 100 (leave empty to keep ${sub.score})" else "Your mark out of 100") }, modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(value = comment, onValueChange = { comment = it.take(300) }, label = { Text("Your comment for the student") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -489,7 +527,7 @@ private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignme
     rows.forEach { (s, i) ->
         OutlinedButton(onClick = { detail = s }, Modifier.fillMaxWidth()) {
             Text(
-                "${s.name}  ·  " + if (i.avgScore < 0) "nothing submitted" else "avg ${i.avgScore}/100  ${trendArrow(i.trend)}" +
+                "${s.name}  ·  " + if (i.avgScore < 0) (if (i.submitted > 0) "not marked yet" else "nothing submitted") else "avg ${i.avgScore}/100  ${trendArrow(i.trend)}" +
                     "\n${i.submitted} of ${i.assigned} assignments" + if (i.late > 0) "  ·  ${i.late} late" else "",
             )
         }

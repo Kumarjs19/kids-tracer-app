@@ -14,11 +14,14 @@ import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.sketch.Sketch
+import com.example.kidstracer.features.sketch.SketchStroke
 import com.example.kidstracer.features.worksheet.data.Glyph
 import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.worksheet.engine.TracePosition
 import com.example.kidstracer.features.worksheet.engine.StrokeProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -280,5 +283,37 @@ class ProfileAndLifecycleTest {
         val rows = Analytics.classRows(listOf(anu, ravi), c.assignments(), c.submissions(), "g1")
         assertEquals("Anu", rows.first().first.name); assertEquals(-1, rows.last().second.avgScore)   // nothing submitted sorts last
         assertTrue(Analytics.classRows(listOf(anu, ravi), c.assignments(), c.submissions(), "G9").isEmpty())
+    }
+
+    @Test fun aWorksheetPageIsHandedInAsWrittenAndHasNoMarkUntilTheTeacherGivesOne() {
+        var n = 0; val st = AStore(); val c = ClassRepository(st, { 1L }, { "id${n++}" })
+        val a = c.assign(AssignmentSpec(title = "T", input = "A", dotted = true), "G1", emptyList(), "")!!
+        assertTrue(ClassRepository(st).assignments().single().spec.dotted)
+        val line = SketchStroke(listOf(Pt(1f, 2f), Pt(30f, 40f)), 0xFF1565C0L, 2.4f)
+        val sub = c.submit(a.id, "s1", emptyList(), listOf(listOf(line), emptyList()))
+        val back = ClassRepository(st).submissions().single()
+        assertEquals(2, back.paper.size); assertEquals(line.color, back.paper[0].single().color); assertEquals(30f, back.paper[0][0].points[1].x, .06f)
+        assertFalse(back.marked)
+        val anu = Student("s1", "Anu", "G1")
+        assertEquals(-1, Analytics.forStudent(anu, c.assignments(), c.submissions()).avgScore)
+        c.review(sub.id, "Neat", 3, score = 80)
+        assertTrue(c.submissions().single().marked); assertEquals(80, c.submissions().single().finalScore)
+        assertEquals(80, Analytics.forStudent(anu, c.assignments(), c.submissions()).avgScore)
+        assertTrue(c.submit(a.id, "s1", listOf(ItemResult("A", listOf(char('A', 60))))).marked)
+    }
+
+    @Test fun lettersTracedBeforeStoppingAreKept() {
+        val w = SavedWork(AStore()); val spec = AssignmentSpec(title = "T", input = "cat sun")
+        val done = mapOf("0:0" to char('c', 70), "0:1" to char('a', 80))
+        w.savePosition("kid", spec, TracePosition(0, 1, 2), ClassRepository.encodeResults(done))
+        assertEquals(done, ClassRepository.decodeResults(w.loadDone("kid", spec)))
+        assertEquals("", w.loadDone("other", spec)); assertTrue(ClassRepository.decodeResults("").isEmpty())
+    }
+
+    @Test fun codesForCursiveAreNeverShown() {
+        assertEquals("cat sun", AssignmentSpec(title = "", input = "#cursive-words:cat+sun").readable)
+        assertEquals("Cat", AssignmentSpec(title = "", input = "#cursive:Cat").readable)
+        assertEquals("cursive caps", AssignmentSpec(title = "", input = "#cursive-caps").readable)
+        assertEquals("cat dog", AssignmentSpec(title = "", input = "cat dog").readable)
     }
 }

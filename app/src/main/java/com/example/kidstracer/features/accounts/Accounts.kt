@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.accounts
 
+import com.example.kidstracer.features.sketch.SketchStroke
+import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.worksheet.data.Pt
@@ -80,7 +82,12 @@ data class Submission(
     val teacherStars: Int = 0,
     /** The teacher's own mark 0..100, or -1 when they kept the automatic score. */
     val teacherScore: Int = -1,
+    /** What was written on the worksheet pages, when the child chose the page. It has no automatic score. */
+    val paper: List<List<SketchStroke>> = emptyList(),
 ) {
+    /** False until somebody has marked a worksheet page. */
+    val marked: Boolean get() = paper.isEmpty() || teacherScore >= 0
+
     /** The mark that counts: the teacher's if given, otherwise the automatic one. */
     val finalScore: Int get() = if (teacherScore >= 0) teacherScore else score
 
@@ -94,7 +101,8 @@ data class Submission(
     /** Up to three tips, taken from the weakest letters first. */
     fun tips(): List<String> {
         val t = items.flatMap { it.chars }.sortedBy { it.score }.flatMap { it.tips }.filter { it != "Lovely tracing!" }.distinct().take(3)
-        return t.ifEmpty { listOf("Lovely tracing!") }
+        val missed = items.any { i -> i.chars.none { it.completed } }
+        return t.ifEmpty { listOf(if (missed) "Some of the sheet is still to be traced." else "Lovely tracing!") }
     }
 }
 
@@ -136,8 +144,8 @@ class ClassRepository(
         return if (latest.reviewed) ReviewStatus.REVIEWED else ReviewStatus.SUBMITTED
     }
 
-    fun submit(assignmentId: String, studentId: String, items: List<ItemResult>): Submission {
-        val sub = Submission(newId(), assignmentId, studentId, now(), items)
+    fun submit(assignmentId: String, studentId: String, items: List<ItemResult>, paper: List<List<SketchStroke>> = emptyList()): Submission {
+        val sub = Submission(newId(), assignmentId, studentId, now(), items, paper = paper.map { p -> p.map { it.copy(points = thin(listOf(it.points), 60).single()) } })
         store.putString(K_SUBS, encodeSubmissions((submissions() + sub).takeLast(MAX_SUBMISSIONS)))
         return sub
     }
@@ -200,6 +208,7 @@ class ClassRepository(
             l.forEach { s ->
                 a.put(JSONObject().put("id", s.id).put("a", s.assignmentId).put("s", s.studentId).put("t", s.submittedMs)
                     .put("r", s.reviewed).put("c", s.comment).put("ts", s.teacherStars).put("tm", s.teacherScore)
+                    .put("paper", SavedWork.encodePages(s.paper))
                     .put("items", JSONArray().also { ia -> s.items.forEach { ia.put(encodeItem(it)) } }))
             }
         }.toString()
@@ -210,8 +219,13 @@ class ClassRepository(
                 o.getString("id"), o.getString("a"), o.getString("s"), o.getLong("t"),
                 (0 until ia.length()).map { decodeItem(ia.getJSONObject(it)) },
                 o.optBoolean("r", false), o.optString("c", ""), o.optInt("ts", 0), o.optInt("tm", -1),
+                o.optJSONArray("paper")?.let(SavedWork::decodePages).orEmpty(),
             )
         }
+
+        /** The letters traced so far, by "item:letter", for a child who stops half way. */
+        fun encodeResults(r: Map<String, CharResult>): String = JSONArray().also { a -> r.forEach { (k, c) -> a.put(encodeItem(ItemResult(k, listOf(c)))) } }.toString()
+        fun decodeResults(s: String): Map<String, CharResult> = safe(s) { o -> decodeItem(o).let { it.item to it.chars.single() } }.toMap()
 
         fun encodeItem(i: ItemResult): JSONObject = JSONObject().put("item", i.item).put("chars", JSONArray().also { ca ->
             i.chars.forEach { c ->

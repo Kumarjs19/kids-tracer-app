@@ -254,8 +254,10 @@ internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> Strin
         q.figure?.let { FigureView(it) }
         q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
         if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
+        fun pick(i: Int) { if (!solved && i !in missed) { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } } }
+        SpeakAnswer("$id $at", q, voice, enabled = !solved, onPick = ::pick)
         q.options.forEachIndexed { i, o ->
-            AnswerButton(o, { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } },
+            AnswerButton(o, { pick(i) },
                 enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed)
         }
     }

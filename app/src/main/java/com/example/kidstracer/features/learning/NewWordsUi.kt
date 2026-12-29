@@ -86,6 +86,7 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
         }
         if (!solved && w.parts.isNotEmpty()) Text("Two letters in one box make one sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (!solved && w.blend.any { voice.canPlay(listOf(it)) }) Text("Stuck? Tap a letter to hear its sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        SpeakAnswer("$id $at", q, voice, enabled = !solved, onPick = ::pick)
         q.options.forEachIndexed { i, o ->
             key(id, at, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong) }
         }

@@ -45,6 +45,7 @@ class SheetRenderer(private val library: GlyphLibrary) {
     private val tracePaint = line(0xFFB8B8B8.toInt(), 3.2f).apply {
         strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
     }
+    private val dotPaint = line(0xFF9E9E9E.toInt(), 2.2f).apply { strokeCap = Paint.Cap.ROUND; pathEffect = DashPathEffect(floatArrayOf(0.1f, 4.2f), 0f) }
     private val badgeFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF212121.toInt() }
     private val arrowFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFD32F2F.toInt() }
     private val badgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -110,18 +111,18 @@ class SheetRenderer(private val library: GlyphLibrary) {
         for (cell in row.cells) {
             var x = cell.x
             for (g in library.shapes(cell.text)) {
-                drawGlyph(canvas, g, x, row, if (row.kind == RowKind.MODEL && cell.model) 2 else 1)
+                drawGlyph(canvas, g, x, row, if (row.kind == RowKind.MODEL && cell.model) 2 else 1, plan.spec.dotted)
                 x += g.advance * s
             }
         }
     }
 
     /** mode 2 = model (numbered, with arrows), 1 = grey trace. */
-    private fun drawGlyph(canvas: Canvas, g: Glyph, x: Float, row: RowPlan, mode: Int) {
+    private fun drawGlyph(canvas: Canvas, g: Glyph, x: Float, row: RowPlan, mode: Int, dotted: Boolean) {
         val s = row.scale
         val ox = x + g.originX * s
         val oy = row.top - library.metrics.top * s
-        val paint = if (mode == 2) modelPaint else tracePaint
+        val paint = if (mode == 2) modelPaint else if (dotted) dotPaint else tracePaint
         for (st in g.strokes) {
             val path = Path()
             StrokePath.emit(st.segments, AndroidPathSink(path), s, s, ox, oy)

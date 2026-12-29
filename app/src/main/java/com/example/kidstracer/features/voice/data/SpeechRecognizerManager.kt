@@ -2,6 +2,7 @@ package com.example.kidstracer.features.voice.data
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -33,13 +34,19 @@ class SpeechRecognizerManager(private val context: Context) {
         lang: PilotLanguage,
         preferOffline: Boolean,
         onListening: () -> Unit,
+        /** The answers that may be said. Newer phones listen for them more closely. All of them are given, never only the right one. */
+        expect: List<String> = emptyList(),
+        /** The words so far, while the child is still speaking. */
+        onHearing: (String) -> Unit = {},
         onResult: (Heard) -> Unit,
     ) {
         val tags = listOf(lang.tag) + lang.fallbackTags
-        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, onListening) { heard ->
+        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, onListening, expect, onHearing) { heard ->
             val instantNoMatch = heard.errorCode == SpeechRecognizer.ERROR_NO_MATCH &&
                 heard.alternatives.isEmpty() && heard.latencyMs in -1L..INSTANT_MS
-            if (instantNoMatch && i + 1 < tags.size && i < MAX_RETRIES) attempt(i + 1) else onResult(heard)
+            // A phone without this kind of English may have another one. A busy microphone is free again a moment later.
+            val tryNext = instantNoMatch || heard.errorCode in RETRY
+            if (tryNext && i + 1 < tags.size && i < MAX_RETRIES) attempt(i + 1) else onResult(heard)
         }
         attempt(0)
     }
@@ -48,9 +55,12 @@ class SpeechRecognizerManager(private val context: Context) {
         tag: String,
         preferOffline: Boolean,
         onListening: () -> Unit,
+        expect: List<String>,
+        onHearing: (String) -> Unit,
         onResult: (Heard) -> Unit,
     ) {
         cancel()
+        var soFar = ""
         val r = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
         endOfSpeechAt = 0L
@@ -61,11 +71,15 @@ class SpeechRecognizerManager(private val context: Context) {
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() { endOfSpeechAt = System.currentTimeMillis() }
-            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onPartialResults(partialResults: Bundle?) {
+                val words = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (words.isNotBlank()) { soFar = words; onHearing(words) }
+            }
             override fun onEvent(eventType: Int, params: Bundle?) {}
 
             override fun onError(error: Int) {
-                onResult(Heard(emptyList(), latency(), error))
+                // Some phones show the word while listening and then end with "no match". The word was heard, so it counts.
+                onResult(if (soFar.isNotBlank()) Heard(listOf(soFar), latency(), null) else Heard(emptyList(), latency(), error))
                 // onResult may have started a retry with a new recognizer; only close our own.
                 if (recognizer === r) cancel()
             }
@@ -73,8 +87,8 @@ class SpeechRecognizerManager(private val context: Context) {
             override fun onResults(results: Bundle?) {
                 val list = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    .orEmpty()
-                onResult(Heard(list, latency(), null))
+                    .orEmpty().filter { it.isNotBlank() }.ifEmpty { listOf(soFar).filter { it.isNotBlank() } }
+                onResult(Heard(list, latency(), if (list.isEmpty()) SpeechRecognizer.ERROR_NO_MATCH else null))
                 if (recognizer === r) cancel()
             }
 
@@ -88,7 +102,8 @@ class SpeechRecognizerManager(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            if (Build.VERSION.SDK_INT >= 33 && expect.isNotEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(expect))
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             // Children answer with one short word; give them time to start and don't cut them off.
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
@@ -101,6 +116,8 @@ class SpeechRecognizerManager(private val context: Context) {
     private companion object {
         const val INSTANT_MS = 600L
         const val MAX_RETRIES = 2
+        /** ERROR_CLIENT, ERROR_RECOGNIZER_BUSY, ERROR_LANGUAGE_NOT_SUPPORTED and ERROR_LANGUAGE_UNAVAILABLE. */
+        val RETRY = setOf(5, 8, 12, 13)
     }
 
     fun cancel() {

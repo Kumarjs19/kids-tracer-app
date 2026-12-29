@@ -83,6 +83,7 @@ private fun PlainQuestion(q: Question, voice: LessonVoice, onAnswer: (right: Boo
     q.dots?.let { TenFrames(it) }
     q.line?.let { NumberLineView(it) }
     if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, lineHeight = 48.sp, textAlign = TextAlign.Center)
+    SpeakAnswer(q, q, voice, enabled = true, confirm = true) { onAnswer(it == q.answerIndex) }
     q.options.forEachIndexed { i, o ->
         Button(onClick = { onAnswer(i == q.answerIndex) }, Modifier.fillMaxWidth().height(64.dp)) { Text(o, fontSize = 28.sp) }
     }

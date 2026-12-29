@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.worksheet.engine
 
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
+
 enum class CaseMode(val label: String) {
     AS_TYPED("As typed"),
     UPPER("ABC"),
@@ -37,7 +39,11 @@ data class AssignmentSpec(
     val repeats: Int = 3,
     val showWordCue: Boolean = true,
     val showNameLine: Boolean = true,
-)
+    /** Letters to trace are dots to join instead of a grey line, on paper and on screen. */
+    val dotted: Boolean = false,) {
+    /** What there is to write, in plain words: the codes for cursive are only for the app. */
+    val readable: String get() = input.replace(CursiveGlyphs.WORDS, "").replace("#cursive:", "").replace("#cursive-", "cursive ").replace("#", "").replace('+', ' ')
+}
 
 enum class RowKind { MODEL, TRACE, BLANK }
 

@@ -99,6 +99,36 @@ class VoiceAnswersTest {
         }
     }
 
+    private val pictures = q(listOf("⚽", "🌳", "☀️"), 0).copy(said = listOf("ball", "tree", "sun"))
+
+    @Test fun wordsThatSoundTheSameAndPluralsCount() {
+        assertEquals(2, picked(VoiceAnswers.match(pictures, listOf("son"))))
+        assertEquals(0, picked(VoiceAnswers.match(pictures, listOf("balls"))))
+        assertEquals(1, picked(VoiceAnswers.match(q(listOf("2", "3", "4"), 1), listOf("tree"))))
+        assertEquals(0, picked(VoiceAnswers.match(q(listOf("Yes", "No"), 0), listOf("yeah"))))
+        // The very word wins over one that only sounds like it.
+        assertEquals(1, picked(VoiceAnswers.match(q(listOf("to", "two"), 1), listOf("two"))))
+        assertTrue(VoiceAnswers.match(q(listOf("Yes", "No"), 0), listOf("i don't know")) is Result.NotSure)
+    }
+
+    @Test fun aWordThatIsOnlyCloseIsAskedAboutAndNeverCounted() {
+        assertEquals(Result.Maybe(0, "bell"), VoiceAnswers.match(pictures, listOf("bell")))
+        assertEquals(Result.Maybe(1, "sevin"), VoiceAnswers.match(q(listOf("5", "7", "9"), 1), listOf("sevin")))
+        assertTrue("as close to both", VoiceAnswers.match(q(listOf("🐱", "🎩"), 0).copy(said = listOf("cat", "hat")), listOf("bat")) is Result.NotSure)
+        assertTrue("letters are too alike", VoiceAnswers.match(letters, listOf("dog")) is Result.NotSure)
+    }
+
+    @Test fun clockTimesAreUnderstoodAsPhonesWriteThem() {
+        val times = q(listOf("3 o'clock", "half past 3", "quarter to 4"), 0)
+        listOf("3:00" to 0, "three o'clock" to 0, "3 o'clock" to 0, "3:30" to 1, "half past three" to 1, "3:45" to 2, "quarter to four" to 2)
+            .forEach { (said, i) -> assertEquals(said, i, picked(VoiceAnswers.match(times, listOf(said)))) }
+    }
+
+    @Test fun theChildAlwaysReadsWhatWasHeardOrWhatToDo() {
+        for (words in listOf("ball", "bell", "elephant")) assertTrue(words in VoiceAnswers.note(VoiceAnswers.match(pictures, listOf(words)), listOf(words), null))
+        for (error in (1..13) + null) VoiceAnswers.note(Result.NotSure, emptyList(), error).let { assertTrue(it.length > 20); assertFalse("nothing" in it) }
+    }
+
     @Test fun letterNamesDoNotCollide() {
         // Every letter's name must pick only itself among all 26 options, so no letter is ambiguous with another.
         val all = ('A'..'Z').map { it.toString() }

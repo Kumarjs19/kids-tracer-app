@@ -15,16 +15,12 @@ import com.example.kidstracer.ui.enters
 import com.example.kidstracer.ui.ChunkyButton
 import androidx.compose.foundation.ScrollState
 import androidx.activity.compose.BackHandler
-import android.Manifest
-import android.content.pm.PackageManager
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.Animatable
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.core.content.ContextCompat
 import com.example.kidstracer.features.abacus.Abacus
 import com.example.kidstracer.features.abacus.AbacusCanvas
 import com.example.kidstracer.features.abacus.AbacusKind
@@ -842,9 +837,6 @@ private fun QuestionCard(
     var solved by remember(q) { mutableStateOf(false) }
     var showHint by remember(q) { mutableStateOf(false) }
     var reported by remember(q) { mutableStateOf(false) }
-    var heardNote by remember(q) { mutableStateOf("") }
-    val ctx = LocalContext.current
-    var micOk by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
 
     // One place decides what an answer means, whether it was tapped or spoken, so both are marked the same way.
     fun pick(i: Int) {
@@ -863,27 +855,8 @@ private fun QuestionCard(
         voice.say(VoiceAnswers.feedback(q, isRight, firstTry, slip, i))
     }
 
-    fun startListening() {
-        voice.listen { words, err ->
-            when (val r = VoiceAnswers.match(q, words)) {
-                is VoiceAnswers.Result.Picked -> { heardNote = "I heard: ${r.heard}"; pick(r.index) }
-                VoiceAnswers.Result.NotSure -> {
-                    // Not understanding is never a wrong answer.
-                    heardNote = if (err != null || words.isEmpty()) "I couldn't hear anything. Tap 🎤 and try again, or tap an answer."
-                    else "I wasn't sure what you said. Try again, or tap an answer."
-                    voice.say("I didn't catch that. Please try again.")
-                }
-            }
-        }
-    }
-    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        micOk = ok
-        if (ok) startListening()
-    }
-
     fun ask(slow: Boolean = false) = voice.perform(VoiceAnswers.script(q, voice::hasSound), slow)
     LaunchedEffect(q, voice.ready) { ask() }
-    DisposableEffect(q) { onDispose { voice.cancelListening() } }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val stimulus = if (quiet && q.quietStimulus.isNotEmpty()) q.quietStimulus else q.stimulus
@@ -891,12 +864,8 @@ private fun QuestionCard(
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { ask() }) { Text("🔊 Hear it") }
             OutlinedButton(onClick = { ask(slow = true) }) { Text("🐢 Slowly") }
-            if (voice.canListen && q.canSay) Button(
-                enabled = !solved && !voice.listening,
-                onClick = { if (micOk) startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-            ) { Text(if (voice.listening) "👂 Listening…" else "🎤 Say it") }
         }
-        if (heardNote.isNotEmpty() && !solved) Text(heardNote, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        SpeakAnswer(q, q, voice, enabled = !solved, onPick = ::pick)
         q.dots?.let { TenFrames(it) }
         q.line?.let { NumberLineView(it) }
         if (q.bars.isNotEmpty()) MeasuredBars(q.bars)

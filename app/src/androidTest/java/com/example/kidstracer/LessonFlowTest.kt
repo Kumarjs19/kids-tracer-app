@@ -6,6 +6,17 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
+import com.example.kidstracer.features.accounts.ClassRepository
+import com.example.kidstracer.features.worksheet.data.CompositeGlyphLibrary
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
+import com.example.kidstracer.features.worksheet.data.Glyph
+import com.example.kidstracer.features.worksheet.data.Pt
+import com.example.kidstracer.features.worksheet.data.StrokeLibrary
+import com.example.kidstracer.features.worksheet.data.StrokePath
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.ui.glyphEdge
+import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
+import com.example.kidstracer.features.worksheet.ui.glyphSpan
 import com.example.kidstracer.features.learning.ShapeGoal
 import com.example.kidstracer.features.learning.ShapeTasks
 import java.io.ByteArrayOutputStream
@@ -384,6 +395,44 @@ class LessonFlowTest {
         repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
         repeat(3) { if (!shown(hasText("Today's plan"))) back() }
         tap("My garden and stickers"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
+    }
+
+    /** Follows every line of [g] with the finger, a little beside it, as a child does. */
+    private fun trace(g: Glyph) {
+        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
+        g.strokes.forEach { s ->
+            box.performTouchInput {
+                val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f))
+                fun at(p: Pt) = Offset((p.x + 2f + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (p.y + e) * k)
+                val way = StrokePath.resample(s.polyline, 2f)
+                down(at(way.first())); way.drop(1).forEach { moveTo(at(it)) }; up()
+            }
+            ui.waitForIdle()
+        }
+        waitFor("Well done!")
+    }
+
+    @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
+        val classes = ClassRepository(store)
+        classes.assign(AssignmentSpec(title = "Joined words", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
+        tap("My assignments"); waitFor("hen dog"); picture("assignment")
+        tap("Write on the worksheet")
+        ui.onNode(hasContentDescription("Worksheet page 1")).performTouchInput { swipe(Offset(width * .2f, height * .3f), Offset(width * .6f, height * .4f)) }
+        ui.waitForIdle(); picture("paper")
+        ui.onNode(hasText("Send to teacher", substring = true) and hasClickAction()).performClick(); tapInDialog("Send"); tapInDialog("OK")
+        val page = classes.submissions().single(); assertEquals(1, page.paper.sumOf { it.size }); assertFalse(page.marked)
+        tap("See my work"); waitFor("This is what you wrote."); picture("mypage"); back()
+
+        val words = CompositeGlyphLibrary(StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()),
+            CursiveGlyphs.remap(StrokeLibrary.parse(context.assets.open("kidstracer_cursive_stroke_data.json").bufferedReader().readText())))
+        fun word(s: String) = words.shapes(s.map { CursiveGlyphs.charFor(it)!! }.joinToString("")).single()
+        tap("Trace step by step"); picture("dotted"); trace(word("hen")); picture("traced"); tap("Next")
+        // Stopping half way keeps the first word.
+        waitFor("Item 2 of 2"); back(); tap("Trace step by step"); waitFor("Carrying on"); trace(word("dog")); tap("Finish")
+        waitFor("All finished!"); picture("finished"); tapInDialog("Submit to teacher"); tapInDialog("OK")
+        val traced = classes.submissions().first { it.paper.isEmpty() }
+        assertEquals(2, traced.items.size); assertTrue("${traced.items.map { it.score }}", traced.items.all { it.score > 50 })
+        tap("See my work"); waitFor("Blue is your own line"); picture("mywork")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {

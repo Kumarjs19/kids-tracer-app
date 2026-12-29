@@ -26,6 +26,10 @@ class Glyph(
         all.minOf { it.x } to all.maxOf { it.x }
     }
 
+    /** The highest and lowest point of the ink. A joined word can reach above 0, and tails go below 100. */
+    val minY: Float by lazy { strokes.minOf { s -> s.polyline.minOf { it.y } } }
+    val maxY: Float by lazy { strokes.maxOf { s -> s.polyline.maxOf { it.y } } }
+
     /** Ink extent along x in stroke units. */
     val minX: Float get() = xs.first
     val maxX: Float get() = xs.second

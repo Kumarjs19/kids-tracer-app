@@ -62,14 +62,14 @@ private val PRESETS = listOf(
 
 /** Keeps the typed assignment across screen rotation and process death. */
 private val SpecSaver = listSaver<AssignmentSpec, Any>(
-    save = { listOf(it.title, it.input, it.caseMode.name, it.ruling.name, it.traceRows, it.blankRows, it.showWordCue, it.showNameLine, it.repeats) },
+    save = { listOf(it.title, it.input, it.caseMode.name, it.ruling.name, it.traceRows, it.blankRows, it.showWordCue, it.showNameLine, it.repeats, it.dotted) },
     restore = {
         AssignmentSpec(
             title = it[0] as String, input = it[1] as String,
             caseMode = CaseMode.valueOf(it[2] as String), ruling = Ruling.valueOf(it[3] as String),
             traceRows = it[4] as Int, blankRows = it[5] as Int,
             showWordCue = it[6] as Boolean, showNameLine = it[7] as Boolean,
-            repeats = it[8] as Int,
+            repeats = it[8] as Int, dotted = it[9] as Boolean,
         )
     },
 )
@@ -138,7 +138,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             savedWork.take(4).forEach { e ->
                 Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                     Column(Modifier.padding(10.dp)) {
-                        Text("${e.spec.title}  ·  ${e.spec.input.removePrefix(CursiveGlyphs.WORDS).replace('+', ' ').take(20)}", style = MaterialTheme.typography.titleSmall)
+                        Text("${e.spec.title}  ·  ${e.spec.readable.take(20)}", style = MaterialTheme.typography.titleSmall)
                         Text(
                             java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(e.updatedMs)) +
                                 (e.position?.let { "  ·  tracing: item ${it.item + 1}" } ?: ""),
@@ -209,7 +209,11 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
+        // Cursive is chosen above. Its codes mean nothing to a reader, so this only says what is on the sheet.
+        if (spec.input.startsWith("#cursive")) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("On this sheet: ${spec.readable}", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = { spec = spec.copy(input = "", title = "Practice sheet") }) { Text("Type something else") }
+        } else OutlinedTextField(
             value = spec.input,
             onValueChange = { spec = spec.copy(input = it.take(400)) },
             label = { Text("Letters, words or numbers") },
@@ -239,6 +243,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         Text("On screen", style = MaterialTheme.typography.labelLarge)
         Stepper("Times to trace each item", spec.repeats, 1, 10) { spec = spec.copy(repeats = it) }
         SwitchRow("Show picture word (A for Apple)", spec.showWordCue) { spec = spec.copy(showWordCue = it) }
+        SwitchRow("Dotted letters to trace", spec.dotted) { spec = spec.copy(dotted = it) }
         SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
 
         Spacer(Modifier.height(8.dp))
@@ -293,7 +298,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             saved.forEach { s ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { spec = s }, modifier = Modifier.weight(1f)) {
-                        Text("${s.title}  —  ${s.input.take(24)}")
+                        Text("${s.title}  —  ${s.readable.take(24)}")
                     }
                     TextButton(onClick = { store.delete(s.title); saved = store.all() }) { Text("Delete") }
                 }

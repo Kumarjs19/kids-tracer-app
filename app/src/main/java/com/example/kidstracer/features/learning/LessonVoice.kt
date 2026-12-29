@@ -126,11 +126,15 @@ class LessonVoice(context: Context) {
 
     fun stopSpeaking() { quieten(); tts.stop() }
 
-    /** Opens the microphone once. [onHeard] gets what was heard (best first) and an error code, or null. */
-    fun listen(onHeard: (List<String>, Int?) -> Unit) {
+    /** The words that the phone makes out while the child is still speaking. */
+    var hearing by mutableStateOf("")
+        private set
+
+    /** Opens the microphone once. [expect] is every answer that may be said. [onHeard] gets what was heard (best first) and an error code, or null. */
+    fun listen(expect: List<String> = emptyList(), onHeard: (List<String>, Int?) -> Unit) {
         stopSpeaking()
-        listening = true
-        stt.listen(lang, preferOffline = true, onListening = { listening = true }) { heard ->
+        listening = true; hearing = ""
+        stt.listen(lang, preferOffline = true, onListening = { listening = true }, expect = expect, onHearing = { hearing = it }) { heard ->
             listening = false
             onHeard(heard.alternatives, heard.errorCode)
         }

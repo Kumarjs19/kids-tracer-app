@@ -2,7 +2,10 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.example.kidstracer.ui.Text
+import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -40,6 +43,7 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.sketch.Sketch
+import com.example.kidstracer.features.sketch.SketchStroke
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
@@ -54,7 +58,11 @@ private val PAPER_COLORS = listOf(0xFF1565C0L, 0xFFD32F2FL, 0xFF2E7D32L, 0xFF212
  * writing, with undo and eraser.
  */
 @Composable
-fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Unit) {
+fun PaperTraceScreen(
+    spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> Unit,
+    /** For an assignment: the words on the button that hands the pages in, and what happens then. */
+    sendTo: String = "", onSend: ((List<List<SketchStroke>>) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val learner = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
     val saver = remember { SavedWork(SharedPrefsStore(context)) }
@@ -71,7 +79,8 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
         savedMsg = "Saved ✓"
     }
     BackHandler { persist(); onBack() }
-    DisposableEffect(plan) { onDispose { saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
+    var sent by remember { mutableStateOf(false) }
+    DisposableEffect(plan) { onDispose { if (!sent) saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
     var pen by remember { mutableStateOf(true) }
@@ -101,6 +110,20 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
     @Composable fun FitBtn(m: Modifier) = OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = m) { Text("Fit") }
     @Composable fun FullBtn(m: Modifier) = OutlinedButton(onClick = { fullScreen = !fullScreen }, modifier = m) { Text(if (fullScreen) "⤡ Exit" else "⛶ Full") }
 
+    var asking by remember { mutableStateOf(false) }
+    // Handed in, the page is finished: doing it again starts with an empty one.
+    @Composable fun SendBtn(m: Modifier) {
+        if (onSend == null) return
+        Button(enabled = tick >= 0 && sketches.any { it.strokes.isNotEmpty() }, onClick = { asking = true }, modifier = m.heightIn(min = 48.dp)) { Text("📌 $sendTo") }
+    }
+    if (asking && onSend != null) AlertDialog(
+        onDismissRequest = { asking = false },
+        confirmButton = { TextButton(onClick = { sent = true; saver.clear(learner, spec); onSend(sketches.map { it.strokes }) }) { Text("Send") } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text("Keep writing") } },
+        title = { Text("Finished?") },
+        text = { Text(sketches.count { it.strokes.isEmpty() }.let { if (it == 0) "Your teacher will see all your pages." else "${counted(it, "page")} still empty. You can send it anyway." }) },
+    )
+
     @Composable fun PageArea(m: Modifier) {
         BoxWithConstraints(m.border(1.dp, Color.LightGray)) {
             val wPx = constraints.maxWidth.toFloat()
@@ -118,6 +141,7 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
                     .fillMaxSize()
                     .background(Color(0xFFEEEEEE))
                     .clipToBounds()
+                    .semantics { contentDescription = "Worksheet page ${pageIdx + 1}" }
                     .pointerInput(pen, erasing, color, pageIdx) {
                         fun px(o: Offset) = (o.x - view[0]) / view[2]
                         fun py(o: Offset) = (o.y - view[1]) / view[2]
@@ -180,7 +204,7 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
                 UndoBtn(Modifier.fillMaxWidth())
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { PAPER_COLORS.take(2).forEach { Dot(it) } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { PAPER_COLORS.drop(2).forEach { Dot(it) } }
-                SaveBtn(Modifier.fillMaxWidth()); ClearBtn(Modifier.fillMaxWidth()); FitBtn(Modifier.fillMaxWidth()); FullBtn(Modifier.fillMaxWidth())
+                SaveBtn(Modifier.fillMaxWidth()); ClearBtn(Modifier.fillMaxWidth()); FitBtn(Modifier.fillMaxWidth()); FullBtn(Modifier.fillMaxWidth()); SendBtn(Modifier.fillMaxWidth())
                 if (savedMsg.isNotEmpty()) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
                 if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
             }
@@ -204,12 +228,31 @@ fun PaperTraceScreen(spec: AssignmentSpec, library: GlyphLibrary, onBack: () -> 
             }
             if (savedMsg.isNotEmpty() && !fullScreen) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
             PageArea(Modifier.weight(1f).fillMaxWidth())
+            SendBtn(Modifier.fillMaxWidth())
             if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
 private const val PAPER_MAX_ZOOM = 4f
+
+/** Finished pages with what was written on them, one under the other. Only to look at. */
+@Composable
+fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<SketchStroke>>) {
+    val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
+    val renderer = remember(library) { SheetRenderer(library) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        plan.pages.indices.forEach { i ->
+            Canvas(Modifier.fillMaxWidth().aspectRatio(plan.pageWidth / plan.pageHeight).border(1.dp, Color.LightGray).background(Color.White).clipToBounds()) {
+                val s = size.width / plan.pageWidth
+                withTransform({ scale(s, s, pivot = Offset.Zero) }) {
+                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i) }
+                    pages.getOrNull(i)?.forEach { paperStroke(it.points, Color(it.color), it.width) }
+                }
+            }
+        }
+    }
+}
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.paperStroke(pts: List<Pt>, color: Color, width: Float) {
     if (pts.size < 2) return

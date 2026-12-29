@@ -114,14 +114,15 @@ private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String
     StoryText(story.lines, if (wrong.isNotEmpty() || solved) q.line else -1, voice, sounds, onHeard)
     Text(q.ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     if (voice.ready && voice.soundOn) OutlinedButton(onClick = { voice.say(q.ask, slow = true) }) { Text("🔊 Say the question again") }
+    fun pick(i: Int) {
+        if (solved || i in wrong) return
+        if (wrong.isEmpty()) onFirst(i == right)
+        if (i == right) { solved = true; voice.say("Yes! ${q.because}") } else { wrong = wrong + i; voice.say(lookAgain) }
+    }
+    SpeakAnswer(id, remember(id) { Question(StepKind.READ, q.ask, "", options, right, "", "") }, voice, enabled = !solved, onPick = ::pick)
     options.forEachIndexed { i, o ->
         key(id, i) {
-            AnswerButton(o, {
-                if (!solved && i !in wrong) {
-                    if (wrong.isEmpty()) onFirst(i == right)
-                    if (i == right) { solved = true; voice.say("Yes! ${q.because}") } else { wrong = wrong + i; voice.say(lookAgain) }
-                }
-            }, enabled = !solved && i !in wrong, right = solved && i == right, wrong = i in wrong)
+            AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == right, wrong = i in wrong)
         }
     }
     if (solved) {

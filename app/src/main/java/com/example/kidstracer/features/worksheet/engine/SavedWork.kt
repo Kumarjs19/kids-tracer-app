@@ -34,7 +34,7 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
 
     private class Raw(
         var key: String, var spec: AssignmentSpec, var updated: Long, var learner: String,
-        var paper: List<List<SketchStroke>>?, var pos: TracePosition?,
+        var paper: List<List<SketchStroke>>?, var pos: TracePosition?, var done: String = "",
     )
 
     fun savePaper(learner: String, spec: AssignmentSpec, pages: List<List<SketchStroke>>) {
@@ -49,16 +49,19 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
     fun loadPaper(learner: String, spec: AssignmentSpec): List<List<SketchStroke>>? =
         readRaw().firstOrNull { it.key == keyFor(learner, spec) }?.paper
 
-    fun savePosition(learner: String, spec: AssignmentSpec, pos: TracePosition) {
+    /** [done] is what was traced before this place, as text, so that stopping half way does not lose it. */
+    fun savePosition(learner: String, spec: AssignmentSpec, pos: TracePosition, done: String = "") {
         val all = readRaw()
         val key = keyFor(learner, spec)
         val e = all.firstOrNull { it.key == key } ?: Raw(key, spec, 0, learner, null, null).also { all += it }
-        e.spec = spec; e.updated = now(); e.pos = pos
+        e.spec = spec; e.updated = now(); e.pos = pos; e.done = done
         write(all)
     }
 
     fun loadPosition(learner: String, spec: AssignmentSpec): TracePosition? =
         readRaw().firstOrNull { it.key == keyFor(learner, spec) }?.pos
+
+    fun loadDone(learner: String, spec: AssignmentSpec): String = readRaw().firstOrNull { it.key == keyFor(learner, spec) }?.done.orEmpty()
 
     /** Forgets the saved work for one sheet (a finished sheet, or "start again"). */
     fun clear(learner: String, spec: AssignmentSpec) {
@@ -89,6 +92,7 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
                     o.getString("key"), spec, o.optLong("t", 0), o.optString("who"),
                     if (o.has("paper")) decodePages(o.getJSONArray("paper")) else null,
                     if (o.has("pos")) o.getJSONArray("pos").let { TracePosition(it.getInt(0), it.getInt(1), it.getInt(2)) } else null,
+                    o.optString("done"),
                 )
             }.toMutableList()
         } catch (e: Exception) {
@@ -103,6 +107,7 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
                 put("key", e.key); put("t", e.updated); put("who", e.learner)
                 put("spec", JSONArray(AssignmentStore.encode(listOf(e.spec))).getJSONObject(0).toString())
                 e.paper?.let { put("paper", encodePages(it)) }
+                if (e.done.isNotEmpty()) put("done", e.done)
                 e.pos?.let { put("pos", JSONArray().put(it.item).put(it.round).put(it.char)) }
             })
         }

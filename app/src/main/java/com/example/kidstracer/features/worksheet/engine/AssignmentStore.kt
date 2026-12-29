@@ -36,6 +36,7 @@ class AssignmentStore(context: Context) {
                     put("repeats", s.repeats)
                     put("cue", s.showWordCue)
                     put("name", s.showNameLine)
+                    put("dots", s.dotted)
                 })
             }
         }.toString()
@@ -56,6 +57,7 @@ class AssignmentStore(context: Context) {
                         repeats = o.optInt("repeats", 3).coerceIn(1, 10),
                         showWordCue = o.optBoolean("cue", true),
                         showNameLine = o.optBoolean("name", true),
+                        dotted = o.optBoolean("dots", false),
                     )
                 }
             } catch (e: Exception) {
