@@ -8571,7 +8571,7 @@
       "cards": [
        {
         "emoji": "🐝",
-        "ask": "Where does a bee sleep?",
+        "ask": "Where does a honey bee sleep?",
         "right": "in a hive",
         "wrong": [
          "in a nest",
@@ -10154,7 +10154,7 @@
         "ask": "Which word is the name of something?",
         "right": "dog",
         "wrong": [
-         "bark",
+         "eat",
          "soft"
         ],
         "because": "A dog is an animal, so dog is a naming word."
@@ -10653,7 +10653,7 @@
          "is",
          "are"
         ],
-        "because": "With I we say am."
+        "because": "We say: I am."
        },
        {
         "emoji": "👫",
@@ -10664,7 +10664,7 @@
          "is",
          "am"
         ],
-        "because": "With we we say are."
+        "because": "We say: we are."
        },
        {
         "emoji": "🍎",
@@ -10686,7 +10686,7 @@
          "is",
          "am"
         ],
-        "because": "With you we say are."
+        "because": "We say: you are."
        },
        {
         "emoji": "🌟",
@@ -10888,7 +10888,7 @@
       "cards": [
        {
         "emoji": "🌅",
-        "ask": "The sun is just coming up. What is this time called?",
+        "ask": "The first light comes, but the sun is not up yet. What is this time called?",
         "right": "dawn",
         "wrong": [
          "noon",

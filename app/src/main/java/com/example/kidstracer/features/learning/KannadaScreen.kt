@@ -157,7 +157,7 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
 
 @Composable
 private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
-    fun tell(slow: Boolean = false) = voice.sayKannada("", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
+    fun tell(slow: Boolean = false) = voice.sayKannada(if (item.kind == KnKind.NAME && item.english.all { it.code < 0x80 }) item.english else "", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
     LaunchedEffect(id, voice.kannadaReady) { tell() }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!item.whole) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
@@ -238,7 +238,9 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
         else -> "Which letter is missing?"
     }
     // The answer is only spoken when hearing it is the question, or together with the picture of the whole word.
-    fun tell(slow: Boolean = false) = voice.sayKannada(ask, if (listen) item.say else if (item.kind == KnKind.LETTER || item.kind == KnKind.SIGN) item.word else "", slow)
+    // The clue of a day or month is said too, for a child who does not read English yet.
+    val clue = if (item.kind == KnKind.NAME && !listen) item.clueSaid else null
+    fun tell(slow: Boolean = false) = if (clue != null) voice.sayKannada("$ask ${clue.first}", clue.second, slow) else voice.sayKannada(ask, if (listen) item.say else if (item.kind == KnKind.LETTER || item.kind == KnKind.SIGN) item.word else "", slow)
     LaunchedEffect(id, voice.kannadaReady, voice.ready) { if (!solved) tell() }
 
     Text(ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
@@ -256,7 +258,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             }
         }
     }
-    if (heard && (listen || !read && item.kind != KnKind.NUMBER && item.kind != KnKind.NAME)) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
+    if (heard && (listen || !read && item.kind != KnKind.NUMBER) || clue?.second == "" && voice.ready && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
     p.options.forEachIndexed { i, o ->
         key(id, i) {
             AnswerButton(o, {

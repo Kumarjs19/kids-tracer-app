@@ -159,7 +159,7 @@ private fun OrderStory(id: String, story: ShelfStory, mixed: List<Int>, voice: L
     var look by rememberSaveable(id) { mutableStateOf(false) }
     val all = story.order.size
     val art = remember(story) { StoryArt.of(story.show) }
-    val ask = "What happened first? Tap the three parts in order."
+    val ask = "Which part comes first in the story? Tap all three in order."
     val tryAgain = if (done == 0) "Good try! Think back. How did it begin?" else "Good try! What came next?"
     LaunchedEffect(id, voice.ready) { if (done == 0) voice.say(ask) }
 

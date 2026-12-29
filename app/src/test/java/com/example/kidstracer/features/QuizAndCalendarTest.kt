@@ -73,5 +73,7 @@ class QuizAndCalendarTest {
             val l = kn.lesson(s, emptyList(), Random(4)); assertTrue(l.none { it.step == KnStep.WRITE })
             for (p in l.filter { it.step != KnStep.MEET }) { assertEquals(3, p.options.toSet().size); assertTrue(p.right in p.options); assertFalse(p.item.word in p.item.clue) }
         }
+        fun said(word: String) = names.first { it.word == word }.clueSaid
+        assertEquals("Sunday" to "", said("ಭಾನುವಾರ")); assertEquals("The month after" to "ಚೈತ್ರ", said("ವೈಶಾಖ")); assertEquals("It goes together with" to "ಹಣ್ಣು", said("ಹಂಪಲು"))
     }
 }

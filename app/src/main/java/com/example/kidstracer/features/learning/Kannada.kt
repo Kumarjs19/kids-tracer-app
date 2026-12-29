@@ -17,6 +17,8 @@ data class KnItem(
     /** Says which day or month is meant, without its name. */
     val clue: String = "",
 ) {
+    /** The clue for two voices: the English words, then the Kannada word. */
+    val clueSaid: Pair<String, String> get() = clue.indexOfFirst { it in '\u0C80'..'\u0CFF' }.let { if (it < 0) clue to "" else clue.take(it).trim() to clue.drop(it).takeWhile { c -> c in '\u0C80'..'\u0CFF' } }
     /** Learned as a whole word, so it is not written over. */
     val whole: Boolean get() = kind == KnKind.WORD || kind == KnKind.NAME
 
@@ -110,7 +112,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
                     KnKind.LETTER -> if (i.inside && i.symbol !in i.word || !i.inside && !i.word.startsWith(i.symbol)) bad("the word does not have it there")
                     KnKind.SIGN -> if (!i.symbol.endsWith(i.sign) || i.sign.length != 1 || i.symbol !in i.word || i.inside == i.word.startsWith(i.symbol)) bad("the word does not have it there")
                     KnKind.WORD -> if (i.symbol != i.word) bad("the word is written in two ways")
-                    KnKind.NAME -> if (i.symbol != i.word || i.clue.isBlank() || i.word in i.clue) bad("needs one way of writing, and a clue that does not name it")
+                    KnKind.NAME -> if (i.symbol != i.word || i.clue.isBlank() || i.word in i.clue || i.clueSaid.first.isBlank() || i.clue.count { it in '\u0C80'..'\u0CFF' } != i.clueSaid.second.length) bad("needs one way of writing, and a clue in English that does not name it and has one Kannada word at most")
                     KnKind.NUMBER -> if (i.symbol != i.count.toString().map { '\u0CE6' + (it - '0') }.joinToString("")) bad("the number is not ${i.count}")
                 }
             }
