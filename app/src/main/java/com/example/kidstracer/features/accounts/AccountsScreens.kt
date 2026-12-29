@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.feedback.Neatness
+import com.example.kidstracer.features.backup.BackupButton
+import com.example.kidstracer.features.backup.DataNotes
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import androidx.compose.ui.platform.LocalDensity
@@ -310,6 +312,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
+        DataNotes()
         val pending = subs.count { !it.reviewed } + remember(version, students) { craftsWaiting(CraftBook(SharedPrefsStore(ctx)), students) }
         val tabs = listOf("Class", if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans")
         // All five fit side by side, unless the writing on this phone is set to large.
@@ -501,6 +504,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(52.dp)) { Text("＋  New student profile") }
+    BackupButton(Modifier.fillMaxWidth(), onRestored = onChanged)
     Text("${counted(students.size, "student")} on this phone", style = MaterialTheme.typography.bodySmall)
     students.forEach { s ->
         OutlinedCard(Modifier.fillMaxWidth()) {

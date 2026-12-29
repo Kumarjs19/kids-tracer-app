@@ -15,6 +15,7 @@ An Android learning app for children aged 5-8 (Kotlin, Jetpack Compose; English,
 | **Maths quiz (voice)** | `features/arithmetic` | Add, subtract, multiply, divide at 3 levels. The app asks aloud in English or Kannada; answer by voice or the on-screen keypad. Questions are plain integer maths, always whole answers. |
 | **Abacus** | `features/abacus` | Counting frame (tens and ones) and soroban; play, "make this number" and "read this number". |
 | **Teacher / parent dashboard** | `features/progress` | PIN-protected, on this phone only: per-child sessions, streak, tracing practised, quiz accuracy per operation, what needs practice, progress week by week, shareable text report. Several children supported. |
+| **Saved data, backup and restore** | `features/backup` | Everything saved has a second copy on the phone. A damaged list is put aside, repaired from that copy, and the grown-up is told. A grown-up can save one backup file and restore it, after a warning that names every child whose data would be replaced. The PIN is never in it. The file is not encrypted. |
 | **Maths Teacher (AI)** | `features/mathteacher` + `backend/math_teacher` | Child asks a sum aloud in English or Kannada. A server validates every answer with real arithmetic. Parent PIN and daily limit. See [backend README](backend/math_teacher/README.md). |
 | **Voice quiz pilot** | `features/voice` | Experiment for Kannada/English speech recognition. See [docs/voice-pilot-test-sheet.md](docs/voice-pilot-test-sheet.md). |
 

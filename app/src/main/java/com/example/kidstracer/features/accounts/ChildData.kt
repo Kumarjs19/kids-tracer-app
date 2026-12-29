@@ -31,9 +31,11 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
 
     /** Removes the child and every record about them. False when there is no such child. */
     fun delete(studentId: String): Boolean {
-        val last = ProgressRepository(store).students().size == 1
+        val all = ProgressRepository(store).students()
+        val last = all.size == 1
         if (!ProgressRepository(store).deleteStudent(studentId)) return false
         if (last) VoiceAttemptLog(store).clear()
+        store.forgetSetAside(if (last) null else listOf(studentId) + all.filter { it.id == studentId }.map { it.name })
         LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
         NoticeBook(store).forget(studentId)

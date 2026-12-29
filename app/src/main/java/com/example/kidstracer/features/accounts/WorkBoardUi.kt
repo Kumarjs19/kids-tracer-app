@@ -156,7 +156,7 @@ data class Fresh(val student: Int = 0, val parent: Int = 0, val teacher: Int = 0
         fun of(store: SharedPrefsStore, me: Student, students: List<Student>, now: Long): Fresh {
             val classes = ClassRepository(store); val a = classes.assignments(); val s = classes.submissions(); val book = NoticeBook(store); val b = WorkBoard.of(me, a, s, now)
             return Fresh(
-                book.fresh(NoticeBook.student(me.id), Notices.forStudent(b, now)), book.fresh(NoticeBook.parent(me.id), Notices.forParent(me.name, b, now)),
+                book.fresh(NoticeBook.student(me.id), Notices.forStudent(b, now)), book.fresh(NoticeBook.parent(me.id), Notices.forParent(me.name, b, now)) + store.kept.aside.unseen().size.coerceAtMost(1),
                 book.fresh(NoticeBook.TEACHER, Notices.forTeacher(students, a, s, now)),
             )
         }
