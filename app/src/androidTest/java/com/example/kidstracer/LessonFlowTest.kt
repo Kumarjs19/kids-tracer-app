@@ -154,6 +154,13 @@ class LessonFlowTest {
         press(m)
     }
 
+    /** Turns the phone and waits until the new page is really there. Before that, a tap goes to the old page and is lost. */
+    private fun turn(sideways: Boolean) {
+        app.onActivity { it.requestedOrientation = if (sideways) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        ui.waitUntil(10_000) { var there = false; runCatching { app.onActivity { there = (it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) == sideways && it.hasWindowFocus() } }; there }
+        ui.waitForIdle()
+    }
+
     /** The big button stands below the page, where nothing scrolls. */
     private fun press(m: SemanticsMatcher) { runCatching { ui.onNode(m).performScrollTo() }; ui.onNode(m).performClick(); ui.waitForIdle() }
 
@@ -181,11 +188,11 @@ class LessonFlowTest {
         picture("home"); tap("For grown-ups"); tap("Calm screen"); tap("Left-handed"); picture("comfort")
         com.example.kidstracer.ui.Comfort.run { assertTrue(calm && leftHanded); app.recreate(); assertTrue(calm && leftHanded) }
         openLesson("Numbers to maths", "3")
-        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); tap("Next", exact = true)
+        turn(sideways = true); tap("Next", exact = true)
         val answer = ui.onNode(hasText("3") and hasClickAction()); answer.performClick(); ui.waitForIdle(); picture("lefthand")
         val next = ui.onNode(hasText("Next") and hasClickAction()).fetchSemanticsNode().boundsInRoot
         assertTrue("$next", next.right < ui.onRoot().fetchSemanticsNode().size.width / 2)
-        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }; ui.waitForIdle()
+        turn(sideways = false)
     }
 
     @Test fun backInTracingLeavesTheLessonAndSkipMovesOn() {
@@ -793,8 +800,8 @@ class LessonFlowTest {
             waitFor("Tap the first word.")
             val s = all.first { l -> l.split(' ').all { w -> shown(hasText(w)) } }; val words = s.split(' ')
             if (n == 0) { (words.drop(1) + words[0]).forEach { tap(it, exact = true) }; waitFor("Which word has a big letter?"); picture("sentence")
-                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); waitFor("Tap the first word."); picture("sideways")
-                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; ui.waitForIdle(); waitFor("Tap the first word.") }
+                turn(sideways = true); waitFor("Tap the first word."); picture("sideways")
+                turn(sideways = false); waitFor("Tap the first word.") }
             words.forEach { tap(it, exact = true) }
             ui.waitUntil(10_000) { shown(hasText(s, substring = true)) }; if (n == 0) picture("built"); tap("Next", exact = true)
         }
