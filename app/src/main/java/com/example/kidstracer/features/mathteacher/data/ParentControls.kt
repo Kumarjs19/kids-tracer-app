@@ -15,6 +15,9 @@ interface KeyValueStore {
 
     /** Runs [block] on a store whose changes are all kept or, if the app stops half way, all lost. A plain store just runs it. */
     fun <T> together(block: (KeyValueStore) -> T): T = block(this)
+
+    /** Deletes unreadable data that was put aside when it has one of [words] in it, or all of it for null. A plain store has none. */
+    fun forgetSetAside(words: List<String>?) {}
 }
 
 /** Holds changes back until they can be written in one go. Reads see the changes already made here. */
