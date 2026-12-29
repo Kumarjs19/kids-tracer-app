@@ -572,6 +572,7 @@ class LessonFlowTest {
         tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
         back(); waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
         tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
+        back(); tap("Write again:  g  a"); waitFor("Practise again")
     }
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {

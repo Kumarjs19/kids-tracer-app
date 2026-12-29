@@ -221,6 +221,9 @@ private fun Home(
                 }
             }
         }
+        // Letters that were hard come back on the next day, and the child should not have to look for them.
+        val letters = remember(childChanges) { com.example.kidstracer.features.worksheet.engine.WritingBook(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx)).due(repo.current().id).take(5) }
+        if (letters.isNotEmpty()) SoftCard(onClick = onWriting) { Text("✍️  Write again:  ${letters.joinToString("  ")}", style = MaterialTheme.typography.titleMedium) }
         // Homework is only in the way when there is some.
         val homework = remember(childChanges) { val me = repo.current(); com.example.kidstracer.features.accounts.ClassRepository(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx)).assignments().any { it.appliesTo(me) } }
         if (homework) SoftCard(onClick = onMyWork) { Text("📚  My assignments${new(fresh.student)}", style = MaterialTheme.typography.titleMedium) }
