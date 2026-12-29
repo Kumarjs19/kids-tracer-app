@@ -44,6 +44,7 @@ backend/math_teacher/        FastAPI service (keeps API keys off the phone)
 
 ## Rules we follow
 - The phone's voice is never asked for a single letter sound; it would say "buh".
+- A child's voice stays on the phone. The phone's speech app, which may use the internet, listens only after a grown-up has switched it on behind the PIN.
 - What the maths quiz hears is not kept unless a parent turns the voice log on.
 - API keys live on the backend only, never in the APK.
 - Maths answers are computed by code and rechecked in the app; the AI never has the final say.

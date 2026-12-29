@@ -96,7 +96,9 @@ private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
     }
     Spacer(Modifier.height(8.dp))
     Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("▶  Start quiz", fontSize = 20.sp) }
-    Text("The app asks aloud. Answer by tapping the mic and speaking, or by typing.", style = MaterialTheme.typography.bodySmall)
+    Text(
+        if (vm.micWaitsForGrownUp) "The app asks aloud. Answer by typing. A grown-up can switch on speaking in the Parent dashboard."
+        else "The app asks aloud. Answer by tapping the mic and speaking, or by typing.", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
