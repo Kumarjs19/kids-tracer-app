@@ -238,7 +238,7 @@ private const val PAPER_MAX_ZOOM = 4f
 
 /** Finished pages with what was written on them, one under the other. Only to look at. */
 @Composable
-fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<SketchStroke>>) {
+fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<SketchStroke>>, stamps: List<Stamp> = emptyList()) {
     val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
     val renderer = remember(library) { SheetRenderer(library) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -248,6 +248,7 @@ fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<Sket
                 withTransform({ scale(s, s, pivot = Offset.Zero) }) {
                     drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i) }
                     pages.getOrNull(i)?.forEach { paperStroke(it.points, Color(it.color), it.width) }
+                    drawIntoCanvas { c -> drawStamps(c.nativeCanvas, stamps, plan.pageWidth - 10f, 8f) }
                 }
             }
         }

@@ -41,6 +41,8 @@ import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.ui.ComposePathSink
 import com.example.kidstracer.features.worksheet.ui.PaperTraceScreen
 import com.example.kidstracer.features.worksheet.ui.PaperWork
+import com.example.kidstracer.features.worksheet.ui.Stamp
+import com.example.kidstracer.features.worksheet.ui.StampRow
 import com.example.kidstracer.features.worksheet.ui.TracingScreen
 import com.example.kidstracer.features.worksheet.ui.glyphEdge
 import com.example.kidstracer.features.worksheet.ui.smooth
@@ -63,6 +65,9 @@ private fun dayText(ms: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).fo
 private const val DAY_MS = 24L * 60 * 60 * 1000
 /** When it was handed in and, once the teacher has looked at it, when that was. */
 private fun datesOf(s: Submission) = "Sent ${whenText(s.submittedMs)}" + if (s.reviewed && s.reviewedMs > 0) "\nChecked ${whenText(s.reviewedMs)}" else ""
+
+private fun stampsOf(s: Submission): List<Stamp> =
+    listOf(Stamp.sent(whenText(s.submittedMs))) + if (s.reviewed) listOf(Stamp.checked(if (s.reviewedMs > 0) whenText(s.reviewedMs) else "", s.teacherStars)) else emptyList()
 
 private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
 
@@ -119,7 +124,7 @@ private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibr
         Text(if (sub.paper.isEmpty()) "Grey is the letter. Blue is your own line." else "This is what you wrote.", style = MaterialTheme.typography.bodyMedium)
         Text(datesOf(sub), style = MaterialTheme.typography.bodySmall)
         if (sub.reviewed && sub.comment.isNotBlank()) Text("Your teacher says: “${sub.comment}”")
-        if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper) else TracedWork(sub.items, library, marks = sub.visibleToStudent(a))
+        if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper, stampsOf(sub)) else { StampRow(stampsOf(sub)); TracedWork(sub.items, library, marks = sub.visibleToStudent(a)) }
     }
 }
 
@@ -406,8 +411,9 @@ private fun ReviewDetail(
         if (sub.reviewed && sub.reviewedMs > 0) Text("Checked ${whenText(sub.reviewedMs)}", style = MaterialTheme.typography.bodySmall)
         if (sub.paper.isNotEmpty()) {
             Text("The app does not mark a written page. Please look at it and give a mark.", style = MaterialTheme.typography.bodyMedium)
-            if (library != null && spec != null) PaperWork(spec, library, sub.paper)
+            if (library != null && spec != null) PaperWork(spec, library, sub.paper, stampsOf(sub))
         } else {
+            StampRow(stampsOf(sub))
             Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
             sub.tips().forEach { Text("• $it") }
             TracedWork(sub.items, library, marks = true)

@@ -434,7 +434,9 @@ class LessonFlowTest {
         assertEquals(2, traced.items.size); assertTrue("${traced.items.map { it.score }}", traced.items.all { it.score > 50 })
         tap("See my work"); waitFor("Blue is your own line"); picture("mywork")
         waitFor("Sent "); classes.review(traced.id, "Neat work", 3); back(); back()
-        tap("My assignments"); waitFor("Checked by your teacher"); waitFor("\nChecked "); picture("checked")
+        tap("My assignments"); waitFor("Checked by your teacher"); waitFor("\nChecked "); picture("checked"); tap("See my work"); picture("tracestamp"); back(); back()
+        classes.submit(classes.assignments().single().id, child(), emptyList(), page.paper).let { classes.review(it.id, "Very neat", 3, score = 90) }
+        tap("My assignments"); waitFor("90/100"); tap("See my work"); waitFor("This is what you wrote."); picture("pagestamp")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {
