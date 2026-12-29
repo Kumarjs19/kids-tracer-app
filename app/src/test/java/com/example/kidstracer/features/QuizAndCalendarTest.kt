@@ -13,7 +13,7 @@ class QuizAndCalendarTest {
     private val quizzes = content.journeys.flatMap { j -> j.items.mapNotNull { i -> i.quiz?.let { Triple(j, i, it) } } }
 
     @Test fun everyCollectionAsksFairQuestions() {
-        assertEquals(62, quizzes.size)
+        assertEquals(76, quizzes.size)
         for ((j, i, z) in quizzes) {
             assertEquals(listOf(StepKind.MEET, StepKind.QUIZ), QuestionFactory.lessonSteps(j, i))
             assertEquals(z.skill, Skill.of(StepKind.QUIZ, i, false))
@@ -27,6 +27,16 @@ class QuizAndCalendarTest {
                     if (q.canSay) VoiceAnswers.sayable(q).forEachIndexed { n, w -> assertEquals("${i.id} $w", VoiceAnswers.Result.Picked(n, w), VoiceAnswers.match(q, listOf(w))) }
                 }
             }
+        }
+    }
+
+    /** Every sum that is shown after an answer is worked out here again, and the last one gives the right answer. */
+    @Test fun theSumsInStoriesAreRight() {
+        val sum = Regex("(\\d+) ([+−×÷]) (\\d+) = (\\d+)"); val stories = quizzes.filter { it.first.id == "story_sums" }; assertEquals(6, stories.size)
+        for ((_, i, z) in stories) for (c in z.cards) {
+            val found = sum.findAll(c.because).map { m -> val (a, o, b, r) = m.destructured
+                assertEquals(c.because, r.toInt(), when (o) { "+" -> a.toInt() + b.toInt(); "−" -> a.toInt() - b.toInt(); "×" -> a.toInt() * b.toInt(); else -> { assertEquals(0, a.toInt() % b.toInt()); a.toInt() / b.toInt() } }); r }.toList()
+            assertEquals("${i.id}: ${c.ask}", c.right, found.last()); assertEquals(i.id, if (i.id == "story_sum:two") 2 else 1, found.size)
         }
     }
 

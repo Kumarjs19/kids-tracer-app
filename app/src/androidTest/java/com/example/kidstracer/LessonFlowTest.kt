@@ -471,7 +471,7 @@ class LessonFlowTest {
     @Test fun storiesByEarTheBodyTheWeatherAndEqualParts() {
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
         tap("All lessons")
-        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "made_of" to listOf(0), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5))) {
+        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5))) {
             val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
         }
     }
@@ -572,6 +572,7 @@ class LessonFlowTest {
         tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
         back(); waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
         tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
+        back(); tap("Write again:  g  a"); waitFor("Practise again")
     }
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
