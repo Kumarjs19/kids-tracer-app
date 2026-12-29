@@ -5,7 +5,8 @@ Env:  OPENAI_API_KEY (optional), OPENAI_MODEL, EXPLAIN_WITH_LLM=true|false,
       MAX_QUESTIONS_PER_DAY (default 30), GLOBAL_LLM_DAILY (default 2000)
 
 Privacy: question text is never logged or stored. Only an anonymous install id is
-used, for rate limiting.
+used, for rate limiting. The AI provider, if there is one, gets only numbers and sum words:
+names and all other words are replaced before (see words.sum_words).
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from .llm import LlmClient, from_env, valid_parse, verify_explanation
 from .quota import Quota
 from .safe_math import EvalResult, MathError, evaluate
 from .schemas import AskRequest, AskResponse, Context
-from .words import tokenize
+from .words import sum_words, tokenize
 
 INSTALL_ID_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 MAX_NUMBER = 1000
@@ -70,7 +71,7 @@ def create_app(llm: LlmClient | None = None, quota: Quota | None = None,
         # Optional LLM fallback for unusual phrasing and word problems.
         if parsed is None and client is not None and q.llm_allowed():
             q.count_llm()
-            expr = valid_parse(await client.parse(req.text, lang, last_expr))
+            expr = valid_parse(await client.parse(sum_words(req.text), lang, last_expr))
             if expr:
                 parsed = intent.Parsed("calc", expression=expr, source="llm")
 

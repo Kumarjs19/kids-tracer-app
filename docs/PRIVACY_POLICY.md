@@ -14,7 +14,7 @@ Last changed: [date]. Kids Tracer is made by [legal name and address]. Questions
 - Lesson results, plans, stickers, writing, drawings, assignments, and teachers' marks and comments.
 - Photos of craft projects, as a smaller copy. A photo taken to trace is deleted as soon as it is on the screen.
 - Letter sounds that a grown-up records.
-- The parent PIN, in a scrambled form.
+- The parent PIN, and the teacher's own PIN if there is one, in a scrambled form.
 - If a parent turns it on: what the maths quiz heard, as text and never as sound. It is off at first.
 
 The app is left out of Android's cloud backup. Moving to a new phone with a copying tool may still copy it.
@@ -35,7 +35,8 @@ The phone's text-to-speech voice reads lessons aloud. The app gives it the words
 
 ## The AI Maths Teacher
 [Leave this section out if the first version has no server.]
-A question goes to our server as text, never as sound, with the language, the sum before it, and a random number made for this installation, which limits how many questions can be asked in a day. The child's name is not added, but if a child says a name in the question, it is in the text. As with every internet connection, the server also sees the phone's internet address. The app's server software does not write questions down. It keeps the random number and the count in memory until it restarts. [If it is switched on: unusual questions, and some explanations, are worked out by OpenAI, which receives the text of the question and the sum, but not the random number.] Setting the daily limit to 0 behind the parent PIN turns the teacher off.
+It is off until a parent has switched it on with the PIN.
+A question goes to our server as text, never as sound, with the language, the sum before it, and a random number made for this installation, which limits how many questions can be asked in a day. The child's name is not added, but if a child says a name in the question, it is in the text. As with every internet connection, the server also sees the phone's internet address. The app's server software does not write questions down. It keeps the random number and the count in memory until it restarts. [If it is switched on: unusual questions, and some explanations, are worked out by OpenAI. It receives the numbers and sum words of the question and the sum. Our server first takes out all other words, such as names, and does not pass on the random number.] It can be switched off again behind the parent PIN.
 
 ## When you share or print
 Papers, reports, recordings and logs leave the app only when someone taps Share, Send or Print and chooses where to. A shared paper can show the child's name, grade and school. After that, the app you chose is responsible for it. Copies made for sharing papers are deleted from the phone after about a day, the next time the app starts or another paper is made.

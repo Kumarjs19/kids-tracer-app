@@ -27,12 +27,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.kidstracer.features.mathteacher.data.AnswerKind
+import com.example.kidstracer.features.mathteacher.data.MathTeacherSwitch
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.PinGate
 import com.example.kidstracer.features.voice.data.PilotLanguage
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Off until a grown-up has read what is sent and switched it on with the PIN. */
 @Composable
-fun MathTeacherScreen(onBack: () -> Unit, vm: MathTeacherViewModel = viewModel()) {
+fun MathTeacherScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val switch = remember { MathTeacherSwitch(SharedPrefsStore(ctx)) }
+    var on by remember { mutableStateOf(switch.on) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    when {
+        on -> Teacher(onBack, onOff = { switch.on = false; on = false; asking = false })
+        asking -> PinGate(onUnlocked = { switch.on = true; on = true }, onBack = { asking = false })
+        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            TextButton(onClick = onBack) { Text("← Back") }
+            Text("The Maths Teacher is off", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("It answers maths questions with the help of the internet. The words of each question go to the maths server that is set up for this app, and from there numbers and sum words may go to an AI service. The child's name is not added, and no sound is sent.")
+            Text("All lessons work without it.")
+            Button(onClick = { asking = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("Switch on with the PIN") }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun Teacher(onBack: () -> Unit, onOff: () -> Unit, vm: MathTeacherViewModel = viewModel()) {
     val s by vm.ui.collectAsState()
     val ctx = LocalContext.current
     var showParents by remember { mutableStateOf(false) }
@@ -127,8 +151,8 @@ fun MathTeacherScreen(onBack: () -> Unit, vm: MathTeacherViewModel = viewModel()
             }
         }
 
-        // Replay / Stop / New topic
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Replay / Stop / New topic. On a narrow phone the last one goes to the next line.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             Button(onClick = vm::replay, enabled = s.answer != null || s.phase == TeacherPhase.ERROR) { Text("▶ Replay", fontSize = 18.sp) }
             OutlinedButton(onClick = vm::stopSpeaking, enabled = s.phase == TeacherPhase.SPEAKING) { Text("■ Stop", fontSize = 18.sp) }
             OutlinedButton(onClick = vm::newTopic) { Text("New", fontSize = 18.sp) }
@@ -142,7 +166,7 @@ fun MathTeacherScreen(onBack: () -> Unit, vm: MathTeacherViewModel = viewModel()
 
     if (showParents) {
         ParentControlsDialog(pin = vm.pin, limiter = vm.limiter, api = vm.api,
-            onChanged = vm::refreshUsage, onDismiss = { showParents = false; vm.refreshUsage() })
+            onChanged = vm::refreshUsage, onOff = { showParents = false; onOff() }, onDismiss = { showParents = false; vm.refreshUsage() })
     }
 }
 

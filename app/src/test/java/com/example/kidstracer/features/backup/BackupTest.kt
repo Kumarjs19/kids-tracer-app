@@ -53,12 +53,12 @@ class BackupTest {
 
     @Test fun aNewPhoneGetsEverythingBack() {
         val old = MemoryStore(); val a = child(old, "Asha", "aaaaaaaa"); val b = child(old, "ರವಿ", "bbbbbbbb"); work(old, a); work(old, b, 2)
-        ParentPin(old, { 0L }).set("1234"); old.putString("install_id", "secret-install"); old.putString("server_url", "http://elsewhere"); old.putInt("voice_attempt_log_on", 1); old.putString("voice_attempt_log", "[]")
+        ParentPin(old, { 0L }).set("1234"); ParentPin(old, { 0L }, place = ParentPin.TEACHER).set("5678"); old.putString("install_id", "secret-install"); old.putString("server_url", "http://elsewhere"); old.putInt("voice_attempt_log_on", 1); old.putString("voice_attempt_log", "[]")
         val photo = ByteArray(5000) { (it * 7).toByte() }
         val good = backup(old, AssignmentStore.encode(listOf(spec)), listOf(BackupPhoto(a, "puppet") { photo.inputStream() }))
         assertEquals(77L, good.content.madeMs)
         assertArrayEquals(photo, good.photos.single().open().use { it.readBytes() })
-        assertTrue("the PIN, the server and permissions stay behind", good.content.values.keys.none { it.startsWith("parent_pin") || it.startsWith("voice_") || it == "install_id" || it == "server_url" })
+        assertTrue("the PIN, the server and permissions stay behind", good.content.values.keys.none { it.startsWith("parent_pin") || it.startsWith("teacher_pin") || it.startsWith("voice_") || it == "install_id" || it == "server_url" })
 
         val phone = MemoryStore(); ProgressRepository(phone).current(); ParentPin(phone, { 0L }).set("9999"); val pin = phone.m["parent_pin_hash"]
         val plan = phone.restore(good)

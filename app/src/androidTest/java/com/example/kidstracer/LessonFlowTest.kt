@@ -675,6 +675,18 @@ class LessonFlowTest {
         runCatching { ui.onAllNodes(hasText("Checked by the teacher", substring = true))[0].performScrollTo() }; ui.waitForIdle(); picture("parent2"); back()
     }
 
+    /** The desk gets its own PIN, and the Maths Teacher stays off until the parent PIN was given. */
+    @Test fun theDeskAndTheMathsTeacherAreLocked() {
+        fun pin(p: String) { ui.onNode(hasSetTextAction()).performTextInput(p); tapInDialog("Unlock") }
+        ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
+        tap("For grown-ups"); tap("Teacher desk"); waitFor("🔒 Teacher desk"); pin("2468")
+        tap("Students", exact = true); tap("Give the desk its own PIN")
+        ui.onNode(hasSetTextAction() and hasText("4 digits")).performTextInput("1357"); picture("deskpin"); tapInDialog("Save PIN"); waitFor("has its own PIN"); back()
+        tap("Teacher desk"); pin("2468"); waitFor("Wrong PIN."); pin("1357"); waitFor("Growth checks"); back()
+        tap("Ask the Maths Teacher"); waitFor("The Maths Teacher is off"); picture("mathoff"); tap("Switch on with the PIN"); pin("1357"); waitFor("Wrong PIN."); pin("2468")
+        waitFor("Questions left today"); picture("mathon"); back()
+    }
+
     /** A grown-up does the check with a child, sees the result, and the teacher finds it in the class. */
     @Test fun aGrowthCheckIsDoneAndCompared() {
         val before = Growth(3, System.currentTimeMillis() - 30L * 86_400_000L, 9, 2, 0, 5, 3, 1)

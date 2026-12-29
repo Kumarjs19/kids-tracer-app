@@ -38,7 +38,7 @@ object BackupFile {
     private const val STRANGE = "This is not a Kids Tracer backup. Nothing was changed."
 
     /** Things that belong to this phone or its grown-up and never to a child: the PIN, limits, permissions and addresses. */
-    private val STAYS = listOf("parent_pin", "math_", "install_id", "server_url", "voice_", "speech_", KeptStore.MARK)
+    private val STAYS = listOf("parent_pin", "teacher_pin", "math_", "install_id", "server_url", "voice_", "speech_", KeptStore.MARK)
     fun travels(key: String) = STAYS.none { key.startsWith(it) }
 
     fun write(out: OutputStream, content: BackupContent, photos: List<BackupPhoto>) {
