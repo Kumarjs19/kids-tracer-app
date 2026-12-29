@@ -54,6 +54,7 @@ import com.example.kidstracer.features.learning.HomeActivities
 import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
+import com.example.kidstracer.features.learning.KannadaFamilies
 import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.SentenceBuilder
 import com.example.kidstracer.features.learning.ShelfBook
@@ -238,9 +239,13 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             sentences.due(SentenceBuilder.today()).size.let { if (it > 0) Text("${counted(it, "sentence")} from an earlier day to build again.") }
         }
         val kannada = remember { LessonFiles.kannada(ctx) }
-        val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
-        if (kannada != null && inKannada.isNotEmpty()) {
+        // The book also keeps the finished letter families, which are no items of a set.
+        val allKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
+        val inKannada = allKannada.filterKeys { id -> kannada?.items?.any { it.id == id } == true }
+        if (kannada != null && allKannada.isNotEmpty()) {
             Section("Kannada")
+            val families = KannadaFamilies.letters.filter { KannadaFamilies.id(it) in allKannada }
+            if (families.isNotEmpty()) Text("Letter families put together: ${families.size} of ${KannadaFamilies.letters.size} (${families.joinToString("  ")})")
             Text("Met ${inKannada.size} of ${kannada.items.size}, and knows ${inKannada.values.count { it.known }} of them. Known means right at the first try on two different days.")
             val hard = kannada.items.filter { i -> inKannada[i.id]?.let { it.missed > 0 && !it.known } == true }.sortedByDescending { inKannada.getValue(it.id).missed }.take(6)
             if (hard.isNotEmpty()) Text("To practise together: " + hard.joinToString("   ") { "${it.symbol} (${it.word}, ${it.english})" })
