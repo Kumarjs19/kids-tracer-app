@@ -246,6 +246,7 @@
     "number_patterns",
     "tens_and_ones",
     "same_groups",
+    "story_sums",
     "halves_and_quarters",
     "days_and_months",
     "clock_and_coins"
@@ -1678,11 +1679,126 @@
     "SHOW",
     "MISSING",
     "SUM",
-    "PROBLEM"
+    "PROBLEM",
+    "QUIZ"
    ],
    "trace_prefix": "",
    "review": "DRAFT",
    "items": [
+    {
+     "id": "pattern:next",
+     "symbol": "What comes next?",
+     "emoji": "🔁",
+     "quiz": {
+      "teach": "A pattern goes on in the same way. Say it aloud, and you hear what comes next.",
+      "hint": "Say it from the start. Which part comes again and again?",
+      "skill": "PATTERNS",
+      "show": [
+       {
+        "emoji": "🔴",
+        "text": "red, blue, red, blue"
+       },
+       {
+        "emoji": "👏",
+        "text": "clap, clap, stamp, clap, clap, stamp"
+       },
+       {
+        "emoji": "🔢",
+        "text": "1, 2, 1, 2"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🔴",
+        "ask": "What comes next?",
+        "right": "red",
+        "wrong": [
+         "blue",
+         "green"
+        ],
+        "because": "The part red, blue comes again and again.",
+        "text": "red, blue, red, blue, ___"
+       },
+       {
+        "emoji": "🍎",
+        "ask": "What comes next?",
+        "right": "banana",
+        "wrong": [
+         "apple",
+         "grape"
+        ],
+        "because": "The part apple, banana comes again and again.",
+        "text": "apple, banana, apple, ___"
+       },
+       {
+        "emoji": "👏",
+        "ask": "What comes next?",
+        "right": "stamp",
+        "wrong": [
+         "clap",
+         "jump"
+        ],
+        "because": "Two claps, then a stamp, again and again.",
+        "text": "clap, clap, stamp, clap, clap, ___"
+       },
+       {
+        "emoji": "🌙",
+        "ask": "What comes next?",
+        "right": "star",
+        "wrong": [
+         "moon",
+         "sun"
+        ],
+        "because": "The part sun, moon, star comes again and again.",
+        "text": "sun, moon, star, sun, moon, ___"
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What comes next?",
+        "right": "small",
+        "wrong": [
+         "big",
+         "round"
+        ],
+        "because": "One big, two small, again and again.",
+        "text": "big, small, small, big, small, ___"
+       },
+       {
+        "emoji": "🥁",
+        "ask": "What comes next?",
+        "right": "loud",
+        "wrong": [
+         "soft",
+         "slow"
+        ],
+        "because": "Two soft beats, then a loud one.",
+        "text": "soft, soft, loud, soft, soft, ___"
+       },
+       {
+        "emoji": "⬆️",
+        "ask": "What comes next?",
+        "right": "down",
+        "wrong": [
+         "up",
+         "left"
+        ],
+        "because": "The part up, down comes again and again.",
+        "text": "up, down, up, down, up, ___"
+       },
+       {
+        "emoji": "🔢",
+        "ask": "Which number is missing?",
+        "right": "8",
+        "wrong": [
+         "7",
+         "9"
+        ],
+        "because": "We count in twos. 6 + 2 = 8.",
+        "text": "2, 4, 6, ___, 10"
+       }
+      ]
+     }
+    },
     {
      "id": "pattern:2",
      "symbol": "Count in 2s",
@@ -14221,7 +14337,8 @@
    "steps": [
     "MEET",
     "GROUPS",
-    "SIGNS"
+    "SIGNS",
+    "QUIZ"
    ],
    "review": "DRAFT",
    "items": [
@@ -14274,6 +14391,102 @@
       "hint": "Look at the wide side of the sign first. That is where the bigger number goes.",
       "shapes": "SIGN_FIT"
      }
+    },
+    {
+     "id": "zero:sums",
+     "symbol": "Zero in a sum",
+     "emoji": "🥚",
+     "quiz": {
+      "teach": "Add nothing, and the number stays the same. Take everything away, and zero is left.",
+      "hint": "Does anything come or go? If not, the number stays.",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "🥚",
+        "text": "4 eggs and 0 more: 4 + 0 = 4."
+       },
+       {
+        "emoji": "🍪",
+        "text": "4 biscuits, none eaten: 4 − 0 = 4."
+       },
+       {
+        "emoji": "🍽️",
+        "text": "4 biscuits, all eaten: 4 − 4 = 0."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥚",
+        "ask": "6 + 0. What is the answer?",
+        "right": "6",
+        "wrong": [
+         "0",
+         "7"
+        ],
+        "because": "Nothing comes, so it stays 6. 6 + 0 = 6."
+       },
+       {
+        "emoji": "🎈",
+        "ask": "0 + 9. What is the answer?",
+        "right": "9",
+        "wrong": [
+         "0",
+         "10"
+        ],
+        "because": "We start with nothing and 9 come. 0 + 9 = 9."
+       },
+       {
+        "emoji": "🍪",
+        "ask": "5 − 5. What is the answer?",
+        "right": "0",
+        "wrong": [
+         "5",
+         "10"
+        ],
+        "because": "All of them are gone. 5 − 5 = 0."
+       },
+       {
+        "emoji": "🐟",
+        "ask": "8 − 0. What is the answer?",
+        "right": "8",
+        "wrong": [
+         "0",
+         "7"
+        ],
+        "because": "Nothing goes away. 8 − 0 = 8."
+       },
+       {
+        "emoji": "🚌",
+        "ask": "3 people are in the bus. All 3 get out, and 4 get in. How many are in it now?",
+        "right": "4",
+        "wrong": [
+         "7",
+         "1"
+        ],
+        "because": "First the bus is empty, then 4 get in. 3 − 3 = 0, then 0 + 4 = 4."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "Anu has 7 apples. She gives away none. How many has she?",
+        "right": "7",
+        "wrong": [
+         "0",
+         "6"
+        ],
+        "because": "None means zero. 7 − 0 = 7."
+       },
+       {
+        "emoji": "🪣",
+        "ask": "10 shells are in the bucket. They all fall out. How many are in it?",
+        "right": "0",
+        "wrong": [
+         "10",
+         "1"
+        ],
+        "because": "The bucket is empty. 10 − 10 = 0."
+       }
+      ]
+     }
     }
    ],
    "trace_prefix": ""
@@ -14285,7 +14498,8 @@
    "blurb": "Cutting and sharing into equal parts.",
    "steps": [
     "MEET",
-    "PARTS"
+    "PARTS",
+    "QUIZ"
    ],
    "review": "DRAFT",
    "items": [
@@ -14327,6 +14541,198 @@
       "teach": "One half of a heap is 4 dots. The other half has 4 dots too. So the whole heap has 8 dots.",
       "hint": "For a half, take the part twice. For a quarter, take it four times.",
       "shapes": "WHOLE"
+     }
+    },
+    {
+     "id": "part:number",
+     "symbol": "Half of a number",
+     "emoji": "🍇",
+     "quiz": {
+      "teach": "To find half of a number, share it by two. Both parts have to be the same.",
+      "hint": "Which number, taken twice, gives it?",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "🍇",
+        "text": "Half of 4 is 2, because 2 + 2 = 4."
+       },
+       {
+        "emoji": "🍇",
+        "text": "Half of 6 is 3, because 3 + 3 = 6."
+       },
+       {
+        "emoji": "🍇",
+        "text": "Half of 10 is 5, because 5 + 5 = 10."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍇",
+        "ask": "What is half of 8?",
+        "right": "4",
+        "wrong": [
+         "6",
+         "2"
+        ],
+        "because": "Two equal parts. 4 + 4 = 8."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "What is half of 12?",
+        "right": "6",
+        "wrong": [
+         "10",
+         "4"
+        ],
+        "because": "Two equal parts. 6 + 6 = 12."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "What is half of 20 rupees?",
+        "right": "10 rupees",
+        "wrong": [
+         "18 rupees",
+         "5 rupees"
+        ],
+        "because": "Two equal parts. 10 + 10 = 20."
+       },
+       {
+        "emoji": "🎈",
+        "ask": "What is half of 14?",
+        "right": "7",
+        "wrong": [
+         "12",
+         "8"
+        ],
+        "because": "Two equal parts. 7 + 7 = 14."
+       },
+       {
+        "emoji": "🍓",
+        "ask": "What is half of 2?",
+        "right": "1",
+        "wrong": [
+         "0",
+         "4"
+        ],
+        "because": "Two equal parts. 1 + 1 = 2."
+       },
+       {
+        "emoji": "🌼",
+        "ask": "What is half of 16?",
+        "right": "8",
+        "wrong": [
+         "14",
+         "6"
+        ],
+        "because": "Two equal parts. 8 + 8 = 16."
+       },
+       {
+        "emoji": "🧱",
+        "ask": "What is half of 18?",
+        "right": "9",
+        "wrong": [
+         "16",
+         "8"
+        ],
+        "because": "Two equal parts. 9 + 9 = 18."
+       }
+      ]
+     }
+    },
+    {
+     "id": "part:around",
+     "symbol": "Halves around us",
+     "emoji": "⏰",
+     "quiz": {
+      "teach": "Halves and quarters are not only on a plate. We use them for time, for milk and for the way to school.",
+      "hint": "Two halves make a whole. Four quarters make a whole.",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "⏰",
+        "text": "Half an hour"
+       },
+       {
+        "emoji": "🥛",
+        "text": "Half a litre of milk"
+       },
+       {
+        "emoji": "🍕",
+        "text": "A quarter of a pizza"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍕",
+        "ask": "You eat one half of a roti. How much is left?",
+        "right": "one half",
+        "wrong": [
+         "one quarter",
+         "nothing"
+        ],
+        "because": "Two halves make a whole one."
+       },
+       {
+        "emoji": "🍕",
+        "ask": "A pizza is cut into 4 equal pieces. What is one piece called?",
+        "right": "a quarter",
+        "wrong": [
+         "a half",
+         "a whole"
+        ],
+        "because": "Four quarters make a whole one."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "How many half litres make one litre of milk?",
+        "right": "two",
+        "wrong": [
+         "four",
+         "three"
+        ],
+        "because": "Two halves make a whole."
+       },
+       {
+        "emoji": "⏰",
+        "ask": "One hour has 60 minutes. How long is half an hour?",
+        "right": "30 minutes",
+        "wrong": [
+         "15 minutes",
+         "50 minutes"
+        ],
+        "because": "Two equal parts. 30 + 30 = 60."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "An apple is cut into quarters. You eat one. How many quarters are left?",
+        "right": "three quarters",
+        "wrong": [
+         "two quarters",
+         "one quarter"
+        ],
+        "because": "There were four. 4 − 1 = 3."
+       },
+       {
+        "emoji": "📏",
+        "ask": "The way to school is 2 kilometres. You are half way. How far have you gone?",
+        "right": "1 kilometre",
+        "wrong": [
+         "4 kilometres",
+         "half a kilometre"
+        ],
+        "because": "Two equal parts. 1 + 1 = 2."
+       },
+       {
+        "emoji": "🍫",
+        "ask": "Which is more of the same bar of chocolate?",
+        "right": "half of it",
+        "wrong": [
+         "a quarter of it",
+         "none of it"
+        ],
+        "because": "In a half there are two quarters."
+       }
+      ]
      }
     }
    ],
@@ -14736,6 +15142,208 @@
        }
       ]
      }
+    },
+    {
+     "id": "made:change",
+     "symbol": "Hot, cold and changed",
+     "emoji": "🧊",
+     "quiz": {
+      "teach": "Heat and cold change things. Ice turns into water when it gets warm. Some things can change back, and some cannot.",
+      "hint": "What does the heat do? Can it go back?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧊",
+        "text": "Ice melts when it is warm."
+       },
+       {
+        "emoji": "🍫",
+        "text": "Chocolate gets soft in the sun."
+       },
+       {
+        "emoji": "🥚",
+        "text": "A boiled egg stays hard."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧊",
+        "ask": "An ice cube lies in the sun. What does it turn into?",
+        "right": "water",
+        "wrong": [
+         "sand",
+         "milk"
+        ],
+        "because": "Ice is water that is frozen."
+       },
+       {
+        "emoji": "❄️",
+        "ask": "You put water into the freezer. What does it turn into?",
+        "right": "ice",
+        "wrong": [
+         "steam",
+         "salt"
+        ],
+        "because": "When it is very cold, water gets hard."
+       },
+       {
+        "emoji": "🍫",
+        "ask": "Chocolate has melted in your bag. How does it get hard again?",
+        "right": "you cool it",
+        "wrong": [
+         "you shake it",
+         "you warm it more"
+        ],
+        "because": "Melted chocolate can go back."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "An egg is boiled. Can it get runny again?",
+        "right": "no, it stays hard",
+        "wrong": [
+         "yes, when it cools",
+         "yes, in the night"
+        ],
+        "because": "Some changes cannot go back."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "Dough goes into the hot oven. What comes out?",
+        "right": "bread",
+        "wrong": [
+         "dough",
+         "flour"
+        ],
+        "because": "Baking changes the dough for good."
+       },
+       {
+        "emoji": "🕯️",
+        "ask": "A candle burns. What happens to it?",
+        "right": "it gets shorter",
+        "wrong": [
+         "it gets longer",
+         "it gets wet"
+        ],
+        "because": "The wax melts and is used up by the flame."
+       },
+       {
+        "emoji": "🍲",
+        "ask": "Soup is boiling. What goes up from the pot?",
+        "right": "steam",
+        "wrong": [
+         "smoke from a car",
+         "snow"
+        ],
+        "because": "Very hot water turns into steam. Keep your hands away."
+       }
+      ]
+     }
+    },
+    {
+     "id": "made:magnet",
+     "symbol": "Does a magnet pull it?",
+     "emoji": "🧲",
+     "quiz": {
+      "teach": "A magnet pulls things made of iron, and most things made of steel. It does not pull wood, paper or plastic.",
+      "hint": "What is it made of? Is there iron in it?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "📎",
+        "text": "A paper clip jumps to the magnet."
+       },
+       {
+        "emoji": "✏️",
+        "text": "A wooden pencil stays where it is."
+       },
+       {
+        "emoji": "🧲",
+        "text": "Two magnets can pull or push each other."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "📎",
+        "ask": "What will a magnet pull?",
+        "right": "a steel paper clip",
+        "wrong": [
+         "a paper boat",
+         "a leaf"
+        ],
+        "because": "There is iron in steel."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "A magnet is near a wooden pencil. What happens?",
+        "right": "nothing",
+        "wrong": [
+         "the pencil jumps to it",
+         "the pencil melts"
+        ],
+        "because": "A magnet does not pull wood."
+       },
+       {
+        "emoji": "🧸",
+        "ask": "Which of these does a magnet not pull?",
+        "right": "a rubber ball",
+        "wrong": [
+         "an iron nail",
+         "a steel pin"
+        ],
+        "because": "There is no iron in rubber."
+       },
+       {
+        "emoji": "🔨",
+        "ask": "Iron nails have fallen into the sand. What helps you to find them?",
+        "right": "a magnet",
+        "wrong": [
+         "a spoon of water",
+         "a feather"
+        ],
+        "because": "The magnet pulls the iron out of the sand."
+       },
+       {
+        "emoji": "🧲",
+        "ask": "What is a magnet on the fridge good for?",
+        "right": "it holds a note",
+        "wrong": [
+         "it cools the milk",
+         "it cooks rice"
+        ],
+        "because": "The magnet sticks to the steel door and the paper is held between them."
+       },
+       {
+        "emoji": "🧭",
+        "ask": "A compass has a small magnet inside. What does it show?",
+        "right": "where north is",
+        "wrong": [
+         "what time it is",
+         "how heavy you are"
+        ],
+        "because": "The needle turns until it points north and south."
+       },
+       {
+        "emoji": "📱",
+        "ask": "Why do we keep strong magnets away from a phone or a bank card?",
+        "right": "they can harm it",
+        "wrong": [
+         "they make it dirty",
+         "they make it sing"
+        ],
+        "because": "Some parts work with tiny magnets."
+       },
+       {
+        "emoji": "🦷",
+        "ask": "May you put a small magnet into your mouth?",
+        "right": "no, never",
+        "wrong": [
+         "yes, if it is clean",
+         "only a red one"
+        ],
+        "because": "Swallowed magnets are very dangerous. Tell a grown-up at once."
+       }
+      ]
+     }
     }
    ]
   },
@@ -15140,6 +15748,847 @@
          "butter"
         ],
         "because": "Tamarind makes food sour too."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:animals",
+     "symbol": "Animals of our country",
+     "emoji": "🐘",
+     "quiz": {
+      "teach": "Many wild animals live in India. Some live in the forest, some in the desert, some in the snow.",
+      "hint": "Think of where it lives.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐘",
+        "text": "Elephants live in the forests of Karnataka."
+       },
+       {
+        "emoji": "🦁",
+        "text": "Lions live in Gujarat."
+       },
+       {
+        "emoji": "🐪",
+        "text": "Camels live in Rajasthan."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🦁",
+        "ask": "In which state do wild lions live in India?",
+        "right": "Gujarat",
+        "wrong": [
+         "Kerala",
+         "Goa"
+        ],
+        "because": "They live in and around the Gir forest."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Where can you see wild elephants in Karnataka?",
+        "right": "in the forest",
+        "wrong": [
+         "in the desert",
+         "in the snow"
+        ],
+        "because": "Bandipur and Nagarahole are forests with many elephants."
+       },
+       {
+        "emoji": "🐪",
+        "ask": "Which animal carries people in the desert of Rajasthan?",
+        "right": "a camel",
+        "wrong": [
+         "a tiger",
+         "a duck"
+        ],
+        "because": "Its wide feet do not sink into the sand."
+       },
+       {
+        "emoji": "🐅",
+        "ask": "What does a tiger eat?",
+        "right": "meat",
+        "wrong": [
+         "grass",
+         "honey"
+        ],
+        "because": "A tiger hunts deer and other animals."
+       },
+       {
+        "emoji": "🐊",
+        "ask": "Where does the long, thin-nosed gharial live?",
+        "right": "in rivers",
+        "wrong": [
+         "in trees",
+         "in the snow"
+        ],
+        "because": "The gharial catches fish with its thin nose."
+       },
+       {
+        "emoji": "🐍",
+        "ask": "The king cobra is a very long snake. What do you do when you see a snake?",
+        "right": "keep still and move away slowly",
+        "wrong": [
+         "touch it",
+         "throw a stone"
+        ],
+        "because": "Leave a snake alone and tell a grown-up."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "Why are there parks where nobody may hunt?",
+        "right": "to keep wild animals safe",
+        "wrong": [
+         "to grow rice",
+         "to park cars"
+        ],
+        "because": "There the animals have food, water and rest."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:play",
+     "symbol": "Games, music and dance",
+     "emoji": "🏏",
+     "quiz": {
+      "teach": "In India people play, sing and dance in many ways. Some games are very old.",
+      "hint": "Think of the game or the sound.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🏏",
+        "text": "Cricket is played with a bat and a ball."
+       },
+       {
+        "emoji": "🥁",
+        "text": "The tabla is a pair of drums."
+       },
+       {
+        "emoji": "💃",
+        "text": "Yakshagana is a dance play from Karnataka."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏏",
+        "ask": "What do you need for cricket?",
+        "right": "a bat and a ball",
+        "wrong": [
+         "a net and a fish",
+         "a rope and a bell"
+        ],
+        "because": "The batter hits the ball and runs."
+       },
+       {
+        "emoji": "🥁",
+        "ask": "What is a tabla?",
+        "right": "a pair of drums",
+        "wrong": [
+         "a sweet",
+         "a boat"
+        ],
+        "because": "It is played with fingers and hands."
+       },
+       {
+        "emoji": "🪁",
+        "ask": "What do many people fly in January, at Sankranti?",
+        "right": "kites",
+        "wrong": [
+         "aeroplanes",
+         "balloons"
+        ],
+        "because": "The sky over many towns is full of colours then."
+       },
+       {
+        "emoji": "💃",
+        "ask": "What do the dancers of Yakshagana wear?",
+        "right": "big, bright costumes",
+        "wrong": [
+         "raincoats",
+         "school bags"
+        ],
+        "because": "They tell old stories with dance, drums and words."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "In kabaddi a player runs to the other side. What does the player say all the time?",
+        "right": "kabaddi, kabaddi",
+        "wrong": [
+         "one, two, three",
+         "good night"
+        ],
+        "because": "It has to be said in one breath."
+       },
+       {
+        "emoji": "🎲",
+        "ask": "Snakes and ladders is an old game from India. What does a ladder do?",
+        "right": "it takes you up",
+        "wrong": [
+         "it takes you down",
+         "it ends the game"
+        ],
+        "because": "A snake takes you down."
+       },
+       {
+        "emoji": "🎵",
+        "ask": "What is a veena?",
+        "right": "an instrument with strings",
+        "wrong": [
+         "a drum",
+         "a hat"
+        ],
+        "because": "The player plucks the strings with the fingers."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "story_sums",
+   "title": "Sums in stories",
+   "emoji": "🧺",
+   "blurb": "Little stories that hide a sum. Add, take away, share.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "story_sum:join",
+     "symbol": "Altogether",
+     "emoji": "🧺",
+     "quiz": {
+      "teach": "Some sums are little stories. When things come together, we add.",
+      "hint": "What comes together? Start with the first number and count on.",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🥭",
+        "text": "Asha has 3 mangoes."
+       },
+       {
+        "emoji": "🥭",
+        "text": "She gets 2 more."
+       },
+       {
+        "emoji": "🧺",
+        "text": "3 + 2 = 5. Now she has 5."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥭",
+        "ask": "Ravi has 4 mangoes. His uncle gives him 3 more. How many has he now?",
+        "right": "7",
+        "wrong": [
+         "1",
+         "8"
+        ],
+        "because": "More mangoes come, so we add. 4 + 3 = 7."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "5 birds sit in a tree. 4 more come. How many birds are there now?",
+        "right": "9",
+        "wrong": [
+         "1",
+         "10"
+        ],
+        "because": "The birds come together. 5 + 4 = 9."
+       },
+       {
+        "emoji": "🖍️",
+        "ask": "There are 6 red crayons and 2 blue ones in the box. How many crayons are there?",
+        "right": "8",
+        "wrong": [
+         "4",
+         "9"
+        ],
+        "because": "Red and blue ones together are all the crayons. 6 + 2 = 8."
+       },
+       {
+        "emoji": "🐟",
+        "ask": "One pond has 7 fish. The other has 5. How many fish are there in both?",
+        "right": "12",
+        "wrong": [
+         "2",
+         "13"
+        ],
+        "because": "Both ponds together, so we add. 7 + 5 = 12."
+       },
+       {
+        "emoji": "🏏",
+        "ask": "Meera makes 8 runs, and then 6 more. How many runs has she made?",
+        "right": "14",
+        "wrong": [
+         "2",
+         "13"
+        ],
+        "because": "More runs come on top. 8 + 6 = 14."
+       },
+       {
+        "emoji": "🌼",
+        "ask": "Grandmother picks 9 white flowers and 6 yellow ones. How many flowers has she?",
+        "right": "15",
+        "wrong": [
+         "3",
+         "16"
+        ],
+        "because": "White and yellow ones together. 9 + 6 = 15."
+       },
+       {
+        "emoji": "🚌",
+        "ask": "11 children sit in the bus. 5 more get in. How many children are in the bus?",
+        "right": "16",
+        "wrong": [
+         "6",
+         "15"
+        ],
+        "because": "More children come in. 11 + 5 = 16."
+       },
+       {
+        "emoji": "🐚",
+        "ask": "Imran finds 10 shells and Sara finds 8. How many do they have together?",
+        "right": "18",
+        "wrong": [
+         "2",
+         "17"
+        ],
+        "because": "We put both heaps together. 10 + 8 = 18."
+       }
+      ]
+     }
+    },
+    {
+     "id": "story_sum:away",
+     "symbol": "How many are left?",
+     "emoji": "🎈",
+     "quiz": {
+      "teach": "When something goes away, we take away. The answer is smaller than what we had.",
+      "hint": "What goes away? Start with all of them and count back.",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🎈",
+        "text": "Ben has 5 balloons."
+       },
+       {
+        "emoji": "🎈",
+        "text": "2 fly away."
+       },
+       {
+        "emoji": "🎈",
+        "text": "5 − 2 = 3. He has 3 left."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎈",
+        "ask": "There are 8 balloons. 3 burst. How many are left?",
+        "right": "5",
+        "wrong": [
+         "11",
+         "6"
+        ],
+        "because": "Some are gone, so we take away. 8 − 3 = 5."
+       },
+       {
+        "emoji": "🍪",
+        "ask": "There are 9 biscuits on the plate. The children eat 4. How many are left?",
+        "right": "5",
+        "wrong": [
+         "13",
+         "4"
+        ],
+        "because": "What was eaten goes away. 9 − 4 = 5."
+       },
+       {
+        "emoji": "🐸",
+        "ask": "10 frogs sit on a stone. 3 jump into the water. How many still sit there?",
+        "right": "7",
+        "wrong": [
+         "13",
+         "8"
+        ],
+        "because": "The frogs that jump are gone. 10 − 3 = 7."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "There are 12 eggs in the box. We use 6 for the cake. How many are still in the box?",
+        "right": "6",
+        "wrong": [
+         "18",
+         "5"
+        ],
+        "because": "The eggs in the cake are gone from the box. 12 − 6 = 6."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "Nina had 13 pencils. She gave 4 to her brother. How many does she have now?",
+        "right": "9",
+        "wrong": [
+         "17",
+         "8"
+        ],
+        "because": "What she gave is gone. 13 − 4 = 9."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "15 cars stand at the shop. 7 drive away. How many are still there?",
+        "right": "8",
+        "wrong": [
+         "22",
+         "9"
+        ],
+        "because": "The cars that left are taken away. 15 − 7 = 8."
+       },
+       {
+        "emoji": "🍇",
+        "ask": "A bunch had 18 grapes. We ate 8. How many grapes are left?",
+        "right": "10",
+        "wrong": [
+         "26",
+         "11"
+        ],
+        "because": "The grapes we ate are gone. 18 − 8 = 10."
+       },
+       {
+        "emoji": "📖",
+        "ask": "A book has 20 pages. Kabir has read 9. How many pages are still to read?",
+        "right": "11",
+        "wrong": [
+         "29",
+         "12"
+        ],
+        "because": "Take the pages he has read from all the pages. 20 − 9 = 11."
+       }
+      ]
+     }
+    },
+    {
+     "id": "story_sum:more",
+     "symbol": "How many more?",
+     "emoji": "⚖️",
+     "quiz": {
+      "teach": "To see how many more, put the things side by side. Count the ones without a partner.",
+      "hint": "Which number is bigger? Take the smaller one from it.",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🍎",
+        "text": "Anu has 6 apples."
+       },
+       {
+        "emoji": "🍎",
+        "text": "Joy has 4 apples."
+       },
+       {
+        "emoji": "⚖️",
+        "text": "6 − 4 = 2. Anu has 2 more."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍎",
+        "ask": "Tara has 7 apples. Om has 5. How many more has Tara?",
+        "right": "2",
+        "wrong": [
+         "12",
+         "3"
+        ],
+        "because": "5 apples have a partner. The rest are more. 7 − 5 = 2."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "There are 9 dogs and 6 cats in the park. How many more dogs than cats are there?",
+        "right": "3",
+        "wrong": [
+         "15",
+         "4"
+        ],
+        "because": "Each cat gets one dog. The other dogs are more. 9 − 6 = 3."
+       },
+       {
+        "emoji": "📚",
+        "ask": "Riya has read 10 books and Sam 6. How many fewer has Sam read?",
+        "right": "4",
+        "wrong": [
+         "16",
+         "5"
+        ],
+        "because": "How many fewer is the same step as how many more. 10 − 6 = 4."
+       },
+       {
+        "emoji": "🧱",
+        "ask": "One tower has 12 bricks, the other has 7. How many bricks taller is the first?",
+        "right": "5",
+        "wrong": [
+         "19",
+         "6"
+        ],
+        "because": "The two towers are the same up to brick 7. 12 − 7 = 5."
+       },
+       {
+        "emoji": "⭐",
+        "ask": "You need 14 stars. You have 8. How many more do you need?",
+        "right": "6",
+        "wrong": [
+         "22",
+         "7"
+        ],
+        "because": "Count on from 8 up to 14. 14 − 8 = 6."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "A kite costs 15 rupees. Dev has 8 rupees. How many more rupees does he need?",
+        "right": "7",
+        "wrong": [
+         "23",
+         "8"
+        ],
+        "because": "Count on from 8 up to 15. 15 − 8 = 7."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "One sunflower is 17 hands high. The other is 9. How many hands higher is the first?",
+        "right": "8",
+        "wrong": [
+         "26",
+         "7"
+        ],
+        "because": "We look for the part that is higher. 17 − 9 = 8."
+       },
+       {
+        "emoji": "🥁",
+        "ask": "18 children play the drum and 9 play the flute. How many more play the drum?",
+        "right": "9",
+        "wrong": [
+         "27",
+         "8"
+        ],
+        "because": "9 children of each group make pairs. 18 − 9 = 9."
+       }
+      ]
+     }
+    },
+    {
+     "id": "story_sum:groups",
+     "symbol": "The same again and again",
+     "emoji": "🧦",
+     "quiz": {
+      "teach": "When every group has the same number, we can add it again and again, or multiply.",
+      "hint": "How many groups are there? How many are in each one?",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🧦",
+        "text": "One pair is 2 socks."
+       },
+       {
+        "emoji": "🧦",
+        "text": "Here are 3 pairs."
+       },
+       {
+        "emoji": "🧦",
+        "text": "3 × 2 = 6. That is 6 socks."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧦",
+        "ask": "There are 4 pairs of socks. How many socks are there?",
+        "right": "8",
+        "wrong": [
+         "6",
+         "10"
+        ],
+        "because": "4 groups with 2 in each. 4 × 2 = 8."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "One car has 4 wheels. How many wheels do 3 cars have?",
+        "right": "12",
+        "wrong": [
+         "7",
+         "16"
+        ],
+        "because": "3 groups with 4 in each. 3 × 4 = 12."
+       },
+       {
+        "emoji": "🖐️",
+        "ask": "One hand has 5 fingers. How many fingers do 3 hands have?",
+        "right": "15",
+        "wrong": [
+         "8",
+         "10"
+        ],
+        "because": "3 groups with 5 in each. 3 × 5 = 15."
+       },
+       {
+        "emoji": "🌷",
+        "ask": "5 pots stand in a row. In each there are 2 flowers. How many flowers are there?",
+        "right": "10",
+        "wrong": [
+         "7",
+         "12"
+        ],
+        "because": "5 groups with 2 in each. 5 × 2 = 10."
+       },
+       {
+        "emoji": "🍬",
+        "ask": "6 children get 3 sweets each. How many sweets is that?",
+        "right": "18",
+        "wrong": [
+         "9",
+         "15"
+        ],
+        "because": "6 groups with 3 in each. 6 × 3 = 18."
+       },
+       {
+        "emoji": "🕷️",
+        "ask": "One spider has 8 legs. How many legs do 2 spiders have?",
+        "right": "16",
+        "wrong": [
+         "10",
+         "18"
+        ],
+        "because": "2 groups with 8 in each. 2 × 8 = 16."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "A pencil costs 5 rupees. What do 4 pencils cost, in rupees?",
+        "right": "20",
+        "wrong": [
+         "9",
+         "25"
+        ],
+        "because": "4 times the same price. 4 × 5 = 20."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "One tray holds 10 eggs. How many eggs are in 3 full trays?",
+        "right": "30",
+        "wrong": [
+         "13",
+         "20"
+        ],
+        "because": "3 groups with 10 in each. 3 × 10 = 30."
+       }
+      ]
+     }
+    },
+    {
+     "id": "story_sum:share",
+     "symbol": "Share and pack",
+     "emoji": "🍪",
+     "quiz": {
+      "teach": "To share means that everybody gets the same. To pack means to make groups of the same size.",
+      "hint": "Think of the groups. What number again and again gives all of them?",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🍪",
+        "text": "6 biscuits for 2 children."
+       },
+       {
+        "emoji": "🧒",
+        "text": "One for you, one for me."
+       },
+       {
+        "emoji": "🍪",
+        "text": "6 ÷ 2 = 3. Each gets 3."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍪",
+        "ask": "8 biscuits are shared by 2 children. How many does each child get?",
+        "right": "4",
+        "wrong": [
+         "6",
+         "10"
+        ],
+        "because": "Two children with the same number. 8 ÷ 2 = 4."
+       },
+       {
+        "emoji": "🍌",
+        "ask": "9 bananas are shared by 3 monkeys. How many does each monkey get?",
+        "right": "3",
+        "wrong": [
+         "6",
+         "12"
+        ],
+        "because": "Three monkeys with the same number. 9 ÷ 3 = 3."
+       },
+       {
+        "emoji": "🎾",
+        "ask": "10 balls are packed into bags of 5. How many bags do we need?",
+        "right": "2",
+        "wrong": [
+         "5",
+         "15"
+        ],
+        "because": "We count how many fives are in 10. 10 ÷ 5 = 2."
+       },
+       {
+        "emoji": "🥕",
+        "ask": "12 carrots are shared by 2 rabbits. How many does each rabbit get?",
+        "right": "6",
+        "wrong": [
+         "10",
+         "14"
+        ],
+        "because": "Two rabbits with the same number. 12 ÷ 2 = 6."
+       },
+       {
+        "emoji": "👟",
+        "ask": "There are 14 shoes. How many pairs is that?",
+        "right": "7",
+        "wrong": [
+         "12",
+         "16"
+        ],
+        "because": "One pair is 2 shoes. 14 ÷ 2 = 7."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "15 flowers go into 3 vases, the same in each. How many are in one vase?",
+        "right": "5",
+        "wrong": [
+         "12",
+         "18"
+        ],
+        "because": "Three vases with the same number. 15 ÷ 3 = 5."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "20 eggs go into boxes of 5. How many boxes do we fill?",
+        "right": "4",
+        "wrong": [
+         "15",
+         "5"
+        ],
+        "because": "We count how many fives are in 20. 20 ÷ 5 = 4."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "40 rupees are shared by 4 children. How many rupees does each child get?",
+        "right": "10",
+        "wrong": [
+         "36",
+         "44"
+        ],
+        "because": "Four children with the same number. 40 ÷ 4 = 10."
+       }
+      ]
+     }
+    },
+    {
+     "id": "story_sum:two",
+     "symbol": "Two steps",
+     "emoji": "🪜",
+     "quiz": {
+      "teach": "Some stories have two steps. Do the first one, keep the answer, and then do the next one.",
+      "hint": "What happens first? What happens next?",
+      "skill": "MATHS_STORIES",
+      "show": [
+       {
+        "emoji": "🚌",
+        "text": "4 children are in the bus. 3 get in."
+       },
+       {
+        "emoji": "🧒",
+        "text": "4 + 3 = 7"
+       },
+       {
+        "emoji": "🚌",
+        "text": "2 get out. 7 − 2 = 5"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🚌",
+        "ask": "6 people are in the bus. 4 get in. Then 3 get out. How many are in the bus now?",
+        "right": "7",
+        "wrong": [
+         "13",
+         "5"
+        ],
+        "because": "First they get in, then they get out. 6 + 4 = 10, then 10 − 3 = 7."
+       },
+       {
+        "emoji": "🍓",
+        "ask": "Zoya picks 8 strawberries, and then 5 more. She eats 2. How many are left?",
+        "right": "11",
+        "wrong": [
+         "15",
+         "12"
+        ],
+        "because": "First we add, then we take away. 8 + 5 = 13, then 13 − 2 = 11."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "You have 20 rupees. A pen costs 8 rupees and a rubber 5. How many rupees are left?",
+        "right": "7",
+        "wrong": [
+         "33",
+         "12"
+        ],
+        "because": "First find what both cost. 8 + 5 = 13, then 20 − 13 = 7."
+       },
+       {
+        "emoji": "🎁",
+        "ask": "There are 2 boxes with 5 toys each, and 3 more toys. How many toys are there?",
+        "right": "13",
+        "wrong": [
+         "16",
+         "8"
+        ],
+        "because": "First the boxes, then the rest. 2 × 5 = 10, then 10 + 3 = 13."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "15 apples are in the basket. We eat 4 and buy 6. How many are in the basket now?",
+        "right": "17",
+        "wrong": [
+         "5",
+         "25"
+        ],
+        "because": "First some go away, then some come. 15 − 4 = 11, then 11 + 6 = 17."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "3 fields have 4 sheep each. 2 sheep run away. How many are still there?",
+        "right": "10",
+        "wrong": [
+         "14",
+         "9"
+        ],
+        "because": "First all the sheep, then the ones that ran away. 3 × 4 = 12, then 12 − 2 = 10."
+       },
+       {
+        "emoji": "🍬",
+        "ask": "Maya has 6 sweets and Leo has 8. They share them all fairly. How many does each get?",
+        "right": "7",
+        "wrong": [
+         "14",
+         "2"
+        ],
+        "because": "First put them together, then share them. 6 + 8 = 14, then 14 ÷ 2 = 7."
+       },
+       {
+        "emoji": "📖",
+        "ask": "Arun reads 7 pages on Monday and 7 on Tuesday. The book has 20 pages. How many are left?",
+        "right": "6",
+        "wrong": [
+         "34",
+         "13"
+        ],
+        "because": "First find what he has read. 7 + 7 = 14, then 20 − 14 = 6."
        }
       ]
      }
