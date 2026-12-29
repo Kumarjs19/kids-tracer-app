@@ -22,7 +22,9 @@ class Stamp(val word: String, val date: String, val color: Int) {
 }
 
 private const val STAMP_W = 172f
-private const val STAMP_H = 48f
+private const val STAMP_H = 45f
+/** How far from the top edge of a page the stamps stand, so that they end above the line with the name and the date. */
+internal const val STAMP_TOP = 4f
 private const val STAMP_GAP = 8f
 
 internal fun stampsWidth(n: Int): Float = if (n == 0) 0f else n * STAMP_W + (n - 1) * STAMP_GAP

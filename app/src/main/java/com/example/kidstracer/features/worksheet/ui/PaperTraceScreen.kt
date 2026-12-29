@@ -253,7 +253,7 @@ fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<Sket
                 withTransform({ scale(s, s, pivot = Offset.Zero) }) {
                     drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i, plan.pageWidth - plan.margin - maxOf(plan.margin, stampsWidth(stamps.size) + 18f), owner) }
                     pages.getOrNull(i)?.forEach { paperStroke(it.points, Color(it.color), it.width) }
-                    drawIntoCanvas { c -> drawStamps(c.nativeCanvas, stamps, plan.pageWidth - 10f, 8f) }
+                    drawIntoCanvas { c -> drawStamps(c.nativeCanvas, stamps, plan.pageWidth - 10f, STAMP_TOP) }
                 }
             }
         }

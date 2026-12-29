@@ -18,6 +18,7 @@ import com.example.kidstracer.features.worksheet.engine.SheetOwner
 import com.example.kidstracer.features.worksheet.engine.SheetPlanner
 import com.example.kidstracer.features.worksheet.ui.AndroidPathSink
 import com.example.kidstracer.features.worksheet.ui.SheetRenderer
+import com.example.kidstracer.features.worksheet.ui.STAMP_TOP
 import com.example.kidstracer.features.worksheet.ui.drawStamps
 import com.example.kidstracer.features.worksheet.ui.glyphEdge
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
@@ -56,7 +57,7 @@ object WorkPdf {
                         page { c ->
                             renderer.drawHeader(c, spec, W, M, room, p.owner)
                             row.forEach { it(c) }
-                            drawStamps(c, stamps, W - 10f, 8f)
+                            drawStamps(c, stamps, W - 10f, STAMP_TOP)
                             if (i == 0) words(c, p.sub)
                             foot(c, "KidsTracer  •  page ${i + 1} of ${rows.size}")
                         }
@@ -65,7 +66,7 @@ object WorkPdf {
                     page { c ->
                         renderer.draw(c, plan, i, room, p.owner)
                         p.sub?.paper?.getOrNull(i)?.forEach { s -> line(c, s.points, s.color.toInt(), s.width) }
-                        drawStamps(c, stamps, W - 10f, 8f)
+                        drawStamps(c, stamps, W - 10f, STAMP_TOP)
                         if (i == 0) p.sub?.let { words(c, it) }
                     }
                 }
