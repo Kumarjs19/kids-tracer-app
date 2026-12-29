@@ -575,8 +575,27 @@ class LessonFlowTest {
         back(); tap("Write again:  g  a"); waitFor("Practise again")
     }
 
+    /** Android asks for a few pages at a time and may ask again without a new layout. */
+    @Test fun aWorksheetPrintsAndPrintsAgainAndSaysWhichPages() {
+        val letters = StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText())
+        val adapter = com.example.kidstracer.features.worksheet.ui.SheetPrintAdapter(context, AssignmentSpec(title = "Letters", input = "A-Z"), letters)
+        val all = arrayOf(android.print.PageRange.ALL_PAGES)
+        for (paper in listOf(android.print.PrintAttributes.MediaSize.ISO_A4, android.print.PrintAttributes.MediaSize.NA_LETTER.asLandscape())) {
+            val pages = adapter.layOut(android.print.PrintAttributes.Builder().setMediaSize(paper).setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                .setResolution(android.print.PrintAttributes.Resolution("r", "r", 300, 300)).build()).pages.size
+            assertTrue("$pages pages", pages > 2)
+            for ((asked, count) in listOf(all to pages, arrayOf(android.print.PageRange(1, 1)) to 1, all to pages)) {
+                val file = java.io.File(context.cacheDir, "print.pdf")
+                val said = file.outputStream().use { adapter.write(asked, it) }!!
+                assertEquals(count, said.size); if (count == 1) assertEquals(1, said.single().start)
+                PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)).use { assertEquals(count, it.pageCount) }
+            }
+        }
+    }
+
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
         val classes = ClassRepository(store)
+        if (android.os.Build.VERSION.SDK_INT >= 33) InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, "android.permission.POST_NOTIFICATIONS")
         classes.assign(AssignmentSpec(title = "Joined words for Grade 1 on Monday", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
         app.recreate(); tap("My assignments"); waitFor("hen dog"); picture("assignment")
         tap("Write on the worksheet")
@@ -584,6 +603,11 @@ class LessonFlowTest {
         ui.waitForIdle(); picture("paper")
         ui.onNode(hasText("Send to teacher", substring = true) and hasClickAction()).performClick(); tapInDialog("Send"); tapInDialog("OK")
         val page = classes.submissions().single(); assertEquals(1, page.paper.sumOf { it.size }); assertFalse(page.marked)
+        // The phone really shows the news, and not on a locked screen.
+        val notices = context.getSystemService(android.app.NotificationManager::class.java)
+        ui.waitUntil(10_000) { notices.activeNotifications.any { it.notification.extras.getString("android.title") == "Work was sent" } }
+        val notice = notices.activeNotifications.first { it.notification.extras.getString("android.title") == "Work was sent" }.notification
+        assertTrue(notice.extras.getString("android.text").orEmpty().contains("Joined words for Grade 1 on Monday")); assertEquals(android.app.Notification.VISIBILITY_PRIVATE, notice.visibility)
         tap("See my work"); waitFor("This is what you wrote."); picture("mypage"); back()
 
         val words = CompositeGlyphLibrary(StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()),

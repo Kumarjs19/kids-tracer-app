@@ -15,6 +15,7 @@ import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.engine.SheetPlan
 import com.example.kidstracer.features.worksheet.engine.SheetPlanner
 import java.io.FileOutputStream
+import java.io.OutputStream
 
 /**
  * Prints the sheet, or saves it as a PDF (Android's print dialog offers "Save as PDF").
@@ -26,7 +27,7 @@ class SheetPrintAdapter(
     private val library: GlyphLibrary,
 ) : PrintDocumentAdapter() {
 
-    private var pdf: PrintedPdfDocument? = null
+    private var paper: PrintAttributes? = null
     private var plan: SheetPlan? = null
 
     override fun onLayout(
@@ -36,19 +37,11 @@ class SheetPrintAdapter(
         callback: LayoutResultCallback,
         extras: Bundle?,
     ) {
-        pdf = PrintedPdfDocument(context, newAttributes)
         if (cancellationSignal?.isCanceled == true) {
             callback.onLayoutCancelled()
             return
         }
-        val ms = newAttributes.mediaSize
-        val wMils = ms?.widthMils ?: 8268
-        val hMils = ms?.heightMils ?: 11692
-        // Sheets are portrait; use the short side as width whatever orientation was picked.
-        val w = minOf(wMils, hMils) / 1000f * 72f
-        val h = maxOf(wMils, hMils) / 1000f * 72f
-        val p = SheetPlanner(library).plan(spec, w, h)
-        plan = p
+        val p = layOut(newAttributes)
         val info = PrintDocumentInfo.Builder("kidstracer_${spec.title.filter { it.isLetterOrDigit() }.ifEmpty { "sheet" }}.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
             .setPageCount(p.pages.size)
@@ -62,31 +55,46 @@ class SheetPrintAdapter(
         cancellationSignal: CancellationSignal?,
         callback: WriteResultCallback,
     ) {
-        val doc = pdf
-        val p = plan
-        if (doc == null || p == null) {
-            callback.onWriteFailed("Nothing to print")
-            return
+        try {
+            val written = FileOutputStream(destination.fileDescriptor).use { write(pages, it) { cancellationSignal?.isCanceled == true } }
+            when {
+                written == null -> callback.onWriteCancelled()
+                written.isEmpty() -> callback.onWriteFailed("Nothing to print")
+                else -> callback.onWriteFinished(written)
+            }
+        } catch (e: Exception) {
+            callback.onWriteFailed(e.message)
         }
+    }
+
+    internal fun layOut(attributes: PrintAttributes): SheetPlan {
+        paper = attributes
+        val wMils = attributes.mediaSize?.widthMils ?: 8268
+        val hMils = attributes.mediaSize?.heightMils ?: 11692
+        // Sheets are portrait; use the short side as width whatever orientation was picked.
+        return SheetPlanner(library).plan(spec, minOf(wMils, hMils) / 1000f * 72f, maxOf(wMils, hMils) / 1000f * 72f).also { plan = it }
+    }
+
+    /**
+     * Writes the asked [pages] and says which ones they were, or null when it was cancelled. Android may ask again for other
+     * pages without a new layout, so each call makes its own document.
+     */
+    internal fun write(pages: Array<out PageRange>, out: OutputStream, cancelled: () -> Boolean = { false }): Array<PageRange>? {
+        val p = plan ?: return emptyArray()
+        val doc = PrintedPdfDocument(context, paper ?: return emptyArray())
         try {
             val renderer = SheetRenderer(library)
-            for (i in p.pages.indices) {
-                if (cancellationSignal?.isCanceled == true) {
-                    callback.onWriteCancelled()
-                    return
-                }
-                if (!inRanges(pages, i)) continue
+            val asked = p.pages.indices.filter { inRanges(pages, it) }
+            for (i in asked) {
+                if (cancelled()) return null
                 val page = doc.startPage(i)
                 renderer.draw(page.canvas, p, i)
                 doc.finishPage(page)
             }
-            FileOutputStream(destination.fileDescriptor).use { doc.writeTo(it) }
-            callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
-        } catch (e: Exception) {
-            callback.onWriteFailed(e.message)
+            if (asked.isNotEmpty()) doc.writeTo(out)
+            return asked.map { PageRange(it, it) }.toTypedArray()
         } finally {
             doc.close()
-            pdf = null
         }
     }
 
