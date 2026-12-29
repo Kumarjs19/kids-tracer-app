@@ -1,10 +1,16 @@
 name: Android debug build
 
+# Feature branches are checked through their pull request. Checking the push as well ran every test twice.
 on:
   push:
-    branches: [ "feature/**", "main" ]
+    branches: [ "main" ]
   pull_request:
   workflow_dispatch:
+
+# A newer push makes the older run of the same pull request pointless.
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -43,11 +49,8 @@ jobs:
           keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Unit tests
-        run: gradle --no-daemon :app:testDebugUnitTest
-
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Unit tests and debug APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
       # Fails when a build brings in something that Google Play or our own rules refuse. What is already known is listed in tools/release_check/known.txt.
       - name: Release check
@@ -88,11 +91,16 @@ jobs:
           path: app/build/reports/tests/
           if-no-files-found: ignore
 
-  screen-tests:
+  # Every screen test runs once, shared out over two emulators. The job screen-tests below checks that none was left out.
+  screen-half:
     runs-on: ubuntu-latest
     env:
       SCREEN_TESTS: 1
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -109,25 +117,79 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build before starting the emulator
         run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      # An emulator that has already started once. It holds no app and no test data.
+      - name: Keep a started emulator between runs
+        id: avd
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images/android-30/aosp_atd/x86
+          key: avd-30-aosp_atd-x86-v1
+      - name: Start the emulator once and keep that state
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: aosp_atd
+          arch: x86
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: false
+          script: echo "The emulator state is ready to keep."
       - name: Screen tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
           target: aosp_atd
           arch: x86
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
             adb logcat -G 16M
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
-            gradle --no-daemon :app:connectedDebugAndroidTest || { cat /tmp/pictures.txt; exit 1; }
+            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; exit 1; }
             cat /tmp/pictures.txt
       - name: Upload screen test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screen-test-reports
-          path: app/build/reports/androidTests/
+          name: screen-test-reports-${{ matrix.half }}
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/**/*.xml
           if-no-files-found: ignore
+
+  screen-tests:
+    needs: screen-half
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screen-test-reports-*
+          path: reports
+      - name: Every screen test ran and passed
+        env:
+          HALVES: ${{ needs.screen-half.result }}
+        run: |
+          set -o pipefail
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, os, re, sys
+          ran, bad, slow = [], [], []
+          for f in glob.glob("reports/**/TEST-*.xml", recursive=True):
+              for m in re.finditer(r'<testcase name="([^"]+)" classname="([^"]+)" time="([\d.]+)"\s*(/>|>(.*?)</testcase>)', open(f, encoding="utf-8").read(), re.S):
+                  ran.append((m[2], m[1])); slow.append((float(m[3]), m[1]))
+                  if m[5] and re.search("<(failure|error|skipped)", m[5]): bad.append(m[1])
+          want = sum(len(re.findall(r"^\s*@Test\b", open(f, encoding="utf-8").read(), re.M)) for f in glob.glob("app/src/androidTest/**/*.kt", recursive=True))
+          print(f"{len(set(ran))} of {want} screen tests ran, {len(bad)} failed or skipped {bad or ''}")
+          print("Slowest: " + ", ".join(f"{n} {t:.0f} s" for t, n in sorted(slow, reverse=True)[:5]))
+          if os.environ["HALVES"] != "success" or len(set(ran)) != want or len(ran) != want or bad:
+              print("Not every screen test ran and passed."); sys.exit(1)
+          PY
 
   backend-tests:
     runs-on: ubuntu-latest

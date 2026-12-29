@@ -1,0 +1,45 @@
+# Looks over the reading stories with two open Hugging Face models whenever the stories or the check change.
+# It only writes a list for a teacher. It never changes a story and never approves one. No key and no paid service is used.
+name: Story check
+
+on:
+  push:
+    branches: [ "feature/**", "main" ]
+    paths:
+      - "app/src/main/assets/story_shelf.json"
+      - "app/src/main/assets/learning_journeys.json"
+      - "app/src/main/assets/word_ladder.json"
+      - "tools/content_check/**"
+      - ".github/workflows/content-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.27.1 sentencepiece openpyxl
+      - name: Keep the models between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: story-check-models-v1
+      - name: Check the stories
+        run: |
+          set -o pipefail
+          python tools/content_check/check.py app/src/main/assets KidsTracer-story-check.xlsx | tee out.txt
+          { echo "### Story check"; echo "For a teacher to decide. Nothing was changed or approved."; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-check
+          path: KidsTracer-story-check.xlsx
+          if-no-files-found: error
