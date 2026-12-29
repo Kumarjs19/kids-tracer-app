@@ -52,7 +52,7 @@ internal fun MeetHandsOn(h: HandsOn, title: String, voice: LessonVoice, onNext: 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         if (h.blocks != null) { LongLine(4, "A line that is 4 blocks long"); BlockRow(4) }
-        if (h.clock > 0) ClockFace(ClockTime(6), Modifier.size(180.dp))
+        if (h.clock > 0) ClockFace(ClockTime(if (h.clock == 3) 13 else 12), Modifier.size(180.dp))
         if (h.prices != null) CoinRow(HandsOnTasks.COINS)
         if (h.turned) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(0, 40, 200).forEach { ShapeView(TurnedShape(ShapeKind.TRIANGLE, it, it % 3, 0.9f), Modifier.size(84.dp)) }
@@ -284,13 +284,16 @@ internal fun SetClockCard(id: String, h: HandsOn, tasks: List<ClockTime>, voice:
         var now by rememberSaveable { mutableIntStateOf(0) }
         ClockFace(ClockTime(now), Modifier.size(200.dp))
         if (!solved) {
+            @Composable
+            fun Move(by: Int, text: String) = Button(onClick = { now = ClockTime(now).plus(by).quarters }, Modifier.heightIn(min = 56.dp)) { Text(text, fontSize = 18.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { now = ClockTime(now).plus(2).halves }, Modifier.heightIn(min = 56.dp)) { Text("＋ 1 hour", fontSize = 18.sp) }
-                if (h.clock == 2) Button(onClick = { now = ClockTime(now).plus(1).halves }, Modifier.heightIn(min = 56.dp)) { Text("＋ half an hour", fontSize = 18.sp) }
+                Move(4, "＋ 1 hour")
+                if (h.clock == 2) Move(2, "＋ half an hour")
+                if (h.clock == 3) Move(1, "＋ quarter hour")
             }
             TextButton(onClick = { now = 0 }) { Text("Start again at 12") }
             PrimaryActionButton("Check", {
-                if (now == want.halves) right("${want.spoken} That is ${want.label}.") else wrong("Your clock says ${ClockTime(now).label}. Now make it say ${want.label}.")
+                if (now == want.quarters) right("${want.spoken} That is ${want.label}.") else wrong("Your clock says ${ClockTime(now).label}. Now make it say ${want.label}.")
             }, Modifier.fillMaxWidth())
         }
     }
@@ -314,18 +317,20 @@ internal fun PayCard(id: String, h: HandsOn, tasks: List<Price>, voice: LessonVo
         val p = tasks[at]
         var paid by rememberSaveable { mutableStateOf(listOf<Int>()) }
         Text("${p.thing.emoji}  ₹${p.rupees}", fontSize = 48.sp)
+        if (p.given > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Text("You get", fontSize = 20.sp); CoinRow(if (p.given == 20) listOf(10, 10) else listOf(p.given)) }
         Column(Modifier.fillMaxWidth().heightIn(min = 90.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFF8E1)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (paid.isEmpty()) "Your coins go here." else "You pay with:")
+            Text(if (paid.isEmpty()) "Your coins go here." else if (p.given > 0) "You give back:" else "You pay with:")
             paid.chunked(4).forEach { CoinRow(it) }
         }
         if (!solved) {
-            Text("Tap a coin to pay with it.", style = MaterialTheme.typography.bodyMedium)
+            Text(if (p.given > 0) "Tap a coin to give it back." else "Tap a coin to pay with it.", style = MaterialTheme.typography.bodyMedium)
             CoinRow(HandsOnTasks.COINS) { if (paid.size < 12) paid = paid + it }
             TextButton(onClick = { paid = paid.dropLast(1) }, enabled = paid.isNotEmpty()) { Text("Take one back") }
             PrimaryActionButton("Check", {
                 val sum = paid.sum()
-                if (sum == p.rupees) right(if (paid.size == 1) "One coin of $sum rupees is just right." else "${paid.joinToString(" + ")} = $sum. That is just right.")
-                else wrong(if (sum < p.rupees) "Count your coins again. That is not enough yet." else "Count your coins again. That is too much.")
+                if (sum == p.total && p.fewest && paid.size > HandsOnTasks.fewest(sum).size) wrong("That is the right amount. Now do it with fewer coins.")
+                else if (sum == p.total) right(if (paid.size == 1) "One coin of $sum rupees is just right." else "${paid.joinToString(" + ")} = $sum. That is just right.")
+                else wrong(if (sum < p.total) "Count your coins again. That is not enough yet." else "Count your coins again. That is too much.")
             }, Modifier.fillMaxWidth())
         }
     }

@@ -84,6 +84,7 @@ enum class StepKind(val label: String) {
     CLOCK("Read the clock"),
     SET_CLOCK("Set the clock"),
     PAY("Pay with coins"),
+    LATER("What time is it later?"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -406,7 +407,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         private fun hands(o: JSONObject) = HandsOn(o.getString("teach"), o.getString("hint"),
             o.optJSONArray("blocks")?.let { it.getInt(0)..it.getInt(1) },
             o.optJSONArray("orders")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Order(it.getString("ask"), it.optJSONArray("things")?.let(::things).orEmpty()) },
-            o.optBoolean("turned"), o.optInt("clock"), o.optJSONArray("prices")?.let { it.getInt(0)..it.getInt(1) })
+            o.optBoolean("turned"), o.optInt("clock"), o.optBoolean("later"), o.optJSONArray("prices")?.let { it.getInt(0)..it.getInt(1) }, Money.valueOf(o.optString("money", "PAY")))
 
         private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))
 

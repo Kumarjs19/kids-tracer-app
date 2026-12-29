@@ -188,30 +188,46 @@ class WordsAndPlanTest {
     }
 
     @Test fun theClockSaysOneTimeOnly() {
-        assertEquals(listOf("12 o'clock", "half past 12", "1 o'clock", "half past 11"), listOf(0, 1, 2, 23).map { ClockTime(it).label })
-        assertEquals("half way between 3 and 4", 105f, ClockTime(7).shortHand); assertEquals(180f, ClockTime(7).longHand); assertEquals(0, ClockTime(23).plus(1).halves)
-        assertEquals("The short hand points between 12 and 1. The long hand points to 6.", ClockTime(1).spoken)
-        for (kind in 1..2) for (seed in 1..60) {
+        assertEquals(listOf("12 o'clock", "quarter past 12", "half past 12", "quarter to 1", "1 o'clock", "quarter to 12"), listOf(0, 1, 2, 3, 4, 47).map { ClockTime(it).label })
+        assertEquals("half way between 3 and 4", 105f, ClockTime(14).shortHand); assertEquals(180f, ClockTime(14).longHand); assertEquals(0, ClockTime(47).plus(1).quarters)
+        assertEquals("The short hand points between 12 and 1. The long hand points to 6.", ClockTime(2).spoken)
+        assertEquals("The short hand points just before 1. The long hand points to 9.", ClockTime(51).spoken)
+        for (kind in 1..3) for (seed in 1..60) {
             val q = HandsOnTasks.readClock(kind, Random(seed)); assertEquals(3, q.map { it.clock }.toSet().size)
             for (x in q) { assertEquals(x.clock!!.label, x.options[x.answerIndex]); assertEquals(3, x.options.toSet().size) }
-            val s = HandsOnTasks.setClock(kind, Random(seed)); assertTrue("never the time it starts at", s.none { it.halves == 0 })
-            if (kind == 1) assertTrue((s + q.map { it.clock!! }).none { it.isHalf }) else assertTrue(s.any { it.isHalf } && s.any { !it.isHalf })
+            val s = HandsOnTasks.setClock(kind, Random(seed)); assertTrue("never the time it starts at", s.none { it.quarters == 0 })
+            for (l in listOf(s, q.map { it.clock!! })) { assertEquals(3, l.size); assertTrue(l.all { it.level <= kind }); assertTrue(l.any { it.level == kind }) }
+        }
+    }
+
+    @Test fun laterMovesTheClockOn() {
+        val hours = mapOf("half an hour" to 2, "one hour" to 4, "two hours" to 8)
+        for (seed in 1..60) for (q in HandsOnTasks.later(2, Random(seed)).also { assertEquals(3, it.size) }) {
+            val by = hours.entries.single { q.prompt.endsWith("is it ${it.key} later?") }.value
+            assertEquals(q.clock!!.plus(by).label, q.options[q.answerIndex]); assertEquals(3, q.options.toSet().size); assertFalse(q.clock!!.label in q.options)
         }
     }
 
     @Test fun everyPriceCanBePaid() {
         for (i in content.journey("clock_and_coins")!!.items.filter { it.hands!!.prices != null }) for (seed in 1..40) {
-            val p = HandsOnTasks.pay(i.hands!!.prices!!, Random(seed)); assertEquals(3, p.map { it.rupees }.toSet().size); assertEquals(3, p.map { it.thing }.toSet().size)
-            assertTrue(p.all { it.rupees in i.hands!!.prices!! })
+            val h = i.hands!!; val p = HandsOnTasks.pay(h, Random(seed)); assertEquals(3, p.map { it.rupees }.toSet().size); assertEquals(3, p.map { it.thing }.toSet().size)
+            assertTrue(p.all { it.rupees in h.prices!! && it.total > 0 && it.fewest == (h.money == Money.FEWEST) && (it.given > 0) == (h.money == Money.CHANGE) })
         }
+        assertEquals("The sweet costs 7 rupees. You get 10 rupees. Give the change back.", Price(Thing("sweet", "🍬"), 7, 10).ask); assertEquals(3, Price(Thing("sweet", "🍬"), 7, 10).total)
+        // Checked against every way to pay, not against the same rule.
+        val best = IntArray(20) { if (it == 0) 0 else 99 }
+        for (n in 1..19) for (c in HandsOnTasks.COINS) if (c <= n) best[n] = minOf(best[n], best[n - c] + 1)
+        for (n in 1..19) { assertEquals(best[n], HandsOnTasks.fewest(n).size); assertEquals(n, HandsOnTasks.fewest(n).sum()) }
         assertEquals(Skill.TIME_MONEY, Skill.of(StepKind.PAY, hands.items[0], false))
     }
 
     @Test fun twoLettersThatMakeOneSound() {
-        val teams = content.journey("letter_teams")!!; assertEquals(3, teams.items.size)
+        val teams = content.journey("letter_teams")!!; assertEquals(5, teams.items.size)
         for (i in teams.items) for (seed in 1L..60L) {
             val all = i.teams.flatMap { it.words }
             val h = LetterTeams.hear(i.teams, seed, Random(seed)); assertEquals("each team once", i.teams.map { it.letters }.toSet(), h.map { it.options[it.answerIndex] }.toSet())
+            // A gap can turn a harmless word into a rude one.
+            assertTrue(h.none { it.stimulus.substringAfter("\n") in listOf("f__k", "sh__t") })
             for (q in h) {
                 val w = all.single { it.emoji == q.stimulus.substringBefore("\n") }
                 assertEquals(w.word, q.stimulus.substringAfter("\n").replace("__", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)

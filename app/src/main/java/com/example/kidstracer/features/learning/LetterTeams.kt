@@ -66,5 +66,5 @@ object LetterTeams {
     }
 
     /** Teams that an earlier set has taught. */
-    private val KNOWN = setOf("sh", "ch")
+    private val KNOWN = setOf("sh", "ch", "th")
 }

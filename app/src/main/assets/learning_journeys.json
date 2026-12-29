@@ -1,5 +1,5 @@
 {
- "schema_version": "1.19.0",
+ "schema_version": "1.20.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -1796,6 +1796,27 @@
      }
     },
     {
+     "id": "hands:quarters",
+     "symbol": "Quarter hours",
+     "emoji": "🕒",
+     "hands": {
+      "teach": "The long hand goes all the way round in one hour. At 3 it has gone a quarter of the way: quarter past. At 9 there is a quarter still to go: quarter to. This clock says quarter past 3.",
+      "hint": "Look at the long hand. At 3 it is quarter past. At 9 it is quarter to the next number.",
+      "clock": 3
+     }
+    },
+    {
+     "id": "hands:later",
+     "symbol": "What time is it later?",
+     "emoji": "⏰",
+     "hands": {
+      "teach": "In one hour, the short hand moves on to the next number, and the long hand goes all the way round once. In half an hour, the long hand goes half the way round.",
+      "hint": "Put your finger on the short hand. Move it on one number for each hour.",
+      "clock": 2,
+      "later": true
+     }
+    },
+    {
      "id": "hands:coins10",
      "symbol": "Pay up to 10 rupees",
      "emoji": "👛",
@@ -1819,6 +1840,34 @@
        11,
        20
       ]
+     }
+    },
+    {
+     "id": "hands:fewest",
+     "symbol": "Pay with few coins",
+     "emoji": "💳",
+     "hands": {
+      "teach": "You can pay 10 rupees with ten small coins or with just one big coin. Now try to pay with as few coins as you can.",
+      "hint": "Always take the biggest coin that still fits.",
+      "prices": [
+       6,
+       19
+      ],
+      "money": "FEWEST"
+     }
+    },
+    {
+     "id": "hands:change",
+     "symbol": "Give change",
+     "emoji": "🏪",
+     "hands": {
+      "teach": "You are the shopkeeper. A sweet costs 7 rupees and you get 10 rupees. 7 and 3 make 10, so you give 3 rupees back.",
+      "hint": "Start at the price and count on until you reach the money you got. Give back what you counted.",
+      "prices": [
+       2,
+       9
+      ],
+      "money": "CHANGE"
      }
     }
    ]
@@ -5425,6 +5474,123 @@
        ]
       }
      ]
+    },
+    {
+     "id": "team:ai",
+     "symbol": "ai, oa and ar",
+     "emoji": "🌧️",
+     "teams": [
+      {
+       "letters": "ai",
+       "words": [
+        [
+         "r-ai-n",
+         "🌧️"
+        ],
+        [
+         "t-r-ai-n",
+         "🚆"
+        ],
+        [
+         "s-n-ai-l",
+         "🐌"
+        ]
+       ]
+      },
+      {
+       "letters": "oa",
+       "words": [
+        [
+         "b-oa-t",
+         "⛵"
+        ],
+        [
+         "g-oa-t",
+         "🐐"
+        ],
+        [
+         "r-oa-d",
+         "🛣️"
+        ]
+       ]
+      },
+      {
+       "letters": "ar",
+       "words": [
+        [
+         "c-ar",
+         "🚗"
+        ],
+        [
+         "s-t-ar",
+         "⭐"
+        ],
+        [
+         "sh-ar-k",
+         "🦈"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:or",
+     "symbol": "or, ir and ou",
+     "emoji": "🌽",
+     "teams": [
+      {
+       "letters": "or",
+       "words": [
+        [
+         "f-or-k",
+         "🍴"
+        ],
+        [
+         "c-or-n",
+         "🌽"
+        ],
+        [
+         "s-t-or-m",
+         "⛈️"
+        ]
+       ]
+      },
+      {
+       "letters": "ir",
+       "words": [
+        [
+         "sh-ir-t",
+         "👕"
+        ],
+        [
+         "b-ir-d",
+         "🐦"
+        ],
+        [
+         "g-ir-l",
+         "👧"
+        ]
+       ]
+      },
+      {
+       "letters": "ou",
+       "words": [
+        [
+         "c-l-ou-d",
+         "☁️"
+        ],
+        [
+         "m-ou-th",
+         "👄"
+        ],
+        [
+         "m-ou-se",
+         "🐭",
+         false
+        ]
+       ]
+      }
+     ]
     }
    ]
   },
@@ -7106,17 +7272,17 @@
         "A metal key cannot soak up sugar."
        ]
       },
-      "because": "The sugar broke into bits that are too small to see. They are still in the water.",
+      "because": "The sugar spread through the water in tiny bits. We cannot see them, but the sugar is still there.",
       "apply": {
-       "ask": "What else breaks into tiny bits when you stir it into water?",
+       "ask": "What else spreads through water like sugar when you stir it in?",
        "right": "Salt",
        "wrong": [
         "A marble",
         "A wooden spoon"
        ],
        "why_not": [
-        "Glass does not break up in water.",
-        "Wood does not break up in water."
+        "Glass does not mix into water.",
+        "Wood does not mix into water."
        ]
       },
       "applied": "Salt does the same as sugar. You cannot see it, but it is still there.",
@@ -7372,7 +7538,7 @@
        ]
       },
       "applied": "The stone is small but heavier. Big things are not always heavy.",
-      "home": "Put a ruler across a pencil to make a seesaw. Put a coin on one end and a rubber on the other. Guess first."
+      "home": "Put a ruler across a pencil to make a seesaw. Put one coin on one end and three of the same coins on the other. Guess first."
      }
     }
    ]

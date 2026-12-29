@@ -12,27 +12,41 @@ data class HandsOn(
     val blocks: IntRange? = null,
     val orders: List<Order> = emptyList(),
     val turned: Boolean = false,
-    /** Reading and setting a clock: 1 for whole hours, 2 with half hours. 0 when it is not about time. */
+    /** Reading and setting a clock: 1 for whole hours, 2 with half hours, 3 with quarter hours. 0 when it is not about time. */
     val clock: Int = 0,
+    /** With a clock: what time it is some hours later. */
+    val later: Boolean = false,
     /** Prices in rupees to pay with coins. */
     val prices: IntRange? = null,
+    val money: Money = Money.PAY,
 )
 
-/** A time on a clock face, counted in half hours from 12 o'clock. */
-data class ClockTime(val halves: Int) {
-    val hour: Int get() = (halves / 2 % 12).let { if (it == 0) 12 else it }
-    val isHalf: Boolean get() = halves % 2 == 1
-    val label: String get() = if (isHalf) "half past $hour" else "$hour o'clock"
-    /** In degrees from the top. At half past, the short hand is half way to the next number. */
-    val shortHand: Float get() = halves % 24 * 15f
-    val longHand: Float get() = if (isHalf) 180f else 0f
-    fun plus(n: Int) = ClockTime((halves + n) % 24)
+enum class Money { PAY, FEWEST, CHANGE }
+
+/** A time on a clock face, counted in quarter hours from 12 o'clock. */
+data class ClockTime(val quarters: Int) {
+    private val past: Int get() = quarters % 4
+    private val number: Int get() = (quarters / 4 % 12).let { if (it == 0) 12 else it }
+    private val next: Int get() = number % 12 + 1
+    val label: String get() = when (past) { 0 -> "$number o'clock"; 1 -> "quarter past $number"; 2 -> "half past $number"; else -> "quarter to $next" }
+    /** The hardest level that this time needs. */
+    val level: Int get() = when (past) { 0 -> 1; 2 -> 2; else -> 3 }
+    /** In degrees from the top. The short hand moves on slowly, so at half past it is half way to the next number. */
+    val shortHand: Float get() = quarters % 48 * 7.5f
+    val longHand: Float get() = past * 90f
+    fun plus(n: Int) = ClockTime((quarters + n) % 48)
     /** For a screen reader: where the hands are, not the time. */
-    val spoken: String get() = "The short hand points ${if (isHalf) "between $hour and ${hour % 12 + 1}" else "to $hour"}. The long hand points to ${if (isHalf) 6 else 12}."
+    val spoken: String get() {
+        val short = when (past) { 0 -> "to $number"; 1 -> "just after $number"; 2 -> "between $number and $next"; else -> "just before $next" }
+        return "The short hand points $short. The long hand points to ${listOf(12, 3, 6, 9)[past]}."
+    }
 }
 
-data class Price(val thing: Thing, val rupees: Int) {
-    val ask: String get() = "The ${thing.word} costs $rupees rupees. Pay for it."
+/** [given] is the coin the child has paid with, when the task is to give change. */
+data class Price(val thing: Thing, val rupees: Int, val given: Int = 0, val fewest: Boolean = false) {
+    /** What the coins must come to. */
+    val total: Int get() = if (given > 0) given - rupees else rupees
+    val ask: String get() = "The ${thing.word} costs $rupees rupees. " + when { given > 0 -> "You get $given rupees. Give the change back."; fewest -> "Pay with as few coins as you can."; else -> "Pay for it." }
 }
 
 enum class ShapeKind(val label: String, val plural: String, val sides: Int, val rule: String) {
@@ -71,6 +85,7 @@ object HandsOnTasks {
     fun steps(h: HandsOn): List<StepKind> = when {
         h.blocks != null -> listOf(StepKind.LAY, StepKind.DIFFER)
         h.orders.isNotEmpty() -> listOf(StepKind.ORDER)
+        h.later -> listOf(StepKind.LATER)
         h.clock > 0 -> listOf(StepKind.CLOCK, StepKind.SET_CLOCK)
         h.prices != null -> listOf(StepKind.PAY)
         else -> listOf(StepKind.TURNED)
@@ -103,14 +118,28 @@ object HandsOnTasks {
         }
     }
 
-    private fun times(clock: Int, rnd: Random): List<ClockTime> =
-        (0 until 24).map(::ClockTime).filter { it.halves != 0 && (clock == 2 || !it.isHalf) }.shuffled(rnd).let { l ->
-            // With half hours there is always one of each kind.
-            if (clock == 1) l.take(PARTS) else listOf(l.first { it.isHalf }, l.first { !it.isHalf }).let { it + (l - it.toSet()).first() }.shuffled(rnd)
-        }
+    private fun times(clock: Int, rnd: Random): List<ClockTime> {
+        val all = (1 until 48).map(::ClockTime).filter { it.level <= clock }.shuffled(rnd)
+        // One of the newest kind for certain, then the easier ones, so that the child has to look each time.
+        val sure = (clock downTo 1).map { k -> all.first { it.level == k } }.take(PARTS)
+        return (sure + (all - sure.toSet()).take(PARTS - sure.size)).shuffled(rnd)
+    }
+
+    /** What time it is later. The wrong answers are the same clock moved on by too much or too little. */
+    fun later(clock: Int, rnd: Random): List<Question> = times(clock, rnd).zip(LATER.shuffled(rnd)) { t, (n, word) ->
+        val options = LATER.map { t.plus(it.first).label }.shuffled(rnd); val end = t.plus(n)
+        val ask = "It is ${t.label}. What time is it $word later?"
+        Question(StepKind.LATER, ask, "", options, options.indexOf(end.label), hint = "", clock = t,
+            explanation = "Move the hands on in your head by $word.", praise = "$word after ${t.label} it is ${end.label}.".replaceFirstChar { it.uppercase() }, speak = "$ask ${options.joinToString(", ")}?")
+    }
+
+    private val LATER = listOf(2 to "half an hour", 4 to "one hour", 8 to "two hours")
+
+    /** The fewest coins that make [n] rupees. With these four coins, taking the biggest each time is always best. */
+    fun fewest(n: Int): List<Int> = buildList { var left = n; while (left > 0) COINS.last { it <= left }.let { add(it); left -= it } }
 
     fun readClock(clock: Int, rnd: Random): List<Question> = times(clock, rnd).map { t ->
-        val near = listOf(t.plus(2), t.plus(22)) + if (clock == 2) listOf(t.plus(1), t.plus(23)) else listOf(t.plus(6))
+        val near = when (clock) { 1 -> listOf(4, 44, 12); 2 -> listOf(4, 44, 2, 46); else -> listOf(4, 1, 47, 2) }.map(t::plus)
         val options = (near.shuffled(rnd).take(2) + t).shuffled(rnd).map { it.label }
         Question(StepKind.CLOCK, "What time is it?", "", options, options.indexOf(t.label), hint = "", clock = t,
             explanation = t.spoken + " It is ${t.label}.", praise = "${t.spoken} It is ${t.label}.", speak = "What time is it? ${options.joinToString(", ")}?")
@@ -121,7 +150,9 @@ object HandsOnTasks {
     val COINS = listOf(1, 2, 5, 10)
     private val GOODS = listOf(Thing("banana", "🍌"), Thing("pencil", "✏️"), Thing("biscuit", "🍪"), Thing("balloon", "🎈"), Thing("sweet", "🍬"))
 
-    fun pay(prices: IntRange, rnd: Random): List<Price> = prices.shuffled(rnd).take(PARTS).zip(GOODS.shuffled(rnd)) { p, g -> Price(g, p) }
+    fun pay(h: HandsOn, rnd: Random): List<Price> = h.prices!!.shuffled(rnd).take(PARTS).zip(GOODS.shuffled(rnd)) { p, g ->
+        when (h.money) { Money.PAY -> Price(g, p); Money.FEWEST -> Price(g, p, fewest = true); Money.CHANGE -> Price(g, p, given = if (p < 10) 10 else 20) }
+    }
 
     fun shapes(rnd: Random): List<ShapeTask> = listOf(ShapeKind.TRIANGLE, ShapeKind.SQUARE, ShapeKind.RECTANGLE).shuffled(rnd).map { target ->
         val unlike = ShapeKind.values().filter { it != target && !(target == ShapeKind.RECTANGLE && it == ShapeKind.SQUARE) }
@@ -136,7 +167,7 @@ object HandsOnTasks {
         if (listOf(h.blocks != null, h.orders.isNotEmpty(), h.turned, h.clock > 0, h.prices != null).count { it } != 1) add("$id: needs one thing to do")
         if (!h.teach.endsWith(".") || h.hint.last() !in ".?") add("$id: needs something to teach and a hint")
         h.blocks?.let { if (it.first < 1 || it.last > WIDE || it.count() < PARTS) add("$id: does not fit on the page") }
-        if (h.clock !in 0..2 || h.prices?.let { it.first < 2 || it.count() < PARTS } == true) add("$id: needs other times or prices")
+        if (h.clock !in 0..3 || h.later && h.clock == 0 || h.prices?.let { it.first < 2 || it.count() < PARTS || h.money == Money.CHANGE && it.last > 19 } == true) add("$id: needs other times or prices")
         if (h.orders.isNotEmpty() && h.orders.size < PARTS) add("$id: needs $PARTS things to put in order")
         for (o in h.orders) if (o.ask.isBlank() || o.things.isNotEmpty() && (o.things.size < 3 || o.things.map { it.word }.toSet().size != o.things.size || o.things.map { it.emoji }.toSet().size != o.things.size)) add("$id: \"${o.ask}\" needs three different things")
     }

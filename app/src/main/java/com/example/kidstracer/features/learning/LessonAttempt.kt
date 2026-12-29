@@ -62,7 +62,7 @@ enum class Skill(val label: String) {
             StepKind.GAP -> LITTLE_WORDS
             StepKind.TRUTH -> NO_PICTURES
             StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
-            StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY -> TIME_MONEY
+            StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES
             StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> EXPERIMENTS
             StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING

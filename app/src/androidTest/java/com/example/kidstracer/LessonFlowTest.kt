@@ -284,22 +284,23 @@ class LessonFlowTest {
         HandsOnTasks.readClock(2, rnd(StepKind.CLOCK)).forEachIndexed { n, q -> waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); on(n) }
         waitFor("Make the clock say"); tap("Check", exact = true); waitFor("Your clock says 12 o'clock.")
         HandsOnTasks.setClock(2, rnd(StepKind.SET_CLOCK)).forEachIndexed { n, t ->
-            waitFor("${n + 1} of 3"); repeat(t.halves / 2) { tap("＋ 1 hour") }; if (t.isHalf) tap("＋ half an hour")
+            waitFor("${n + 1} of 3"); repeat(t.quarters / 4) { tap("＋ 1 hour") }; if (t.level == 2) tap("＋ half an hour")
             tap("Check", exact = true); waitFor("That is ${t.label}."); on(n)
         }
         waitFor("lesson done!"); assertEquals(listOf(true, true, true, false, true, true), saved().answers.map { it.correct })
         tap("Back to the list")
-        val pay = journey.items[2]; tap(pay.symbol, exact = true); tap("Next", exact = true); waitFor("Tap a coin to pay with it.")
-        HandsOnTasks.pay(pay.hands!!.prices!!, rnd(StepKind.PAY)).forEachIndexed { n, p ->
-            waitFor(p.ask)
-            var left = p.rupees
-            while (left > 0) {
-                val c = HandsOnTasks.COINS.last { it <= left }; left -= c
-                ui.onNode(hasContentDescription("$c rupee coin") and hasClickAction()).performScrollTo().performClick(); ui.waitForIdle()
+        for ((id, tooMany) in listOf("hands:coins10" to false, "hands:fewest" to true, "hands:change" to false)) {
+            val pay = journey.items.single { it.id == id }; tap(pay.symbol, exact = true); tap("Next", exact = true); waitFor("Your coins go here.")
+            fun coin(c: Int) { ui.onNode(hasContentDescription("$c rupee coin") and hasClickAction()).performScrollTo().performClick(); ui.waitForIdle() }
+            HandsOnTasks.pay(pay.hands!!, rnd(StepKind.PAY)).forEachIndexed { n, p ->
+                waitFor(p.ask)
+                if (tooMany && n == 0) { repeat(p.total) { if (it < 12) coin(1) }; if (p.total <= 12) { tap("Check", exact = true); waitFor("Now do it with fewer coins.") }; repeat(minOf(p.total, 12)) { tap("Take one back") } }
+                HandsOnTasks.fewest(p.total).forEach(::coin)
+                tap("Check", exact = true); waitFor("just right."); on(n)
             }
-            tap("Check", exact = true); waitFor("just right."); on(n)
+            waitFor("lesson done!"); assertEquals(3, saved().answers.size); assertTrue(saved().answers.drop(1).all { it.correct })
+            if (id != "hands:change") tap("Back to the list")
         }
-        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
     }
 
     @Test fun shapesOpenFromTheHomeScreen() {
