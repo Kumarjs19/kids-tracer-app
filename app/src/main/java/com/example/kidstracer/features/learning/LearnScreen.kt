@@ -2,6 +2,12 @@
 
 package com.example.kidstracer.features.learning
 
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.enters
 import com.example.kidstracer.ui.ChunkyButton
@@ -447,7 +453,10 @@ private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The words are written below, so a screen reader does not need the pictures too.
             val drawn = pictures[at]
-            if (drawn != null) StoryStage(drawn, Modifier.widthIn(max = 520.dp))
+            // The next page of the story comes in from the right, like turning a page.
+            if (drawn != null) AnimatedContent(at, label = "page", transitionSpec = { (slideInHorizontally(tween(420)) { it } + fadeIn(tween(300))) togetherWith (slideOutHorizontally(tween(420)) { -it } + fadeOut(tween(300))) }) { n ->
+                pictures.getOrNull(n)?.let { StoryStage(it, Modifier.widthIn(max = 520.dp)) }
+            }
             else SceneBox(Scenery.Place.HOME, 200.dp, Modifier.clearAndSetSemantics { }) { Box(Modifier.matchParentSize().offset(y = if (scene.place?.spot == StoryScene.Spot.ON) 6.dp else 34.dp), contentAlignment = Alignment.Center) {
                 val moving = Modifier.offset(x = (run.value * 90).dp).scale(pop.value)
                 val p = scene.place

@@ -118,7 +118,6 @@ object Scenery {
             path("M 72.5 18.5 C 76 21 92 14 93.5 8.5", 0xFFE3B8, 1.3f)
         } else {
             oval(86f, 11f, 9f, 9f, 0xFFF3C9); oval(86f, 11f, 6.3f, 6.3f, 0xFFD84D)
-            cloud(20f, 12f, 1f); cloud(55f, 8f, .75f)
         }
         path("M 0 40 C 12 26 26 26 40 36 C 54 24 74 22 100 36 L 100 60 L 0 60 L 0 40", place.far)
         path("M 0 46 C 20 34 38 38 54 45 C 70 37 86 36 100 44 L 100 60 L 0 60 L 0 46", place.hill)
@@ -134,6 +133,16 @@ object Scenery {
             for (k in 0..4) { val a = Math.toRadians(72.0 * k); oval(x + 1.05f * cos(a).toFloat(), y + 1.05f * sin(a).toFloat(), .75f, .75f, petals[i % 3]) }
             oval(x, y, .65f, .65f, 0xF59331)
         }
+    }.marks
+
+    /** On their own, so that they can drift. */
+    fun clouds(place: Place): List<Mark> = if (place == Place.SCIENCE) emptyList() else Drawing().apply { cloud(20f, 12f, 1f); cloud(55f, 8f, .75f) }.marks
+
+    /** A butterfly around the point 0, 0. [open] is how far its wings are open, from 0 to 1. */
+    fun butterfly(open: Float): List<Mark> = Drawing().apply {
+        val w = .25f + .75f * open.coerceIn(0f, 1f)
+        for (s in listOf(-1f, 1f)) { oval(s * 1.7f * w, -1f, 1.7f * w, 1.7f, 0xFF9570, s * 20f); oval(s * 1.3f * w, 1.1f, 1.2f * w, 1.2f, 0xFFD84D); oval(s * 1.8f * w, -1.1f, .6f * w, .6f, 0xFFF3C9) }
+        path("M 0 -1.8 L 0 1.8", 0x35445D, .6f)
     }.marks
 
     private fun Drawing.cloud(x: Float, y: Float, s: Float) {

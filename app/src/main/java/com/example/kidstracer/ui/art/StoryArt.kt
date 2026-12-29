@@ -6,7 +6,13 @@ import com.example.kidstracer.features.worksheet.data.StrokePath
 import kotlin.math.sqrt
 
 /** One line of a story as a picture, 100 wide and 60 high like [Scenery]. [who] is the one the line is about, so it can move. */
-class StoryPicture(val back: List<Mark>, val who: List<Mark>, val front: List<Mark>, val runs: Boolean)
+class StoryPicture(
+    val back: List<Mark>, val who: List<Mark>, val front: List<Mark>, val runs: Boolean,
+    /** What is in front is a heart, drops or the letters of sleep, not a thing: it may float. */
+    val floats: Boolean = false,
+    /** [who] with closed eyes, for a blink. */
+    val blink: List<Mark> = who,
+)
 
 /**
  * Draws the lines of the stories: who it is, where they are and what they do, in the same style as Tutu.
@@ -14,6 +20,9 @@ class StoryPicture(val back: List<Mark>, val who: List<Mark>, val front: List<Ma
  */
 object StoryArt {
     private enum class Mood { HAPPY, SAD, ASLEEP }
+
+    /** Set only while the closed eyes of a picture are drawn. */
+    private var shut = false
 
     /** A drawing in a square of 100 by 100 that stands on the line y = 95. */
     private class Sprite(
@@ -43,8 +52,8 @@ object StoryArt {
     // ---- people and animals ----
 
     private fun Drawing.eyes(mood: Mood, y: Float, apart: Float = 11f, r: Float = 4.6f) {
-        for (x in listOf(50f - apart, 50f + apart)) when (mood) {
-            Mood.ASLEEP -> path("M ${x - r} $y Q $x ${y + r} ${x + r} $y", DARK, 2.4f)
+        for (x in listOf(50f - apart, 50f + apart)) when {
+            mood == Mood.ASLEEP || shut -> path("M ${x - r} $y Q $x ${y + r} ${x + r} $y", DARK, 2.4f)
             else -> { oval(x, y, r, r * 1.12f, DARK); oval(x + r * .34f, y - r * .4f, r * .36f, r * .38f, WHITE) }
         }
         if (mood == Mood.SAD) {
@@ -279,12 +288,18 @@ object StoryArt {
     }
 
     /** One line on its own, or null when it is a kind of line that cannot be drawn yet. */
-    fun of(line: String): StoryPicture? {
+    @Synchronized fun of(line: String): StoryPicture? {
+        val open = make(line) ?: return null
+        val closed = try { shut = true; make(line)!!.who } finally { shut = false }
+        return StoryPicture(open.back, open.who, open.front, open.runs, open.floats, closed)
+    }
+
+    private fun make(line: String): StoryPicture? {
         val l = line.lowercase().replace(Regex("[^a-z ]"), "").trim()
         BOTH_NAP.matchEntire(l)?.let { m ->
             val (a, b) = m.destructured
             val one = sprites[a]?.takeIf { it.alive } ?: return null; val two = sprites[b]?.takeIf { it.alive } ?: return null
-            return StoryPicture(emptyList(), one.draw(Mood.ASLEEP).at(36f, GROUND, one.size) + two.draw(Mood.ASLEEP).at(63f, GROUND, two.size), sleepy(44f, 20f) + sleepy(71f, 20f), false)
+            return StoryPicture(emptyList(), one.draw(Mood.ASLEEP).at(36f, GROUND, one.size) + two.draw(Mood.ASLEEP).at(63f, GROUND, two.size), sleepy(44f, 20f) + sleepy(71f, 20f), false, floats = true)
         }
         val (name, verb, rest) = LINE.matchEntire(l)?.destructured ?: return null
         if (name == "sun") return WHERE.matchEntire(rest)?.takeIf { it.groupValues[1].isEmpty() && it.groupValues[2] == "on" }?.let { sprites[it.groupValues[4]] }
@@ -309,7 +324,7 @@ object StoryArt {
                 rest == "nap" -> alone(who, Mood.ASLEEP, sleepy(60f, 20f))
                 rest == "not nap" -> place(who, false, true, false, "bed")
                 rest.startsWith("hug the ") -> sprites[rest.removePrefix("hug the ")]?.takeIf { it.alive }?.let { other ->
-                    StoryPicture(other.draw(Mood.HAPPY).at(60f, GROUND, other.size), who.draw(Mood.HAPPY).at(42f, GROUND, who.size), heart(51f, 12f), false)
+                    StoryPicture(other.draw(Mood.HAPPY).at(60f, GROUND, other.size), who.draw(Mood.HAPPY).at(42f, GROUND, who.size), heart(51f, 12f), false, floats = true)
                 }
                 else -> null
             }
@@ -318,7 +333,7 @@ object StoryArt {
 
     private fun named(name: String, red: Boolean) = if (!red) sprites[name] else when (name) { "bag" -> redBag; "cab" -> redCab; else -> null }
     private fun whole(s: Sprite) = s.draw(Mood.HAPPY) + s.front
-    private fun alone(who: Sprite, mood: Mood, extra: List<Mark> = emptyList()) = StoryPicture(emptyList(), who.draw(mood).at(50f, GROUND, who.size * 1.15f), extra, false)
+    private fun alone(who: Sprite, mood: Mood, extra: List<Mark> = emptyList()) = StoryPicture(emptyList(), who.draw(mood).at(50f, GROUND, who.size * 1.15f), extra, false, floats = extra.isNotEmpty())
 
     private fun place(who: Sprite, not: Boolean, within: Boolean, red: Boolean, name: String): StoryPicture? {
         // A man on the bus rides in it. Nobody should learn to stand on the roof; the hen does it only as a joke.
