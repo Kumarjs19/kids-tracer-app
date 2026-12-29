@@ -79,6 +79,7 @@ object WorkPdf {
                     renderer.drawHeader(c, spec, W, M, room, p.owner)
                     drawStamps(c, stamps, W - 10f, STAMP_TOP)
                     lines(told(p.sub), 12f).take(38).forEachIndexed { k, l -> c.drawText(l, M, 120f + k * 17f, green(12f)) }
+                    foot(c, "KidsTracer  •  the teacher's comment")
                 }
             }
             file.outputStream().use { doc.writeTo(it) }

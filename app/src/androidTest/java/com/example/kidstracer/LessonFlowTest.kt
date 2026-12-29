@@ -51,6 +51,14 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import com.example.kidstracer.features.learning.ReadToTutu
+import com.example.kidstracer.features.learning.rememberLessonVoice
+import com.example.kidstracer.ui.KidsTheme
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -650,6 +658,17 @@ class LessonFlowTest {
         val q = Quizzes.ask(i.quiz!!, Random(saved().seed * 31 + StepKind.QUIZ.ordinal))[0]
         waitFor(q.prompt); picture("smallask"); tap(q.options[(q.answerIndex + 1) % q.options.size], exact = true); waitFor("Good try!"); ui.waitForIdle(); picture("smallwrong")
         tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); inView("Next one"); picture("smallright")
+    }
+
+    /** The emulator cannot understand speech, so the test says what was heard. */
+    @Test fun aStoryIsReadToTheOwl() {
+        val heard = ArrayDeque(listOf(listOf("the cat has a nut"), emptyList(), listOf("the pig has a nut"), listOf("the nut is in a bag")))
+        app.onActivity { it.setContent { KidsTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            ReadToTutu("t", listOf("The pig has a nut.", "The nut is in a bag."), rememberLessonVoice(), emptyMap(), listen = { _, done -> heard.removeFirst().let { done(it, if (it.isEmpty()) 7 else null) } }, micAllowed = true)
+        } } } }
+        tap("Read it to Tutu"); waitFor("Line 1 of 2"); tap("Read this line"); waitFor("I did not catch “pig”"); assertTrue(shown(hasContentDescription("pig, read it again"))); picture("tutupart")
+        tap("Read it once more"); waitFor("I could not make out the word"); tap("Read it once more"); waitFor("Now I heard every word!"); picture("tutuall")
+        tap("Next line"); tap("Read this line"); waitFor("I heard every word!"); tap("I read it all"); waitFor("You read me the whole story")
     }
 
     @Test fun storiesFollowTheReader() {

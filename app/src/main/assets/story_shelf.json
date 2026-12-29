@@ -582,7 +582,7 @@
     "The kid | has a nut.",
     "The hen | can see the nut.",
     "The hen is sad.",
-    "The kid | can see | the sad hen.",
+    "The kid can see | the sad hen.",
     "The hen | has the nut!"
    ],
    "questions": [
@@ -1046,7 +1046,7 @@
    "aloud": [
     "The goat | is on a hill.",
     "She can see a ship | in a storm.",
-    "The goat | has a bell. | Ring, ring!",
+    "The goat has a bell. | Ring, ring!",
     "The man on the ship | can see the hill.",
     "The ship | is not in the storm!"
    ],
@@ -1111,7 +1111,7 @@
     "The bird can nap in the red sock!"
    ],
    "aloud": [
-    "The king | can not see | the red sock.",
+    "The king can not see | the red sock.",
     "It is not | in the bed.",
     "It is not | in the boot.",
     "He can see a bird | in a tree.",
@@ -1181,7 +1181,7 @@
    "aloud": [
     "The duck | is in a boat.",
     "She can see a fish | in a net.",
-    "The duck | has the net. | The fish | is not in it!",
+    "The duck has the net. | The fish | is not in it!",
     "A storm! | The duck | is not in the boat.",
     "The fish | can see the duck.",
     "The duck | is on the fish!"
@@ -1250,7 +1250,7 @@
    ],
    "aloud": [
     "The road is wet. | It has rain on it.",
-    "The girl | can see the moon | in the road!",
+    "The girl can see | the moon | in the road!",
     "She has a net.",
     "The net is wet. | The moon | is not in it.",
     "She can see a cloud | and a star.",

@@ -109,6 +109,8 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                     StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds, story.show)
                     TellAgain(story, voice)
                     ReadSmoothly(story, voice)
+                    // Listening needs speech recognition on this phone.
+                    if (voice.canListen) ReadToTutu(story.id, story.lines, voice, content.sounds)
                     PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; proof = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }
                 }

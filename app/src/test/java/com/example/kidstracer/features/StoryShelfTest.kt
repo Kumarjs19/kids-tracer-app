@@ -82,9 +82,12 @@ class StoryShelfTest {
         val p = b.after(SentencePlace(), first, listOf(true, true, false, true), 10)
         assertEquals(emptyList<String>(), p.due(10)); assertEquals("the hard one is due the next day", listOf(names[2]), p.due(11)); assertEquals(names.toSet(), p.due(13).toSet())
         assertTrue("not in the same hour", b.tasks(p, 2, 10).none { it.text in names })
-        val later = b.tasks(p, 2, 13).map { it.text }; assertEquals("two old ones and two new ones", 2, later.count { it in names }); assertEquals("the longest wait first", names[2], later[0])
+        val later = b.tasks(p, 2, 13).map { it.text }; assertEquals("two old ones and two new ones", 2, later.count { it in names }); assertEquals("the hard one first", names[2], later[0])
         fun again(p: SentencePlace, ok: Boolean, day: Int) = b.after(p, first, List(4) { ok }, day).back.getValue(names[0]).day - day
         assertEquals("longer each time", 7, again(p, true, 13)); assertEquals("too early to count", 3, again(p, true, 11)); assertEquals(1, again(p, false, 13))
+        assertEquals(listOf(3, 7, 21, 60, 60), generateSequence(SentencePlace() to 0) { (q, day) -> b.after(q, first, yes4, day).let { it to it.dayOf(names[0]) } }.map { it.second }.take(6).toList().zipWithNext { x, y -> y - x })
+        val many = SentencePlace(1, b.levels[0].associateWith { true } + (names[1] to false), mapOf(names[1] to Comeback(20, 0)))
+        assertEquals("a hard one does not wait behind older ones", names[1], b.tasks(many, 1, 20)[0].text)
         // One slip in a round of mostly easier sentences does not lead up.
         val own = b.levels[1].take(2) + names.take(2); val mixed = own.map { SentenceTask(it, it.split(' ')) }
         assertEquals(2, b.after(p, mixed, listOf(false, true, true, true), 13).level); assertEquals(3, b.after(p, mixed, yes4, 13).level)
@@ -100,6 +103,19 @@ class StoryShelfTest {
         val s = shelf.stories[0]; val p = shelf.after(ShelfPlace(), s, yes, false, day); val q = shelf.proved(p, true, day)
         assertEquals(p.level, q.level); assertEquals(1 to 1, q.kinds[ReadingAsk.PROVE])
         assertTrue(StoryShelf(shelf.stories + s.copy(id = "x", questions = s.questions.map { it.copy(prove = false) }), shelf.review).problems(emptySet(), emptySet()).any { "line the child finds" in it })
+    }
+
+    @Test fun theOwlHearsWhichWordsWereRead() {
+        val line = "The cap is in the sun."
+        fun h(vararg heard: String) = ReadCoach.listen(line, heard.toList())
+        assertTrue(h("the cap is in the sun")!!.all); assertTrue("same sound", h("the cap is in the son")!!.all); assertTrue("one of the other guesses", h("the gap is fun", "The cap is in the sun")!!.all)
+        assertTrue("little words are often left out", h("cap in sun")!!.all); assertTrue("a word twice, and one too many", h("um the the cap cap is in the sun yes")!!.all)
+        assertEquals(listOf(1), h("the cat is in the sun")!!.again); assertEquals("not in this order", 1, h("sun cap")!!.again.count { it in listOf(1, 5) })
+        assertNull("something else", h("hello Tutu")); assertNull(h()); assertNull("only little words", h("it is in the"))
+        assertTrue(ReadCoach.listen("The cub can not nap.", listOf("the cub cannot nap"))!!.all); assertTrue(ReadCoach.listen("The cub can not nap.", listOf("the cub can't nap"))!!.all)
+        assertEquals("a short word must be the word itself", listOf(4), ReadCoach.listen("The man has a hat.", listOf("the man has a hot"))!!.again)
+        for (s in shelf.stories) for (l in s.lines) { assertTrue(l, ReadCoach.listen(l, listOf(l.lowercase()))!!.all); assertEquals(l.split(' ').size, ReadAlong.words(l).size) }
+        val part = h("the cat is in the sun"); assertTrue("“cap”" in ReadCoach.reply(line, part, 1)); assertFalse("never wrong", listOf("wrong", "mistake").any { it in ReadCoach.reply(line, part, 1) + ReadCoach.reply(line, null, 1) })
     }
 
     @Test fun aLineIsReadInGroupsOfWords() {

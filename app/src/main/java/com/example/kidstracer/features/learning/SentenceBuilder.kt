@@ -32,8 +32,8 @@ data class Comeback(val day: Int, val times: Int)
 data class SentencePlace(val level: Int = 0, val built: Map<String, Boolean> = emptyMap(), val back: Map<String, Comeback> = emptyMap()) {
     val alone: Int get() = built.values.count { it }
 
-    /** Sentences that are due again on [today]. One from before the app kept days is due at once. */
-    fun due(today: Int): List<String> = built.keys.filter { dayOf(it) <= today }.sortedBy { dayOf(it) }
+    /** Sentences that are due again on [today]: hard ones first, then the longest wait. One from before the app kept days is due at once. */
+    fun due(today: Int): List<String> = built.keys.filter { dayOf(it) <= today }.sortedWith(compareBy({ built[it] == true }, { dayOf(it) }))
     fun dayOf(sentence: String): Int = back[sentence]?.day ?: 0
 }
 

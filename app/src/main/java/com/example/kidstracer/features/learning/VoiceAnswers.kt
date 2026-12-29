@@ -43,7 +43,7 @@ object VoiceAnswers {
         return said.windowed(answer.size).any { it == answer } || counted(said).windowed(answer.size).any { it == answer || answer.any { w -> w[0].isDigit() } && it == counted(answer) }
     }
 
-    private fun words(s: String): List<String> =
+    internal fun words(s: String): List<String> =
         clock(s.lowercase()).replace(Regex("['’]"), " ").replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
     /** A phone writes "half past three" as 3:30. */
@@ -61,7 +61,7 @@ object VoiceAnswers {
     ).flatMap { g -> g.split(" ").let { l -> l.map { it to l[0] } } }.toMap()
 
     /** One word for all that sound like it, and for one thing and many: "cats" is as good as "cat". */
-    private fun plain(w: String): String = (if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w.dropLast(1) else w).let { one -> sameSound[w] ?: sameSound[one] ?: one }
+    internal fun plain(w: String): String = (if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w.dropLast(1) else w).let { one -> sameSound[w] ?: sameSound[one] ?: one }
 
     /** What a child would say for each answer, in the same order. */
     fun sayable(q: Question): List<String> = q.said.ifEmpty { q.options }
@@ -147,7 +147,7 @@ object VoiceAnswers {
         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
 
     /** How many letters have to be changed, added or left out to turn one word into the other. */
-    private fun apart(a: String, b: String): Int {
+    internal fun apart(a: String, b: String): Int {
         var row = IntArray(b.length + 1) { it }
         for (i in 1..a.length) {
             val next = IntArray(b.length + 1); next[0] = i
