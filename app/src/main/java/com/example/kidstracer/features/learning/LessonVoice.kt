@@ -23,13 +23,14 @@ import com.example.kidstracer.features.voice.data.TtsManager
  *
  * Privacy: the microphone is open only while a child has tapped the mic button and a result is awaited. The phone's own
  * recogniser comes first; only a phone without one, or without its language, uses its speech app, which is asked to stay offline. Neither audio nor the heard words are stored.
- * The lessons speak English. [sayKannada] adds Kannada where the phone has a Kannada voice.
+ * The lessons speak English. [sayKannada] adds Kannada: with the app's own clips, and for other words with the phone's Kannada voice where it has one.
  */
 class LessonVoice(context: Context) {
     private val tts = TtsManager(context)
     private val stt = SpeechRecognizerManager(context)
     private val lang = PilotLanguage.ENGLISH
     private val sounds = PhonemeSounds(context)
+    private val clips = KannadaClips(context)
     private val claps = ClapSound()
     private val main = Handler(Looper.getMainLooper())
 
@@ -39,9 +40,10 @@ class LessonVoice(context: Context) {
     /** True once a voice that can speak English is ready. */
     var ready by mutableStateOf(false)
         private set
-    /** True when this phone can speak Kannada too. */
-    var kannadaReady by mutableStateOf(false)
+    /** True when Kannada can be heard: from the app's own clips, or because the phone has a Kannada voice. */
+    var kannadaReady by mutableStateOf(clips.any)
         private set
+    private var phoneKannada = false
     /** True once the phone has answered which voices it has. */
     var started by mutableStateOf(false)
         private set
@@ -55,7 +57,7 @@ class LessonVoice(context: Context) {
     val canListen: Boolean = stt.isAvailable()
 
     init {
-        tts.init { ok -> ready = ok && tts.isLanguageAvailable(lang); kannadaReady = ok && tts.isLanguageAvailable(PilotLanguage.KANNADA); started = true }
+        tts.init { ok -> ready = ok && tts.isLanguageAvailable(lang); phoneKannada = ok && tts.isLanguageAvailable(PilotLanguage.KANNADA); kannadaReady = clips.any || phoneKannada; started = true }
     }
 
     fun say(text: String, slow: Boolean = false, onDone: () -> Unit = {}) {
@@ -69,7 +71,14 @@ class LessonVoice(context: Context) {
         stopSpeaking()
         if (!soundOn) return
         val mine = turn
-        fun second() { if (mine == turn && kannadaReady && kannada.isNotBlank()) tts.speak(kannada, PilotLanguage.KANNADA, if (slow) SLOW else NORMAL) }
+        val parts = KannadaClipNames.parts(kannada)
+        fun clip(i: Int) {
+            if (mine == turn && i < parts.size) clips.play(parts[i], slow) { main.postDelayed({ clip(i + 1) }, if (slow) SLOW_GAP_MS else GAP_MS) }
+        }
+        fun second() {
+            if (mine != turn || kannada.isBlank()) return
+            if (clips.has(kannada)) clip(0) else if (phoneKannada) tts.speak(kannada, PilotLanguage.KANNADA, if (slow) SLOW else NORMAL)
+        }
         if (ready && english.isNotBlank()) tts.speak(english, lang, NORMAL) { second() } else second()
     }
 
@@ -142,7 +151,7 @@ class LessonVoice(context: Context) {
     /** One clap, for a child who taps along. */
     fun clapOnce() { if (soundOn) claps.play() }
 
-    private fun quieten() { turn++; reading = null; sounds.stop() }
+    private fun quieten() { turn++; reading = null; sounds.stop(); clips.stop() }
 
     fun stopSpeaking() { quieten(); tts.stop() }
 
