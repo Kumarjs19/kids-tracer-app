@@ -7974,8 +7974,8 @@
      "symbol": "Add two big numbers",
      "emoji": "🏰",
      "hands": {
-      "teach": "17 and 25. The ones are 7 and 5, that is 12. The tens are 10 and 20, that is 30. 30 and 12 make 42.",
-      "hint": "Add the ones. Add the tens. Then put both together.",
+      "teach": "17 and 25. The ones are 7 and 5. That is 12: one new ten and 2. Now there are 1, 2 and 1 more tens, that is 4 tens. 4 tens and 2 ones make 42.",
+      "hint": "Add the ones first. If they make a new ten, count it with the other tens.",
       "shapes": "ADD_BOTH"
      }
     }

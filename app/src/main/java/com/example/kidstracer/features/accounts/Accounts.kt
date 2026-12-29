@@ -152,9 +152,14 @@ class ClassRepository(
         return sub
     }
 
-    /** Makes room by dropping the oldest work that was checked. Work that waits for the teacher is never dropped. */
+    /**
+     * Makes room by dropping the oldest work that was checked, then older tries that the same child has sent again since. The newest try
+     * of a child is never dropped while it waits for the teacher, so what is kept can only grow to one page for each child and assignment.
+     */
     private fun fit(all: List<Submission>): List<Submission> {
-        val old = all.filter { it.reviewed }.sortedBy { it.submittedMs }.take((all.size - MAX_SUBMISSIONS).coerceAtLeast(0)).map { it.id }.toSet()
+        val newest = all.groupBy { it.assignmentId to it.studentId }.values.map { it.last().id }.toSet()
+        val old = (all.filter { it.reviewed }.sortedBy { it.submittedMs } + all.filter { !it.reviewed && it.id !in newest }.sortedBy { it.submittedMs })
+            .take((all.size - MAX_SUBMISSIONS).coerceAtLeast(0)).map { it.id }.toSet()
         return all.filter { it.id !in old }
     }
 

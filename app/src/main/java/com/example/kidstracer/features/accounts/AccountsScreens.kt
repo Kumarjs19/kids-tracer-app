@@ -399,7 +399,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
         }
     }
     if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
-    if (subs.size >= ClassRepository.MAX_SUBMISSIONS * 9 / 10) Text("This phone keeps ${ClassRepository.MAX_SUBMISSIONS} pieces of work. After that the oldest checked ones are removed.", style = MaterialTheme.typography.bodySmall)
+    if (subs.size >= ClassRepository.MAX_SUBMISSIONS * 9 / 10) Text("This phone keeps ${ClassRepository.MAX_SUBMISSIONS} pieces of work. After that the oldest checked ones are removed, and then older tries that a child has sent again.", style = MaterialTheme.typography.bodySmall)
     done.forEach { s ->
         TextButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
             Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}\n${datesOf(s)}")

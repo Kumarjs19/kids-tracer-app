@@ -339,7 +339,9 @@ class ProfileAndLifecycleTest {
         val a = c.assignments()[0].id; val waiting = c.submit(a, "s1", emptyList()); val checked = c.submit(a, "s1", emptyList()); c.review(checked.id, "", 2)
         repeat(ClassRepository.MAX_SUBMISSIONS - 1) { c.submit(a, "s2", emptyList()) }
         assertEquals(ClassRepository.MAX_SUBMISSIONS, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id }); assertTrue(c.submissions().none { it.id == checked.id })
-        c.submit(a, "s2", emptyList()); assertEquals("nothing was checked, so nothing goes", ClassRepository.MAX_SUBMISSIONS + 1, c.submissions().size)
+        c.submit(a, "s2", emptyList()); assertEquals("an older try makes room", ClassRepository.MAX_SUBMISSIONS, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id })
+        repeat(ClassRepository.MAX_SUBMISSIONS + 5) { c.submit(a, "child$it", emptyList()) }
+        assertEquals("the newest try of every child waits", ClassRepository.MAX_SUBMISSIONS + 7, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id })
     }
 
     @Test fun oneBrokenEntryDoesNotTakeTheOthersWithIt() {

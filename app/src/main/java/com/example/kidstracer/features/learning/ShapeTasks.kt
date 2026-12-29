@@ -204,7 +204,7 @@ object ShapeTasks {
             }
             else -> (1..4).flatMap { t -> (4..9).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
                 val b = 10 * (1 + rnd.nextInt(3)) + (11 - n % 10..9).random(rnd); val right = n + b; val ones = n % 10 + b % 10
-                ask("How many altogether?", right, listOf(right - 10, right + 10), tens(n, b), "Put the ones together first. When there are ten of them, they make one more bar of ten.", "The ones make $ones, the tens make ${n / 10 * 10 + b / 10 * 10}. Together that is $right.", "$n + $b = ?", "$n and $b.")
+                ask("How many altogether?", right, listOf(right - 10, right + 10), tens(n, b), "Put the ones together first. When there are ten of them, they make one more bar of ten.", "The ones make $ones: one new ten and ${ones % 10}. With it there are ${right / 10} tens. That is $right.", "$n + $b = ?", "$n and $b.")
             }
         }
     }
