@@ -101,7 +101,7 @@ fun Modifier.enters(page: String): Modifier {
 @Composable
 fun ChunkyButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, face: Color = Color.White, edge: Color = KidsColors.whiteEdge, line: Color? = null,
-    minHeight: Dp = DesignTokens.MIN_TOUCH_DP.dp, corner: Dp = 20.dp, content: @Composable BoxScope.() -> Unit,
+    minHeight: Dp = DesignTokens.MIN_TOUCH_DP.dp, corner: Dp = 20.dp, side: Dp = 16.dp, content: @Composable BoxScope.() -> Unit,
 ) {
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
@@ -112,7 +112,7 @@ fun ChunkyButton(
             .clickable(touch, null, enabled = enabled, role = Role.Button, onClick = onClick).padding(top = sink, bottom = 5.dp - sink),
         propagateMinConstraints = true,
     ) {
-        Box(Modifier.clip(shape).background(face).then(if (line != null) Modifier.border(2.dp, line, shape) else Modifier).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center, content = content)
+        Box(Modifier.clip(shape).background(face).then(if (line != null) Modifier.border(2.dp, line, shape) else Modifier).padding(horizontal = side, vertical = 10.dp), contentAlignment = Alignment.Center, content = content)
     }
 }
 
@@ -130,7 +130,7 @@ fun PrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = 
 /** A way into the app with its own drawn picture. */
 @Composable
 fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, /** For three next to each other on a phone. */ small: Boolean = false, onClick: () -> Unit) {
-    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = if (small) 20.dp else 26.dp) {
+    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = if (small) 20.dp else 26.dp, side = if (small) 4.dp else 16.dp) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SubjectPicture(topic, Modifier.size(if (small) 60.dp else 92.dp))
             Text(title, fontSize = if (small) 16.sp else 20.sp, maxLines = if (small) 1 else 2, softWrap = !small, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)

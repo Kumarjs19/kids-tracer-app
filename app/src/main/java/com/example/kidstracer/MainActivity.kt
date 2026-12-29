@@ -204,7 +204,7 @@ private fun Home(
         val stickers = remember(childChanges) { com.example.kidstracer.features.learning.RewardBook(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx)).stickers(repo.current().id).size }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             StudentChip(repo, onChanged = { childChanges++ })
-            OutlinedButton(onClick = onStickers) { Text("🌻  My garden ($stickers)") }
+            OutlinedButton(onClick = onStickers, contentPadding = PaddingValues(horizontal = 14.dp)) { Text("🌻  Garden ($stickers)") }
         }
         key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp) }
         val fresh by produceState(Fresh(), childChanges) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Fresh.of(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx), repo.current(), repo.students(), System.currentTimeMillis()) }.getOrDefault(Fresh()) } }

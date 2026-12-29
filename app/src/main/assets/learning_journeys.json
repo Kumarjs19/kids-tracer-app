@@ -261,8 +261,10 @@
     "my_body",
     "animal_life",
     "safe_and_well",
+    "our_india",
     "fruits_and_seeds",
     "weather_and_seasons",
+    "made_of",
     "try_and_see"
    ]
   },
@@ -8657,6 +8659,208 @@
        }
       ]
      }
+    },
+    {
+     "id": "animal:night",
+     "symbol": "Who is awake at night?",
+     "emoji": "🦉",
+     "quiz": {
+      "teach": "Most of us sleep at night. Some animals sleep in the day and wake up when it gets dark.",
+      "hint": "Who has big eyes or good ears for the dark?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🦉",
+        "text": "An owl hunts at night."
+       },
+       {
+        "emoji": "🦇",
+        "text": "A bat flies at night."
+       },
+       {
+        "emoji": "🐔",
+        "text": "A hen sleeps at night."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🦉",
+        "ask": "Which bird hunts at night?",
+        "right": "an owl",
+        "wrong": [
+         "a hen",
+         "a peacock"
+        ],
+        "because": "An owl sees and hears very well in the dark."
+       },
+       {
+        "emoji": "🦇",
+        "ask": "How does a bat find its way in the dark?",
+        "right": "with its ears",
+        "wrong": [
+         "with a lamp",
+         "with its tail"
+        ],
+        "because": "Many bats call out and listen to how the sound comes back."
+       },
+       {
+        "emoji": "🐔",
+        "ask": "When does a hen sleep?",
+        "right": "at night",
+        "wrong": [
+         "at noon",
+         "never"
+        ],
+        "because": "A hen looks for food in the day and sleeps when it is dark."
+       },
+       {
+        "emoji": "🐿️",
+        "ask": "A palm squirrel runs about all day. What does it do at night?",
+        "right": "it sleeps",
+        "wrong": [
+         "it goes to school",
+         "it swims"
+        ],
+        "because": "Squirrels in our gardens are awake in the day."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "When does an animal of the night wake up?",
+        "right": "when it gets dark",
+        "wrong": [
+         "at breakfast",
+         "at noon"
+        ],
+        "because": "It sleeps in the day and is awake at night."
+       },
+       {
+        "emoji": "👀",
+        "ask": "Why does an owl have such big eyes?",
+        "right": "to see in the dark",
+        "wrong": [
+         "to look pretty",
+         "to scare the moon"
+        ],
+        "because": "Big eyes let in more light."
+       },
+       {
+        "emoji": "🐝",
+        "ask": "You see no bees at night. Where are they?",
+        "right": "in their nest",
+        "wrong": [
+         "on the moon",
+         "in the river"
+        ],
+        "because": "Honey bees fly in the day. At night they are at home."
+       }
+      ]
+     }
+    },
+    {
+     "id": "animal:help",
+     "symbol": "Animals and people",
+     "emoji": "🐄",
+     "quiz": {
+      "teach": "Some animals live with people. They give us milk, wool or eggs. We give them food, water and care.",
+      "hint": "What do we get from this animal? What does it need?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐄",
+        "text": "A cow gives milk."
+       },
+       {
+        "emoji": "🐑",
+        "text": "A sheep gives wool."
+       },
+       {
+        "emoji": "🐝",
+        "text": "Bees make honey."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐄",
+        "ask": "What do we get from a cow?",
+        "right": "milk",
+        "wrong": [
+         "wool",
+         "honey"
+        ],
+        "because": "We also make curd, butter and cheese from it."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "What do we get from a sheep for a warm pullover?",
+        "right": "wool",
+        "wrong": [
+         "eggs",
+         "leaves"
+        ],
+        "because": "The wool grows again after it is cut."
+       },
+       {
+        "emoji": "🐔",
+        "ask": "What does a hen lay?",
+        "right": "eggs",
+        "wrong": [
+         "nuts",
+         "stones"
+        ],
+        "because": "A hen can lay an egg nearly every day."
+       },
+       {
+        "emoji": "🐝",
+        "ask": "What do bees make?",
+        "right": "honey",
+        "wrong": [
+         "milk",
+         "jam"
+        ],
+        "because": "Bees make it from the sweet juice of flowers."
+       },
+       {
+        "emoji": "🐕",
+        "ask": "How can a dog help people?",
+        "right": "it can watch the house",
+        "wrong": [
+         "it can cook",
+         "it can drive a bus"
+        ],
+        "because": "A dog hears well and barks when somebody comes."
+       },
+       {
+        "emoji": "🐂",
+        "ask": "A strong bullock helps the farmer. What can it do?",
+        "right": "pull a cart",
+        "wrong": [
+         "climb a tree",
+         "fly a kite"
+        ],
+        "because": "Bullocks are strong and patient."
+       },
+       {
+        "emoji": "🐈",
+        "ask": "You have a cat at home. What does it need every day?",
+        "right": "food and clean water",
+        "wrong": [
+         "a new toy car",
+         "a school bag"
+        ],
+        "because": "An animal cannot buy its food. We have to care for it."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "It is a very hot day. How can you help the birds?",
+        "right": "put out a bowl of water",
+        "wrong": [
+         "shout at them",
+         "close their nest"
+        ],
+        "because": "Birds get thirsty too."
+       }
+      ]
+     }
     }
    ]
   },
@@ -9101,6 +9305,188 @@
          "a sunflower"
         ],
         "because": "A seed grows into the same kind of plant that it came from."
+       }
+      ]
+     }
+    },
+    {
+     "id": "seed:parts",
+     "symbol": "Parts of a plant",
+     "emoji": "🌻",
+     "quiz": {
+      "teach": "The roots drink water from the soil. The stem holds the plant up. The leaves make food with sunlight. A flower can become a fruit.",
+      "hint": "Is it under the ground, in the middle, or at the top?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🥕",
+        "text": "Roots are under the ground."
+       },
+       {
+        "emoji": "🌿",
+        "text": "Leaves are green."
+       },
+       {
+        "emoji": "🌻",
+        "text": "Flowers open."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌱",
+        "ask": "Which part drinks water from the soil?",
+        "right": "the roots",
+        "wrong": [
+         "the flower",
+         "the fruit"
+        ],
+        "because": "The roots are under the ground, where the water is."
+       },
+       {
+        "emoji": "🌿",
+        "ask": "Which part makes food with sunlight?",
+        "right": "the leaves",
+        "wrong": [
+         "the roots",
+         "the seeds"
+        ],
+        "because": "Green leaves use light, air and water."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "Which part holds the flower up?",
+        "right": "the stem",
+        "wrong": [
+         "the root",
+         "the seed"
+        ],
+        "because": "The stem also carries water up to the leaves."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "Which part can become a fruit?",
+        "right": "the flower",
+        "wrong": [
+         "the root",
+         "the bark"
+        ],
+        "because": "First the flower opens. Later a fruit can grow there."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "What is the thick stem of a tree called?",
+        "right": "the trunk",
+        "wrong": [
+         "the leaf",
+         "the pod"
+        ],
+        "because": "The trunk is hard and made of wood."
+       },
+       {
+        "emoji": "🍉",
+        "ask": "Where are the seeds of a watermelon?",
+        "right": "inside the fruit",
+        "wrong": [
+         "on the leaves",
+         "on the roots"
+        ],
+        "because": "The fruit keeps the seeds safe."
+       }
+      ]
+     }
+    },
+    {
+     "id": "seed:eat",
+     "symbol": "Which part do we eat?",
+     "emoji": "🥕",
+     "quiz": {
+      "teach": "We eat many parts of plants. A carrot is a root. Spinach is a leaf. A mango is a fruit.",
+      "hint": "Did it grow under the ground, on a stem, or from a flower?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🥕",
+        "text": "A carrot is a root."
+       },
+       {
+        "emoji": "🥬",
+        "text": "Spinach is a leaf."
+       },
+       {
+        "emoji": "🥭",
+        "text": "A mango is a fruit."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥕",
+        "ask": "A carrot grows under the ground. Which part is it?",
+        "right": "a root",
+        "wrong": [
+         "a leaf",
+         "a flower"
+        ],
+        "because": "The carrot plant keeps its food in its thick root."
+       },
+       {
+        "emoji": "🥬",
+        "ask": "Which part of a cabbage do we eat?",
+        "right": "the leaves",
+        "wrong": [
+         "the roots",
+         "the seeds"
+        ],
+        "because": "A cabbage is a ball of leaves."
+       },
+       {
+        "emoji": "🥭",
+        "ask": "A mango grows from a flower and has a stone inside. What is it?",
+        "right": "a fruit",
+        "wrong": [
+         "a root",
+         "a leaf"
+        ],
+        "because": "A fruit holds the seed."
+       },
+       {
+        "emoji": "🍚",
+        "ask": "Rice comes from a kind of grass. What are the small white pieces?",
+        "right": "seeds",
+        "wrong": [
+         "stems",
+         "flowers"
+        ],
+        "because": "Each piece of rice is a seed of the rice plant."
+       },
+       {
+        "emoji": "🥦",
+        "ask": "We eat broccoli before it opens. Which part is it?",
+        "right": "flower buds",
+        "wrong": [
+         "roots",
+         "seeds"
+        ],
+        "because": "If nobody picks it, it opens into small yellow flowers."
+       },
+       {
+        "emoji": "🥔",
+        "ask": "Where does a farmer find potatoes?",
+        "right": "under the ground",
+        "wrong": [
+         "on a tree",
+         "in the sea"
+        ],
+        "because": "A farmer digs them out of the soil."
+       },
+       {
+        "emoji": "🍅",
+        "ask": "A tomato has small seeds inside. What is it, for a plant?",
+        "right": "the part with the seeds",
+        "wrong": [
+         "the part that drinks water",
+         "the part that holds it up"
+        ],
+        "because": "For a plant, a tomato is a fruit. In the kitchen we call it a vegetable."
        }
       ]
      }
@@ -11445,6 +11831,314 @@
        }
       ]
      }
+    },
+    {
+     "id": "tale:kite",
+     "symbol": "The kite in the tree",
+     "emoji": "🪁",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Kabir had a red kite, and it flew very high.",
+       "Then the wind pushed it into a tree.",
+       "Kabir pulled at the string, but the kite did not come down.",
+       "An old lady came out of her house with a long broom and pushed the kite free.",
+       "Kabir said thank you, and he let her fly the kite too."
+      ],
+      "show": [
+       {
+        "emoji": "🪁",
+        "text": "a kite"
+       },
+       {
+        "emoji": "👦",
+        "text": "Kabir"
+       },
+       {
+        "emoji": "👵",
+        "text": "an old lady"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪁",
+        "ask": "What colour was the kite?",
+        "right": "red",
+        "wrong": [
+         "blue",
+         "green"
+        ],
+        "because": "Kabir had a red kite.",
+        "line": 0
+       },
+       {
+        "emoji": "🌳",
+        "ask": "Where did the kite get stuck?",
+        "right": "in a tree",
+        "wrong": [
+         "on a bus",
+         "on a roof"
+        ],
+        "because": "The wind pushed it into a tree.",
+        "line": 1
+       },
+       {
+        "emoji": "🧹",
+        "ask": "What did the old lady bring?",
+        "right": "a long broom",
+        "wrong": [
+         "a ladder",
+         "a pair of scissors"
+        ],
+        "because": "She brought her long broom.",
+        "line": 3
+       },
+       {
+        "emoji": "🤝",
+        "ask": "What did Kabir do at the end?",
+        "right": "he let her fly the kite",
+        "wrong": [
+         "he ran home",
+         "he cried"
+        ],
+        "because": "He let the old lady fly the kite too.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:shoes",
+     "symbol": "One shoe",
+     "emoji": "👟",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "It was time for school, but Meena had only one shoe.",
+       "First she looked under the bed, and then behind the door.",
+       "Her brother looked in the kitchen.",
+       "At last they saw the puppy in the garden, asleep on the shoe.",
+       "The shoe was wet, so Meena put on her sandals and ran to the bus."
+      ],
+      "show": [
+       {
+        "emoji": "👟",
+        "text": "a shoe"
+       },
+       {
+        "emoji": "👧",
+        "text": "Meena"
+       },
+       {
+        "emoji": "🐶",
+        "text": "a puppy"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👟",
+        "ask": "What could Meena not find?",
+        "right": "one shoe",
+        "wrong": [
+         "her bag",
+         "her lunch"
+        ],
+        "because": "She had only one shoe.",
+        "line": 0
+       },
+       {
+        "emoji": "🛏️",
+        "ask": "Where did she look first?",
+        "right": "under the bed",
+        "wrong": [
+         "in the garden",
+         "in the car"
+        ],
+        "because": "First she looked under the bed.",
+        "line": 1
+       },
+       {
+        "emoji": "🐶",
+        "ask": "Who had the shoe?",
+        "right": "the puppy",
+        "wrong": [
+         "her brother",
+         "the crow"
+        ],
+        "because": "The puppy slept on it in the garden.",
+        "line": 3
+       },
+       {
+        "emoji": "🩴",
+        "ask": "What did Meena wear to school?",
+        "right": "her sandals",
+        "wrong": [
+         "one shoe",
+         "her socks"
+        ],
+        "because": "The shoe was wet, so she put on her sandals.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:soup",
+     "symbol": "Soup for everyone",
+     "emoji": "🍲",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "It rained, and the three friends were hungry.",
+       "Zoya had only two carrots.",
+       "Arun had only one big potato.",
+       "Joel had some salt and a handful of rice.",
+       "They cooked it all in one pot, and there was enough soup for everyone."
+      ],
+      "show": [
+       {
+        "emoji": "🍲",
+        "text": "a pot of soup"
+       },
+       {
+        "emoji": "🥕",
+        "text": "a carrot"
+       },
+       {
+        "emoji": "🌧️",
+        "text": "rain"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌧️",
+        "ask": "Why did the friends stay in?",
+        "right": "it was raining",
+        "wrong": [
+         "they were ill",
+         "it was dark"
+        ],
+        "because": "It rained, and they were hungry.",
+        "line": 0
+       },
+       {
+        "emoji": "🥕",
+        "ask": "What did Zoya bring?",
+        "right": "two carrots",
+        "wrong": [
+         "a potato",
+         "some salt"
+        ],
+        "because": "Zoya had two carrots.",
+        "line": 1
+       },
+       {
+        "emoji": "🥔",
+        "ask": "What did Arun bring?",
+        "right": "a potato",
+        "wrong": [
+         "a carrot",
+         "some rice"
+        ],
+        "because": "Arun had one big potato.",
+        "line": 2
+       },
+       {
+        "emoji": "🍲",
+        "ask": "Why was there enough for all?",
+        "right": "everyone gave something",
+        "wrong": [
+         "they bought it",
+         "one ate nothing"
+        ],
+        "because": "Each had only a little. Together it was a big pot.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:tortoise",
+     "symbol": "The slow tortoise",
+     "emoji": "🐢",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "The hare laughed at the tortoise because he was so slow.",
+       "The tortoise said: let us run a race.",
+       "The hare ran far ahead, lay down under a tree and slept.",
+       "The tortoise walked on, step by step, and did not stop.",
+       "When the hare woke up, the tortoise was already at the end."
+      ],
+      "show": [
+       {
+        "emoji": "🐢",
+        "text": "a tortoise"
+       },
+       {
+        "emoji": "🐇",
+        "text": "a hare"
+       },
+       {
+        "emoji": "🏃",
+        "text": "a race"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐇",
+        "ask": "Who laughed at the tortoise?",
+        "right": "the hare",
+        "wrong": [
+         "the crow",
+         "the monkey"
+        ],
+        "because": "The hare laughed because the tortoise was slow.",
+        "line": 0
+       },
+       {
+        "emoji": "🌳",
+        "ask": "What did the hare do under a tree?",
+        "right": "he slept",
+        "wrong": [
+         "he ate",
+         "he danced"
+        ],
+        "because": "He was far ahead, so he lay down and slept.",
+        "line": 2
+       },
+       {
+        "emoji": "🐢",
+        "ask": "What did the tortoise do all the time?",
+        "right": "he walked on",
+        "wrong": [
+         "he rested",
+         "he turned back"
+        ],
+        "because": "He walked on, step by step.",
+        "line": 3
+       },
+       {
+        "emoji": "🏆",
+        "ask": "Who won the race?",
+        "right": "the tortoise",
+        "wrong": [
+         "the hare",
+         "nobody"
+        ],
+        "because": "When the hare woke up, the tortoise was already there.",
+        "line": 4
+       }
+      ]
+     }
     }
    ]
   },
@@ -12006,6 +12700,112 @@
        }
       ]
      }
+    },
+    {
+     "id": "body:growing",
+     "symbol": "From baby to grandparent",
+     "emoji": "👶",
+     "quiz": {
+      "teach": "We grow all our life. A baby cannot walk yet. A child runs and learns. A grown-up can look after others.",
+      "hint": "Think of a baby, a child and a grown-up. Who can do that?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👶",
+        "text": "A baby drinks milk."
+       },
+       {
+        "emoji": "🧒",
+        "text": "A child goes to school."
+       },
+       {
+        "emoji": "👵",
+        "text": "A grandmother has lived many years."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👶",
+        "ask": "Who cannot walk yet?",
+        "right": "a new baby",
+        "wrong": [
+         "a girl of seven",
+         "a teacher"
+        ],
+        "because": "A baby first learns to sit, then to crawl, then to walk."
+       },
+       {
+        "emoji": "👕",
+        "ask": "Last year your shirt was big. Now it is small. Why?",
+        "right": "you have grown",
+        "wrong": [
+         "the shirt has shrunk in the sun",
+         "the shirt was painted"
+        ],
+        "because": "Children grow a little every year."
+       },
+       {
+        "emoji": "🦷",
+        "ask": "You are six and a milk tooth falls out. What comes next?",
+        "right": "a new, bigger tooth",
+        "wrong": [
+         "nothing at all",
+         "a tooth of milk"
+        ],
+        "because": "Milk teeth make room for the teeth we keep."
+       },
+       {
+        "emoji": "👵",
+        "ask": "Who is the oldest?",
+        "right": "your grandmother",
+        "wrong": [
+         "your mother",
+         "you"
+        ],
+        "because": "Your grandmother was grown up before your mother was born."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "What does a new baby live on?",
+        "right": "milk",
+        "wrong": [
+         "nuts",
+         "bread"
+        ],
+        "because": "A new baby has no teeth, so it only drinks."
+       },
+       {
+        "emoji": "🚲",
+        "ask": "Which of these can a baby not do yet?",
+        "right": "ride a bicycle",
+        "wrong": [
+         "sleep",
+         "cry"
+        ],
+        "because": "Riding needs strong legs and good balance. That comes later."
+       },
+       {
+        "emoji": "📏",
+        "ask": "What can we use to see how tall you are?",
+        "right": "a measuring tape",
+        "wrong": [
+         "a clock",
+         "a spoon"
+        ],
+        "because": "A tape shows how long or how tall something is."
+       },
+       {
+        "emoji": "👨",
+        "ask": "You were once small. What about your father?",
+        "right": "he was a child too",
+        "wrong": [
+         "he was always big",
+         "he was born with a beard"
+        ],
+        "because": "Every grown-up was a baby and a child first."
+       }
+      ]
+     }
     }
    ]
   },
@@ -12546,6 +13346,198 @@
          "loudly"
         ],
         "because": "Animals feel pain and fear, just as we do."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:lost",
+     "symbol": "If I get lost",
+     "emoji": "🏪",
+     "quiz": {
+      "teach": "Sometimes we lose our grown-up in a crowd. Stay where you are. Ask a helper, such as a police officer or a shopkeeper.",
+      "hint": "Stay. Ask a helper. Say your name.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🛑",
+        "text": "Stop and stay there."
+       },
+       {
+        "emoji": "👮",
+        "text": "Ask a helper."
+       },
+       {
+        "emoji": "📱",
+        "text": "Tell a phone number you know."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏪",
+        "ask": "You cannot see your mother in the shop. What do you do first?",
+        "right": "stop and stay there",
+        "wrong": [
+         "run out to the road",
+         "hide"
+        ],
+        "because": "Your mother will come back to where she saw you last."
+       },
+       {
+        "emoji": "👮",
+        "ask": "Who can help you when you are lost?",
+        "right": "a police officer",
+        "wrong": [
+         "a cat",
+         "nobody"
+        ],
+        "because": "Police officers help people find each other."
+       },
+       {
+        "emoji": "📱",
+        "ask": "What is good to know by heart?",
+        "right": "a phone number of your family",
+        "wrong": [
+         "the price of a toy",
+         "the colour of the bus"
+        ],
+        "because": "Then a helper can call your family."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "Somebody you do not know says: come into my car. What do you do?",
+        "right": "say no and go to your grown-up",
+        "wrong": [
+         "get in quickly",
+         "ask for sweets"
+        ],
+        "because": "Never go away with anybody without asking your grown-up."
+       },
+       {
+        "emoji": "🗣️",
+        "ask": "A helper asks who you are. What do you say?",
+        "right": "your full name",
+        "wrong": [
+         "a joke",
+         "nothing"
+        ],
+        "because": "With your name the helper can find your family."
+       },
+       {
+        "emoji": "🤝",
+        "ask": "You go to a big fair. What is a good plan?",
+        "right": "choose a place to meet",
+        "wrong": [
+         "let go and run ahead",
+         "close your eyes"
+        ],
+        "because": "Then everybody knows where to go when they lose each other."
+       },
+       {
+        "emoji": "🤫",
+        "ask": "Somebody hurts you or makes you afraid, and says: tell nobody. What do you do?",
+        "right": "tell a grown-up you trust",
+        "wrong": [
+         "keep it secret",
+         "tell only your toy"
+        ],
+        "because": "You may always tell. It is never your fault."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:water",
+     "symbol": "Safe in water and sun",
+     "emoji": "🏖️",
+     "quiz": {
+      "teach": "Water is fun, and it can be deep. The sun is warm, and it can be too hot. A grown-up is always near when we go into water.",
+      "hint": "Is a grown-up there? Is it too deep, or too hot?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🏊",
+        "text": "Swim only with a grown-up near."
+       },
+       {
+        "emoji": "👒",
+        "text": "Wear a hat in the hot sun."
+       },
+       {
+        "emoji": "💧",
+        "text": "Drink water often."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏊",
+        "ask": "When may you go into the pool?",
+        "right": "when a grown-up is with you",
+        "wrong": [
+         "when nobody is looking",
+         "when it is dark"
+        ],
+        "because": "Water can be deep. A grown-up can help at once."
+       },
+       {
+        "emoji": "👒",
+        "ask": "The sun is very hot. What do you put on your head?",
+        "right": "a hat",
+        "wrong": [
+         "a wool scarf",
+         "a bucket of sand"
+        ],
+        "because": "A hat keeps the hot sun off your head."
+       },
+       {
+        "emoji": "💧",
+        "ask": "You play outside on a hot day. What do you need often?",
+        "right": "water to drink",
+        "wrong": [
+         "salt",
+         "a warm coat"
+        ],
+        "because": "We lose water when we sweat, so we have to drink."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "It is noon and very hot. Where is it best to play?",
+        "right": "in the shade",
+        "wrong": [
+         "on the hot road",
+         "in a closed car"
+        ],
+        "because": "In the shade it is cooler."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "The river is brown and fast after rain. What do you do?",
+        "right": "stay far away from it",
+        "wrong": [
+         "jump in",
+         "walk through it"
+        ],
+        "because": "Fast water can pull even a grown-up off their feet."
+       },
+       {
+        "emoji": "⛈️",
+        "ask": "You are in the lake and hear thunder. What now?",
+        "right": "get out of the water",
+        "wrong": [
+         "swim further",
+         "dive down"
+        ],
+        "because": "Lightning can strike water."
+       },
+       {
+        "emoji": "🪣",
+        "ask": "A big bucket is full of water. The baby is near. What do you do?",
+        "right": "call a grown-up",
+        "wrong": [
+         "go out and play",
+         "give the baby a boat"
+        ],
+        "because": "Even a little water is not safe for a baby."
        }
       ]
      }
@@ -13208,7 +14200,7 @@
      "symbol": "Zero means none",
      "emoji": "🫙",
      "hands": {
-      "teach": "3 dots and 3 dots go away. No dots are left. We write 0 and say zero.",
+      "teach": "There are 3 dots. All 3 go away. No dots are left. We write 0 and say zero.",
       "hint": "Zero means none. If you add none or take none away, the number stays the same.",
       "shapes": "ZERO"
      }
@@ -13279,6 +14271,820 @@
     }
    ],
    "trace_prefix": ""
+  },
+  {
+   "id": "made_of",
+   "title": "What things are made of",
+   "emoji": "🧱",
+   "blurb": "Wood, glass, wool and more, and how we look after the Earth.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "made:what",
+     "symbol": "What is it made of?",
+     "emoji": "🪵",
+     "quiz": {
+      "teach": "Things are made of different stuff. A table can be of wood, a window of glass, a key of metal.",
+      "hint": "Think how it feels. Is it hard, soft, cold or clear?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🪵",
+        "text": "Wood"
+       },
+       {
+        "emoji": "🪟",
+        "text": "Glass"
+       },
+       {
+        "emoji": "🗝️",
+        "text": "Metal"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪟",
+        "ask": "What is a window made of, so that we can see through it?",
+        "right": "glass",
+        "wrong": [
+         "wood",
+         "wool"
+        ],
+        "because": "Glass is clear, so light comes in."
+       },
+       {
+        "emoji": "🗝️",
+        "ask": "What is a key made of?",
+        "right": "metal",
+        "wrong": [
+         "paper",
+         "wool"
+        ],
+        "because": "Metal is hard and does not bend in the lock."
+       },
+       {
+        "emoji": "🧣",
+        "ask": "What is a warm winter scarf made of?",
+        "right": "wool",
+        "wrong": [
+         "glass",
+         "stone"
+        ],
+        "because": "Wool is soft and keeps us warm."
+       },
+       {
+        "emoji": "📖",
+        "ask": "What are the pages of a book made of?",
+        "right": "paper",
+        "wrong": [
+         "metal",
+         "clay"
+        ],
+        "because": "Paper is thin and we can print on it."
+       },
+       {
+        "emoji": "🧱",
+        "ask": "What is a brick made of?",
+        "right": "baked clay",
+        "wrong": [
+         "sugar",
+         "cotton"
+        ],
+        "because": "Soft clay is shaped and then baked until it is hard."
+       },
+       {
+        "emoji": "👕",
+        "ask": "What is a cool summer shirt often made of?",
+        "right": "cotton",
+        "wrong": [
+         "iron",
+         "glass"
+        ],
+        "because": "Cotton is light and takes up sweat."
+       },
+       {
+        "emoji": "🪵",
+        "ask": "What is a log made of?",
+        "right": "wood",
+        "wrong": [
+         "rubber",
+         "plastic"
+        ],
+        "because": "A log is a piece of a tree trunk."
+       },
+       {
+        "emoji": "⚽",
+        "ask": "Many balls bounce because of what is inside them. What is it?",
+        "right": "air",
+        "wrong": [
+         "sand",
+         "stones"
+        ],
+        "because": "The air pushes back when the ball hits the ground."
+       }
+      ]
+     }
+    },
+    {
+     "id": "made:feel",
+     "symbol": "Hard, soft, clear or stretchy?",
+     "emoji": "🧸",
+     "quiz": {
+      "teach": "We choose stuff that fits the job. A pillow is soft. A hammer is hard. A raincoat keeps water out.",
+      "hint": "What would happen if it were made of something else?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧸",
+        "text": "A teddy is soft."
+       },
+       {
+        "emoji": "🔨",
+        "text": "A hammer is hard."
+       },
+       {
+        "emoji": "☂️",
+        "text": "An umbrella keeps water out."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🛏️",
+        "ask": "What should a pillow be?",
+        "right": "soft",
+        "wrong": [
+         "hard",
+         "wet"
+        ],
+        "because": "Our head rests well on something soft."
+       },
+       {
+        "emoji": "🔨",
+        "ask": "What must the head of a hammer be?",
+        "right": "hard",
+        "wrong": [
+         "soft",
+         "clear"
+        ],
+        "because": "A soft hammer could not push in a nail."
+       },
+       {
+        "emoji": "☂️",
+        "ask": "What is good about the cloth of an umbrella?",
+        "right": "water runs off it",
+        "wrong": [
+         "water goes through it",
+         "it is heavy"
+        ],
+        "because": "That is why we stay dry."
+       },
+       {
+        "emoji": "🪟",
+        "ask": "Why do we not make windows of wood?",
+        "right": "we could not see through",
+        "wrong": [
+         "they would smell",
+         "they would melt"
+        ],
+        "because": "Light cannot go through wood."
+       },
+       {
+        "emoji": "🧦",
+        "ask": "You pull at a sock and let go. What does it do?",
+        "right": "it goes back to its shape",
+        "wrong": [
+         "it breaks",
+         "it sings"
+        ],
+        "because": "A sock stretches, so it fits your foot."
+       },
+       {
+        "emoji": "🥄",
+        "ask": "Why is a soup spoon not made of paper?",
+        "right": "paper gets soft in soup",
+        "wrong": [
+         "paper is too heavy",
+         "paper is too loud"
+        ],
+        "because": "Wet paper tears. Metal and wood stay strong."
+       },
+       {
+        "emoji": "🍫",
+        "ask": "You hold chocolate in your warm hand. What happens?",
+        "right": "it melts",
+        "wrong": [
+         "it grows",
+         "it freezes"
+        ],
+        "because": "Chocolate gets soft when it is warm."
+       }
+      ]
+     }
+    },
+    {
+     "id": "made:from",
+     "symbol": "Where does it come from?",
+     "emoji": "🌳",
+     "quiz": {
+      "teach": "Some things come from plants, some from animals, and some from the ground.",
+      "hint": "Does it grow, does an animal give it, or do people dig it up?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌳",
+        "text": "Wood comes from trees."
+       },
+       {
+        "emoji": "🐑",
+        "text": "Wool comes from sheep."
+       },
+       {
+        "emoji": "⛏️",
+        "text": "Iron comes from the ground."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪵",
+        "ask": "Where does wood come from?",
+        "right": "trees",
+        "wrong": [
+         "sheep",
+         "the sea"
+        ],
+        "because": "The trunk of a tree is wood."
+       },
+       {
+        "emoji": "🐑",
+        "ask": "Where does wool come from?",
+        "right": "sheep",
+        "wrong": [
+         "trees",
+         "the ground"
+        ],
+        "because": "The coat of a sheep is cut, and it grows again."
+       },
+       {
+        "emoji": "👕",
+        "ask": "Where does cotton come from?",
+        "right": "a plant",
+        "wrong": [
+         "a cow",
+         "a rock"
+        ],
+        "because": "Cotton grows as white, soft balls on a bush."
+       },
+       {
+        "emoji": "🧂",
+        "ask": "Where can we get salt from?",
+        "right": "sea water",
+        "wrong": [
+         "a flower",
+         "an egg"
+        ],
+        "because": "When the water dries in the sun, the salt stays."
+       },
+       {
+        "emoji": "📄",
+        "ask": "What is most paper made from?",
+        "right": "wood",
+        "wrong": [
+         "milk",
+         "sand"
+        ],
+        "because": "Wood is turned into a wet mash and pressed thin."
+       },
+       {
+        "emoji": "⛏️",
+        "ask": "Where do people dig for iron?",
+        "right": "in the ground",
+        "wrong": [
+         "in the clouds",
+         "in a tree"
+        ],
+        "because": "Rocks with iron in them are heated until the metal comes out."
+       },
+       {
+        "emoji": "🪟",
+        "ask": "What is glass made from?",
+        "right": "sand",
+        "wrong": [
+         "leaves",
+         "wool"
+        ],
+        "because": "Sand and a few other things are heated until they melt."
+       }
+      ]
+     }
+    },
+    {
+     "id": "made:earth",
+     "symbol": "Look after the Earth",
+     "emoji": "🌍",
+     "quiz": {
+      "teach": "The Earth is our home. We can use less, use things again, and keep places clean.",
+      "hint": "Which one wastes less?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "💧",
+        "text": "Close the tap."
+       },
+       {
+        "emoji": "🧺",
+        "text": "Use a cloth bag."
+       },
+       {
+        "emoji": "🌱",
+        "text": "Plant a tree."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🚰",
+        "ask": "You brush your teeth. What do you do with the tap?",
+        "right": "close it",
+        "wrong": [
+         "leave it running",
+         "open it more"
+        ],
+        "because": "Clean water is precious. Many buckets are saved."
+       },
+       {
+        "emoji": "🧺",
+        "ask": "You go to the shop. What do you take?",
+        "right": "a cloth bag",
+        "wrong": [
+         "a new plastic bag each time",
+         "nothing, and drop things"
+        ],
+        "because": "A cloth bag can be used hundreds of times."
+       },
+       {
+        "emoji": "💡",
+        "ask": "You leave the room. What do you do with the light?",
+        "right": "switch it off",
+        "wrong": [
+         "leave it on",
+         "switch on one more"
+        ],
+        "because": "That saves electricity."
+       },
+       {
+        "emoji": "📄",
+        "ask": "One side of the paper is empty. What can you do?",
+        "right": "draw on that side",
+        "wrong": [
+         "throw it away",
+         "tear it up"
+        ],
+        "because": "Then we need less new paper."
+       },
+       {
+        "emoji": "🍌",
+        "ask": "Where is a good place for fruit and vegetable peels?",
+        "right": "in a compost heap",
+        "wrong": [
+         "on the road",
+         "in the river"
+        ],
+        "because": "There they turn into good soil for plants."
+       },
+       {
+        "emoji": "🏖️",
+        "ask": "You had a picnic at the beach. What do you do with the rubbish?",
+        "right": "take it to a bin",
+        "wrong": [
+         "leave it in the sand",
+         "throw it into the sea"
+        ],
+        "because": "Sea animals can eat plastic and get ill."
+       },
+       {
+        "emoji": "🌱",
+        "ask": "What helps to make the air clean?",
+        "right": "trees",
+        "wrong": [
+         "smoke",
+         "more cars"
+        ],
+        "because": "Leaves take in used air and give us fresh air."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "our_india",
+   "title": "Our country, India",
+   "emoji": "🦚",
+   "blurb": "Signs of India, festivals, places and food.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "india:signs",
+     "symbol": "Signs of our country",
+     "emoji": "🦚",
+     "quiz": {
+      "teach": "India has its own flag, its own bird and its own animal. They stand for all of us.",
+      "hint": "Think of the flag, the tiger and the peacock.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐅",
+        "text": "The tiger is the national animal."
+       },
+       {
+        "emoji": "🦚",
+        "text": "The peacock is the national bird."
+       },
+       {
+        "emoji": "🥭",
+        "text": "The mango is the national fruit."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐅",
+        "ask": "What is the national animal of India?",
+        "right": "the tiger",
+        "wrong": [
+         "the camel",
+         "the penguin"
+        ],
+        "because": "Most of the wild tigers in the world live in India."
+       },
+       {
+        "emoji": "🦚",
+        "ask": "What is the national bird of India?",
+        "right": "the peacock",
+        "wrong": [
+         "the duck",
+         "the owl"
+        ],
+        "because": "The male spreads his long, bright feathers like a fan."
+       },
+       {
+        "emoji": "🪷",
+        "ask": "What is the national flower of India?",
+        "right": "the lotus",
+        "wrong": [
+         "the rose",
+         "the tulip"
+        ],
+        "because": "It grows in muddy water and still looks clean."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "What is the national tree of India?",
+        "right": "the banyan",
+        "wrong": [
+         "the coconut palm",
+         "the pine"
+        ],
+        "because": "Roots hang down from its branches and grow into new trunks."
+       },
+       {
+        "emoji": "🚩",
+        "ask": "The flag of India is orange, white and green. What is in the middle?",
+        "right": "a blue wheel",
+        "wrong": [
+         "a red star",
+         "a yellow moon"
+        ],
+        "because": "The wheel has 24 lines. The orange is called saffron."
+       },
+       {
+        "emoji": "🏙️",
+        "ask": "What is the capital of India?",
+        "right": "New Delhi",
+        "wrong": [
+         "Mysuru",
+         "Chennai"
+        ],
+        "because": "The Parliament of India is there."
+       },
+       {
+        "emoji": "🎆",
+        "ask": "On which day is Independence Day?",
+        "right": "15 August",
+        "wrong": [
+         "1 January",
+         "25 December"
+        ],
+        "because": "India became free on 15 August 1947."
+       },
+       {
+        "emoji": "🎓",
+        "ask": "On which day is Republic Day?",
+        "right": "26 January",
+        "wrong": [
+         "1 April",
+         "31 October"
+        ],
+        "because": "Since that day in 1950 India has its own book of laws, the Constitution."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:festivals",
+     "symbol": "Festivals",
+     "emoji": "🎉",
+     "quiz": {
+      "teach": "People in India have many festivals. We visit each other, share food and wish each other well.",
+      "hint": "Think of the lamps, the colours, the moon or the tree.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🪔",
+        "text": "Diwali: we light lamps."
+       },
+       {
+        "emoji": "🎨",
+        "text": "Holi: we play with colours."
+       },
+       {
+        "emoji": "🌙",
+        "text": "Eid: we look for the new moon."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪔",
+        "ask": "At which festival do people light many small lamps?",
+        "right": "Diwali",
+        "wrong": [
+         "Holi",
+         "Christmas"
+        ],
+        "because": "Diwali is called the festival of lights."
+       },
+       {
+        "emoji": "🎨",
+        "ask": "At which festival do people throw coloured powder?",
+        "right": "Holi",
+        "wrong": [
+         "Eid",
+         "Diwali"
+        ],
+        "because": "Holi comes when winter ends."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Before which festival do people look for the new moon?",
+        "right": "Eid",
+        "wrong": [
+         "Holi",
+         "Pongal"
+        ],
+        "because": "Eid al-Fitr comes after the month of Ramadan."
+       },
+       {
+        "emoji": "🌟",
+        "ask": "At which festival do people put a star on a tree?",
+        "right": "Christmas",
+        "wrong": [
+         "Holi",
+         "Onam"
+        ],
+        "because": "Christmas is on 25 December."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "What do people give thanks for at Pongal and Sankranti?",
+        "right": "the harvest",
+        "wrong": [
+         "the snow",
+         "the school"
+        ],
+        "because": "New rice and sugar cane have been cut. The festivals are in January."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Which city in Karnataka is known for its Dasara elephants?",
+        "right": "Mysuru",
+        "wrong": [
+         "New Delhi",
+         "Mumbai"
+        ],
+        "because": "Elephants walk through the city in a long parade."
+       },
+       {
+        "emoji": "🤝",
+        "ask": "Your friend has a festival that you do not have. What can you say?",
+        "right": "I wish you a happy day",
+        "wrong": [
+         "that is silly",
+         "go away"
+        ],
+        "because": "We can be glad with each other."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:places",
+     "symbol": "Mountains, rivers and sea",
+     "emoji": "🏔️",
+     "quiz": {
+      "teach": "India has high mountains in the north, a dry desert in the west, long rivers, and the sea on three sides.",
+      "hint": "Is it high, dry or wet there?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🏔️",
+        "text": "The Himalayas"
+       },
+       {
+        "emoji": "🐪",
+        "text": "The Thar Desert"
+       },
+       {
+        "emoji": "🏖️",
+        "text": "The long sea coast"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏔️",
+        "ask": "What are the highest mountains of India called?",
+        "right": "the Himalayas",
+        "wrong": [
+         "the Nile",
+         "the Sahara"
+        ],
+        "because": "There is snow on the tops all year."
+       },
+       {
+        "emoji": "🐪",
+        "ask": "What is the dry, sandy land in Rajasthan called?",
+        "right": "the Thar Desert",
+        "wrong": [
+         "the Himalayas",
+         "the Ganga"
+        ],
+        "because": "It hardly ever rains there. Camels can live with little water."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "What is the Ganga?",
+        "right": "a river",
+        "wrong": [
+         "a mountain",
+         "a desert"
+        ],
+        "because": "It comes from the Himalayas and flows into the sea."
+       },
+       {
+        "emoji": "🏖️",
+        "ask": "What do we find in Goa, along the sea?",
+        "right": "beaches",
+        "wrong": [
+         "snow",
+         "a desert"
+        ],
+        "because": "Goa lies on the coast in the west of India."
+       },
+       {
+        "emoji": "🍵",
+        "ask": "In Assam and in Darjeeling, on green hills, people grow something for a hot drink. What is it?",
+        "right": "tea",
+        "wrong": [
+         "milk",
+         "rice"
+        ],
+        "because": "The young leaves are picked, often by hand."
+       },
+       {
+        "emoji": "🚂",
+        "ask": "You want to go from Bengaluru to New Delhi. What do you need?",
+        "right": "a train or a plane",
+        "wrong": [
+         "only your feet",
+         "a boat"
+        ],
+        "because": "It is more than two thousand kilometres by train."
+       },
+       {
+        "emoji": "🧭",
+        "ask": "Bengaluru is the capital of which state?",
+        "right": "Karnataka",
+        "wrong": [
+         "Kerala",
+         "Punjab"
+        ],
+        "because": "Many people there speak Kannada."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:food",
+     "symbol": "Food from here and there",
+     "emoji": "🍛",
+     "quiz": {
+      "teach": "In every part of India people cook in their own way. Rice, wheat, millets, dal, vegetables and spices are in many dishes.",
+      "hint": "What is it made from?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🍚",
+        "text": "Rice"
+       },
+       {
+        "emoji": "🥘",
+        "text": "Dal"
+       },
+       {
+        "emoji": "🥥",
+        "text": "Coconut"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍚",
+        "ask": "What are idlis made from?",
+        "right": "rice and urad dal",
+        "wrong": [
+         "potatoes and milk",
+         "bread and jam"
+        ],
+        "because": "The batter rests for a night and is then steamed."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "What do we grind to make flour for chapatis?",
+        "right": "wheat",
+        "wrong": [
+         "sugar",
+         "salt"
+        ],
+        "because": "Wheat is a grass. Its seeds are ground to flour."
+       },
+       {
+        "emoji": "🥥",
+        "ask": "Which nut is used a lot in the kitchens of Kerala?",
+        "right": "coconut",
+        "wrong": [
+         "walnut",
+         "peanut"
+        ],
+        "because": "Coconut palms grow well near the warm sea."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "What do we make curd from?",
+        "right": "milk",
+        "wrong": [
+         "water",
+         "flour"
+        ],
+        "because": "A spoon of old curd turns warm milk into new curd."
+       },
+       {
+        "emoji": "🍲",
+        "ask": "Ragi mudde is a dish of Karnataka. What is ragi?",
+        "right": "a millet",
+        "wrong": [
+         "a fish",
+         "a fruit"
+        ],
+        "because": "Ragi has small, dark red seeds and is good for the bones."
+       },
+       {
+        "emoji": "🍽️",
+        "ask": "Many people eat with their hand. What do they do first?",
+        "right": "wash their hands",
+        "wrong": [
+         "clap",
+         "put on gloves"
+        ],
+        "because": "Clean hands keep the food clean."
+       },
+       {
+        "emoji": "🍋",
+        "ask": "What do you add to make the food sour?",
+        "right": "lemon",
+        "wrong": [
+         "sugar",
+         "butter"
+        ],
+        "because": "Tamarind makes food sour too."
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "new_words": [
