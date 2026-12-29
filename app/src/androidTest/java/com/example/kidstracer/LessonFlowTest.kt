@@ -356,9 +356,10 @@ class LessonFlowTest {
     }
 
     @Test fun shapesStandForNumbers() {
-        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("big_ideas")!!) }
+        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("big_ideas")!!, c.journey("tens_and_ones")!!, c.journey("same_groups")!!) }
         tap("Geometry & algebra")
         for (j in journeys) {
+            if (j.id == "tens_and_ones") { back(); tap("Numbers & sums") }
             tap(j.title, exact = true)
             for (i in j.items) {
                 tap(i.symbol, exact = true); tap("Next", exact = true); waitFor("1 of 3")
@@ -438,7 +439,10 @@ class LessonFlowTest {
         ui.onNode(hasText("Big ideas (extra)", substring = true) and hasClickAction()).performScrollTo().performClick()
         tap("One square, four parts", exact = true); waitFor("Whole square: 5 × 5 = 25"); picture("square"); tap("Next", exact = true); picture("square1"); back()
         tap("How steep is it?", exact = true); picture("ramplab"); tap("Next", exact = true); picture("ramp"); back()
-        tap("Measure with a shadow", exact = true); picture("shadow")
+        tap("Measure with a shadow", exact = true); picture("shadow"); back(); back(); back()
+        tap("Numbers & sums"); tap("Tens and ones", exact = true)
+        tap("Read big numbers", exact = true); picture("tens"); back(); tap("Add two big numbers", exact = true); tap("Next", exact = true); picture("bothtens"); back(); back()
+        tap("Same groups", exact = true); tap("Plates with the same", exact = true); tap("Next", exact = true); picture("plates"); back(); tap("Share fairly", exact = true); tap("Next", exact = true); picture("share")
     }
 
     /** Follows every line of [g] with the finger, a little beside it, as a child does. */

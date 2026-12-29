@@ -49,6 +49,11 @@ internal fun FigureView(f: Figure) {
         f.area?.let { a -> Canvas(Modifier.size(minOf(260, a.cols.sum() * 44).dp, (minOf(260, a.cols.sum() * 44) * a.rows.sum() / a.cols.sum()).dp)) { area(a) } }
         if (f.ramps.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { f.ramps.forEachIndexed { i, r -> Canvas(Modifier.size((r.along * 40).dp, (r.up * 40).dp)) { ramp(r, i) } } }
         f.shadows?.let { s -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { shadows(s) } }
+        if (f.tens.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { f.tens.forEachIndexed { i, n -> Canvas(Modifier.size(((n / 10) * 20 + 60).dp, 122.dp)) { tens(n, i) } } }
+        f.plates?.let { p -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) { repeat(p.loose) { dot(Offset((it % LOOSE + .5f) * size.width / LOOSE, (it / LOOSE * 26 + 13).dp.toPx())) } }
+            Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
+        } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -115,6 +120,31 @@ private fun DrawScope.shadows(s: Shadows) {
     val r = s.tree * u * .34f
     drawOval(Color(0xFF66BB6A), Offset(b - r * .8f, floor - s.tree * u), Size(r * 1.6f, s.tree * u * .72f))
     write("?", Offset(b, floor - s.tree * u * .62f), minOf(s.tree * u * .4f, 34.dp.toPx()))
+}
+
+private const val LOOSE = 10
+
+private fun DrawScope.dot(at: Offset) { drawCircle(Color(0xFFFF8A65), 9.dp.toPx(), at); drawCircle(LINE, 9.dp.toPx(), at, style = Stroke(1.5.dp.toPx())) }
+
+/** Bars of ten cubes, then the single ones in two rows of up to five, so that they can be seen at once. */
+private fun DrawScope.tens(n: Int, row: Int) {
+    val u = 12.dp.toPx(); val wide = 20.dp.toPx(); val fill = if (row == 0) BLUE else GREEN; val thin = Stroke(1.dp.toPx())
+    fun cube(x: Float, y: Float) { drawRect(fill, Offset(x, y), Size(u, u)); drawRect(LINE, Offset(x, y), Size(u, u), style = thin) }
+    for (t in 0 until n / 10) for (c in 0 until 10) cube(t * wide, c * u)
+    for (i in 0 until n % 10) cube(n / 10 * wide + 6.dp.toPx() + (i / 5) * wide, (9 - i % 5) * u - (i % 5) * 4.dp.toPx())
+}
+
+/** At most three plates in a row. */
+private fun DrawScope.plates(p: Plates) {
+    val r = 44.dp.toPx(); val rows = (p.count - 1) / 3 + 1
+    for (i in 0 until p.count) {
+        val inRow = if (i / 3 < rows - 1) 3 else p.count - (rows - 1) * 3
+        val c = Offset(size.width / 2 + (i % 3 - (inRow - 1) / 2f) * 100.dp.toPx(), 48.dp.toPx() + i / 3 * 100.dp.toPx())
+        drawCircle(Color.White, r, c); drawCircle(Color(0xFFB0BEC5), r, c, style = Stroke(3.dp.toPx())); drawCircle(Color(0xFFE3E8EC), r * .78f, c, style = Stroke(1.5.dp.toPx()))
+        val d = 13.dp.toPx()
+        when (p.each) { 0 -> emptyList(); 2 -> listOf(-1 to 0, 1 to 0); 3 -> listOf(0 to -1, -1 to 1, 1 to 1); 4 -> listOf(-1 to -1, 1 to -1, -1 to 1, 1 to 1); else -> listOf(-1 to -1, 1 to -1, 0 to 0, -1 to 1, 1 to 1) }
+            .forEach { (x, y) -> dot(c + Offset(x * d * if (p.each == 5) 1.3f else 1f, y * d * if (p.each == 5) 1.3f else 1f)) }
+    }
 }
 
 private fun DrawScope.sign(s: Sign, c: Offset, r: Float) {

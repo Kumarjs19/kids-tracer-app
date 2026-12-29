@@ -13,6 +13,10 @@ enum class ShapeGoal(val step: StepKind) {
     ROWS(StepKind.ALGEBRA), CUT(StepKind.ALGEBRA), SQUARE(StepKind.ALGEBRA),
     /** Where trigonometry begins: how steep, and shadows that grow together. */
     RAMP(StepKind.GEOMETRY), SHADOW(StepKind.GEOMETRY),
+    /** Numbers up to 100 as tens and ones, up to sums where ten ones become a ten, or a ten is opened. */
+    READ_TENS(StepKind.TENS_ONES), TEN_MORE(StepKind.TENS_ONES), BIGGER(StepKind.TENS_ONES), ADD_TENS(StepKind.TENS_ONES), NEW_TEN(StepKind.TENS_ONES), OPEN_TEN(StepKind.TENS_ONES), ADD_BOTH(StepKind.TENS_ONES),
+    /** Equal groups: times, sharing, and how it is written. */
+    PLATES(StepKind.GROUPS), SHARE_OUT(StepKind.GROUPS), TIMES(StepKind.GROUPS),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -44,9 +48,14 @@ data class Ramp(val along: Int, val up: Int) {
 /** A stick and a tree in the same sun. Each shadow is [times] as long as the thing is tall. */
 data class Shadows(val stick: Int, val tree: Int, val times: Int)
 
+/** Plates with the same number of dots. With [each] 0 the plates are empty and the [loose] dots wait to be shared. */
+data class Plates(val count: Int, val each: Int, val loose: Int = 0)
+
 data class Figure(
     val shapes: List<List<Pt>> = emptyList(), val fold: Pair<Pt, Pt>? = null, val balance: Balance? = null, val sticks: Sticks? = null,
     val area: Area? = null, val ramps: List<Ramp> = emptyList(), val shadows: Shadows? = null,
+    /** Numbers shown as bars of ten and single cubes, one below the other. */
+    val tens: List<Int> = emptyList(), val plates: Plates? = null,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -150,6 +159,8 @@ object ShapeTasks {
                     Figure(ramps = listOf(Ramp(1, each)), spoken = "A small ramp, 1 block along and ${blocks(each)} up"), "Go one block along and ${blocks(each)} up. Do that $steps times.", "$steps times $each is ${each * steps}."),
             )
         }
+        ShapeGoal.READ_TENS, ShapeGoal.TEN_MORE, ShapeGoal.BIGGER, ShapeGoal.ADD_TENS, ShapeGoal.NEW_TEN, ShapeGoal.OPEN_TEN, ShapeGoal.ADD_BOTH -> tensAndOnes(task, rnd)
+        ShapeGoal.PLATES, ShapeGoal.SHARE_OUT, ShapeGoal.TIMES -> groups(task, rnd)
         ShapeGoal.SHADOW -> listOf(Shadows(1, 3, 1), Shadows(1, 2, 2), Shadows(1, 3, 2), Shadows(2, 4, 2), Shadows(1, 2, 3), Shadows(2, 4, 1)).shuffled(rnd).take(PARTS).map { s ->
             // The length of the shadow itself is always offered, unless it is the right answer.
             val long = s.tree * s.times
@@ -158,6 +169,62 @@ object ShapeTasks {
                 if (s.times == 1) "The shadow is $long long, so the tree is $long tall." else "${s.times} times ${s.tree} is $long, and that is how long the shadow is.")
         }
     }
+
+    private val TWO_DIGITS = (21..98).filter { it % 10 != 0 && it % 10 != it / 10 }
+    private fun turnedRound(n: Int) = n % 10 * 10 + n / 10
+
+    private fun tensAndOnes(task: ShapeGoal, rnd: Random): List<Question> {
+        fun ask(prompt: String, right: Int, wrong: List<Int>, figure: Figure?, explain: String, praise: String, sum: String = "", say: String = "") =
+            numbers(StepKind.TENS_ONES, prompt, right, (wrong.filter { it != right && it in 1..100 }.distinct().take(2) + right).sorted(), figure, explain, praise, sum, say)
+        fun parts(n: Int) = "${n / 10} tens and ${n % 10} ones"
+        return when (task) {
+            // The number turned round, 34 for 43, is the usual mistake.
+            ShapeGoal.READ_TENS -> TWO_DIGITS.filter { it < 70 }.shuffled(rnd).take(PARTS).map { n -> ask("Which number do the blocks show?", n, listOf(turnedRound(n), n + 10), tens(n), "Count the long bars in tens: ${(1..n / 10).joinToString(", ") { "${it * 10}" }}. Then add the single ones.", "${parts(n)} make $n.") }
+            ShapeGoal.TEN_MORE -> TWO_DIGITS.filter { it in 21..69 }.shuffled(rnd).take(PARTS).mapIndexed { i, n ->
+                val more = i % 2 == 0; val right = if (more) n + 10 else n - 10
+                ask("What is 10 ${if (more) "more" else "less"} than $n?", right, listOf(if (more) n + 1 else n - 1, if (more) n - 10 else n + 10), tens(n), "Only the bars of ten change. The single ones stay the same.", "${parts(right)}. That is $right.")
+            }
+            ShapeGoal.BIGGER -> TWO_DIGITS.filter { it % 10 > it / 10 && it % 10 < 9 }.shuffled(rnd).take(PARTS).map { n ->
+                val big = turnedRound(n); val three = listOf(n, big, n + 1).sorted().shuffled(rnd)
+                Question(StepKind.TENS_ONES, "Which number is the biggest?", "", three.map { "$it" }, three.indexOf(big), hint = "", explanation = "Look at the tens first. They are worth more than all the ones together.", praise = "$big has the most tens: ${big / 10}.")
+            }
+            ShapeGoal.ADD_TENS -> TWO_DIGITS.filter { it < 60 }.shuffled(rnd).take(PARTS).map { n ->
+                val t = 1 + rnd.nextInt(3); val right = n + t * 10
+                ask("How many altogether?", right, listOf(n + t, right + 10), tens(n, t * 10), "Add the tens: ${n / 10} and $t more. The ones stay the same.", "${n / 10} tens and $t tens are ${n / 10 + t} tens. So it is $right.", "$n + ${t * 10} = ?", "$n and ${t * 10}.")
+            }
+            ShapeGoal.NEW_TEN -> (1..5).flatMap { t -> (5..9).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
+                val b = (11 - n % 10..9).random(rnd); val right = n + b; val full = (n / 10 + 1) * 10; val need = full - n
+                // Ten less: the new ten was forgotten.
+                ask("How many altogether?", right, listOf(right - 10, right + 1), tens(n, b), "Fill up the ten first: $n and $need make $full. Then add what is left.", if (b == need) "$n and $need make $full." else "$n and $need make $full. $full and ${b - need} make $right.", "$n + $b = ?", "$n and $b.")
+            }
+            ShapeGoal.OPEN_TEN -> (2..6).flatMap { t -> (1..5).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
+                val b = (n % 10 + 1..9).random(rnd); val right = n - b; val down = n / 10 * 10
+                // The smaller digit taken from the bigger one, 32 − 5 = 33, is the usual mistake.
+                ask("How many are left?", right, listOf(down + b - n % 10, right + 10, right - 1), tens(n), "First take away the ${n % 10} single ones. Then open one bar of ten and take away ${b - n % 10} more.", "$n take away ${n % 10} is $down. $down take away ${b - n % 10} is $right.", "$n − $b = ?", "$n take away $b.")
+            }
+            else -> (1..4).flatMap { t -> (4..9).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
+                val b = 10 * (1 + rnd.nextInt(3)) + (11 - n % 10..9).random(rnd); val right = n + b; val ones = n % 10 + b % 10
+                ask("How many altogether?", right, listOf(right - 10, right + 10), tens(n, b), "Put the ones together first. When there are ten of them, they make one more bar of ten.", "The ones make $ones, the tens make ${n / 10 * 10 + b / 10 * 10}. Together that is $right.", "$n + $b = ?", "$n and $b.")
+            }
+        }
+    }
+
+    private fun groups(task: ShapeGoal, rnd: Random): List<Question> {
+        val sizes = (2..5).flatMap { c -> (2..5).map { c to it } }.filter { it.first != it.second }.shuffled(rnd).distinctBy { it.first * it.second }.take(PARTS)
+        return sizes.map { (c, e) ->
+            val all = c * e; val row = List(c) { "$e" }
+            when (task) {
+                ShapeGoal.PLATES -> numbers(StepKind.GROUPS, "Every plate has the same. How many dots are there altogether?", all, listOf(c + e, all, all + e).distinct().let { if (it.size == 3) it else it + (all + 1) }.sorted(), plates(Plates(c, e)), "Count on by $e for each plate: ${(1..c).joinToString(", ") { "${it * e}" }}.", "${row.joinToString(" + ")} = $all.")
+                ShapeGoal.SHARE_OUT -> numbers(StepKind.GROUPS, "Share the $all dots fairly on the $c plates. How many does each plate get?", e, near(e, rnd), plates(Plates(c, 0, all)), "Put one dot on every plate, again and again, until none is left.", "$c plates with $e each use up all $all.")
+                else -> listOf("$c × $e", "$c + $e", "${c + 1} × $e").shuffled(rnd).let { o ->
+                    Question(StepKind.GROUPS, "Which one is a short way to write this?", row.joinToString(" + "), o, o.indexOf("$c × $e"), hint = "", canSay = false, explanation = "Count how many times you see the number $e.", praise = "$e comes $c times. We write $c × $e = $all.", speak = "${row.joinToString(" and ")}. Which one is a short way to write this?", figure = plates(Plates(c, e)))
+                }
+            }
+        }
+    }
+
+    private fun tens(vararg n: Int) = Figure(tens = n.toList(), spoken = n.joinToString(", and ") { "${it / 10} ${if (it / 10 == 1) "bar" else "bars"} of ten with ${it % 10} single ${if (it % 10 == 1) "cube" else "cubes"}" })
+    private fun plates(p: Plates) = Figure(plates = p, spoken = if (p.each > 0) "${p.count} plates with ${p.each} dots each" else "${p.loose} dots and ${p.count} empty plates")
 
     /** What the lesson shows before it asks. These are the numbers in the lesson's own words. */
     fun example(task: ShapeGoal): Figure? = when (task) {
@@ -173,6 +240,16 @@ object ShapeTasks {
         // These two are moved by the child, see SquareLab and RampLab.
         ShapeGoal.SQUARE, ShapeGoal.RAMP -> null
         ShapeGoal.SHADOW -> shadows(Shadows(1, 3, 2))
+        ShapeGoal.READ_TENS -> tens(43)
+        ShapeGoal.TEN_MORE -> tens(35, 45)
+        ShapeGoal.BIGGER -> tens(41, 14)
+        ShapeGoal.ADD_TENS -> tens(24, 30)
+        ShapeGoal.NEW_TEN -> tens(18, 5)
+        ShapeGoal.OPEN_TEN -> tens(23)
+        ShapeGoal.ADD_BOTH -> tens(17, 25)
+        ShapeGoal.PLATES -> plates(Plates(3, 4))
+        ShapeGoal.SHARE_OUT -> plates(Plates(3, 0, 6))
+        ShapeGoal.TIMES -> plates(Plates(4, 2))
     }
 
     private fun area(a: Area) = Figure(area = a, spoken = "A rectangle of small squares with ${a.rows.sum()} rows and ${a.cols.sum()} in each row" + if (a.cols.size > 1) ", cut into parts that are ${a.cols.joinToString(" and ")} wide" else "")

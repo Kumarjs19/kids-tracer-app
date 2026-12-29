@@ -1,5 +1,5 @@
 {
- "schema_version": "1.22.0",
+ "schema_version": "1.23.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -240,6 +240,8 @@
     "number_bonds",
     "adding_and_taking_away",
     "number_patterns",
+    "tens_and_ones",
+    "same_groups",
     "clock_and_coins"
    ]
   },
@@ -7891,6 +7893,134 @@
       },
       "applied": "The stone is small but heavier. Big things are not always heavy.",
       "home": "Put a ruler across a pencil to make a seesaw. Put one coin on one end and three of the same coins on the other. Guess first."
+     }
+    }
+   ]
+  },
+  {
+   "id": "tens_and_ones",
+   "title": "Tens and ones",
+   "emoji": "🧮",
+   "blurb": "Big numbers up to 100, and sums with them.",
+   "steps": [
+    "MEET",
+    "TENS_ONES"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "big100:read",
+     "symbol": "Read big numbers",
+     "emoji": "🧱",
+     "hands": {
+      "teach": "Every long bar has 10 cubes. Here are 4 bars and 3 single cubes. 4 tens and 3 ones make 43.",
+      "hint": "Count the bars in tens. Then count on with the single cubes.",
+      "shapes": "READ_TENS"
+     }
+    },
+    {
+     "id": "big100:ten",
+     "symbol": "Ten more, ten less",
+     "emoji": "🔟",
+     "hands": {
+      "teach": "Look at 35 and 45. The ones are the same. There is just one more bar of ten.",
+      "hint": "Add or take away one bar of ten in your head.",
+      "shapes": "TEN_MORE"
+     }
+    },
+    {
+     "id": "big100:big",
+     "symbol": "Which is bigger?",
+     "emoji": "🐘",
+     "hands": {
+      "teach": "41 has 4 tens. 14 has only 1 ten. So 41 is bigger, with the same two digits.",
+      "hint": "Look at the tens first. Only when they are the same, look at the ones.",
+      "shapes": "BIGGER"
+     }
+    },
+    {
+     "id": "big100:addten",
+     "symbol": "Add tens",
+     "emoji": "🚂",
+     "hands": {
+      "teach": "24 and 30 more. 2 tens and 3 tens are 5 tens. The 4 ones stay. That makes 54.",
+      "hint": "Put the bars of ten together. Leave the single cubes alone.",
+      "shapes": "ADD_TENS"
+     }
+    },
+    {
+     "id": "big100:new",
+     "symbol": "Make a new ten",
+     "emoji": "🎁",
+     "hands": {
+      "teach": "18 and 5. Two cubes fill up the ten, and that makes 20. 3 cubes are left. That makes 23.",
+      "hint": "How many cubes are missing to the next ten? Take them from the second number.",
+      "shapes": "NEW_TEN"
+     }
+    },
+    {
+     "id": "big100:open",
+     "symbol": "Open a ten",
+     "emoji": "📦",
+     "hands": {
+      "teach": "23 take away 5. First take the 3 single cubes, and 20 are left. Then open one bar and take 2 more. 18 are left.",
+      "hint": "Take the single cubes first. Then take the rest from a bar of ten.",
+      "shapes": "OPEN_TEN"
+     }
+    },
+    {
+     "id": "big100:both",
+     "symbol": "Add two big numbers",
+     "emoji": "🏰",
+     "hands": {
+      "teach": "17 and 25. The ones are 7 and 5, that is 12. The tens are 10 and 20, that is 30. 30 and 12 make 42.",
+      "hint": "Add the ones. Add the tens. Then put both together.",
+      "shapes": "ADD_BOTH"
+     }
+    }
+   ]
+  },
+  {
+   "id": "same_groups",
+   "title": "Same groups",
+   "emoji": "🍽️",
+   "blurb": "Times and sharing with plates.",
+   "steps": [
+    "MEET",
+    "GROUPS"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "group:plates",
+     "symbol": "Plates with the same",
+     "emoji": "🍪",
+     "hands": {
+      "teach": "3 plates with 4 dots each. Count on: 4, 8, 12. There are 12 dots.",
+      "hint": "How many are on one plate? Count on by that number, once for every plate.",
+      "shapes": "PLATES"
+     }
+    },
+    {
+     "id": "group:share",
+     "symbol": "Share fairly",
+     "emoji": "🤝",
+     "hands": {
+      "teach": "6 dots and 3 plates. Give one dot to each plate, then one more to each. Every plate gets 2.",
+      "hint": "Give one to every plate. Go round again until none is left.",
+      "shapes": "SHARE_OUT"
+     }
+    },
+    {
+     "id": "group:times",
+     "symbol": "Write it with ×",
+     "emoji": "📝",
+     "hands": {
+      "teach": "2 + 2 + 2 + 2 is long to write. There are 4 plates with 2 each, so we write 4 × 2 = 8. We say 4 times 2.",
+      "hint": "How many times do you see the same number? That number comes first.",
+      "shapes": "TIMES"
      }
     }
    ]

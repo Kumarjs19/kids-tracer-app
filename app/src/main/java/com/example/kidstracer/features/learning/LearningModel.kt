@@ -88,6 +88,10 @@ enum class StepKind(val label: String) {
     GEOMETRY("Look closely"),
     /** Find the number that a shape stands for. */
     ALGEBRA("Shape puzzle"),
+    /** Numbers up to 100, seen as bundles of ten and single ones. */
+    TENS_ONES("Tens and ones"),
+    /** Equal groups, which is where times and sharing begin. */
+    GROUPS("Same groups"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */

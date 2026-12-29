@@ -64,6 +64,8 @@ enum class Skill(val label: String) {
             StepKind.TRUTH -> NO_PICTURES
             StepKind.GEOMETRY -> SHAPES
             StepKind.ALGEBRA -> ALGEBRA
+            StepKind.TENS_ONES -> TENS
+            StepKind.GROUPS -> CALCULATING
             StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
             StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES
