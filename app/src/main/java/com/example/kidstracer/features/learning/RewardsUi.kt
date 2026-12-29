@@ -100,7 +100,7 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
     val plan = remember(content) { content?.let { DayPlans(store).today(it, learner) }.orEmpty() }
     val now = plan.firstOrNull { !it.done }
     // Only offered once the plan is done, as a small extra.
-    val more = remember(content) { if (content == null || now != null) null else NextUp.pick(content, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner)) }
+    val more = remember(content) { if (content == null || now != null) null else NextUp.pick(content, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner), PlanBook(store).of(learner)?.journeys.orEmpty().toSet()) }
     // Offered while a child is new. Later it stays on the list of lessons.
     val isNew = remember { MasteryTracker(store).all(learner).size < 3 && Placement(store).all(learner).isEmpty() }
     val rewards = remember { RewardBook(store) }

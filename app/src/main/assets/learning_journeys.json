@@ -262,7 +262,8 @@
     "shapes_and_measuring",
     "measure_and_order",
     "geometry",
-    "shape_algebra"
+    "shape_algebra",
+    "big_ideas"
    ]
   }
  ],
@@ -2734,6 +2735,71 @@
       "teach": "One triangle needs 3 sticks, two need 6 and three need 9. Each new picture needs 3 more sticks.",
       "hint": "How many more sticks does each picture have than the one before? Add that many again.",
       "shapes": "STICKS"
+     }
+    }
+   ]
+  },
+  {
+   "id": "big_ideas",
+   "title": "Big ideas (extra)",
+   "emoji": "🔭",
+   "blurb": "For when you want more. It is fine to leave these for later.",
+   "steps": [
+    "MEET",
+    "ALGEBRA",
+    "GEOMETRY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "big:rows",
+     "symbol": "Rows of squares",
+     "emoji": "🟦",
+     "hands": {
+      "teach": "3 rows with 4 squares in each make 12 squares. We write 3 × 4 = 12.",
+      "hint": "Count the squares in one row. Then add one row after the other.",
+      "shapes": "ROWS"
+     }
+    },
+    {
+     "id": "big:cut",
+     "symbol": "Cut a rectangle",
+     "emoji": "✂️",
+     "hands": {
+      "teach": "You can cut a rectangle into two parts and nothing is lost. Here 2 rows of 5 are the same as 2 rows of 3 and 2 rows of 2.",
+      "hint": "How many are in the blue part? How many are in the orange part? Put them together.",
+      "shapes": "CUT"
+     }
+    },
+    {
+     "id": "big:square",
+     "symbol": "One square, four parts",
+     "emoji": "🧩",
+     "hands": {
+      "teach": "Make the sides longer and shorter. The big square always has four parts: a blue square, a green square and two orange parts that are the same.",
+      "hint": "Look at one colour at a time. Then put the parts together.",
+      "shapes": "SQUARE"
+     }
+    },
+    {
+     "id": "big:ramp",
+     "symbol": "How steep is it?",
+     "emoji": "⛰️",
+     "hands": {
+      "teach": "A ramp goes along and it goes up. When it goes up more for the same way along, it is steeper.",
+      "hint": "Count the blocks along the bottom. Then count the blocks going up.",
+      "shapes": "RAMP"
+     }
+    },
+    {
+     "id": "big:shadow",
+     "symbol": "Measure with a shadow",
+     "emoji": "🌳",
+     "hands": {
+      "teach": "In the same sun all shadows grow in the same way. This stick is 1 block tall and its shadow is 2 blocks long. The shadow of the tree is 6 blocks long, so the tree is 3 blocks tall.",
+      "hint": "How many times as long as the stick is its shadow? The tree is just the same.",
+      "shapes": "SHADOW"
      }
     }
    ]

@@ -41,6 +41,9 @@ import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.StartCheckScreen
 import com.example.kidstracer.features.learning.KannadaScreen
 import com.example.kidstracer.features.learning.StoryShelfScreen
+import com.example.kidstracer.features.learning.WordLadderScreen
+import com.example.kidstracer.features.learning.ColouringScreen
+import com.example.kidstracer.features.learning.CraftsScreen
 import com.example.kidstracer.features.learning.StickerBookScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
@@ -48,7 +51,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA, WORDS, COLOURING, CRAFTS }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -98,6 +101,8 @@ class MainActivity : ComponentActivity() {
                             onMyWork = { open(Screen.MY_WORK) },
                             onTeacherDesk = { open(Screen.TEACHER_DESK) },
                             onFreeTrace = { open(Screen.FREE_TRACE) },
+                            onColouring = { open(Screen.COLOURING) },
+                            onCrafts = { open(Screen.CRAFTS) },
                         )
                         Screen.VOICE_QUIZ -> VoiceQuizScreen(onBack = ::back)
                         Screen.MATH_TEACHER -> MathTeacherScreen(onBack = ::back)
@@ -109,9 +114,12 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = ::back)
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = ::back)
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = ::back)
-                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) })
+                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) }, onWords = { open(Screen.WORDS) })
                         Screen.KANNADA -> KannadaScreen(onBack = ::back)
                         Screen.SHELF -> StoryShelfScreen(onBack = ::back)
+                        Screen.WORDS -> WordLadderScreen(onBack = ::back)
+                        Screen.COLOURING -> ColouringScreen(onBack = ::back)
+                        Screen.CRAFTS -> CraftsScreen(onBack = ::back)
                         Screen.CHECK_UP -> CheckUpScreen(onBack = ::back)
                         Screen.START_CHECK -> StartCheckScreen(onBack = ::back)
                         Screen.STICKERS -> StickerBookScreen(onBack = ::back)
@@ -139,6 +147,8 @@ private fun Home(
     onMyWork: () -> Unit,
     onTeacherDesk: () -> Unit,
     onFreeTrace: () -> Unit,
+    onColouring: () -> Unit,
+    onCrafts: () -> Unit,
 ) {
     val repo = rememberProgressRepository()
     Column(
@@ -180,6 +190,8 @@ private fun Home(
             PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f).fillMaxHeight(), onFreeTrace)
         }
         PictureCard(SubjectArt.Topic.KANNADA, "Kannada  ಕನ್ನಡ", "Letters, words, numbers", Color(0xFFF9D3DF), Modifier.fillMaxWidth(), onKannada)
+        SoftCard(onClick = onColouring) { Text("🎨  Colouring", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onCrafts) { Text("✂️  Make something", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }

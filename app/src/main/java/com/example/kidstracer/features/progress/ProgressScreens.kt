@@ -40,6 +40,10 @@ import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.LadderBook
+import com.example.kidstracer.features.learning.WordLadder
+import com.example.kidstracer.features.learning.PlanBook
+import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.NextUp
 import androidx.compose.foundation.selection.toggleable
@@ -190,6 +194,13 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             shelf.toPractise?.let { Text("To try with any book: ${it.tip}", style = MaterialTheme.typography.bodyMedium) }
             Text("The next story gets harder after one that was read and understood alone, and easier after two that were too hard. The levels are the app's own and are not a school grade.", style = MaterialTheme.typography.bodySmall)
         }
+        val words = remember(version) { LadderBook(SharedPrefsStore(ctx)).of(student.id) }
+        val ladder = remember { runCatching { WordLadder.parse(ctx.assets.open("word_ladder.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+        if (ladder != null && words.level > 0) {
+            Section("New words")
+            Text("Level ${words.level} of ${ladder.levels.size}: ${ladder.levels[words.level - 1].title}. ${words.alone} of ${counted(words.words.size, "word")} right at the first try, without a hint.")
+            if (words.again.isNotEmpty()) Text("To read together: ${words.again.takeLast(8).joinToString(", ")}")
+        }
         val kannada = remember { runCatching { Kannada.parse(ctx.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
         val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
         if (kannada != null && inKannada.isNotEmpty()) {
@@ -241,13 +252,15 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 Text("About five minutes each, without the phone. Stop when it stops being fun.", style = MaterialTheme.typography.bodySmall)
             }
             Section("What comes next")
-            val next = remember(version) { NextUp.pick(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis(), starts) }
+            val plan = remember(version) { PlanBook(SharedPrefsStore(ctx)).of(student.id) }
+            if (plan != null) Text("Plan: ${plan.name}, with ${counted(plan.journeys.size, "group")} of lessons. You can change it in the Teacher desk, under Plans.")
+            val next = remember(version) { NextUp.pick(content, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis(), starts, plan?.journeys.orEmpty().toSet()) }
             if (next != null) Text("${next.journey.title}: ${next.item.name}. Why: ${next.why}")
             content.paths.forEach { p ->
                 starts[p.id]?.let(content::journey)?.let { Text("${p.title}: the starting check pointed to \"${it.title}\". Easier lessons stay open.", style = MaterialTheme.typography.bodySmall) }
             }
         }
-        (content?.waitingForReview().orEmpty() + "Stories just for me" + "Kannada").let {
+        (content?.waitingForReview().orEmpty() + "Stories just for me" + "New words" + "Craft projects" + "Kannada").let {
             Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
         }
         if (summary.totalSessions == 0) {
@@ -324,10 +337,10 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         }
     }
     if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records and lesson levels for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
-        onYes = { ChildData(SharedPrefsStore(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
+        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",
-        onYes = { ChildData(SharedPrefsStore(ctx)).delete(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
 }
 
 @Composable

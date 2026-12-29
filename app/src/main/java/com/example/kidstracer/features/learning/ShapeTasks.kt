@@ -9,6 +9,10 @@ import kotlin.random.Random
 enum class ShapeGoal(val step: StepKind) {
     SIDES(StepKind.GEOMETRY), FOLD(StepKind.GEOMETRY), JOIN(StepKind.GEOMETRY),
     HIDDEN(StepKind.ALGEBRA), SHARE(StepKind.ALGEBRA), CLUES(StepKind.ALGEBRA), STICKS(StepKind.ALGEBRA),
+    /** The big ideas: area as rows, a rectangle that is cut, and (a + b)² as four parts of a square. */
+    ROWS(StepKind.ALGEBRA), CUT(StepKind.ALGEBRA), SQUARE(StepKind.ALGEBRA),
+    /** Where trigonometry begins: how steep, and shadows that grow together. */
+    RAMP(StepKind.GEOMETRY), SHADOW(StepKind.GEOMETRY),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -26,8 +30,23 @@ data class Sticks(val corners: Int, val joined: Boolean, val from: Int) {
     val step: Int get() = count(2) - count(1)
 }
 
+/** A rectangle of small squares, cut into parts: [cols] are the widths of the parts and [rows] their heights. */
+data class Area(val cols: List<Int>, val rows: List<Int>, val letters: Boolean = false) {
+    val total: Int get() = cols.sum() * rows.sum()
+    companion object { fun square(a: Int, b: Int, letters: Boolean = false) = Area(listOf(a, b), listOf(a, b), letters) }
+}
+
+/** A ramp on squared paper: so many blocks along and so many up. */
+data class Ramp(val along: Int, val up: Int) {
+    val degrees: Int get() = Math.toDegrees(kotlin.math.atan2(up.toDouble(), along.toDouble())).let { Math.round(it).toInt() }
+}
+
+/** A stick and a tree in the same sun. Each shadow is [times] as long as the thing is tall. */
+data class Shadows(val stick: Int, val tree: Int, val times: Int)
+
 data class Figure(
     val shapes: List<List<Pt>> = emptyList(), val fold: Pair<Pt, Pt>? = null, val balance: Balance? = null, val sticks: Sticks? = null,
+    val area: Area? = null, val ramps: List<Ramp> = emptyList(), val shadows: Shadows? = null,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -93,6 +112,51 @@ object ShapeTasks {
             numbers(StepKind.ALGEBRA, "How many sticks does the next picture need?", n, near(n, rnd), Figure(sticks = s, spoken = "Pictures made of ${(0 until SHOWN).joinToString(", ") { "${s.count(s.from + it)}" }} sticks"),
                 "Each new picture has ${s.step} more sticks than the one before.", "${s.count(s.from + SHOWN - 1)} and ${s.step} more make $n.")
         }
+        ShapeGoal.ROWS -> (2..4).flatMap { r -> (3..5).map { r to it } }.shuffled(rnd).distinctBy { it.first * it.second }.take(PARTS).map { (r, c) ->
+            // Rows and columns added is the usual mistake.
+            numbers(StepKind.ALGEBRA, "How many small squares are there?", r * c, listOf(r + c, r * c, r * c + c).distinct().sorted(), area(Area(listOf(c), listOf(r))),
+                "There are $r rows with $c in each. Count on: ${(1..r).joinToString(", ") { "${it * c}" }}.", "$r rows of $c make ${r * c}. We write $r × $c = ${r * c}.")
+        }
+        ShapeGoal.CUT -> listOf(2 to 1, 3 to 2, 1 to 3, 2 to 3, 4 to 1, 2 to 4).shuffled(rnd).take(PARTS).mapIndexed { i, (a, b) ->
+            val r = 2 + i % 2; val whole = r * (a + b)
+            numbers(StepKind.ALGEBRA, "The blue part has ${r * a} squares and the orange part has ${r * b}. How many are there altogether?", whole, listOf(r * maxOf(a, b), whole, whole + r).sorted(), area(Area(listOf(a, b), listOf(r))),
+                "Put the two parts together again: ${r * a} and ${r * b}.", "$r × $a and $r × $b together are $r × ${a + b}. That is $whole.")
+        }
+        ShapeGoal.SQUARE -> {
+            val (a, b) = listOf(2 to 1, 3 to 1, 3 to 2, 4 to 1).random(rnd); val f = area(Area.square(a, b)); val side = a + b
+            listOf(
+                numbers(StepKind.ALGEBRA, "Each side is $a and $b long. How many small squares are in the whole big square?", side * side, listOf(a * a + b * b, side * side, side * side + side).sorted(), f,
+                    "Each side is $side long. So there are $side rows with $side in each.", "$side × $side = ${side * side}."),
+                numbers(StepKind.ALGEBRA, "The two orange parts are the same. How many small squares are in both of them together?", 2 * a * b, listOf(a * b, 2 * a * b, 2 * a * b + 2).sorted(), f,
+                    "One orange part has $a × $b = ${a * b} squares. There are two of them.", "${a * b} and ${a * b} make ${2 * a * b}."),
+                listOf("a×a + b×b + a×b + a×b", "a×a + b×b", "a×b + a×b").shuffled(rnd).let { o ->
+                    Question(StepKind.ALGEBRA, "Now the sides are called a and b. Which parts fill the whole square?", "", o, o.indexOf("a×a + b×b + a×b + a×b"), hint = "", canSay = false,
+                        explanation = "Look at the colours. Every part has to be there: blue, green and both orange parts.", praise = "All four parts fill it: one a×a, one b×b and two times a×b.", figure = area(Area.square(a, b, letters = true)))
+                },
+            )
+        }
+        ShapeGoal.RAMP -> {
+            val names = listOf("The blue ramp", "The yellow ramp"); val both = "They are the same"; val low = 1 + rnd.nextInt(2); val far = 4 + rnd.nextInt(2)
+            fun steep(ramps: List<Ramp>, why: String): Question {
+                val steepest = if (ramps[0].degrees == ramps[1].degrees) 2 else if (ramps[0].degrees > ramps[1].degrees) 0 else 1
+                return Question(StepKind.GEOMETRY, "Which ramp is steeper?", "", names + both, steepest, hint = "", explanation = "Compare how far each ramp goes along and how far it goes up.", praise = why,
+                    figure = Figure(ramps = ramps, spoken = ramps.zip(listOf("blue", "yellow")) { r, n -> "The $n ramp goes ${blocks(r.along)} along and ${blocks(r.up)} up." }.joinToString(" ")))
+            }
+            val each = 1 + rnd.nextInt(2); val steps = 3 + rnd.nextInt(2)
+            listOf(
+                steep(listOf(Ramp(far, low), Ramp(far, low + 2)).shuffled(rnd), "Both go just as far along, but this one goes higher up."),
+                steep(listOf(Ramp(2, 2), Ramp(5, 2)).shuffled(rnd), "Both go just as high, but this one gets there in a shorter way."),
+                numbers(StepKind.GEOMETRY, "This path goes ${blocks(each)} up for each block along. How high is it after ${blocks(steps)} along?", each * steps, listOf(each * steps, each + steps, each * steps + 1, each * steps + 2).distinct().take(3).sorted(),
+                    Figure(ramps = listOf(Ramp(1, each)), spoken = "A small ramp, 1 block along and ${blocks(each)} up"), "Go one block along and ${blocks(each)} up. Do that $steps times.", "$steps times $each is ${each * steps}."),
+            )
+        }
+        ShapeGoal.SHADOW -> listOf(Shadows(1, 3, 1), Shadows(1, 2, 2), Shadows(1, 3, 2), Shadows(2, 4, 2), Shadows(1, 2, 3), Shadows(2, 4, 1)).shuffled(rnd).take(PARTS).map { s ->
+            // The length of the shadow itself is always offered, unless it is the right answer.
+            val long = s.tree * s.times
+            numbers(StepKind.GEOMETRY, "The sun shines on both. How many blocks tall is the tree?", s.tree, (listOf(s.tree, long, s.tree + 1, s.tree + 2).distinct().take(3)).sorted(), shadows(s),
+                "The stick is ${s.stick} tall and its shadow is ${s.stick * s.times} long." + if (s.times == 1) " So a shadow is just as long as the thing is tall." else " So every shadow is ${s.times} times as long as the thing is tall.",
+                if (s.times == 1) "The shadow is $long long, so the tree is $long tall." else "${s.times} times ${s.tree} is $long, and that is how long the shadow is.")
+        }
     }
 
     /** What the lesson shows before it asks. These are the numbers in the lesson's own words. */
@@ -104,7 +168,15 @@ object ShapeTasks {
         ShapeGoal.SHARE -> scale(Balance(Sign.CIRCLE, 2, 0, 6))
         ShapeGoal.CLUES -> null
         ShapeGoal.STICKS -> Figure(sticks = Sticks(3, false, 1), spoken = "Pictures made of 3, 6, 9 sticks")
+        ShapeGoal.ROWS -> area(Area(listOf(4), listOf(3)))
+        ShapeGoal.CUT -> area(Area(listOf(3, 2), listOf(2)))
+        // These two are moved by the child, see SquareLab and RampLab.
+        ShapeGoal.SQUARE, ShapeGoal.RAMP -> null
+        ShapeGoal.SHADOW -> shadows(Shadows(1, 3, 2))
     }
+
+    private fun area(a: Area) = Figure(area = a, spoken = "A rectangle of small squares with ${a.rows.sum()} rows and ${a.cols.sum()} in each row" + if (a.cols.size > 1) ", cut into parts that are ${a.cols.joinToString(" and ")} wide" else "")
+    private fun shadows(s: Shadows) = Figure(shadows = s, spoken = "A stick ${blocks(s.stick)} tall with a shadow ${blocks(s.stick * s.times)} long, and a tree with a shadow ${blocks(s.tree * s.times)} long")
 
     const val SHOWN = 3
     private fun blocks(n: Int) = if (n == 1) "1 block" else "$n blocks"

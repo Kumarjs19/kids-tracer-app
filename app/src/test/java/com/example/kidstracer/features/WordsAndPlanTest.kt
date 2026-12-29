@@ -238,6 +238,17 @@ class WordsAndPlanTest {
                     ShapeGoal.STICKS -> q.figure!!.sticks!!.let { s -> val c = (0..3).map { s.count(s.from + it) }; assertEquals(c[3], right); assertEquals(c[1] - c[0], c[3] - c[2]) }
                     ShapeGoal.JOIN -> if (said == "a square") assertFalse("a square is a rectangle too", "a rectangle" in q.options)
                     ShapeGoal.FOLD -> assertEquals(listOf("Yes", "No"), q.options)
+                    ShapeGoal.ROWS, ShapeGoal.CUT -> assertEquals(q.figure!!.area!!.total, right)
+                    ShapeGoal.SQUARE -> q.figure!!.area!!.let { f ->
+                        val (a, b) = f.cols; assertEquals(f.cols, f.rows); assertEquals("(a + b)² = a² + b² + 2ab", (a + b) * (a + b), a * a + b * b + 2 * a * b)
+                        if ("whole big" in q.prompt) { assertEquals(f.total, right); assertTrue("a² + b² alone is the usual mistake", "${a * a + b * b}" in q.options) }
+                        else if (right != null) assertEquals(f.total - a * a - b * b, right) else assertEquals("a×a + b×b + a×b + a×b", said)
+                    }
+                    ShapeGoal.RAMP -> q.figure!!.ramps.let { r ->
+                        if (r.size == 2) assertEquals(if (r[0].up * r[1].along > r[1].up * r[0].along) "The blue ramp" else "The yellow ramp", said)
+                        else assertEquals(Regex("after (\\d)").find(q.prompt)!!.groupValues[1].toInt() * r[0].up, right)
+                    }
+                    ShapeGoal.SHADOW -> q.figure!!.shadows!!.let { s -> assertEquals("the same for both", s.tree * s.stick * s.times, right!! * (s.stick * s.times)); assertTrue(q.explanation.isNotEmpty()) }
                 }
             }
             if (task == ShapeGoal.FOLD) assertEquals("both answers are needed", 2, qs.map { it.answerIndex }.toSet().size)

@@ -57,6 +57,8 @@ internal fun MeetHandsOn(h: HandsOn, title: String, voice: LessonVoice, onNext: 
         if (h.clock > 0) ClockFace(ClockTime(if (h.clock == 3) 13 else 12), Modifier.size(180.dp))
         if (h.prices != null) CoinRow(HandsOnTasks.COINS)
         h.shapes?.let { ShapeTasks.example(it) }?.let { FigureView(it) }
+        if (h.shapes == ShapeGoal.SQUARE) SquareLab()
+        if (h.shapes == ShapeGoal.RAMP) RampLab()
         if (h.turned) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(0, 40, 200).forEach { ShapeView(TurnedShape(ShapeKind.TRIANGLE, it, it % 3, 0.9f), Modifier.size(84.dp)) }
         }

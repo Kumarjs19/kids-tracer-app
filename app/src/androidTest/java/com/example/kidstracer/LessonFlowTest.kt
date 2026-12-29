@@ -66,6 +66,16 @@ import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.Truths
+import com.example.kidstracer.features.learning.WordLadder
+import com.example.kidstracer.features.learning.LadderBook
+import com.example.kidstracer.features.learning.ColourBook
+import com.example.kidstracer.features.learning.Colouring
+import com.example.kidstracer.features.learning.CraftBook
+import com.example.kidstracer.features.learning.Grade
+import com.example.kidstracer.features.learning.PlanBook
+import com.example.kidstracer.features.learning.ShapeKind
+import com.example.kidstracer.features.mathteacher.data.ParentPin
+import androidx.compose.ui.test.isEnabled
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.After
@@ -346,7 +356,7 @@ class LessonFlowTest {
     }
 
     @Test fun shapesStandForNumbers() {
-        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!) }
+        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("big_ideas")!!) }
         tap("Geometry & algebra")
         for (j in journeys) {
             tap(j.title, exact = true)
@@ -395,6 +405,38 @@ class LessonFlowTest {
         repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
         repeat(3) { if (!shown(hasText("Today's plan"))) back() }
         tap("My garden and stickers"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
+    }
+
+    @Test fun newWordsColouringProjectsAndPlans() {
+        // The word game: the answers are tried one by one, because the words are different every time.
+        val ladder = WordLadder.parse(context.assets.open("word_ladder.json").bufferedReader().readText())
+        val tries = ladder.levels[0].words.flatMap { listOf(it.word, it.emoji) + it.parts }.distinct()
+        tap("Letters, words, stories"); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
+        for (n in 1..WordLadder.ROUND) {
+            waitFor("$n of ${WordLadder.ROUND}"); if (n in listOf(1, 2, 3)) picture("word$n")
+            for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) { ui.onNode(m).performScrollTo().performClick(); ui.waitForIdle() } }
+            if (n < WordLadder.ROUND) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("You read 6 words!"); assertEquals(6, LadderBook(store).of(child()).words.size); picture("wordsend"); back(); back()
+
+        tap("Colouring"); waitFor("Pick a colour")
+        val page = ui.onNode(hasContentDescription("House to colour")).performScrollTo()
+        page.performTouchInput { click(Offset(width * .4f, height * .22f)) }; ui.waitForIdle()
+        assertEquals("the roof", listOf(ShapeKind.TRIANGLE), ColourBook(store).of(child(), Colouring.PICTURES[0]).withIndex().filter { it.value != null }.map { Colouring.PICTURES[0].regions[it.index].kind })
+        picture("colour"); tap("By sum"); tap("Rocket"); picture("sums"); back()
+
+        tap("Make something"); picture("crafts"); tap("Paper plate sun"); waitFor("You need"); picture("craft")
+        tap("I made it, without a photo"); waitFor("You made it on"); back(); back()
+
+        ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
+        tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        tap("Paper plate sun"); tapInDialog("⭐⭐"); tapInDialog("Save"); assertEquals(2, CraftBook(store).of(child()).getValue("sun_mask").stars)
+        tap("Plans", exact = true); tap("Grade 1", exact = true); picture("plans"); assertEquals(Grade.ONE.journeys, PlanBook(store).of(child())!!.journeys); back()
+        tap("All lessons"); waitFor("My plan: Grade 1"); waitFor("More to explore"); picture("myplan")
+        ui.onNode(hasText("Big ideas (extra)", substring = true) and hasClickAction()).performScrollTo().performClick()
+        tap("One square, four parts", exact = true); waitFor("Whole square: 5 × 5 = 25"); picture("square"); tap("Next", exact = true); picture("square1"); back()
+        tap("How steep is it?", exact = true); picture("ramplab"); tap("Next", exact = true); picture("ramp"); back()
+        tap("Measure with a shadow", exact = true); picture("shadow")
     }
 
     /** Follows every line of [g] with the finger, a little beside it, as a child does. */

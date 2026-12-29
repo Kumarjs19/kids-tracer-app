@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -44,6 +46,9 @@ internal fun FigureView(f: Figure) {
             f.fold?.let { (a, b) -> drawLine(DOT, Offset(a.x * size.width, a.y * size.height), Offset(b.x * size.width, b.y * size.height), 4.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 9.dp.toPx()))) }
             if (f.fold == null && f.shapes.size == 1) f.shapes[0][0].let { drawCircle(DOT, 8.dp.toPx(), Offset(it.x * size.width, it.y * size.height)) }
         }
+        f.area?.let { a -> Canvas(Modifier.size(minOf(260, a.cols.sum() * 44).dp, (minOf(260, a.cols.sum() * 44) * a.rows.sum() / a.cols.sum()).dp)) { area(a) } }
+        if (f.ramps.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { f.ramps.forEachIndexed { i, r -> Canvas(Modifier.size((r.along * 40).dp, (r.up * 40).dp)) { ramp(r, i) } } }
+        f.shadows?.let { s -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { shadows(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -55,6 +60,61 @@ internal fun FigureView(f: Figure) {
             }
         }
     }
+}
+
+private val BLUE = Color(0xFF64B5F6); private val ORANGE = Color(0xFFFFB74D); private val GREEN = Color(0xFF81C784)
+
+private fun DrawScope.write(text: String, at: Offset, high: Float) = drawIntoCanvas {
+    val paint = android.graphics.Paint().apply { isAntiAlias = true; textSize = high; textAlign = android.graphics.Paint.Align.CENTER; color = 0xFF263238.toInt(); typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    it.nativeCanvas.drawText(text, at.x, at.y + high * .35f, paint)
+}
+
+/** Small squares, coloured by the part they belong to. With letters the small squares are left out, because a and b can be any number. */
+private fun DrawScope.area(a: Area) {
+    val u = size.width / a.cols.sum(); val gap = if (a.cols.size > 1) 3.dp.toPx() else 0f
+    var y = 0f
+    a.rows.forEachIndexed { r, high ->
+        var x = 0f
+        a.cols.forEachIndexed { c, wide ->
+            val fill = if (r == 0 && c == 0) BLUE else if (r == c) GREEN else ORANGE
+            drawRect(fill, Offset(x, y), Size(wide * u, high * u))
+            if (!a.letters) for (i in 0 until wide) for (j in 0 until high) drawRect(Color.White, Offset(x + i * u, y + j * u), Size(u, u), style = Stroke(1.5.dp.toPx()))
+            drawRect(LINE, Offset(x, y), Size(wide * u, high * u), style = Stroke(maxOf(gap, 2.dp.toPx())))
+            if (a.letters) write(listOf("a×a", "a×b", "b×b")[r + c], Offset(x + wide * u / 2, y + high * u / 2), minOf(minOf(wide, high) * u * .42f, 30.dp.toPx()))
+            x += wide * u
+        }
+        y += high * u
+    }
+}
+
+/** A ramp on squared paper, so that along and up can be counted. */
+private fun DrawScope.ramp(r: Ramp, n: Int) {
+    val u = size.width / r.along
+    for (i in 0..r.along) drawLine(Color(0xFFCFD8DC), Offset(i * u, 0f), Offset(i * u, size.height), 1.5.dp.toPx())
+    for (j in 0..r.up) drawLine(Color(0xFFCFD8DC), Offset(0f, j * u), Offset(size.width, j * u), 1.5.dp.toPx())
+    val p = path(listOf(Offset(0f, size.height), Offset(size.width, size.height), Offset(size.width, 0f)))
+    drawPath(p, Brush.verticalGradient(FILLS[n % 2]), alpha = .85f); drawPath(p, LINE, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+}
+
+/** The stick on the left, the tree on the right, both drawn to the same measure. The tree has no blocks to count, only a question mark. */
+private fun DrawScope.shadows(s: Shadows) {
+    val long = s.tree * s.times; val short = s.stick * s.times
+    val u = minOf(size.width / (long + short + 2.6f), size.height / (s.tree + 1.4f)); val floor = size.height - u * .8f; val thin = 3.dp.toPx()
+    drawCircle(Color(0xFFFFD54F), u * .45f, Offset(u * .5f, u * .5f))
+    fun shadow(x: Float, n: Int) {
+        for (i in 0 until n) { drawRect(Color(0xFF90A4AE), Offset(x + i * u, floor), Size(u, u * .4f)); drawRect(LINE, Offset(x + i * u, floor), Size(u, u * .4f), style = Stroke(1.5.dp.toPx())) }
+        write("$n", Offset(x + n * u / 2, floor + u * .62f), minOf(u * .42f, 20.dp.toPx()))
+    }
+    fun rays(x: Float, tall: Int, n: Int) = drawLine(Color(0xFFFFB300), Offset(x, floor - tall * u), Offset(x + n * u, floor), thin, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
+    val a = u * .8f; val b = a + short * u + u * 1.4f
+    shadow(a, short); rays(a, s.stick, short)
+    for (i in 0 until s.stick) { drawRect(Color(0xFFBC8F6A), Offset(a - u * .16f, floor - (i + 1) * u), Size(u * .32f, u)); drawRect(LINE, Offset(a - u * .16f, floor - (i + 1) * u), Size(u * .32f, u), style = Stroke(1.5.dp.toPx())) }
+    write("${s.stick}", Offset(a - u * .5f, floor - s.stick * u / 2), minOf(u * .5f, 20.dp.toPx()))
+    shadow(b, long); rays(b, s.tree, long)
+    drawRect(Color(0xFF8D6E63), Offset(b - u * .1f, floor - s.tree * u * .6f), Size(u * .2f, s.tree * u * .6f))
+    val r = s.tree * u * .34f
+    drawOval(Color(0xFF66BB6A), Offset(b - r * .8f, floor - s.tree * u), Size(r * 1.6f, s.tree * u * .72f))
+    write("?", Offset(b, floor - s.tree * u * .62f), minOf(s.tree * u * .4f, 34.dp.toPx()))
 }
 
 private fun DrawScope.sign(s: Sign, c: Offset, r: Float) {

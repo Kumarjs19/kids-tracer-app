@@ -331,4 +331,21 @@ class ProfileAndLifecycleTest {
         assertEquals("cursive caps", AssignmentSpec(title = "", input = "#cursive-caps").readable)
         assertEquals("cat dog", AssignmentSpec(title = "", input = "cat dog").readable)
     }
+
+    @Test fun aFullPhoneKeepsTheNewestAndNeverLosesUncheckedWork() {
+        var t = 0L; var n = 0; val c = ClassRepository(AStore(), { ++t }, { "id${n++}" })
+        repeat(ClassRepository.MAX_ASSIGNMENTS + 3) { c.assign(AssignmentSpec(title = "T$it", input = "A"), "G1", emptyList(), "") }
+        assertEquals("T${ClassRepository.MAX_ASSIGNMENTS + 2}", c.assignments().first().spec.title); assertEquals("T3", c.assignments().last().spec.title)
+        val a = c.assignments()[0].id; val waiting = c.submit(a, "s1", emptyList()); val checked = c.submit(a, "s1", emptyList()); c.review(checked.id, "", 2)
+        repeat(ClassRepository.MAX_SUBMISSIONS - 1) { c.submit(a, "s2", emptyList()) }
+        assertEquals(ClassRepository.MAX_SUBMISSIONS, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id }); assertTrue(c.submissions().none { it.id == checked.id })
+        c.submit(a, "s2", emptyList()); assertEquals("nothing was checked, so nothing goes", ClassRepository.MAX_SUBMISSIONS + 1, c.submissions().size)
+    }
+
+    @Test fun oneBrokenEntryDoesNotTakeTheOthersWithIt() {
+        val st = AStore(); val w = SavedWork(st); val good = AssignmentSpec(title = "T", input = "cat"); val bad = AssignmentSpec(title = "T", input = "sun")
+        w.savePosition("kid", good, TracePosition(0, 1, 2)); w.savePosition("kid", bad, TracePosition(0, 0, 1))
+        st.putString("saved_work_v1", st.getString("saved_work_v1")!!.replace("\"pos\":[0,0,1]", "\"pos\":\"?\""))
+        assertEquals(TracePosition(0, 1, 2), w.loadPosition("kid", good)); assertEquals(null, w.loadPosition("kid", bad))
+    }
 }

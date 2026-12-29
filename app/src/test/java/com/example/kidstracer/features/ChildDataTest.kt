@@ -20,6 +20,18 @@ import com.example.kidstracer.features.learning.ReadingAsk
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.KnMark
 import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.LadderBook
+import com.example.kidstracer.features.learning.LadderPlace
+import com.example.kidstracer.features.learning.Reach
+import com.example.kidstracer.features.learning.WordMark
+import com.example.kidstracer.features.learning.PlanBook
+import com.example.kidstracer.features.learning.StudyPlan
+import com.example.kidstracer.features.learning.Grade
+import com.example.kidstracer.features.learning.ColourBook
+import com.example.kidstracer.features.learning.Colouring
+import com.example.kidstracer.features.learning.Crayon
+import com.example.kidstracer.features.learning.CraftBook
+import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Question
@@ -56,6 +68,9 @@ class ChildDataTest {
     private val store = ChildStore()
     private val repo = ProgressRepository(store)
     private val spec = AssignmentSpec(title = "A-Z", input = "A-Z")
+    private val folder = java.nio.file.Files.createTempDirectory("crafts").toFile()
+    private val photos = CraftPhotos(folder)
+    @org.junit.After fun tidy() { folder.deleteRecursively() }
 
     /** Leaves something in every per-child place. */
     private fun fill(id: String) {
@@ -67,6 +82,11 @@ class ChildDataTest {
         DayPlans(store).today(Content.parse(listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }.readText()), id)
         ShelfBook(store).save(id, ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))))
         KannadaBook(store).save(id, mapOf("kn:vowels-1:ಅ" to KnMark(2, 9L, 1)))
+        LadderBook(store).save(id, LadderPlace(2, true, Reach.HARD, mapOf("log" to WordMark(false, 5L))))
+        PlanBook(store).save(id, StudyPlan("Grade 1", Grade.ONE.journeys))
+        ColourBook(store).save(id, Colouring.PICTURES[0], List(Colouring.PICTURES[0].regions.size) { Crayon.BLUE })
+        CraftBook(store).made(id, "puppet", true, 5L)
+        photos.file(id, "puppet").apply { parentFile!!.mkdirs() }.writeText("photo")
         CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
@@ -82,8 +102,9 @@ class ChildDataTest {
         val goes = repo.addStudent("Asha")!!.id
         fill(stays); fill(goes)
         val before = mentions(stays)
-        assertTrue(ChildData(store).delete(goes))
+        assertTrue(ChildData(store, photos).delete(goes))
         assertEquals("still stored about the deleted child", emptySet<String>(), mentions(goes))
+        assertFalse(photos.file(goes, "puppet").exists()); assertFalse(photos.file(goes, "puppet").parentFile!!.exists()); assertTrue(photos.file(stays, "puppet").exists())
         assertEquals("the remaining child is now the one practising", before + "current_student", mentions(stays))
         assertEquals(1, MasteryTracker(store).all(stays).size)
         assertEquals(1, RewardBook(store).stickers(stays).size)
@@ -94,13 +115,13 @@ class ChildDataTest {
         val id = repo.current().id
         fill(id)
         VoiceAttemptLog(store).apply { enabled = true }.add(VoiceAttempt(1L, "d", "en-IN", "2 + 2", 4, "four", "four", 4, HeardStatus.MATCH, 1L, null))
-        assertTrue(ChildData(store).delete(id))
+        assertTrue(ChildData(store, photos).delete(id))
         assertEquals("still stored about the deleted child", emptySet<String>(), mentions(id))
         assertEquals("what they said is gone too", 0, VoiceAttemptLog(store).count())
         assertEquals(1, repo.students().size)
         val fresh = repo.current().id
         assertTrue(repo.records(fresh).isEmpty()); assertTrue(MasteryTracker(store).all(fresh).isEmpty())
-        assertFalse(ChildData(store).delete("nobody"))
+        assertFalse(ChildData(store, photos).delete("nobody"))
     }
 
     @Test fun clearingHistoryKeepsStickersAndSavedWork() {
@@ -108,9 +129,11 @@ class ChildDataTest {
         fill(id)
         assertEquals(ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))), ShelfBook(store).of(id))
         assertEquals(mapOf("kn:vowels-1:ಅ" to KnMark(2, 9L, 1)), KannadaBook(store).of(id))
-        ChildData(store).clearHistory(id)
+        ChildData(store, photos).clearHistory(id)
         assertTrue(KannadaBook(store).of(id).isEmpty())
-        assertEquals(ShelfPlace(), ShelfBook(store).of(id))
+        assertEquals(ShelfPlace(), ShelfBook(store).of(id)); assertEquals(LadderPlace(), LadderBook(store).of(id))
+        assertEquals("a plan, a picture and a project are not history", Grade.ONE.journeys, PlanBook(store).of(id)!!.journeys)
+        assertTrue(photos.file(id, "puppet").exists() && CraftBook(store).of(id).size == 1 && ColourBook(store).of(id, Colouring.PICTURES[0]).all { it == Crayon.BLUE })
         assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty())
         assertEquals(1, RewardBook(store).stickers(id).size); assertEquals(1, SavedWork(store).list(id).size)
     }

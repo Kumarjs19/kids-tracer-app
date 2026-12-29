@@ -125,7 +125,7 @@ class ClassRepository(
         if (g.isEmpty() && studentIds.isEmpty()) return null
         if (spec.input.isBlank()) return null
         val a = ClassAssignment(newId(), spec, g, studentIds.distinct(), now(), note.trim().take(120), dueMs.coerceAtLeast(0L), reveal)
-        store.putString(K_ASSIGN, encodeAssignments((assignments() + a).takeLast(MAX_ASSIGNMENTS)))
+        store.putString(K_ASSIGN, encodeAssignments((assignments() + a).sortedBy { it.createdMs }.takeLast(MAX_ASSIGNMENTS)))
         return a
     }
 
@@ -148,8 +148,14 @@ class ClassRepository(
 
     fun submit(assignmentId: String, studentId: String, items: List<ItemResult>, paper: List<List<SketchStroke>> = emptyList()): Submission {
         val sub = Submission(newId(), assignmentId, studentId, now(), items, paper = paper.map { p -> p.map { it.copy(points = thin(listOf(it.points), 60).single()) } })
-        store.putString(K_SUBS, encodeSubmissions((submissions() + sub).takeLast(MAX_SUBMISSIONS)))
+        store.putString(K_SUBS, encodeSubmissions(fit(submissions() + sub)))
         return sub
+    }
+
+    /** Makes room by dropping the oldest work that was checked. Work that waits for the teacher is never dropped. */
+    private fun fit(all: List<Submission>): List<Submission> {
+        val old = all.filter { it.reviewed }.sortedBy { it.submittedMs }.take((all.size - MAX_SUBMISSIONS).coerceAtLeast(0)).map { it.id }.toSet()
+        return all.filter { it.id !in old }
     }
 
     /** [score] is the teacher's own mark 0..100, or -1 to keep the automatic score. */
@@ -172,7 +178,7 @@ class ClassRepository(
 
     companion object {
         const val MAX_ASSIGNMENTS = 100
-        const val MAX_SUBMISSIONS = 60
+        const val MAX_SUBMISSIONS = 120
         private const val K_ASSIGN = "class_assignments_v1"
         private const val K_SUBS = "class_submissions_v1"
 

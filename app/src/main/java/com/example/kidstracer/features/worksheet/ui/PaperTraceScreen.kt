@@ -119,7 +119,7 @@ fun PaperTraceScreen(
     }
     if (asking && onSend != null) AlertDialog(
         onDismissRequest = { asking = false },
-        confirmButton = { TextButton(onClick = { sent = true; saver.clear(learner, spec); onSend(sketches.map { it.strokes }) }) { Text("Send") } },
+        confirmButton = { TextButton(onClick = { sent = true; onSend(sketches.map { it.strokes }); saver.clear(learner, spec) }) { Text("Send") } },
         dismissButton = { TextButton(onClick = { asking = false }) { Text("Keep writing") } },
         title = { Text("Finished?") },
         text = { Text(sketches.count { it.strokes.isEmpty() }.let { if (it == 0) "Your teacher will see all your pages." else "${counted(it, "page")} still empty. You can send it anyway." }) },

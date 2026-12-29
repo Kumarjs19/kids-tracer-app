@@ -21,12 +21,14 @@ class DayPlans(
 ) {
     fun today(content: Content, learner: String): List<DayStep> {
         val records = MasteryTracker(store, now).all(learner)
-        val starts = Placement(store).all(learner)
-        read(content, learner, records)?.let { (from, steps) -> if (from == starts || steps.any { it.done }) return steps }
-        val picks = choose(content, records, now(), starts)
+        val starts = Placement(store).all(learner); val plan = PlanBook(store).of(learner)?.journeys.orEmpty().toSet()
+        // A new plan or starting place gives a new day, unless the child has already begun.
+        val basis = starts + if (plan.isEmpty()) emptyMap() else mapOf(PLAN to plan.sorted().joinToString(" "))
+        read(content, learner, records)?.let { (from, steps) -> if (from == basis || steps.any { it.done }) return steps }
+        val picks = choose(content, records, now(), starts, plan)
         val a = JSONArray()
         picks.forEach { (part, p) -> a.put(JSONObject().put("part", part.name).put("j", p.journey.id).put("i", p.item.id).put("rev", p.revision).put("why", p.why)) }
-        store.putString(key(learner), JSONObject().put("day", day(now())).put("t", now()).put("starts", JSONObject(starts)).put("steps", a).toString())
+        store.putString(key(learner), JSONObject().put("day", day(now())).put("t", now()).put("starts", JSONObject(basis)).put("steps", a).toString())
         return picks.map { (part, p) -> DayStep(part, p, false) }
     }
 
@@ -49,10 +51,11 @@ class DayPlans(
     private fun day(t: Long): Int = ((t + zoneOffsetMs(t)) / MasteryTracker.DAY_MS).toInt()
 
     companion object {
+        private const val PLAN = "#plan"
         /** Lessons that are played by ear or by swapping letters, from the easiest. */
         val GAMES = listOf("listening_games", "more_listening", "word_changes")
 
-        fun choose(content: Content, records: Map<String, ItemRecord>, now: Long, starts: Map<String, String> = emptyMap()): List<Pair<DayStep.Part, NextUp.Pick>> {
+        fun choose(content: Content, records: Map<String, ItemRecord>, now: Long, starts: Map<String, String> = emptyMap(), plan: Set<String> = emptySet()): List<Pair<DayStep.Part, NextUp.Pick>> {
             val out = mutableListOf<Pair<DayStep.Part, NextUp.Pick>>()
             fun taken(id: String) = out.any { it.second.item.id == id }
             // 1. What is due. With nothing due, the weakest thing practised so far. On a first day there is nothing to remember, so there are two new things.
@@ -67,7 +70,7 @@ class DayPlans(
             repeat(2 - out.size) {
                 val seen = known.mapValues { it.value.copy(dueMs = 0L) } +
                     out.filter { it.second.item.id !in known }.associate { (_, p) -> p.item.id to ItemRecord(p.item.id, Mastery.INTRODUCED, 0, 0, 0, 0, 0L, 0L, 0, emptyMap()) }
-                NextUp.pick(content, seen, now, starts)?.takeIf { !taken(it.item.id) }?.let { out += DayStep.Part.NEW to it }
+                NextUp.pick(content, seen, now, starts, plan)?.takeIf { !taken(it.item.id) }?.let { out += DayStep.Part.NEW to it }
             }
             // 3. A game the child is ready for, the one played least recently.
             val games = GAMES.filter { ready(content, it, known, starts) }.mapNotNull(content::journey)

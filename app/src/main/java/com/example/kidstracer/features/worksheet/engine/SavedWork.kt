@@ -84,17 +84,18 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
         val json = store.getString(KEY) ?: return mutableListOf()
         return try {
             val arr = JSONArray(json)
-            (0 until arr.length()).mapNotNull { i ->
+            // One broken entry must not take the others with it.
+            (0 until arr.length()).mapNotNull { i -> runCatching {
                 val o = arr.getJSONObject(i)
                 val spec = AssignmentStore.decode(JSONArray().put(JSONObject(o.getString("spec"))).toString()).firstOrNull()
-                    ?: return@mapNotNull null
+                    ?: return@runCatching null
                 Raw(
                     o.getString("key"), spec, o.optLong("t", 0), o.optString("who"),
                     if (o.has("paper")) decodePages(o.getJSONArray("paper")) else null,
                     if (o.has("pos")) o.getJSONArray("pos").let { TracePosition(it.getInt(0), it.getInt(1), it.getInt(2)) } else null,
                     o.optString("done"),
                 )
-            }.toMutableList()
+            }.getOrNull() }.toMutableList()
         } catch (e: Exception) {
             mutableListOf()
         }

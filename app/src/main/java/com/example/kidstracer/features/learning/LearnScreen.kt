@@ -98,7 +98,7 @@ private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}, onWords: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -137,6 +137,8 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
 
     val levels = remember(refresh) { tracker.all(student.id) }
     val due = remember(refresh) { tracker.due(student.id) }
+    val plan = remember { PlanBook(SharedPrefsStore(context)).of(student.id) }
+    val planned = remember(plan) { content.journeys.map { it.id }.filter { it in plan?.journeys.orEmpty() } }
 
     Column(Modifier.fillMaxSize().verticalScroll(if (journey == null) trailScroll else listScroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -171,10 +173,22 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                     }
                 }
             }
+            if (path == null || path == "reading") ChunkyButton(onWords, Modifier.fillMaxWidth(), face = Color(0xFFCDEFCB), edge = Color(0xFF93C48F)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("🪜", fontSize = 34.sp, modifier = Modifier.clearAndSetSemantics { })
+                    Column(Modifier.weight(1f)) {
+                        Text("New words", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
+                        Text("Easy, medium or hard. New ones every time.", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
+                    }
+                }
+            }
             if (path == null || content.paths.any { it.id == path && StartCheck.canCheck(content, it) }) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val trail = content.paths.firstOrNull { it.id == path }
             if (trail != null) LessonTrail(place = scene ?: Scenery.Place.MATHS, stops = remember(refresh, path) { Trail.of(content, trail, levels, Placement(SharedPrefsStore(context)).all(student.id)[path]) }) { journeyId = it }
-            else content.journeys.forEach { j ->
+            // With a plan, its lessons come first. The others stay open under them.
+            else (content.journeys.filter { it.id in planned } + content.journeys.filter { it.id !in planned }).forEachIndexed { n, j ->
+                if (planned.isNotEmpty() && n == 0) Text("🎒  My plan: ${plan?.name}", style = MaterialTheme.typography.titleLarge)
+                if (planned.isNotEmpty() && n == planned.size) Text("🔭  More to explore", style = MaterialTheme.typography.titleLarge)
                 val mastered = j.items.count { (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED }
                 Card(Modifier.fillMaxWidth().clickable { journeyId = j.id }) {
                     Column(Modifier.padding(16.dp)) {

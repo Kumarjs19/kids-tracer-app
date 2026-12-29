@@ -234,7 +234,7 @@ fun TracingScreen(
             if (onSubmit != null) {
                 AlertDialog(
                     onDismissRequest = {},
-                    confirmButton = { TextButton(onClick = { saver.clear(learner, spec); onSubmit(itemResults()) }) { Text("Submit to teacher") } },
+                    confirmButton = { TextButton(onClick = { onSubmit(itemResults()); saver.clear(learner, spec) }) { Text("Submit to teacher") } },
                     dismissButton = { TextButton(onClick = onBack) { Text("Not now") } },
                     title = { Text("All finished! 🎉") },
                     text = {

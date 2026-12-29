@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.learning.CraftReview
+import com.example.kidstracer.features.learning.PlansTab
+import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.progress.PinGate
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.progress.StudentChip
@@ -282,10 +285,11 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(if (pending > 0) "Review ($pending)" else "Review") })
             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Assign") })
             Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Students") })
-            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Insights") })
+            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Plans") })
+            Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text("Insights") })
         }
         when (tab) {
-            0 -> ReviewList(subs, students, classes.assignments()) { reviewing = it }
+            0 -> { ReviewList(subs, students, classes.assignments()) { reviewing = it }; CraftReview(students) }
             1 -> {
                 Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("＋  New assignment") }
                 val all = classes.assignments()
@@ -306,6 +310,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                 }
             }
             2 -> StudentsTab(progress, classes, students) { version++ }
+            3 -> PlansTab(students)
             else -> InsightsTab(students, classes.assignments(), subs)
         }
     }
@@ -394,6 +399,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
         }
     }
     if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
+    if (subs.size >= ClassRepository.MAX_SUBMISSIONS * 9 / 10) Text("This phone keeps ${ClassRepository.MAX_SUBMISSIONS} pieces of work. After that the oldest checked ones are removed.", style = MaterialTheme.typography.bodySmall)
     done.forEach { s ->
         TextButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
             Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}\n${datesOf(s)}")
@@ -478,7 +484,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     remove?.let { s ->
         AlertDialog(
             onDismissRequest = { remove = null },
-            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx)).delete(s.id); remove = null; onChanged() }) { Text("Remove") } },
+            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(s.id); remove = null; onChanged() }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
             title = { Text("Remove ${s.name}?") },
             text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone." + if (students.size == 1) " A new, empty profile takes their place." else "") },
