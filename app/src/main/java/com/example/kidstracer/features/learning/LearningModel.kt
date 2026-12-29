@@ -325,7 +325,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             }
         }
         for (j in journeys) {
-            if (!j.steps.contains(StepKind.MEET) || j.items.none { it.isWide } && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
+            if (!j.steps.contains(StepKind.MEET) || j.items.none { it.isWide || it.blend.size > 3 } && !j.steps.contains(StepKind.TRACE)) add("${j.id}: needs MEET and TRACE steps")
             if (j.items.size != j.items.map { it.id }.toSet().size) add("${j.id}: duplicate item ids")
             for (i in j.items) {
                 if (i.symbol.isBlank()) add("${i.id}: blank symbol")

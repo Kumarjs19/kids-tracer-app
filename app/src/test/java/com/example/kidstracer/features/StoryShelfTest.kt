@@ -22,9 +22,8 @@ class StoryShelfTest {
         assertEquals(20, shelf.stories.size); assertEquals(ContentReview.DRAFT, shelf.review)
         // The reserved words of the check-up stay new.
         assertTrue(shelf.stories.flatMap { it.lines }.none { l -> content.newWords.any { Regex("\\b${it.symbol}\\b").containsMatchIn(l.lowercase()) } })
-        // Every line has at least a picture to show at the end.
-        val pictures = content.pictures + LetterTeams.pictures(content)
-        shelf.stories.forEach { s -> StoryScene.of(s.lines, pictures).zip(StoryArt.of(s.lines)).forEach { (e, d) -> assertTrue(e.line, d != null || e.pictures.isNotEmpty()) } }
+        // Every line has a drawn picture to show at the end.
+        assertEquals(emptyList<String>(), shelf.stories.flatMap { s -> s.show.zip(StoryArt.of(s.show)).filter { it.second == null }.map { "${s.id}: ${it.first}" } })
     }
 
     @Test fun theNextStoryFollowsHowTheLastOneWent() {

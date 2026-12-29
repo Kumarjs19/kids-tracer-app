@@ -57,6 +57,17 @@ class LearningEngineTest {
     private fun bad(id: String) = LessonOutcome(id, listOf(true, false, true), 1, true)
 
     // ---- content ----
+    @Test fun longerWordsHaveFourSoundsAndEveryOneIsAskedFor() {
+        val j = content.journey("longer_words")!!
+        assertTrue(j.items.all { it.blend.size == 4 && it.symbol.length == 4 })
+        for (i in j.items) for (seed in 1..20) {
+            val b = QuestionFactory.build(i, j.items, Random(seed))!!
+            assertEquals(6, b.tiles.size); assertTrue(i.symbol.toList().all { it in b.tiles })
+            assertEquals(3, QuestionFactory.read(i, j.items, Random(seed))!!.options.toSet().size)
+        }
+        assertEquals(listOf(StepKind.MEET, StepKind.BLEND, StepKind.BUILD, StepKind.HEAR, StepKind.READ), QuestionFactory.lessonSteps(j, j.items[0]))
+    }
+
     @Test fun shippedContentHasNoProblems() { assertEquals(emptyList<String>(), content.problems()) }
 
     @Test fun validatorCatchesTheDefectsFoundInReview() {
@@ -73,9 +84,9 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(30, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(31, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
-            assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide }))
+            assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide || it.blend.size > 3 }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
             for (i in j.items) {
                 assertTrue("${i.id} symbol", i.symbol.isNotBlank()); assertTrue("${i.id} picture", i.emoji.isNotBlank())

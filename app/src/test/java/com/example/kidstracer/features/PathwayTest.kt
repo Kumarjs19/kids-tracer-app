@@ -43,7 +43,7 @@ class PathwayTest {
             assertEquals("letters_to_reading", take(reading, "letters_to_reading", seed).first)
             assertEquals("sounds cannot be checked without recordings, so they are not taken as known", "listening_games", take(reading, "blend_and_read", seed).first)
             assertEquals("who reads words does not go back to sounds", "first_sentences", take(reading, "first_sentences", seed).first)
-            assertEquals("stories cannot be checked alone, so what follows them decides", "more_stories", take(reading, null, seed).first)
+            assertEquals("stories cannot be checked alone, so the longer words after them decide", "letter_teams", take(reading, null, seed).first)
             assertEquals("first_stories", take(reading, "more_words", seed).first)
         }
     }

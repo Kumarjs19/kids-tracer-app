@@ -1,5 +1,5 @@
 {
- "schema_version": "1.21.0",
+ "schema_version": "1.22.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -225,6 +225,7 @@
     "more_sentences",
     "more_stories",
     "read_and_find_out",
+    "longer_words",
     "letter_teams"
    ]
   },
@@ -5372,6 +5373,191 @@
        ]
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "longer_words",
+   "title": "Longer words",
+   "emoji": "🐸",
+   "blurb": "Four sounds in one word. Say every one!",
+   "steps": [
+    "MEET",
+    "BLEND",
+    "BUILD",
+    "HEAR",
+    "READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "word:frog",
+     "symbol": "frog",
+     "cue": "",
+     "emoji": "🐸",
+     "quantity": 0,
+     "blend": [
+      "f",
+      "r",
+      "o",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:crab",
+     "symbol": "crab",
+     "cue": "",
+     "emoji": "🦀",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "r",
+      "a",
+      "b"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:flag",
+     "symbol": "flag",
+     "cue": "",
+     "emoji": "🚩",
+     "quantity": 0,
+     "blend": [
+      "f",
+      "l",
+      "a",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:plug",
+     "symbol": "plug",
+     "cue": "",
+     "emoji": "🔌",
+     "quantity": 0,
+     "blend": [
+      "p",
+      "l",
+      "u",
+      "g"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:swim",
+     "symbol": "swim",
+     "cue": "",
+     "emoji": "🏊",
+     "quantity": 0,
+     "blend": [
+      "s",
+      "w",
+      "i",
+      "m"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:clap",
+     "symbol": "clap",
+     "cue": "",
+     "emoji": "👏",
+     "quantity": 0,
+     "blend": [
+      "k",
+      "l",
+      "a",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:grin",
+     "symbol": "grin",
+     "cue": "",
+     "emoji": "😁",
+     "quantity": 0,
+     "blend": [
+      "g",
+      "r",
+      "i",
+      "n"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:drum",
+     "symbol": "drum",
+     "cue": "",
+     "emoji": "🥁",
+     "quantity": 0,
+     "blend": [
+      "d",
+      "r",
+      "u",
+      "m"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:hand",
+     "symbol": "hand",
+     "cue": "",
+     "emoji": "✋",
+     "quantity": 0,
+     "blend": [
+      "h",
+      "a",
+      "n",
+      "d"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:milk",
+     "symbol": "milk",
+     "cue": "",
+     "emoji": "🥛",
+     "quantity": 0,
+     "blend": [
+      "m",
+      "i",
+      "l",
+      "k"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:lamp",
+     "symbol": "lamp",
+     "cue": "",
+     "emoji": "💡",
+     "quantity": 0,
+     "blend": [
+      "l",
+      "a",
+      "m",
+      "p"
+     ],
+     "confusable": []
+    },
+    {
+     "id": "word:tent",
+     "symbol": "tent",
+     "cue": "",
+     "emoji": "⛺",
+     "quantity": 0,
+     "blend": [
+      "t",
+      "e",
+      "n",
+      "t"
+     ],
+     "confusable": []
     }
    ]
   },

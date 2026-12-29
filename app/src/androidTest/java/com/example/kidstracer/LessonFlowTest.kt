@@ -363,6 +363,9 @@ class LessonFlowTest {
         tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
         s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
         tap("Watch the story"); picture("story")
+        ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
+        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
+        tap("Watch the story"); tap("What happens next?"); picture("storm")
     }
 
     @Test fun storiesFollowTheReader() {

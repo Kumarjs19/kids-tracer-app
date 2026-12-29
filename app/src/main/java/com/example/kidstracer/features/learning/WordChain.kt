@@ -27,7 +27,9 @@ object WordChain {
     /** [right] and two letters that cannot be right too. */
     fun tiles(right: Char, letters: Set<Char>, rnd: Random): List<Char> {
         val wrong = letters.filter { c -> c != right && (c in VOWELS) == (right in VOWELS) && alike.none { c in it && right in it } }
-        return (wrong.shuffled(rnd).take(2) + right).shuffled(rnd)
+        // Nor two wrong ones with the same sound: that would show that neither can be right.
+        val fair = wrong.shuffled(rnd).fold(emptyList<Char>()) { l, c -> if (alike.any { s -> c in s && l.any { it in s } }) l else l + c }
+        return (fair.take(2) + right).shuffled(rnd)
     }
 
     /** Which part of a word to listen to. */

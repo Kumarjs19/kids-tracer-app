@@ -18,7 +18,8 @@ data class ShelfQuestion(val kind: ReadingAsk, val ask: String, val right: Strin
     fun options(rnd: Random): List<String> = (wrong + right).shuffled(rnd)
 }
 
-data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>)
+/** [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
+data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines)
 
 /** One answer, by the first pick. */
 data class ReadingAnswer(val kind: ReadingAsk, val right: Boolean, val atMs: Long)
@@ -78,6 +79,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             val known = if (s.level == LEVELS.last) taught + teams else taught
             if (s.level !in LEVELS || s.lines.size < 3 || s.questions.size != ASKED) add("${s.id}: needs a level, three lines and $ASKED questions")
             if (s.lines.any { it.last() !in ".!" || !it.first().isUpperCase() }) add("${s.id}: a line needs a capital and a full stop")
+            if (s.show.size != s.lines.size) add("${s.id}: every line needs its picture")
             if (s.questions.none { it.kind != ReadingAsk.FIND }) add("${s.id}: needs a question to think about")
             for (q in s.questions) {
                 if (!q.ask.endsWith("?") || !q.because.endsWith(".")) add("${s.id}: \"${q.ask}\" needs a question mark and a reason")
@@ -113,7 +115,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             return StoryShelf(root.getJSONArray("passages").objects().map { o ->
                 ShelfStory(o.getString("id"), o.getInt("level"), o.getString("title"), o.getJSONArray("lines").strings(), o.getJSONArray("questions").objects().map { q ->
                     ShelfQuestion(ReadingAsk.valueOf(q.getString("kind")), q.getString("ask"), q.getString("right"), q.getJSONArray("wrong").strings(), q.getInt("line"), q.getString("because"))
-                })
+                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings())
             }, ContentReview.valueOf(root.optString("review", "DRAFT")))
         }
     }

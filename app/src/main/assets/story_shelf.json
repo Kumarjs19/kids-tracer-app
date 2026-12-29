@@ -45,6 +45,11 @@
      "line": 2,
      "because": "The bag is on the bus, so it goes where the bus goes."
     }
+   ],
+   "show": [
+    "The pig has a nut.",
+    "The nut is in a bag.",
+    "The bag is on the bus."
    ]
   },
   {
@@ -90,6 +95,11 @@
      "line": 0,
      "because": "The dog was wet before it was on the bed."
     }
+   ],
+   "show": [
+    "The dog is wet.",
+    "The dog is on the bed.",
+    "The bed is wet."
    ]
   },
   {
@@ -136,6 +146,12 @@
      "line": 3,
      "because": "The hat keeps the sun off, so at the end he is not hot."
     }
+   ],
+   "show": [
+    "The man is in the sun.",
+    "The man is hot.",
+    "The man has a hat.",
+    "The hat is on the man."
    ]
   },
   {
@@ -181,6 +197,11 @@
      "line": 0,
      "because": "The first line says that the hen has a map."
     }
+   ],
+   "show": [
+    "The hen has a map.",
+    "The fox has the map.",
+    "The hen is sad."
    ]
   },
   {
@@ -227,6 +248,12 @@
      "line": 0,
      "because": "The story begins with the bug in a mug."
     }
+   ],
+   "show": [
+    "The bug is in a mug.",
+    "The bug can hop.",
+    "The bug is not in the mug.",
+    "The bug is on the cat!"
    ]
   },
   {
@@ -273,6 +300,12 @@
      "line": 0,
      "because": "At the start the man has ham."
     }
+   ],
+   "show": [
+    "The man has a ham.",
+    "The man has a nap.",
+    "The dog can not nap.",
+    "The dog has the ham!"
    ]
   },
   {
@@ -311,15 +344,22 @@
     },
     {
      "kind": "THINK",
-     "ask": "What will the hot sun do?",
-     "right": "The cap is not wet.",
+     "ask": "How will the cap be after a day in the sun?",
+     "right": "not wet",
      "wrong": [
-      "The cap is not red.",
-      "The cap is in a bag."
+      "not red",
+      "in a bag"
      ],
      "line": 4,
-     "because": "The hot sun dries things. Soon the cap is not wet."
+     "because": "The hot sun dries things, so the cap will not be wet."
     }
+   ],
+   "show": [
+    "The cap is red.",
+    "The mug is wet.",
+    "The cap is in the mug.",
+    "The cap is wet.",
+    "The red cap is in the sun."
    ]
   },
   {
@@ -366,6 +406,12 @@
      "line": 0,
      "because": "The first line says that the cub is sad."
     }
+   ],
+   "show": [
+    "The cub is sad.",
+    "The cub can not nap.",
+    "The man can hug the cub.",
+    "The cub can nap."
    ]
   },
   {
@@ -412,6 +458,12 @@
      "line": 2,
      "because": "The dog could see the ham, and then it was gone. So we can guess."
     }
+   ],
+   "show": [
+    "The bag is red.",
+    "The ham is in the red bag.",
+    "The dog can see the ham.",
+    "The ham is not in the red bag."
    ]
   },
   {
@@ -459,6 +511,13 @@
      "line": 0,
      "because": "The kid had the nut, and at the end the hen has it."
     }
+   ],
+   "show": [
+    "The kid has a nut.",
+    "The hen can see the nut.",
+    "The hen is sad.",
+    "The kid can see the hen.",
+    "The hen has the nut!"
    ]
   },
   {
@@ -505,6 +564,12 @@
      "line": 3,
      "because": "It was sad in the net. Now it is free, so it is not sad."
     }
+   ],
+   "show": [
+    "The man can see a bat.",
+    "The bat is in the net.",
+    "The man has the net.",
+    "The bat is not in the net."
    ]
   },
   {
@@ -551,6 +616,12 @@
      "line": 1,
      "because": "A hot dog wants something to drink."
     }
+   ],
+   "show": [
+    "The cat can nap in the sun.",
+    "The dog is hot.",
+    "The dog can see the mug.",
+    "The mug is on the dog."
    ]
   },
   {
@@ -599,6 +670,14 @@
      "line": 0,
      "because": "They are in the cab, and the cab is the man's."
     }
+   ],
+   "show": [
+    "The man has a cab.",
+    "The hen has a bus.",
+    "The bus is in the sun.",
+    "The bus is hot.",
+    "The pig and the dog can see the bus.",
+    "The pig and the dog is in the cab."
    ]
   },
   {
@@ -647,6 +726,14 @@
      "line": 5,
      "because": "The next line tells you. It is the cap."
     }
+   ],
+   "show": [
+    "The kid has a red cap.",
+    "The kid can run in the sun.",
+    "The red cap is not on the kid.",
+    "The dog can see a red dot.",
+    "The dog can see a red dot.",
+    "The dog can see the red cap."
    ]
   },
   {
@@ -695,6 +782,14 @@
      "line": 0,
      "because": "The man has ham in a tin."
     }
+   ],
+   "show": [
+    "The ham is in the tin.",
+    "The cat and the dog can see the tin.",
+    "The dog is on the tin.",
+    "The cat has the ham!",
+    "The dog has the tin.",
+    "The dog is sad."
    ]
   },
   {
@@ -712,7 +807,7 @@
    "questions": [
     {
      "kind": "FIND",
-     "ask": "Who picked up the hat?",
+     "ask": "Who has the hat now?",
      "right": "the man",
      "wrong": [
       "the kid",
@@ -743,6 +838,14 @@
      "line": 2,
      "because": "A hat that hops is a surprise, so the cat ran away."
     }
+   ],
+   "show": [
+    "The hat is on the bed.",
+    "The hat can hop!",
+    "The cat can run.",
+    "The hat is on the bed.",
+    "The man has the hat.",
+    "The hen is in the hat."
    ]
   },
   {
@@ -790,6 +893,13 @@
      "line": 3,
      "because": "The bell rings in one line, and in the next the man can see the hill."
     }
+   ],
+   "show": [
+    "The goat is on a hill.",
+    "The goat can see a ship in a storm.",
+    "The goat has a bell.",
+    "The man is on the ship in a storm.",
+    "The man is on the ship."
    ]
   },
   {
@@ -837,6 +947,13 @@
      "line": 4,
      "because": "The bird naps in the sock, so the sock is its bed."
     }
+   ],
+   "show": [
+    "The king is sad.",
+    "The king can see the bed.",
+    "The king can see the boot.",
+    "The king can see the bird.",
+    "The bird can nap in the red sock."
    ]
   },
   {
@@ -885,6 +1002,14 @@
      "line": 5,
      "because": "The duck had no boat, so the fish carried her. The duck had helped the fish first."
     }
+   ],
+   "show": [
+    "The duck is in a boat.",
+    "The fish is in the net.",
+    "The duck has the net.",
+    "The duck is not in the boat in a storm.",
+    "The fish can see the duck.",
+    "The duck is on the fish."
    ]
   },
   {
@@ -933,6 +1058,14 @@
      "line": 4,
      "because": "Then she looked up, and there were a cloud and a star."
     }
+   ],
+   "show": [
+    "The road is wet at night.",
+    "The girl can see the puddle at night.",
+    "The girl has a net at night.",
+    "The net is wet at night.",
+    "The girl can see a star at night.",
+    "The girl can see the moon at night."
    ]
   }
  ]

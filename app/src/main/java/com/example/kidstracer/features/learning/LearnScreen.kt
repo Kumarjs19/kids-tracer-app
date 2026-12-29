@@ -442,14 +442,14 @@ private fun ReadStory(story: Story, title: String, voice: LessonVoice, sounds: M
 
 /** The treat after a story: its pictures, one line at a time, read aloud. The child sets the pace, so nothing plays on its own for long. */
 @Composable
-internal fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<String, List<String>>) {
+internal fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<String, List<String>>, show: List<String> = scenes.map { it.line }) {
     var at by rememberSaveable { mutableIntStateOf(-1) }
     val scene = scenes.getOrNull(at)
     if (scene == null) {
         OutlinedButton(onClick = { at = 0 }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (at < 0) "🎬  Watch the story" else "🎬  Watch it again") }
         return
     }
-    val pictures = remember(scenes) { StoryArt.of(scenes.map { it.line }) }
+    val pictures = remember(scenes) { StoryArt.of(show) }
     val pop = remember { Animatable(1f) }
     val run = remember { Animatable(0f) }
     LaunchedEffect(at) {
@@ -794,7 +794,7 @@ private fun BuildCard(
             build.slots.indices.forEach { i ->
                 val letter = build.letterAt(i)
                 Box(
-                    Modifier.size(72.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.size(if (build.slots.size > 3) 62.dp else 72.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (build.solved) Color(0xFFC8E6C9) else if (letter != null) Color(0xFFFFF3E0) else Color(0xFFEEEEEE))
                         .clickable(enabled = letter != null && !build.solved, onClickLabel = "Take this letter back") { build = build.lift(i) },
                     contentAlignment = Alignment.Center,

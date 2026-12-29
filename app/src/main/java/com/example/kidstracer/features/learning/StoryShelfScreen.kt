@@ -83,7 +83,7 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                 else -> {
                     LaunchedEffect(storyId, voice.ready) { voice.say("You read ${story.title}! Now you can see the pictures.") }
                     MascotFeedback("You read \"${story.title}\"!", cheer = true)
-                    StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds)
+                    StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds, story.show)
                     PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }
                 }
