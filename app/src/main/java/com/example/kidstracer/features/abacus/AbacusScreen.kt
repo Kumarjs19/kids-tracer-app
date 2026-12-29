@@ -77,7 +77,9 @@ fun AbacusScreen(onBack: () -> Unit) {
         head = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) { Text("‹ Back") }
-                Text("Abacus", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("Abacus", Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                // Up here, because the number keys need all the room below on a phone held sideways.
+                if (mode == Mode.READ) TextButton(onClick = ::newChallenge) { Text("Next number ›") }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                 AbacusKind.values().forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) }) }
@@ -127,7 +129,6 @@ fun AbacusScreen(onBack: () -> Unit) {
                             if (ok) feedback = "⭐ Right! It is ${c.target}." else { feedback = "Look at the beads again."; typed = "" }
                         },
                     )
-                    OutlinedButton(onClick = ::newChallenge) { Text("Next number ›") }
                 }
             }
         },

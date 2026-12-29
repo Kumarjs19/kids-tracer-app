@@ -140,7 +140,7 @@ class SmallScreenTest {
     /** The abacus, the quiz and colouring: the picture and everything that has to be tapped, on phones of many sizes, upright and sideways. */
     @Test fun thePagesToPlayOnFitOnEveryPhone() {
         class Phone(val wide: Int, val high: Int)
-        var phone by mutableStateOf(Phone(360, 592)); var page by mutableStateOf("")
+        var phone by mutableStateOf(Phone(360, 592)); var page by mutableStateOf(""); val cut = ArrayList<String>()
         ui.setContent {
             val real = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(real.density * .4f, 1f), LocalPageHeight provides phone.high.dp) {
@@ -156,7 +156,7 @@ class SmallScreenTest {
                 // Both corners as they are drawn: a page that is drawn smaller has bounds that forget the scale.
                 fun corners(n: SemanticsNodeInteraction) = n.fetchSemanticsNode().let { it.layoutInfo.coordinates.localToRoot(Offset.Zero) to it.layoutInfo.coordinates.localToRoot(Offset(it.size.width.toFloat(), it.size.height.toFloat())) }
                 val (from, to) = corners(ui.onNodeWithTag("phone")); val (a, b) = corners(node)
-                assertTrue("$page on ${p.wide} x ${p.high}: $what is cut off: $a to $b of $from to $to", a.x >= from.x - 2 && b.x <= to.x + 2 && a.y >= from.y - 2 && b.y <= to.y + 2)
+                if (!(a.x >= from.x - 2 && b.x <= to.x + 2 && a.y >= from.y - 2 && b.y <= to.y + 2)) cut += "$page on ${p.wide} x ${p.high}: $what is at $a to $b of $from to $to"
             }
             phone = p
             page = "abacus"; ui.waitForIdle()
@@ -174,5 +174,6 @@ class SmallScreenTest {
             seen("OK", button("OK")); seen("Skip", ui.onNode(hasText("Skip", substring = true) and hasClickAction()))
             ui.onNodeWithText("‹ Stop").performClick(); ui.waitForIdle()
         }
+        assertTrue(cut.joinToString("\n"), cut.isEmpty())
     }
 }
