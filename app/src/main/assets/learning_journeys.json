@@ -8595,8 +8595,8 @@
         "ask": "How does a frog catch a fly?",
         "right": "with its sticky tongue",
         "wrong": [
-         "with its feet",
-         "with its ears"
+         "with its wet back feet",
+         "with its round ears"
         ],
         "because": "A frog shoots out its long, sticky tongue."
        },
@@ -8615,8 +8615,8 @@
         "ask": "How does a butterfly drink from a flower?",
         "right": "through a long, thin tube",
         "wrong": [
-         "with a spoon",
-         "with big teeth"
+         "with a small, flat spoon",
+         "with its big, sharp teeth"
         ],
         "because": "Its mouth is like a straw. It sucks up sweet juice called nectar."
        },
@@ -8645,8 +8645,8 @@
         "ask": "How does a giraffe reach the leaves on a tall tree?",
         "right": "with its long neck and tongue",
         "wrong": [
-         "with its tail",
-         "with a trunk"
+         "with its short, thin tail",
+         "with a trunk like an elephant"
         ],
         "because": "Its long neck reaches up, and its long tongue pulls the leaves off."
        },
@@ -8665,8 +8665,8 @@
         "ask": "How does a squirrel open a nut?",
         "right": "with its strong front teeth",
         "wrong": [
-         "with its tail",
-         "with a beak"
+         "with its big, soft tail",
+         "with a long, thin beak"
         ],
         "because": "Its front teeth bite through the hard shell."
        },
@@ -9198,8 +9198,8 @@
         "ask": "What is the big seed of an avocado called?",
         "right": "a pit, or a stone",
         "wrong": [
-         "a pip",
-         "a kernel"
+         "a leaf, or a stem",
+         "a grain of rice"
         ],
         "because": "An avocado has a pit. We can say stone too."
        },
@@ -9420,8 +9420,8 @@
         "ask": "What can a flower turn into?",
         "right": "a fruit with seeds",
         "wrong": [
-         "a root",
-         "a leaf"
+         "a root in the ground",
+         "a big, green leaf"
         ],
         "because": "When the flower is finished, a fruit with seeds can grow."
        },
@@ -9874,8 +9874,8 @@
         "text": "I hit the ball with a bat.",
         "right": "for hitting a ball",
         "wrong": [
-         "an animal",
-         "a shoe"
+         "an animal that flies",
+         "a shoe for running"
         ],
         "because": "This bat is for cricket. The other bat flies at night."
        },
@@ -10006,8 +10006,8 @@
         "text": "I drink a glass of milk.",
         "right": "a cup you can see through",
         "wrong": [
-         "a window",
-         "a bowl of rice"
+         "a window in the wall",
+         "a bowl of hot rice"
         ],
         "because": "We drink from a glass. Windows are made of glass too."
        },
@@ -10017,8 +10017,8 @@
         "text": "I got a letter from Grandma.",
         "right": "a message on paper",
         "wrong": [
-         "a, b or c",
-         "a small box"
+         "a, b, c and so on",
+         "a small, square box"
         ],
         "because": "This letter comes by post. a, b and c are letters too."
        }
@@ -10565,8 +10565,8 @@
         "ask": "What do we use to roll dough flat?",
         "right": "a rolling pin",
         "wrong": [
-         "a whisk",
-         "a ladle"
+         "a small whisk",
+         "a soup ladle"
         ],
         "because": "We roll the pin over the dough, for a chapati or a roti."
        },
@@ -10615,8 +10615,8 @@
         "ask": "What do we use to find out how much milk we need?",
         "right": "a measuring cup",
         "wrong": [
-         "a grater",
-         "tongs"
+         "a cheese grater",
+         "a pair of tongs"
         ],
         "because": "A measuring cup has lines with numbers."
        }
@@ -11620,8 +11620,8 @@
         "ask": "How did the mango come down?",
         "right": "the monkey shook the branch",
         "wrong": [
-         "Anu climbed up",
-         "the wind blew"
+         "Anu climbed up and got it",
+         "the wind blew it down"
         ],
         "because": "The monkey shook the branch, and the mango fell.",
         "line": 4
@@ -12049,8 +12049,8 @@
         "ask": "What did Kabir do at the end?",
         "right": "he let her fly the kite",
         "wrong": [
-         "he ran home",
-         "he cried"
+         "he ran home with the kite",
+         "he sat down and cried"
         ],
         "because": "He let the old lady fly the kite too.",
         "line": 4
@@ -12706,8 +12706,8 @@
         "ask": "What should be on your plate?",
         "right": "many different foods",
         "wrong": [
-         "only sweets",
-         "only chips"
+         "only sweets and cake",
+         "only chips and cola"
         ],
         "because": "Different foods help the body in different ways."
        },
@@ -12928,8 +12928,8 @@
         "ask": "Which of these can a baby not do yet?",
         "right": "ride a bicycle",
         "wrong": [
-         "sleep",
-         "cry"
+         "sleep all night",
+         "cry and smile"
         ],
         "because": "Riding needs strong legs and good balance. That comes later."
        },
@@ -12938,8 +12938,8 @@
         "ask": "What can we use to see how tall you are?",
         "right": "a measuring tape",
         "wrong": [
-         "a clock",
-         "a spoon"
+         "an alarm clock",
+         "a wooden spoon"
         ],
         "because": "A tape shows how long or how tall something is."
        },
@@ -13163,8 +13163,8 @@
         "ask": "A window upstairs is open. What do you do?",
         "right": "keep away from it",
         "wrong": [
-         "lean out",
-         "climb up"
+         "lean out and wave",
+         "climb on the frame"
         ],
         "because": "A fall from a window can hurt you badly."
        },
@@ -13173,8 +13173,8 @@
         "ask": "A bottle has cleaning water in it. Who may use it?",
         "right": "only a grown-up",
         "wrong": [
-         "any child",
-         "the baby"
+         "any thirsty child",
+         "the little baby"
         ],
         "because": "Things for cleaning can burn the skin or make you ill."
        }
@@ -13269,8 +13269,8 @@
         "ask": "Your ball rolls onto the road. What do you do?",
         "right": "stop and call a grown-up",
         "wrong": [
-         "run after it",
-         "kick it back"
+         "run after it very fast",
+         "kick it back over the road"
         ],
         "because": "A driver may not see you. A ball can wait."
        },
@@ -13335,8 +13335,8 @@
         "ask": "Someone tells you to keep a secret that makes you feel bad. What do you do?",
         "right": "tell a grown-up you trust",
         "wrong": [
-         "keep it",
-         "forget it"
+         "keep it and stay sad",
+         "promise to tell nobody"
         ],
         "because": "You may always tell. It is not your fault."
        },
@@ -13345,8 +13345,8 @@
         "ask": "You do not want a hug. What can you do?",
         "right": "say no, thank you",
         "wrong": [
-         "cry alone",
-         "say sorry"
+         "let them hug me",
+         "hide and feel bad"
         ],
         "because": "It is your body. You may say no, also to people you know."
        },
@@ -13355,8 +13355,8 @@
         "ask": "A game asks for your name and where you live. What do you do?",
         "right": "ask your parents first",
         "wrong": [
-         "type it in",
-         "send a photo"
+         "type in all of it",
+         "send a photo of home"
         ],
         "because": "Our name and address are private."
        },
@@ -13537,8 +13537,8 @@
         "ask": "Who can help you when you are lost?",
         "right": "a police officer",
         "wrong": [
-         "a cat",
-         "nobody"
+         "a cat on the wall",
+         "nobody in the world"
         ],
         "because": "Police officers help people find each other."
        },
@@ -13557,8 +13557,8 @@
         "ask": "Somebody you do not know says: come into my car. What do you do?",
         "right": "say no and go to your grown-up",
         "wrong": [
-         "get in quickly",
-         "ask for sweets"
+         "get in, because it rains",
+         "ask for sweets and get in"
         ],
         "because": "Never go away with anybody without asking your grown-up."
        },
@@ -13567,8 +13567,8 @@
         "ask": "A helper asks who you are. What do you say?",
         "right": "your full name",
         "wrong": [
-         "a joke",
-         "nothing"
+         "a funny joke",
+         "nothing at all"
         ],
         "because": "With your name the helper can find your family."
        },
@@ -13673,8 +13673,8 @@
         "ask": "You are in the lake and hear thunder. What now?",
         "right": "get out of the water",
         "wrong": [
-         "swim further",
-         "dive down"
+         "swim further away",
+         "dive down very deep"
         ],
         "because": "Lightning can strike water."
        },
@@ -13994,8 +13994,8 @@
         "ask": "Where in India does snow fall in winter?",
         "right": "high in the mountains",
         "wrong": [
-         "on the beach",
-         "in the desert"
+         "on the beach in Goa",
+         "in the desert sand"
         ],
         "because": "It snows high up in the Himalayas."
        },
@@ -14040,8 +14040,8 @@
         "ask": "What are clouds made of?",
         "right": "tiny drops of water",
         "wrong": [
-         "cotton",
-         "smoke"
+         "soft white cotton",
+         "smoke from a fire"
         ],
         "because": "Tiny drops of water and bits of ice float in a cloud."
        },
@@ -14292,8 +14292,8 @@
         "ask": "Why does the moon seem to change its shape?",
         "right": "we see more or less of its bright side",
         "wrong": [
-         "someone cuts it",
-         "it melts"
+         "someone cuts off a piece each night",
+         "it melts in the sun and grows back"
         ],
         "because": "The moon stays round. We only see the part with sunlight on it."
        },
@@ -14926,8 +14926,8 @@
         "ask": "You pull at a sock and let go. What does it do?",
         "right": "it goes back to its shape",
         "wrong": [
-         "it breaks",
-         "it sings"
+         "it breaks into two parts",
+         "it stays long for ever"
         ],
         "because": "A sock stretches, so it fits your foot."
        },
@@ -15555,8 +15555,8 @@
         "ask": "Your friend has a festival that you do not have. What can you say?",
         "right": "I wish you a happy day",
         "wrong": [
-         "that is silly",
-         "go away"
+         "that is a silly festival",
+         "go away, I do not like it"
         ],
         "because": "We can be glad with each other."
        }
@@ -15833,8 +15833,8 @@
         "ask": "The king cobra is a very long snake. What do you do when you see a snake?",
         "right": "keep still and move away slowly",
         "wrong": [
-         "touch it",
-         "throw a stone"
+         "touch it with one finger",
+         "throw a stone and shout"
         ],
         "because": "Leave a snake alone and tell a grown-up."
        },
@@ -15843,8 +15843,8 @@
         "ask": "Why are there parks where nobody may hunt?",
         "right": "to keep wild animals safe",
         "wrong": [
-         "to grow rice",
-         "to park cars"
+         "to grow rice and wheat",
+         "to park cars and buses"
         ],
         "because": "There the animals have food, water and rest."
        }
@@ -15889,8 +15889,8 @@
         "ask": "What is a tabla?",
         "right": "a pair of drums",
         "wrong": [
-         "a sweet",
-         "a boat"
+         "a sweet with nuts",
+         "a boat with sails"
         ],
         "because": "It is played with fingers and hands."
        },
@@ -15909,8 +15909,8 @@
         "ask": "What do the dancers of Yakshagana wear?",
         "right": "big, bright costumes",
         "wrong": [
-         "raincoats",
-         "school bags"
+         "plain, grey raincoats",
+         "small school bags"
         ],
         "because": "They tell old stories with dance, drums and words."
        },
@@ -15939,8 +15939,8 @@
         "ask": "What is a veena?",
         "right": "an instrument with strings",
         "wrong": [
-         "a drum",
-         "a hat"
+         "a drum with two sides",
+         "a hat with a feather"
         ],
         "because": "The player plucks the strings with the fingers."
        }
@@ -16697,8 +16697,8 @@
         "ask": "Why does a bicycle need a lamp at night?",
         "right": "to see and to be seen",
         "wrong": [
-         "to go faster",
-         "to keep warm"
+         "to go much faster",
+         "to keep the hands warm"
         ],
         "because": "The rider sees the road, and others see the rider."
        }
@@ -16907,10 +16907,10 @@
        {
         "emoji": "🚀",
         "ask": "Why do astronauts take air along?",
-        "right": "there is no air to breathe in space",
+        "right": "in space there is no air",
         "wrong": [
-         "they like balloons",
-         "space is too loud"
+         "they like to have balloons",
+         "it is too loud out there"
         ],
         "because": "They breathe the air from their ship or their suit."
        }
@@ -17079,9 +17079,9 @@
        {
         "emoji": "🐝",
         "ask": "Why are bees good for flowers?",
-        "right": "they carry pollen from flower to flower",
+        "right": "they carry pollen along",
         "wrong": [
-         "they paint the flowers",
+         "they paint the petals",
          "they water the roots"
         ],
         "because": "After that, a flower can make seeds and fruit."
@@ -17432,8 +17432,8 @@
         "ask": "The robot makes 4 quarter turns to the right. Which way does it look?",
         "right": "the same way as before",
         "wrong": [
-         "the other way",
-         "to the left"
+         "just the other way",
+         "to the left side"
         ],
         "because": "Four quarter turns make a whole turn."
        }
@@ -17564,8 +17564,8 @@
         "ask": "“If the light is red, stand still.” The light is red. What do you do?",
         "right": "I do not move",
         "wrong": [
-         "I run",
-         "I sing"
+         "I run across",
+         "I walk slowly"
         ],
         "because": "The IF part is true, so we do the THEN part."
        },
@@ -17720,8 +17720,8 @@
         "ask": "Your program does not work the first time. What is a good thing to do?",
         "right": "look for the bug and try again",
         "wrong": [
-         "give up",
-         "hide it"
+         "give up and never come back",
+         "hide it so that nobody sees"
         ],
         "because": "Even grown-up programmers mend bugs every day."
        }
@@ -17766,8 +17766,8 @@
         "ask": "A program has seen thousands of cat pictures. What can it learn?",
         "right": "to find cats in new pictures",
         "wrong": [
-         "to be a cat",
-         "to feed a cat"
+         "to be a cat and catch mice",
+         "to feed a cat every day"
         ],
         "because": "AI learns from many examples."
        },
@@ -17776,8 +17776,8 @@
         "ask": "An AI tells you something odd. What do you do?",
         "right": "ask a grown-up or look in a book",
         "wrong": [
-         "believe it at once",
-         "shout at it"
+         "believe it, for it is a computer",
+         "shout at it until it is right"
         ],
         "because": "AI can be wrong and still sound sure."
        },
@@ -17925,8 +17925,8 @@
         "ask": "You answer the phone. What is a good way to start?",
         "right": "hello, who is calling, please",
         "wrong": [
-         "what do you want",
-         "this is a banana"
+         "what do you want from me now",
+         "this is a banana, not a phone"
         ],
         "because": "Do not tell a stranger that you are alone. Give the phone to a grown-up."
        }
@@ -18153,8 +18153,8 @@
         "ask": "Four children do one puzzle. What is a good way?",
         "right": "everybody looks for pieces",
         "wrong": [
-         "one does it all",
-         "hide a piece"
+         "one does it, three look on",
+         "each one hides a piece"
         ],
         "because": "Many eyes find more."
        },
@@ -18193,8 +18193,8 @@
         "ask": "A new girl stands alone in the playground. What do you do?",
         "right": "ask her to play with us",
         "wrong": [
-         "point at her",
-         "look away"
+         "point at her and laugh",
+         "look away and play on"
         ],
         "because": "It is hard to be new. One friendly word helps."
        },
@@ -18249,8 +18249,8 @@
         "ask": "You find a purse at school. What do you do?",
         "right": "take it to the teacher",
         "wrong": [
-         "keep it",
-         "throw it away"
+         "keep it in my school bag",
+         "throw it over the wall"
         ],
         "because": "Somebody is looking for it."
        },
@@ -18289,8 +18289,8 @@
         "ask": "You broke a pot by mistake. What do you do?",
         "right": "tell it, and help to clean",
         "wrong": [
-         "blame the cat",
-         "hide the pieces"
+         "say that the cat did it",
+         "hide the pieces in a box"
         ],
         "because": "It takes courage to tell the truth. Leave the sharp pieces to a grown-up."
        },
@@ -18309,8 +18309,8 @@
         "ask": "An older child says: “Do this, and tell nobody.” It feels wrong. What do you do?",
         "right": "say no and tell a grown-up",
         "wrong": [
-         "do it",
-         "keep the secret"
+         "do it and feel bad all day",
+         "keep the secret for ever"
         ],
         "because": "A secret that feels bad is not one to keep."
        }
@@ -18375,8 +18375,8 @@
         "ask": "The puzzle is hard. What helps?",
         "right": "start with a small part",
         "wrong": [
-         "throw it away",
-         "close my eyes"
+         "throw it into the corner",
+         "close my eyes and wait"
         ],
         "because": "A big job is made of small steps."
        },
@@ -18385,8 +18385,8 @@
         "ask": "How do people learn to play a song well?",
         "right": "they practise a little each day",
         "wrong": [
-         "they wait",
-         "they play it once"
+         "they wait until they are old",
+         "they play it once and stop"
         ],
         "because": "A little every day works better than a lot on one day."
        },
