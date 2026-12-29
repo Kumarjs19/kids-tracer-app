@@ -100,6 +100,11 @@
     "The dog is wet.",
     "The dog is on the bed.",
     "The bed is wet."
+   ],
+   "order": [
+    0,
+    1,
+    2
    ]
   },
   {
@@ -152,6 +157,11 @@
     "The man is hot.",
     "The man has a hat.",
     "The hat is on the man."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -202,6 +212,11 @@
     "The hen has a map.",
     "The fox has the map.",
     "The hen is sad."
+   ],
+   "order": [
+    0,
+    1,
+    2
    ]
   },
   {
@@ -254,6 +269,11 @@
     "The bug can hop.",
     "The bug is not in the mug.",
     "The bug is on the cat!"
+   ],
+   "order": [
+    0,
+    1,
+    3
    ]
   },
   {
@@ -306,6 +326,11 @@
     "The man has a nap.",
     "The dog can not nap.",
     "The dog has the ham!"
+   ],
+   "order": [
+    0,
+    1,
+    3
    ]
   },
   {
@@ -360,6 +385,11 @@
     "The cap is in the mug.",
     "The cap is wet.",
     "The red cap is in the sun."
+   ],
+   "order": [
+    2,
+    3,
+    4
    ]
   },
   {
@@ -412,6 +442,11 @@
     "The cub can not nap.",
     "The man can hug the cub.",
     "The cub can nap."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -464,6 +499,11 @@
     "The ham is in the red bag.",
     "The dog can see the ham.",
     "The ham is not in the red bag."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -518,6 +558,11 @@
     "The hen is sad.",
     "The kid can see the hen.",
     "The hen has the nut!"
+   ],
+   "order": [
+    0,
+    2,
+    4
    ]
   },
   {
@@ -622,6 +667,11 @@
     "The dog is hot.",
     "The dog can see the mug.",
     "The mug is on the dog."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -734,6 +784,11 @@
     "The dog can see a red dot.",
     "The dog can see a red dot.",
     "The dog can see the red cap."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -790,6 +845,11 @@
     "The cat has the ham!",
     "The dog has the tin.",
     "The dog is sad."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -846,6 +906,11 @@
     "The hat is on the bed.",
     "The man has the hat.",
     "The hen is in the hat."
+   ],
+   "order": [
+    1,
+    2,
+    5
    ]
   },
   {
@@ -900,6 +965,11 @@
     "The goat has a bell.",
     "The man is on the ship in a storm.",
     "The man is on the ship."
+   ],
+   "order": [
+    1,
+    2,
+    4
    ]
   },
   {
@@ -954,6 +1024,11 @@
     "The king can see the boot.",
     "The king can see the bird.",
     "The bird can nap in the red sock."
+   ],
+   "order": [
+    0,
+    3,
+    4
    ]
   },
   {
@@ -1010,6 +1085,11 @@
     "The duck is not in the boat in a storm.",
     "The fish can see the duck.",
     "The duck is on the fish."
+   ],
+   "order": [
+    1,
+    2,
+    5
    ]
   },
   {
@@ -1066,6 +1146,11 @@
     "The net is wet at night.",
     "The girl can see a star at night.",
     "The girl can see the moon at night."
+   ],
+   "order": [
+    1,
+    3,
+    4
    ]
   }
  ]

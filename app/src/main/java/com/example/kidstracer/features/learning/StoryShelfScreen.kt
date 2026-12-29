@@ -3,6 +3,8 @@ package com.example.kidstracer.features.learning
 import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,6 +28,8 @@ import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
 import com.example.kidstracer.ui.enters
+import com.example.kidstracer.ui.art.StoryArt
+import com.example.kidstracer.ui.art.StoryStage
 import kotlin.random.Random
 
 /** One story that fits the child, its questions, and then its pictures. See [StoryShelf]. */
@@ -46,6 +52,8 @@ fun StoryShelfScreen(onBack: () -> Unit) {
     var heard by rememberSaveable { mutableIntStateOf(0) }
     // One letter for each question: r when the first pick was right, n when not.
     var answers by rememberSaveable { mutableStateOf("") }
+    // False when the story was read a few days ago, so that remembering it is not counted.
+    var counts by rememberSaveable { mutableStateOf(true) }
     val story = shelf?.stories?.firstOrNull { it.id == storyId }
 
     Column(
@@ -54,7 +62,7 @@ fun StoryShelfScreen(onBack: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
-            if (story != null) LessonStageIndicator(listOf("Read") + story.questions.map { "Think" } + "Pictures", step, Modifier.weight(1f))
+            if (story != null) LessonStageIndicator(listOf("Read") + story.questions.map { "Think" } + (if (story.order.isEmpty()) emptyList() else listOf("In order")) + "Pictures", step, Modifier.weight(1f))
         }
         if (story == null || content == null) Text("The stories could not be loaded.")
         else Column(Modifier.fillMaxWidth().enters("$storyId $step"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -76,15 +84,25 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                         onHeard = { heard++ }, onFirst = { right -> answers += if (right) "r" else "n" },
                         onNext = {
                             voice.stopSpeaking()
-                            if (step == story.questions.size) book.save(learner, shelf.after(book.of(learner), story, answers.map { it == 'r' }, heard > StoryShelf.WORDS_HEARD, System.currentTimeMillis()))
+                            if (step == story.questions.size) {
+                                val now = System.currentTimeMillis(); val place = book.of(learner)
+                                counts = shelf.isNew(place, story, now)
+                                book.save(learner, shelf.after(place, story, answers.map { it == 'r' }, heard > StoryShelf.WORDS_HEARD, now))
+                            }
                             step++
                         },
                     )
                 }
+                step == story.questions.size + 1 && story.order.isNotEmpty() -> OrderStory(
+                    "$storyId order", story, remember(storyId, seed) { story.mixed(Random(seed)) }, voice,
+                    onDone = { right -> if (counts) book.save(learner, shelf.ordered(book.of(learner), right, System.currentTimeMillis())) },
+                    onNext = { voice.stopSpeaking(); step++ },
+                )
                 else -> {
                     LaunchedEffect(storyId, voice.ready) { voice.say("You read ${story.title}! Now you can see the pictures.") }
                     MascotFeedback("You read \"${story.title}\"!", cheer = true)
                     StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds, story.show)
+                    TellAgain(story, voice)
                     PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }
                 }
@@ -129,4 +147,65 @@ private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String
         MascotFeedback(if (wrong.isEmpty()) "⭐ Yes! ${q.because}" else "✔ That's it! ${q.because}", cheer = true)
         PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
     } else if (wrong.isNotEmpty()) MascotFeedback(lookAgain, thinking = true)
+}
+
+private val STEPS = listOf("First", "Then", "At the end")
+
+/** Three things that happened, mixed up. The child taps them from first to last. The story itself is hidden, but can be read again. */
+@Composable
+private fun OrderStory(id: String, story: ShelfStory, mixed: List<Int>, voice: LessonVoice, onDone: (Boolean) -> Unit, onNext: () -> Unit) {
+    var done by rememberSaveable(id) { mutableIntStateOf(0) }
+    var slips by rememberSaveable(id) { mutableIntStateOf(0) }
+    var look by rememberSaveable(id) { mutableStateOf(false) }
+    val all = story.order.size
+    val art = remember(story) { StoryArt.of(story.show) }
+    val ask = "What happened first? Tap the three parts in order."
+    val tryAgain = if (done == 0) "Good try! Think back. How did it begin?" else "Good try! What came next?"
+    LaunchedEffect(id, voice.ready) { if (done == 0) voice.say(ask) }
+
+    Text("Put the story in order", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    Text(ask, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    mixed.forEach { n ->
+        val place = story.order.indexOf(n); val placed = place < done
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (placed) Color(0xFFDFF5DC) else Color.White).border(2.dp, if (placed) Color(0xFF2E7D32) else Color(0xFFE0D6C8), RoundedCornerShape(20.dp))
+                .clickable(enabled = !placed) {
+                    if (place == done) {
+                        done++
+                        if (done == all) { onDone(slips == 0); voice.say("That is the story! " + story.order.joinToString(" ") { story.lines[it] }) } else voice.say(story.lines[n])
+                    } else { slips++; voice.say(tryAgain) }
+                }.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            art[n]?.let { StoryStage(it, Modifier.width(116.dp).clearAndSetSemantics { }) }
+            Column(Modifier.weight(1f)) {
+                if (placed) Text("${place + 1}. ${STEPS[place]}", fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(story.lines[n], fontSize = 20.sp)
+            }
+        }
+    }
+    if (done == all) {
+        MascotFeedback("You put the story in order!", cheer = true)
+        PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+    } else {
+        if (slips > 0) MascotFeedback(tryAgain, thinking = true)
+        if (look) Text(story.lines.joinToString("\n"), fontSize = 18.sp) else TextButton(onClick = { look = true }) { Text("Look at the story again") }
+    }
+}
+
+/** Telling a story in one's own words. Nobody marks it and nothing is recorded: it is for the child and whoever listens. */
+@Composable
+private fun TellAgain(story: ShelfStory, voice: LessonVoice) {
+    var open by rememberSaveable(story.id) { mutableStateOf(false) }
+    if (!open) { OutlinedButton(onClick = { open = true; voice.say("Now you tell the story! Look at the pictures. What happened first? Then what? And at the end?") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Now you tell the story") }; return }
+    val art = remember(story) { StoryArt.of(story.show) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Tell it to someone in your own words.", style = MaterialTheme.typography.titleMedium)
+        story.parts.forEachIndexed { i, n ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                art[n]?.let { StoryStage(it, Modifier.width(150.dp).clearAndSetSemantics { }) }
+                Text("${STEPS[i]} ...", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }

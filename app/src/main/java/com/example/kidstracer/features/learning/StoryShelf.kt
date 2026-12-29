@@ -18,8 +18,15 @@ data class ShelfQuestion(val kind: ReadingAsk, val ask: String, val right: Strin
     fun options(rnd: Random): List<String> = (wrong + right).shuffled(rnd)
 }
 
-/** [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
-data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines)
+/** [order] is three lines that can only have happened one after the other, or nothing when the story does not tell what came first.
+ * [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
+data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines, val order: List<Int> = emptyList()) {
+    /** The three lines mixed up, and never already in order. */
+    fun mixed(rnd: Random): List<Int> = generateSequence { order.shuffled(rnd) }.first { it != order || order.size < 2 }
+
+    /** Beginning, middle and end, to tell the story again from. */
+    val parts: List<Int> get() = order.ifEmpty { listOf(0, lines.size / 2, lines.lastIndex) }
+}
 
 /** One answer, by the first pick. */
 data class ReadingAnswer(val kind: ReadingAsk, val right: Boolean, val atMs: Long)
@@ -55,7 +62,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
         val good = right.count { it }
         val level = story.level
         // Answers can be remembered from the last time, so a story read again within a week shows nothing new.
-        val again = place.seen[story.id]?.let { now - it < REMEMBERED_MS } ?: false
+        val again = !isNew(place, story, now)
         val tooHard = good * 2 < right.size
         val (to, hard) = when {
             tooHard && place.hard && level > LEVELS.first -> level - 1 to false
@@ -66,6 +73,12 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
         val answers = if (again) emptyList() else story.questions.zip(right) { q, r -> ReadingAnswer(q.kind, r, now) }
         return ShelfPlace(to, hard, place.seen + (story.id to now), (place.answers + answers).takeLast(KEPT))
     }
+
+    /** Putting the story in order is one more answer about what came first. It does not move the level, which is about reading alone. */
+    fun ordered(place: ShelfPlace, right: Boolean, now: Long): ShelfPlace = place.copy(answers = (place.answers + ReadingAnswer(ReadingAsk.ORDER, right, now)).takeLast(KEPT))
+
+    /** Whether answers about this story show something new, because it was not read within a week. */
+    fun isNew(place: ShelfPlace, story: ShelfStory, now: Long): Boolean = place.seen[story.id]?.let { now - it >= REMEMBERED_MS } ?: true
 
     /** Content defects, run by a unit test. [taught] is every word that a lesson teaches a child to read. */
     fun problems(taught: Set<String>, teams: Set<String>): List<String> = buildList {
@@ -79,6 +92,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             val known = if (s.level == LEVELS.last) taught + teams else taught
             if (s.level !in LEVELS || s.lines.size < 3 || s.questions.size != ASKED) add("${s.id}: needs a level, three lines and $ASKED questions")
             if (s.lines.any { it.last() !in ".!" || !it.first().isUpperCase() }) add("${s.id}: a line needs a capital and a full stop")
+            if (s.order.isNotEmpty() && (s.order.size != 3 || s.order != s.order.distinct().sorted() || s.order.any { it !in s.lines.indices } || s.order.map { s.lines[it] }.toSet().size != 3)) add("${s.id}: needs three different lines to put in order")
             if (s.show.size != s.lines.size) add("${s.id}: every line needs its picture")
             if (s.questions.none { it.kind != ReadingAsk.FIND }) add("${s.id}: needs a question to think about")
             for (q in s.questions) {
@@ -115,7 +129,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             return StoryShelf(root.getJSONArray("passages").objects().map { o ->
                 ShelfStory(o.getString("id"), o.getInt("level"), o.getString("title"), o.getJSONArray("lines").strings(), o.getJSONArray("questions").objects().map { q ->
                     ShelfQuestion(ReadingAsk.valueOf(q.getString("kind")), q.getString("ask"), q.getString("right"), q.getJSONArray("wrong").strings(), q.getInt("line"), q.getString("because"))
-                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings())
+                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings(), o.optJSONArray("order")?.let { a -> (0 until a.length()).map(a::getInt) } ?: emptyList())
             }, ContentReview.valueOf(root.optString("review", "DRAFT")))
         }
     }

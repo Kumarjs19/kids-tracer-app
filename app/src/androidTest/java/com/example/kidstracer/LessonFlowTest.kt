@@ -66,6 +66,7 @@ import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.ShelfPlace
+import com.example.kidstracer.features.learning.ShelfStory
 import com.example.kidstracer.features.learning.StepKind
 import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.Truths
@@ -397,9 +398,9 @@ class LessonFlowTest {
         val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
         tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
         s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
-        tap("Watch the story"); picture("story")
+        inOrder(s); tap("Watch the story"); picture("story"); tap("Now you tell the story"); picture("tell")
         ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
-        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
+        waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }; inOrder(t, "order")
         tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
         tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
         back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
@@ -570,6 +571,14 @@ class LessonFlowTest {
         back(); waitFor("Today's plan")
     }
 
+    private fun inOrder(s: ShelfStory, name: String? = null) {
+        if (s.order.isEmpty()) return
+        waitFor("Put the story in order"); val last = s.lines[s.order.last()]
+        tap(last, exact = true); waitFor("How did it begin?")
+        s.order.forEachIndexed { i, n -> tap(s.lines[n], exact = true); if (i == 0 && name != null) picture(name) }
+        waitFor("You put the story in order!"); tap("Next", exact = true)
+    }
+
     @Test fun storiesFollowTheReader() {
         val shelf = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText())
         fun read(wrongFirst: Boolean) {
@@ -580,7 +589,7 @@ class LessonFlowTest {
                 if (wrongFirst) { tap(q.wrong[0], exact = true); waitFor("Read the yellow line again") }
                 tap(q.right, exact = true); waitFor(q.because); tap("Next", exact = true)
             }
-            waitFor("You read \"${story.title}\"!")
+            inOrder(story); waitFor("You read \"${story.title}\"!")
         }
         tap("Letters, words, stories"); tap("Stories just for me")
         read(false); assertEquals(2, ShelfBook(store).of(child()).level)

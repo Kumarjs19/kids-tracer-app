@@ -58,6 +58,16 @@ class StoryShelfTest {
         assertEquals(5 to 6, p.kinds[ReadingAsk.FIND])
     }
 
+    @Test fun aStoryIsPutInOrder() {
+        val with = shelf.stories.filter { it.order.isNotEmpty() }; assertEquals(17, with.size)
+        for (s in with) for (n in 1L..30L) { val m = s.mixed(Random(n)); assertEquals(s.order, m.sorted()); assertNotEquals(s.id, s.order, m) }
+        assertTrue(shelf.stories.all { it.parts.size == 3 && it.parts == it.parts.distinct().sorted() })
+        val s = with[0]; val p = shelf.after(ShelfPlace(), s, yes, false, day); val q = shelf.ordered(p, false, day)
+        assertEquals("the level stays", p.level, q.level); assertEquals((p.kinds[ReadingAsk.ORDER] ?: (0 to 0)).let { it.first to it.second + 1 }, q.kinds[ReadingAsk.ORDER])
+        assertFalse(shelf.isNew(p, s, 2 * day)); assertTrue(shelf.isNew(p, s, 9 * day)); assertTrue(shelf.isNew(p, with[1], day))
+        assertTrue(StoryShelf(shelf.stories + s.copy(id = "x", order = listOf(1, 0, 2)), shelf.review).problems(emptySet(), emptySet()).any { "in order" in it })
+    }
+
     @Test fun theRightAnswerIsNotAlwaysInTheSamePlace() {
         val q = shelf.stories[0].questions[0]
         assertEquals(setOf(0, 1, 2), (0L..20L).map { q.options(Random(it)).indexOf(q.right) }.toSet())
