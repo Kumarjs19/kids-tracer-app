@@ -82,7 +82,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
         val pictures = step == KnStep.PICTURE && item.kind == KnKind.WORD
         val here = sets.indexOfFirst { item in it.items }
         // Only things that were met by then, the same set first.
-        val met = (sets[here].items + sets.take(here).reversed().flatMap { it.items }).filter { it.kind == item.kind && it.id != item.id }
+        val met = (sets[here].items + sets.take(here).asReversed().flatMap { it.items }).filter { it.kind == item.kind && it.id != item.id }
         val near = LOOK_ALIKE.firstOrNull { item.symbol in it }.orEmpty()
         val wrong = when (item.kind) {
             KnKind.SIGN -> {

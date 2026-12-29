@@ -31,6 +31,18 @@ internal class Foot {
 
 internal val LocalFoot = staticCompositionLocalOf<Foot?> { null }
 
+internal val LocalPageHeight = compositionLocalOf<Dp?> { null }
+
+/** How high a page can be, without the status bar and the buttons of the phone. From Android 15 the screen height of the configuration has them in it. */
+@Composable
+internal fun pageHeight(): Dp = LocalPageHeight.current ?: LocalConfiguration.current.screenHeightDp.dp
+
+/** Keeps the whole app clear of the status bar, the buttons, the camera hole and the keyboard. Android draws an app behind all of them. */
+@Composable
+fun InsideTheBars(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
+    CompositionLocalProvider(LocalPageHeight provides maxHeight) { Box(Modifier.fillMaxSize().imePadding()) { content() } }
+}
+
 /** Puts [content] into the foot of the page. */
 @Composable
 internal fun Pinned(into: SnapshotListOf, content: @Composable () -> Unit) {
@@ -60,8 +72,8 @@ fun FitPage(
     val fitter = remember(large) { Fitter(if (large) Fitter.SMALLEST_LARGE_TEXT else Fitter.SMALLEST) }
     var scale by remember { mutableFloatStateOf(1f) }
     var room by remember { mutableIntStateOf(0) }
-    val high = LocalConfiguration.current.screenHeightDp.dp
-    val sideways = LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
+    val high = pageHeight()
+    val sideways = high < 480.dp && LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     // What is drawn smaller still answers to a finger as if it had its full size. The scale is read only when it is asked for: a new
     // object for each scale would compose the whole page again while the buttons below it are changing, and an old button stayed there.
     val touch = LocalViewConfiguration.current

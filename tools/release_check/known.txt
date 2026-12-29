@@ -1,4 +1,2 @@
 # Open problems that stop a release on Google Play, but not a test build. A line goes out when it is fixed.
 app-id
-target
-16kb libonnxruntime4j_jni.so
