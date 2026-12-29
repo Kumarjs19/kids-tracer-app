@@ -1,5 +1,6 @@
 package com.example.kidstracer.ui.art
 
+import com.example.kidstracer.ui.Comfort
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import androidx.compose.ui.graphics.lerp
@@ -99,7 +100,7 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
     var played by remember { mutableStateOf<Owl.Mood?>(null) }
     val face = played ?: mood
     LaunchedEffect(taps) {
-        if (taps == 0) return@LaunchedEffect
+        if (taps == 0 || Comfort.calm) return@LaunchedEffect
         played = Owl.Mood.SURPRISED; hop.animateTo(-.12f, tween(160)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
         played = Owl.Mood.CHEER; delay(1100); played = null
     }
@@ -108,11 +109,13 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
     LaunchedEffect(mood, news) {
         // What it was still doing about the answer before is over.
         played = null; sway.snapTo(0f)
+        if (Comfort.calm) { hop.snapTo(0f); return@LaunchedEffect }
         if (mood == Owl.Mood.CHEER) repeat(2) { hop.animateTo(-.13f, tween(150)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)) }
         if (mood == Owl.Mood.OOPS) { for (a in listOf(-9f, 8f, -5f, 0f)) sway.animateTo(a, tween(170)); delay(3500); played = Owl.Mood.THINK; delay(2500); played = null }
     }
     LaunchedEffect(face) {
         blink.snapTo(0f)
+        if (Comfort.calm) { wings.snapTo(if (face == Owl.Mood.CHEER) 1f else 0f); return@LaunchedEffect }
         if (face == Owl.Mood.CHEER) { wings.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)); return@LaunchedEffect }
         wings.animateTo(0f, tween(200))
         while (true) {
@@ -127,6 +130,12 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
 }
 
 private const val TURN = 2 * PI.toFloat()
+
+/** Goes from 0 to 1 again and again, and stands still on a calm screen. */
+@Composable
+private fun timeOf(ms: Int): State<Float> =
+    if (Comfort.calm) remember { mutableFloatStateOf(.2f) }
+    else rememberInfiniteTransition(label = "time").animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = LinearEasing)), label = "time")
 
 /**
  * A line of a story, painted and alive: the one it is about walks in, breathes, blinks and hops when the child taps the picture,
@@ -147,9 +156,10 @@ fun StoryStage(picture: StoryPicture, modifier: Modifier = Modifier) {
     val hop = remember(picture) { Animatable(0f) }
     val run = remember(picture) { Animatable(if (picture.runs) -1f else 0f) }
     val squash = remember(picture) { Animatable(1f) }
-    val time by rememberInfiniteTransition(label = "life").animateFloat(0f, 1f, infiniteRepeatable(tween(12_000, easing = LinearEasing)), label = "time")
+    val time by timeOf(12_000)
     var taps by remember(picture) { mutableIntStateOf(0) }
     LaunchedEffect(picture, taps) {
+        if (Comfort.calm) { run.snapTo(0f); return@LaunchedEffect }
         if (picture.runs) { run.snapTo(-1f); run.animateTo(1f, tween(1300)); run.animateTo(0f, tween(700)) }
         // Down before the jump, long in the air, flat when it lands.
         squash.animateTo(.9f, tween(110)); launch { squash.animateTo(1.07f, tween(150)) }
@@ -208,7 +218,7 @@ fun SceneBox(place: Scenery.Place, height: Dp, modifier: Modifier = Modifier, cl
     val night = light.dark || place == Scenery.Place.SCIENCE
     val beams = remember { Scenery.beams(12, 0xFFFBE0).drawn() }
     val wings = remember { List(5) { Scenery.butterfly(it / 4f).drawn() } }
-    val time by rememberInfiniteTransition(label = "scene").animateFloat(0f, 1f, infiniteRepeatable(tween(36_000, easing = LinearEasing)), label = "time")
+    val time by timeOf(36_000)
     Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(24.dp))) {
         Box(Modifier.matchParentSize().clearAndSetSemantics { }.painted {
             val k = max(size.width / 100f, size.height / 60f)
@@ -254,7 +264,7 @@ fun PropPicture(prop: Scenery.Prop, modifier: Modifier = Modifier) {
 fun PrizeScene(modifier: Modifier = Modifier, mood: Owl.Mood = Owl.Mood.CHEER, front: @Composable BoxScope.() -> Unit = {}) {
     val beams = remember { Scenery.beams(14, 0xFFFFFF).drawn() }
     val flowers = remember { Scenery.prop(Scenery.Prop.FLOWERS).drawn() }
-    val time by rememberInfiniteTransition(label = "prize").animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "time")
+    val time by timeOf(24_000)
     Box(modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(24.dp)).clearAndSetSemantics { }, contentAlignment = Alignment.BottomCenter) {
         Canvas(Modifier.matchParentSize()) {
             val c = Offset(size.width / 2, size.height * .56f)

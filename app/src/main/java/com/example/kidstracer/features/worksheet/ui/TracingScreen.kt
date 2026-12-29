@@ -226,6 +226,9 @@ fun TracingScreen(
                 OutlinedButton(onClick = {
                     progress.reset(); recorder.clear(); finger.clear(); mine.clear(); tick++
                 }, contentPadding = tight) { Text("⌫ Erase", maxLines = 1, softWrap = false) }
+                OutlinedButton(onClick = { demoMs = -1L; demos++ }, enabled = !done && demoMs < 0, contentPadding = tight) { Text("▶ Show me", maxLines = 1, softWrap = false) }
+            }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                 INK_COLORS.forEach { (c, name) ->
                     Box(
                         Modifier.size(48.dp).clip(CircleShape).selectable(selected = c == ink, role = Role.RadioButton) { ink = c }
@@ -234,10 +237,7 @@ fun TracingScreen(
                             .border(if (c == ink) 5.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape),
                     )
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { demoMs = -1L; demos++ }, enabled = !done && demoMs < 0) { Text("▶ Show me", maxLines = 1, softWrap = false) }
-            FilterChip(selected = dotted, onClick = { dotted = !dotted; settings.putInt("trace_dotted", if (dotted) 1 else 0) }, label = { Text("⋯ Dotted letters") })
+                FilterChip(selected = dotted, onClick = { dotted = !dotted; settings.putInt("trace_dotted", if (dotted) 1 else 0) }, label = { Text("⋯ Dotted") })
             }
             GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, mine, tick, ink, dotted, if (demoMs < 0) null else demo.at(demoMs)) { demoMs = -1L; tick++ }
             Spacer(Modifier.height(8.dp))

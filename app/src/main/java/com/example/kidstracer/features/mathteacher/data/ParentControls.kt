@@ -81,7 +81,25 @@ class ParentPin(
     private val store: KeyValueStore,
     private val now: () -> Long,
     private val random: SecureRandom = SecureRandom(),
+    /** Time since the phone was started, which its clock setting cannot change, and the number of that start. 0: not known. */
+    private val upMs: () -> Long = { 0L },
+    private val start: () -> Int = { 0 },
 ) {
+    /**
+     * What is left of a wait. As long as the phone has not been started again, the time since then counts and not the
+     * clock, so that setting the clock forward does not end it.
+     */
+    private fun left(untilKey: String, wait: Long): Long {
+        val until = store.getLong(untilKey, 0L); val from = store.getLong(untilKey + UP, -1L)
+        val left = if (from >= 0 && start() > 0 && store.getInt(untilKey + START, 0) == start()) from + wait - upMs() else until - now()
+        return left.coerceIn(0L, wait)
+    }
+
+    private fun begin(untilKey: String, wait: Long) {
+        store.putLong(untilKey, now() + wait)
+        if (start() > 0) { store.putLong(untilKey + UP, upMs()); store.putInt(untilKey + START, start()) }
+    }
+
     fun isSet(): Boolean = store.getString(K_HASH) != null
 
     fun set(pin: String): Boolean {
@@ -98,10 +116,10 @@ class ParentPin(
      * For a forgotten PIN. The wait is what protects it: a child cannot get in now, and a parent who still knows the PIN
      * cancels the reset simply by using it. Nothing about the children is deleted.
      */
-    fun requestReset() { if (resetWaitMs() == null) store.putLong(K_RESET_AT, now() + RESET_WAIT_MS) }
+    fun requestReset() { if (resetWaitMs() == null) begin(K_RESET_AT, RESET_WAIT_MS) }
 
     /** Time left until the PIN may be chosen again, 0 when it may, null when no reset was asked for. */
-    fun resetWaitMs(): Long? = store.getLong(K_RESET_AT, 0L).takeIf { it > 0 }?.let { (it - now()).coerceAtLeast(0L) }
+    fun resetWaitMs(): Long? = store.getLong(K_RESET_AT, 0L).takeIf { it > 0 }?.let { left(K_RESET_AT, RESET_WAIT_MS) }
 
     /** Forgets the old PIN once the wait is over. */
     fun finishReset(): Boolean {
@@ -110,7 +128,7 @@ class ParentPin(
         return true
     }
 
-    fun lockedForMs(): Long = (store.getLong(K_LOCK_UNTIL, 0L) - now()).coerceAtLeast(0L)
+    fun lockedForMs(): Long = if (store.getLong(K_LOCK_UNTIL, 0L) <= 0L) 0L else left(K_LOCK_UNTIL, LOCK_MS)
 
     fun verify(pin: String): Boolean {
         if (lockedForMs() > 0) return false
@@ -123,7 +141,7 @@ class ParentPin(
             val fails = store.getInt(K_FAILS, 0) + 1
             if (fails >= MAX_FAILS) {
                 store.putInt(K_FAILS, 0)
-                store.putLong(K_LOCK_UNTIL, now() + LOCK_MS)
+                begin(K_LOCK_UNTIL, LOCK_MS)
             } else store.putInt(K_FAILS, fails)
         }
         return ok
@@ -139,6 +157,8 @@ class ParentPin(
         const val MAX_FAILS = 5
         const val LOCK_MS = 5 * 60 * 1000L
         const val RESET_WAIT_MS = 24 * 60 * 60 * 1000L
+        private const val UP = "_up"
+        private const val START = "_start"
         private const val K_RESET_AT = "parent_pin_reset_at"
         private const val K_SALT = "parent_pin_salt"
         private const val K_HASH = "parent_pin_hash"

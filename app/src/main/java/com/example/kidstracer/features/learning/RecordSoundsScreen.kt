@@ -78,7 +78,7 @@ private fun shareSounds(ctx: Context, files: List<File>) {
 fun RecordSoundsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val phonemes = remember {
-        runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }).phonemes }.getOrDefault(emptyList())
+        LessonFiles.journeys(ctx)?.phonemes.orEmpty()
             .sortedBy { p -> FIRST.indexOf(p.id).let { if (it < 0) FIRST.size else it } }
     }
     val sounds = remember { PhonemeSounds(ctx.applicationContext) }

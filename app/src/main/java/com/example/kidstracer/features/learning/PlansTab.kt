@@ -37,7 +37,7 @@ fun PlansTab(students: List<Student>) {
     val context = LocalContext.current
     val store = remember { SharedPrefsStore(context) }
     val book = remember { PlanBook(store) }
-    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(context) }
     var childId by rememberSaveable { mutableStateOf(students.firstOrNull()?.id) }
     var version by remember { mutableIntStateOf(0) }
     var said by remember { mutableStateOf("") }

@@ -33,7 +33,7 @@ import com.example.kidstracer.ui.counted
 @Composable
 fun WordLadderScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val ladder = remember { runCatching { WordLadder.parse(context.assets.open("word_ladder.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val ladder = remember { LessonFiles.ladder(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val book = remember { LadderBook(store) }

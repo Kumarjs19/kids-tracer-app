@@ -44,7 +44,7 @@ class MathTeacherViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SharedPrefsStore(app)
 
     val limiter = UsageLimiter(store) { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
-    val pin = ParentPin(store, now = { System.currentTimeMillis() })
+    val pin = parentPin(app)
     val api = MathTeacherApi(store, InstallId.get(store))
 
     private var contextExpression: String? = null

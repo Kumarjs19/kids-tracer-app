@@ -3,6 +3,7 @@ package com.example.kidstracer.features.arithmetic
 import android.app.Application
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.Activity
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -39,7 +40,7 @@ data class ArithmeticUi(
  * Questions and answers are produced and checked by [QuizSession] (plain integer maths).
  * The microphone opens only while the child taps the mic button.
  */
-class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
+class ArithmeticQuizViewModel(app: Application, private val kept: SavedStateHandle) : AndroidViewModel(app) {
     private val tts = TtsManager(app)
     private val stt = SpeechRecognizerManager(app)
     private val progress = ProgressRepository(SharedPrefsStore(app))
@@ -50,7 +51,19 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
     private val _ui = MutableStateFlow(ArithmeticUi(studentName = progress.current().name))
     val ui: StateFlow<ArithmeticUi> = _ui.asStateFlow()
 
-    init { tts.init { } }
+    init {
+        tts.init { }
+        // The phone may have closed the app in the middle of a quiz: the same question is asked again.
+        QuizSession.of(kept.get<IntArray>(KEPT))?.let { ses ->
+            session = ses
+            _ui.update { it.copy(
+                phase = QuizPhase.RUNNING, ops = ses.config.ops, level = ses.config.level, count = ses.config.questions, question = ses.current, index = ses.index,
+                language = PilotLanguage.values().firstOrNull { l -> l.name == kept.get<String>(KEPT_LANGUAGE) } ?: it.language,
+            ) }
+        }
+    }
+
+    private fun keep() { kept[KEPT] = session?.takeUnless { it.finished }?.save(); kept[KEPT_LANGUAGE] = _ui.value.language.name }
 
     val recognizerAvailable: Boolean get() = stt.isAvailable()
 
@@ -71,6 +84,7 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun showQuestion() {
         val ses = session ?: return
+        keep()
         _ui.update { it.copy(question = ses.current, index = ses.index, typed = "", heard = "") }
         speakQuestion()
     }
@@ -139,6 +153,7 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
         when (ses.submit(answer)) {
             Verdict.CORRECT -> say(if (l == PilotLanguage.KANNADA) "ಭೇಷ್!" else "Great job!", true)
             Verdict.TRY_AGAIN -> {
+                keep()
                 _ui.update { it.copy(typed = "") }
                 say(if (l == PilotLanguage.KANNADA) "ಇನ್ನೊಂದು ಬಾರಿ ಪ್ರಯತ್ನಿಸಿ" else "Not quite. Try once more!", false)
                 return
@@ -160,6 +175,7 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
     private fun afterQuestion() {
         val ses = session ?: return
         if (ses.finished) {
+            keep()
             ses.scores().forEach { progress.record(Activity.QUIZ, it.op.name, it.correct, it.total) }
             _ui.update { it.copy(phase = QuizPhase.DONE, scores = ses.scores(), stars = ses.stars(), question = null) }
         } else showQuestion()
@@ -172,10 +188,13 @@ class ArithmeticQuizViewModel(app: Application) : AndroidViewModel(app) {
 
     fun backToSetup() {
         stt.cancel(); tts.stop()
+        session = null; keep()
         _ui.update { it.copy(phase = QuizPhase.SETUP, question = null, message = "") }
     }
 
     override fun onCleared() {
         stt.cancel(); tts.shutdown()
     }
+
+    private companion object { const val KEPT = "quiz"; const val KEPT_LANGUAGE = "quiz_language" }
 }

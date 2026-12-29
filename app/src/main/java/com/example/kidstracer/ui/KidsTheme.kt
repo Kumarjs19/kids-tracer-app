@@ -58,6 +58,9 @@ object KidsColors {
     val slate = c(DesignTokens.SLATE)
     val coral = c(DesignTokens.CORAL)
     val success = c(DesignTokens.SUCCESS)
+    val star = c(DesignTokens.STAR)
+    val starToCome = c(DesignTokens.STAR_TO_COME)
+    val warning = c(DesignTokens.WARNING)
     val encourage = c(DesignTokens.ENCOURAGE)
     val deepCoral = Color(0xFFB5401C)
     val coralEdge = Color(0xFFD9663F)
@@ -91,7 +94,7 @@ fun KidsTheme(content: @Composable () -> Unit) {
 @Composable
 fun Modifier.enters(page: String): Modifier {
     val way = remember(page) { Animatable(1f) }
-    LaunchedEffect(page) { way.animateTo(0f, tween(280)) }
+    LaunchedEffect(page) { if (Comfort.calm) way.snapTo(0f) else way.animateTo(0f, tween(280)) }
     return graphicsLayer { translationX = way.value * size.width * 0.18f; alpha = 1f - way.value }
 }
 
@@ -127,12 +130,12 @@ fun PrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = 
 
 /** A way into the app with its own drawn picture. */
 @Composable
-fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = 26.dp) {
+fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, /** For three next to each other on a phone. */ small: Boolean = false, onClick: () -> Unit) {
+    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = if (small) 20.dp else 26.dp) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            SubjectPicture(topic, Modifier.size(92.dp))
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
-            Text(subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
+            SubjectPicture(topic, Modifier.size(if (small) 60.dp else 92.dp))
+            Text(title, fontSize = if (small) 16.sp else 20.sp, maxLines = if (small) 1 else 2, softWrap = !small, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
+            if (subtitle.isNotEmpty()) Text(subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
         }
     }
 }
@@ -147,8 +150,8 @@ fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boo
     val short = LocalConfiguration.current.screenHeightDp < 700
     val jump = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
-    LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
-    LaunchedEffect(wrong) { if (wrong) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
+    LaunchedEffect(right) { if (right && !Comfort.calm) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
+    LaunchedEffect(wrong) { if (wrong && !Comfort.calm) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
     ChunkyButton(
         onClick, modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }, enabled,
         face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,

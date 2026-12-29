@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.progress
 
+import com.example.kidstracer.ui.LockAfterAway
 import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import android.content.Intent
@@ -34,6 +35,7 @@ import com.example.kidstracer.features.accounts.WorkBoard
 import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
+import com.example.kidstracer.features.learning.LessonFiles
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Evidence
@@ -63,7 +65,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Skill
-import com.example.kidstracer.features.mathteacher.data.ParentPin
+import com.example.kidstracer.features.mathteacher.data.parentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import java.text.DateFormat
 import java.util.Date
@@ -114,7 +116,7 @@ fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
 @Composable
 fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val pin = remember { ParentPin(SharedPrefsStore(ctx), now = { System.currentTimeMillis() }) }
+    val pin = remember { parentPin(ctx) }
     var setting by remember { mutableStateOf(!pin.isSet()) }
     var adult by remember { mutableStateOf(!setting) }
     var forgot by remember { mutableStateOf(false) }
@@ -166,6 +168,7 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
 fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSounds: () -> Unit = {}) {
     var unlocked by rememberSaveable { mutableStateOf(false) }
     if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
+    LockAfterAway { unlocked = false }
 
     val ctx = LocalContext.current
     val repo = rememberProgressRepository()
@@ -176,7 +179,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
     val summary = remember(version) {
         ProgressSummarizer.summarize(repo.records(student.id), System.currentTimeMillis()) { TimeZone.getDefault().getOffset(it) }
     }
-    val content = remember { runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(ctx) }
     val lessons = remember(version) {
         content?.let { LessonSummary.of(it, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis()) }
     }
@@ -215,7 +218,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Text("The next story gets harder after one that was read and understood alone, and easier after two that were too hard. The levels are the app's own and are not a school grade.", style = MaterialTheme.typography.bodySmall)
         }
         val words = remember(version) { LadderBook(SharedPrefsStore(ctx)).of(student.id) }
-        val ladder = remember { runCatching { WordLadder.parse(ctx.assets.open("word_ladder.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+        val ladder = remember { LessonFiles.ladder(ctx) }
         if (ladder != null && words.level > 0) {
             Section("New words")
             Text("Level ${words.level} of ${ladder.levels.size}: ${ladder.levels[words.level - 1].title}. ${words.alone} of ${counted(words.words.size, "word")} right at the first try, without a hint.")
@@ -227,7 +230,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Text("Level ${sentences.level} of 4. ${sentences.alone} of ${counted(sentences.built.size, "sentence")} built alone at the first try.")
             sentences.due(SentenceBuilder.today()).size.let { if (it > 0) Text("${counted(it, "sentence")} from an earlier day to build again.") }
         }
-        val kannada = remember { runCatching { Kannada.parse(ctx.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+        val kannada = remember { LessonFiles.kannada(ctx) }
         val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
         if (kannada != null && inKannada.isNotEmpty()) {
             Section("Kannada")

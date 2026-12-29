@@ -97,6 +97,18 @@ class ParentPinTest {
         assertTrue(p.finishReset()); assertFalse(p.isSet()); assertTrue(p.set("5678")); assertNull(p.resetWaitMs())
     }
 
+    @Test fun theClockOfThePhoneDoesNotEndAWait() {
+        var clock = 1_000L; var up = 500L; var start = 7
+        val p = ParentPin(FakeStore(), { clock }, upMs = { up }, start = { start })
+        p.set("4821"); repeat(5) { p.verify("0000") }
+        clock += 25 * 60 * 60 * 1000L; up += 1_000; assertEquals(ParentPin.LOCK_MS - 1_000, p.lockedForMs())
+        up += ParentPin.LOCK_MS; assertEquals(0L, p.lockedForMs())
+        p.requestReset(); clock += 25 * 60 * 60 * 1000L; assertFalse(p.finishReset())
+        clock -= 50 * 60 * 60 * 1000L; assertEquals("set back, it does not get longer", ParentPin.RESET_WAIT_MS, p.resetWaitMs())
+        // Started again, only the clock is left to go by.
+        start = 8; up = 0; clock += 25 * 60 * 60 * 1000L + ParentPin.RESET_WAIT_MS * 2; assertTrue(p.finishReset())
+    }
+
     @Test fun usingTheOldPinCancelsAReset() {
         var t = 1_000L
         val p = ParentPin(FakeStore(), { t })

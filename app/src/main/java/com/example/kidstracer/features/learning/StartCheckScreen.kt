@@ -23,7 +23,7 @@ import com.example.kidstracer.ui.PrimaryActionButton
 @Composable
 fun StartCheckScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val voice = rememberLessonVoice()
@@ -93,7 +93,7 @@ private fun PlainQuestion(q: Question, voice: LessonVoice, onAnswer: (right: Boo
 @Composable
 fun CheckUpScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val voice = rememberLessonVoice()
