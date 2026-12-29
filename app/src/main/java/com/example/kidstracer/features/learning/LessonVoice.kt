@@ -145,10 +145,10 @@ class LessonVoice(context: Context) {
         private set
 
     /** Opens the microphone once. [expect] is every answer that may be said. [onHeard] gets what was heard (best first) and an error code, or null. */
-    fun listen(expect: List<String> = emptyList(), onHeard: (List<String>, Int?) -> Unit) {
+    fun listen(expect: List<String> = emptyList(), reading: Boolean = false, onHeard: (List<String>, Int?) -> Unit) {
         stopSpeaking()
         listening = true; hearing = ""
-        stt.listen(lang, preferOffline = true, onListening = { listening = true }, expect = expect, onHearing = { hearing = it }) { heard ->
+        stt.listen(lang, preferOffline = true, onListening = { listening = true }, expect = expect, onHearing = { hearing = it }, reading = reading) { heard ->
             listening = false
             onHeard(heard.alternatives, heard.errorCode)
         }

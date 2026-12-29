@@ -36,7 +36,7 @@ import com.example.kidstracer.ui.Text
 @Composable
 internal fun ReadToTutu(
     id: String, lines: List<String>, voice: LessonVoice, sounds: Map<String, List<String>>,
-    listen: (String, (List<String>, Int?) -> Unit) -> Unit = { line, done -> voice.listen(listOf(line), done) }, micAllowed: Boolean? = null,
+    listen: (String, (List<String>, Int?) -> Unit) -> Unit = { line, done -> voice.listen(listOf(line), reading = true, onHeard = done) }, micAllowed: Boolean? = null,
 ) {
     var open by rememberSaveable("$id tutu") { mutableStateOf(false) }
     if (!open) { OutlinedButton(onClick = { open = true; voice.say("Read the story to me! Tap the microphone and read the line.") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("🎤 Read it to Tutu") }; return }
@@ -59,11 +59,12 @@ private fun OneLine(id: String, line: String, where: String, voice: LessonVoice,
     DisposableEffect(id) { onDispose { voice.cancelListening() } }
 
     fun start() {
-        note = ""; heard = null
+        note = ""
         listen(line) { words, error ->
             if (words.isEmpty()) note = VoiceAnswers.note(VoiceAnswers.Result.NotSure, words, error, practice = true)
             else {
-                tries++; heard = ReadCoach.listen(line, words); note = ReadCoach.reply(line, heard, tries)
+                tries++; val now = ReadCoach.listen(line, words)?.with(heard); if (now != null) heard = now
+                note = ReadCoach.reply(line, now, tries)
                 voice.say(note.replace("“", "").replace("”", ""))
             }
         }

@@ -8,6 +8,8 @@ object ReadCoach {
     /** [caught] has one entry for each word of the line, in order. */
     data class Heard(val caught: List<Boolean>) {
         val all: Boolean get() = caught.all { it }
+        /** Together with an [earlier] try: a word that was read once stays read, also when the phone stopped listening too soon. */
+        fun with(earlier: Heard?): Heard = if (earlier == null) this else Heard(caught.mapIndexed { i, ok -> ok || earlier.caught[i] })
         /** Places of the words to look at again. */
         val again: List<Int> get() = caught.indices.filter { !caught[it] }
     }

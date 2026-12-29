@@ -45,6 +45,8 @@ class SpeechRecognizerManager(private val context: Context) {
         expect: List<String> = emptyList(),
         /** The words so far, while the child is still speaking. */
         onHearing: (String) -> Unit = {},
+        /** True for a whole line that a child reads word by word: pauses between the words do not end it. */
+        reading: Boolean = false,
         onResult: (Heard) -> Unit,
     ) {
         cancel()
@@ -64,7 +66,7 @@ class SpeechRecognizerManager(private val context: Context) {
         if (tags.isEmpty()) { overall.post { finish(Heard(emptyList(), -1L, known)) }; return }
         // A language that is missing is the real reason, also when a later try fails in another way.
         var missing: Int? = known
-        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }) { heard ->
+        fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }, reading) { heard ->
             val code = heard.errorCode
             if (code != null && code in NO_LANGUAGE) { missing = missing ?: code; absent[key(tags[i], preferOffline)] = code to SystemClock.elapsedRealtime() }
             val instantNoMatch = code == SpeechRecognizer.ERROR_NO_MATCH &&
@@ -90,6 +92,7 @@ class SpeechRecognizerManager(private val context: Context) {
         onListening: () -> Unit,
         expect: List<String>,
         onHearing: (String) -> Unit,
+        reading: Boolean,
         onResult: (Heard) -> Unit,
     ) {
         release()
@@ -152,9 +155,9 @@ class SpeechRecognizerManager(private val context: Context) {
             if (Build.VERSION.SDK_INT >= 33 && expect.isNotEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(expect))
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             // Children answer with one short word; give them time to start and don't cut them off. These have to be Int: a Long is ignored.
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2500)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (reading) 3500 else 1500)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (reading) 3000 else 1200)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, if (reading) 5000 else 2500)
         }
         watch(START_MS)
         r.startListening(intent)
