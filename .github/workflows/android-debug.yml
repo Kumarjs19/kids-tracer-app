@@ -179,13 +179,16 @@ jobs:
           set -o pipefail
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, os, re, sys
-          ran, bad, slow = [], [], []
+          # Skipped where the test phone has no English voice, which this one has not. No other test may be skipped.
+          may_skip = {"tappingAWordOfAStoryCountsAsHelp"}
+          ran, bad, slow, skipped = [], [], [], []
           for f in glob.glob("reports/**/TEST-*.xml", recursive=True):
               for m in re.finditer(r'<testcase name="([^"]+)" classname="([^"]+)" time="([\d.]+)"\s*(/>|>(.*?)</testcase>)', open(f, encoding="utf-8").read(), re.S):
                   ran.append((m[2], m[1])); slow.append((float(m[3]), m[1]))
-                  if m[5] and re.search("<(failure|error|skipped)", m[5]): bad.append(m[1])
+                  if m[5] and "<skipped" in m[5] and m[1] in may_skip: skipped.append(m[1])
+                  elif m[5] and re.search("<(failure|error|skipped)", m[5]): bad.append(m[1])
           want = sum(len(re.findall(r"^\s*@Test\b", open(f, encoding="utf-8").read(), re.M)) for f in glob.glob("app/src/androidTest/**/*.kt", recursive=True))
-          print(f"{len(set(ran))} of {want} screen tests ran, {len(bad)} failed or skipped {bad or ''}")
+          print(f"{len(set(ran)) - len(skipped)} of {want} screen tests ran, {len(bad)} failed {bad or ''}, skipped for want of a voice: {skipped or 'none'}")
           print("Slowest: " + ", ".join(f"{n} {t:.0f} s" for t, n in sorted(slow, reverse=True)[:5]))
           if os.environ["HALVES"] != "success" or len(set(ran)) != want or len(ran) != want or bad:
               print("Not every screen test ran and passed."); sys.exit(1)

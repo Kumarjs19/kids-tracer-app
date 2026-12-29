@@ -127,7 +127,8 @@ object StrokeAnalyzer {
         val score = raw.roundToInt().coerceIn(0, 100)
         // Stars never outrun how much of the letter was actually traced.
         val byScore = when { score >= 80 -> 3; score >= 55 -> 2; else -> 1 }
-        val stars = minOf(byScore, if (coverage >= 0.85f) 3 else if (coverage >= 0.6f) 2 else 1)
+        // A stroke drawn the wrong way is a habit worth changing, so it never earns all three.
+        val stars = minOf(byScore, if (coverage >= 0.85f) 3 else if (coverage >= 0.6f) 2 else 1, if (wrongDir > 0) 2 else 3)
 
         val tips = buildList {
             if (wrongDir > 0) add("Start each stroke at the red dot and follow the arrow's direction.")

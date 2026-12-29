@@ -223,7 +223,9 @@ fun TracingScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
             } else {
-                if (tick >= 0 && progress.scribbled) {
+                if (tick >= 0 && progress.wrongWay) {
+                    Text("Other way! Start at the red dot and follow the arrow.", style = MaterialTheme.typography.titleMedium)
+                } else if (tick >= 0 && progress.scribbled) {
                     Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
                 }
                 if (onDone != null) TextButton(onClick = { onDone(false) }) { Text("Skip tracing ›") }
@@ -306,11 +308,12 @@ private fun GlyphTraceBox(
                     return Offset(x, y)
                 }
                 var scribblesBefore = 0
+                var wrongBefore = 0
                 var strokeBefore = 0
                 detectDrawOrPinch(
                     onDrawStart = {
                         finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin()
-                        scribblesBefore = progress.scribbles; strokeBefore = progress.strokeIndex
+                        scribblesBefore = progress.scribbles; wrongBefore = progress.wrongWays; strokeBefore = progress.strokeIndex
                     },
                     onDraw = { o ->
                         val p = local(o)
@@ -324,8 +327,8 @@ private fun GlyphTraceBox(
                     },
                     onDrawEnd = {
                         progress.beginDrag(); recorder.end()
-                        // A wiped scribble must not count against the careful tracing that follows it.
-                        if (progress.scribbles > scribblesBefore && progress.strokeIndex == strokeBefore) { recorder.discardLast() }
+                        // A wiped scribble, or a line the wrong way, must not count against the careful tracing that follows it.
+                        if ((progress.scribbles > scribblesBefore || progress.wrongWays > wrongBefore) && progress.strokeIndex == strokeBefore) { recorder.discardLast() }
                         else if (finger.isNotEmpty()) mine.add(finger.toList() to inkNow)
                         finger.clear()
                         onChanged()
@@ -389,6 +392,14 @@ private fun GlyphTraceBox(
             }
             val dot = far.lastOrNull() ?: st.start
             drawCircle(Color(0xFFD32F2F), radius = 5f * k, center = Offset(ox + dot.x * k, y(dot.y)))
+            // The way to go, a little further along the line. It stands out more after a line the wrong way.
+            StrokePath.ahead(st.polyline, dot, 17f)?.let { (tip, way) ->
+                val long = if (progress.wrongWay) 8f else 6f
+                fun at(along: Float, aside: Float) = Offset(ox + (tip.x + way.x * along - way.y * aside) * k, y(tip.y + way.y * along + way.x * aside))
+                val head = Path().apply { at(long, 0f).let { moveTo(it.x, it.y) }; at(-long * .6f, long * .75f).let { lineTo(it.x, it.y) }; at(-long * .6f, -long * .75f).let { lineTo(it.x, it.y) }; close() }
+                drawPath(head, Color.White, style = Stroke(width = 2.4f * k, join = StrokeJoin.Round))
+                drawPath(head, Color(0xFFD32F2F))
+            }
         }
         for ((line, c) in mine + listOf(finger.toList() to ink)) if (line.size > 1) {
             drawPath(smooth(line), c.copy(alpha = if (progress.isComplete) 1f else 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))

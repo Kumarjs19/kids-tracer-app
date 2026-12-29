@@ -16,6 +16,9 @@ import kotlin.math.hypot
  * Covering the points is not enough on its own, because a scribble over the whole box covers
  * everything. The finger must also have spent most of its journey near the stroke and not have
  * travelled much further than the stroke is long. The limits are generous, for small wobbly hands.
+ *
+ * The finger must also move the way the stroke goes. Which way it moves is only known after a little distance, so the
+ * first touches of a drag wait in [waiting] until then.
  */
 class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10f) {
 
@@ -57,8 +60,50 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
     private var lastX = Float.NaN
     private var lastY = Float.NaN
 
+    /** One way to read where the finger is on the current stroke: at guide point [at], having come from [first] and been as low as [low]. */
+    private class Trail(val at: Int, val first: Int, val low: Int, val steps: Int)
+
+    /** Usually one. Two where the stroke crosses itself or runs back over itself. */
+    private var trails = emptyList<Trail>()
+    /** Steps since the finger was last near the stroke. */
+    private var missed = 0
+    /** Touches from before it was clear which way the finger goes. */
+    private val waiting = ArrayList<Pt>()
+    private var wentForward = false
+    /** False once this drag has finished a stroke: what is left of it is no dab on the next stroke. */
+    private var fresh = true
+
+    /** How far along the stroke this drag has come, in guide points. */
+    private fun moved(): Int = trails.maxOfOrNull { it.steps }.let { most -> trails.filter { it.steps >= most!! - 1 }.maxOfOrNull { it.at - it.first } } ?: 0
+    /** Mostly the wrong way: a stroke that runs back over itself may have counted for a little. */
+    private fun wentBack(): Boolean {
+        if (!fresh || isComplete) return false
+        val size = guides[strokeIndex].size
+        return moved() <= -(if (wentForward) size / 3 else minOf(BACK, size - 2))
+    }
+    /** How much of the current stroke was covered when this drag began. */
+    private var before = 0
+
+    /** True when the last line went along the stroke the wrong way, so the screen can point the right way. */
+    var wrongWay = false
+        private set
+
+    /** How many such lines there were. They count for nothing, so the recorded finger path can be dropped with them. */
+    var wrongWays = 0
+        private set
+
+    private fun turned() {
+        covered[strokeIndex].let { it.fill(false, minOf(before, it.size)) }
+        wrongWay = true; wrongWays++; scribbled = false
+    }
+
     /** Call when the finger goes down (or lifts) so the next drag does not join to an old point. */
     fun beginDrag() {
+        // A dab too short to have a direction is taken as it is.
+        val dab = waiting.toList(); waiting.clear()
+        if (wentBack()) turned() else if (fresh && !wentForward && (dab.size <= DAB || moved() >= 1)) dab.forEach { touch(it.x, it.y) }
+        trails = emptyList(); wentForward = false; fresh = true; missed = 0
+        before = if (isComplete) 0 else covered[strokeIndex].count { it }
         lastX = Float.NaN; lastY = Float.NaN
         // An untidy unfinished stroke is wiped when the finger lifts, so it cannot spoil a careful second try.
         if (!isComplete && isScribble()) wipeScribble()
@@ -78,6 +123,8 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         scribbled = true
         scribbles++
         dead = true
+        waiting.clear()
+        if (wentBack()) turned()
     }
 
     private fun forgetTravel() { travelled = 0f; travelledNear = 0f }
@@ -107,17 +154,48 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
             for (i in 1..steps) {
                 val t = i * STEP / dist
                 travel(lastX + (x - lastX) * t, lastY + (y - lastY) * t, STEP)
-                if (touch(lastX + (x - lastX) * t, lastY + (y - lastY) * t)) finished = true
+                if (step(lastX + (x - lastX) * t, lastY + (y - lastY) * t)) finished = true
             }
             travel(x, y, dist - steps * STEP)
         }
-        if (touch(x, y)) finished = true
+        if (step(x, y)) finished = true
         lastX = x; lastY = y
         return finished
     }
 
-    /** Feed a single finger position. Returns true when this touch finished a stroke. */
-    fun touch(x: Float, y: Float): Boolean {
+    /** Feed a single finger position, whichever way it came from. Returns true when this touch finished a stroke. */
+    fun touch(x: Float, y: Float): Boolean = cover(x, y) { true }
+
+    /** Where on the stroke the finger can be: the nearest guide point, one for each part of the stroke that passes by. */
+    private fun follow(g: List<Pt>, x: Float, y: Float) {
+        fun d(i: Int) = hypot(g[i].x - x, g[i].y - y)
+        val here = g.indices.filter { d(it) <= tolerance && (it == 0 || d(it) <= d(it - 1)) && (it == g.lastIndex || d(it) < d(it + 1)) }
+        if (here.isEmpty()) { missed++; return }
+        val old = trails
+        val reach = HOP + missed; missed = 0
+        trails = here.map { i ->
+            val from = old.filter { kotlin.math.abs(it.at - i) <= reach }.maxByOrNull { it.steps }
+            Trail(i, from?.first ?: i, minOf(i, from?.low ?: i), (from?.steps ?: 0) + 1)
+        }
+    }
+
+    /** One step of a drag. It counts once the finger has gone forward along the stroke. */
+    private fun step(x: Float, y: Float): Boolean {
+        if (isComplete || dead) return false
+        val g = guides[strokeIndex]
+        // A dot has no direction.
+        if ((g.size - 1) * SPACING < DOT) return touch(x, y)
+        follow(g, x, y)
+        waiting += Pt(x, y)
+        val next = covered[strokeIndex].indexOfFirst { !it }
+        // A quick finger that cuts a corner may lose the stroke for a moment. Once it is on its way it can pick it up again.
+        val ahead = trails.filter { it.at - it.low >= FORWARD || (wentForward && it.at >= it.first && it.at in next..next + LOOKAHEAD) }
+        if (ahead.isEmpty()) return false
+        val points = waiting.toList(); waiting.clear()
+        return points.any { cover(it.x, it.y) { i -> ahead.any { t -> i in t.low - BESIDE..t.at + BESIDE } } }
+    }
+
+    private fun cover(x: Float, y: Float, fits: (Int) -> Boolean): Boolean {
         if (isComplete || dead) return false
         val g = guides[strokeIndex]
         val c = covered[strokeIndex]
@@ -126,7 +204,7 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         // Only look a few points ahead of the frontier: forces the right direction.
         val limit = minOf(g.size - 1, frontier + LOOKAHEAD)
         for (i in frontier..limit) {
-            if (hypot(g[i].x - x, g[i].y - y) <= tolerance) c[i] = true
+            if (hypot(g[i].x - x, g[i].y - y) <= tolerance && fits(i)) { c[i] = true; wentForward = true; wrongWay = false }
         }
         // Fill any gaps left by fast finger movement between covered points.
         val last = c.indexOfLast { it }
@@ -139,6 +217,7 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
             wander = 0f
             scribbled = false
             strokeIndex++
+            trails = emptyList(); waiting.clear(); wentForward = false; fresh = false
             return true
         }
         return false
@@ -150,6 +229,7 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
      */
     fun undo(): Boolean {
         beginDrag()
+        wrongWay = false
         forgetTravel()
         scribbled = false
         if (!isComplete && covered[strokeIndex].any { it }) { covered[strokeIndex].fill(false); return true }
@@ -171,6 +251,7 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         s.forEachIndexed { i, a -> a.copyInto(covered[i]) }
         strokeIndex = savedIndex
         forgetTravel()
+        waiting.clear(); trails = emptyList()
         beginDrag()
     }
 
@@ -178,7 +259,8 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         covered.forEach { it.fill(false) }
         strokeIndex = 0
         forgetTravel()
-        scribbled = false
+        scribbled = false; wrongWay = false
+        waiting.clear(); trails = emptyList()
     }
 
     private companion object {
@@ -186,6 +268,17 @@ class StrokeProgress(private val glyph: Glyph, private val tolerance: Float = 10
         const val LOOKAHEAD = 8
         const val STEP = 3f
         const val DONE_FRACTION = 0.9f
+
+        /** In guide points: so far the finger must go along a stroke before it counts as the right way, or as the wrong way. */
+        const val FORWARD = 4
+        const val BACK = 4
+        /** How far along the stroke the finger can get in one step. */
+        const val HOP = 8
+        /** A drag of no more steps than this may be a dab. */
+        const val DAB = 6
+        const val BESIDE = 4
+        /** Strokes shorter than this, such as the dot of an i, have no direction. */
+        const val DOT = 12f
 
         /** Starting values for the pilot, not validated with children yet. */
         const val NEAR = 1.4f

@@ -303,6 +303,7 @@ class WorksheetEngineTest {
             for (st in g.strokes) StrokePath.resample(st.polyline, 6f).chunked(6).forEach { part ->
                 p.beginDrag()
                 part.forEach { p.drag(it.x + (rnd.nextFloat() - .5f) * 12, it.y + (rnd.nextFloat() - .5f) * 12) }
+                p.beginDrag()
             }
             assertTrue("wobbly '$c' rejected at stroke ${p.strokeIndex}/${p.strokeCount}", p.isComplete)
         }
