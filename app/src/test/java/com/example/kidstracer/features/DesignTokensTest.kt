@@ -43,6 +43,7 @@ class DesignTokensTest {
     @Test fun aSumInATextStaysOnOneLine() {
         assertEquals("The wide side looks at the bigger number. 5\u00A0>\u00A03 and 2\u00A0+\u00A03\u00A0=\u00A05.", com.example.kidstracer.ui.sumsWhole("The wide side looks at the bigger number. 5 > 3 and 2 + 3 = 5."))
         assertEquals("5 > 3", com.example.kidstracer.ui.sumsWhole("5 > 3"))
+        assertEquals("First 6 plus 4 equals 10, then 10 minus 3 equals 7. A well-known 5 is more than 3.", com.example.kidstracer.ui.sumsSaid("First 6 + 4 = 10, then 10 − 3 = 7. A well-known 5 > 3."))
     }
 
     @Test fun touchTargetIsLargeEnoughForChildren() { assertTrue(T.MIN_TOUCH_DP >= 48) }

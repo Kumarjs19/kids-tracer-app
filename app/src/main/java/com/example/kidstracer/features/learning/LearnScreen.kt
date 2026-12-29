@@ -521,7 +521,7 @@ private fun MeetLittleWords(item: LearningItem, little: List<String>, voice: Les
         }
         Text("Tap a word to hear it. You know the other words already!", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (voice.ready) OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
-        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+        PrimaryActionButton("Next", onNext)
     }
 }
 
@@ -575,7 +575,7 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
             OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
-        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+        PrimaryActionButton("Next", onNext)
     }
 }
 
@@ -604,7 +604,7 @@ private fun MeetSums(rule: SumRule, title: String, lesson: Long, voice: LessonVo
             OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
-        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+        PrimaryActionButton("Next", onNext)
     }
 }
 
@@ -629,7 +629,7 @@ private fun MeetIdea(idea: NumberIdea, title: String, voice: LessonVoice, onNext
             OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
-        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+        PrimaryActionButton("Next", onNext)
     }
 }
 
@@ -662,7 +662,7 @@ private fun MeetGroups(sorting: Sorting, title: String, voice: LessonVoice, onNe
             OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
             OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
         }
-        Button(onClick = onNext, Modifier.fillMaxWidth().height(56.dp)) { Text("Next") }
+        PrimaryActionButton("Next", onNext)
     }
 }
 

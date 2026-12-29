@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.sumsSaid
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -63,7 +64,7 @@ class LessonVoice(context: Context) {
     fun say(text: String, slow: Boolean = false, onDone: () -> Unit = {}) {
         quieten()
         if (!ready || !soundOn || text.isBlank()) return
-        tts.speak(text, lang, if (slow) SLOW else NORMAL, onDone = onDone)
+        tts.speak(sumsSaid(text), lang, if (slow) SLOW else NORMAL, onDone = onDone)
     }
 
     /** Says [english] and then [kannada], each with its own voice. A part without a voice, or without words, is left out. */
