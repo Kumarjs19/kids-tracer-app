@@ -28,6 +28,12 @@ import android.util.Base64
 import android.graphics.Canvas
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.graphics.pdf.PdfRenderer
+import com.example.kidstracer.features.accounts.WorkPdf
+import com.example.kidstracer.features.accounts.Papers
+import com.example.kidstracer.features.accounts.PaperPick
+import com.example.kidstracer.features.accounts.Paper
 import android.content.Context
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
@@ -384,7 +390,11 @@ class LessonFlowTest {
     /** Leaves a picture of the screen in the log of the test run, to look at afterwards. */
     private fun picture(name: String) = app.onActivity { a ->
         val v = a.window.decorView; val whole = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(whole))
-        val small = Bitmap.createScaledBitmap(whole, 360, 360 * v.height / v.width, true)
+        log(name, whole)
+    }
+
+    private fun log(name: String, whole: Bitmap) {
+        val small = Bitmap.createScaledBitmap(whole, 360, 360 * whole.height / whole.width, true)
         val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 70, out)
         Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
     }
@@ -514,7 +524,20 @@ class LessonFlowTest {
         waitFor("Sent "); classes.review(traced.id, "Neat work", 3); back(); back()
         tap("My assignments"); waitFor("Checked by your teacher"); waitFor("\nChecked "); picture("checked"); tap("See my work"); picture("tracestamp"); back(); back()
         classes.submit(classes.assignments().single().id, child(), emptyList(), page.paper).let { classes.review(it.id, "Very neat", 3, score = 90) }
-        tap("My assignments"); waitFor("90/100"); tap("See my work"); waitFor("This is what you wrote."); picture("pagestamp")
+        tap("My assignments"); waitFor("90/100"); tap("See my work"); waitFor("This is what you wrote."); picture("pagestamp"); back(); back()
+
+        // The teacher takes the papers out as a PDF, with name, class and school on them.
+        val people = ProgressRepository(store); people.saveProfile(child(), "Asha", "Grade 1", "Green Hill School", "parent@example.com")
+        val asha = people.current(); val set = classes.assignments().single()
+        val file = WorkPdf.make(context, Papers.fileName(set.spec.title, asha.name), set.spec, words, PaperPick.ALL.of(classes.submissions(), set.id, asha.id).map { Paper(Papers.owner(asha, "29 Dec 2026"), it) } + Paper(null, null))
+        PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+            assertEquals("written, traced, written, empty", 4, pdf.pageCount)
+            for (i in 0 until 4) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("pdf$i", b) }
+        }
+        ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
+        tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        tap("Assign", exact = true); tap("Share papers"); waitFor("First try"); waitFor("Send to Asha's parent"); waitFor("One PDF for 1 student"); picture("papers")
+        tap("Every try"); waitFor("3 papers"); back(); waitFor("New assignment")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {

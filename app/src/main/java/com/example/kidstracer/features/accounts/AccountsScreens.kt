@@ -47,6 +47,7 @@ import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SheetOwner
 import com.example.kidstracer.features.worksheet.ui.ComposePathSink
 import com.example.kidstracer.features.worksheet.ui.PaperTraceScreen
 import com.example.kidstracer.features.worksheet.ui.PaperWork
@@ -70,15 +71,15 @@ fun rememberClassRepository(): ClassRepository {
 }
 
 private fun stars(n: Int) = "⭐".repeat(n.coerceIn(0, 3))
-private fun dayText(ms: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
+internal fun dayText(ms: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(ms))
 private const val DAY_MS = 24L * 60 * 60 * 1000
 /** When it was handed in and, once the teacher has looked at it, when that was. */
 private fun datesOf(s: Submission) = "Sent ${whenText(s.submittedMs)}" + if (s.reviewed && s.reviewedMs > 0) "\nChecked ${whenText(s.reviewedMs)}" else ""
 
-private fun stampsOf(s: Submission): List<Stamp> =
+internal fun stampsOf(s: Submission): List<Stamp> =
     listOf(Stamp.sent(whenText(s.submittedMs))) + if (s.reviewed) listOf(Stamp.checked(if (s.reviewedMs > 0) whenText(s.reviewedMs) else "", s.teacherStars)) else emptyList()
 
-private fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
+internal fun whenText(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(ms))
 
 /** The grey guide letter with the child's own strokes drawn over it. */
 @Composable
@@ -125,7 +126,7 @@ fun TracedWork(items: List<ItemResult>, library: GlyphLibrary?, marks: Boolean) 
 
 /** The child's own work once more. The marks show only when the teacher lets them. */
 @Composable
-private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibrary, onBack: () -> Unit) {
+private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibrary, owner: SheetOwner, onBack: () -> Unit) {
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onBack) { Text("‹ Back") }
@@ -133,7 +134,7 @@ private fun MyWorkScreen(sub: Submission, a: ClassAssignment, library: GlyphLibr
         Text(if (sub.paper.isEmpty()) "Grey is the letter. Blue is your own line." else "This is what you wrote.", style = MaterialTheme.typography.bodyMedium)
         Text(datesOf(sub), style = MaterialTheme.typography.bodySmall)
         if (sub.reviewed && sub.comment.isNotBlank()) Text("Your teacher says: “${sub.comment}”")
-        if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper, stampsOf(sub)) else { StampRow(stampsOf(sub)); TracedWork(sub.items, library, marks = sub.visibleToStudent(a)) }
+        if (sub.paper.isNotEmpty()) PaperWork(a.spec, library, sub.paper, stampsOf(sub), owner) else { StampRow(stampsOf(sub)); TracedWork(sub.items, library, marks = sub.visibleToStudent(a)) }
     }
 }
 
@@ -152,7 +153,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
     val student = remember(version) { progress.current() }
 
     val a = remember(activeId, version) { classes.assignments().firstOrNull { it.id == activeId } }
-    looking?.let { (sub, asg) -> if (library != null) { MyWorkScreen(sub, asg, library) { looking = null }; return } }
+    looking?.let { (sub, asg) -> if (library != null) { MyWorkScreen(sub, asg, library, Papers.owner(student, dayText(sub.submittedMs))) { looking = null }; return } }
     if (a != null && library != null && onPaper) {
         PaperTraceScreen(a.spec.copy(workId = a.id), library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages) to a; activeId = null; version++ })
         return
@@ -253,9 +254,13 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
     var reviewing by rememberSaveable { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<ClassAssignment?>(null) }
     val students = remember(version) { progress.students() }
+    val ctx = LocalContext.current
+    var sharing by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (creating) {
-        WorksheetScreen(onBack = { creating = false }, onAssign = { pendingSpec = it })
+        WorksheetScreen(onBack = { creating = false }, onAssign = { pendingSpec = it }, onShare = { spec, lib ->
+            runCatching { WorkPdf.share(ctx, WorkPdf.make(ctx, Papers.fileName(spec.title, ""), spec, lib, listOf(Paper(null, null))), spec.title, "Worksheet: ${spec.title}") }
+        })
         pendingSpec?.let { spec ->
             AssignDialog(spec, students, onCancel = { pendingSpec = null }, onAssign = { grade, ids, note, due, reveal ->
                 if (classes.assign(spec, grade, ids, note, due, reveal) != null) {
@@ -267,11 +272,13 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
     }
 
     val subs = remember(version) { classes.submissions() }
+    val toShare = sharing?.let { id -> classes.assignments().firstOrNull { it.id == id } }
+    if (toShare != null && library != null) { SharePapersScreen(toShare, students, subs, library) { sharing = null }; return }
     val open = reviewing?.let { id -> subs.firstOrNull { it.id == id } }
     if (open != null) {
         BackHandler { reviewing = null }
         ReviewDetail(
-            sub = open, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
+            sub = open, student = students.firstOrNull { it.id == open.studentId }, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
             spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, onBack = { reviewing = null },
             onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
@@ -284,7 +291,6 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
-        val ctx = androidx.compose.ui.platform.LocalContext.current
         val pending = subs.count { !it.reviewed } + remember(version, students) { craftsWaiting(CraftBook(SharedPrefsStore(ctx)), students) }
         val tabs = listOf(if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans", "Insights")
         // All five fit side by side, unless the writing on this phone is set to large.
@@ -306,7 +312,10 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                             Text("Trace: ${a.spec.readable.take(40)}  ·  ${a.spec.repeats}× each", style = MaterialTheme.typography.bodySmall)
                             Text("$done of ${targets.size} submitted" + if (a.dueMs > 0) "  ·  due ${dayText(a.dueMs)}" else "", style = MaterialTheme.typography.bodySmall)
                             Text("Score shown to student: ${a.reveal.label.lowercase()}", style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { toDelete = a }) { Text("Delete") }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(enabled = library != null, onClick = { sharing = a.id }) { Text("📤 Share papers") }
+                                TextButton(onClick = { toDelete = a }) { Text("Delete") }
+                            }
                         }
                     }
                 }
@@ -414,7 +423,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
 
 @Composable
 private fun ReviewDetail(
-    sub: Submission, name: String, title: String, spec: AssignmentSpec?, library: GlyphLibrary?,
+    sub: Submission, student: Student?, name: String, title: String, spec: AssignmentSpec?, library: GlyphLibrary?,
     onBack: () -> Unit, onSave: (comment: String, stars: Int, score: Int) -> Unit,
 ) {
     var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
@@ -430,7 +439,7 @@ private fun ReviewDetail(
         if (sub.reviewed && sub.reviewedMs > 0) Text("Checked ${whenText(sub.reviewedMs)}", style = MaterialTheme.typography.bodySmall)
         if (sub.paper.isNotEmpty()) {
             Text("The app does not mark a written page. Please look at it and give a mark.", style = MaterialTheme.typography.bodyMedium)
-            if (library != null && spec != null) PaperWork(spec, library, sub.paper, stampsOf(sub))
+            if (library != null && spec != null) PaperWork(spec, library, sub.paper, stampsOf(sub), student?.let { Papers.owner(it, dayText(sub.submittedMs)) })
         } else {
             StampRow(stampsOf(sub))
             Text("Automatic feedback (rules, not AI):", style = MaterialTheme.typography.titleMedium)
@@ -450,6 +459,15 @@ private fun ReviewDetail(
         Button(enabled = given > 0, onClick = { onSave(comment, given, mark) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(if (sub.reviewed) "Update review" else "Mark as reviewed")
         }
+        val ctx = LocalContext.current
+        if (library != null && spec != null && student != null) OutlinedButton(
+            onClick = {
+                runCatching {
+                    val file = WorkPdf.make(ctx, Papers.fileName(title, student.name), spec, library, listOf(Paper(Papers.owner(student, dayText(sub.submittedMs)), sub)))
+                    WorkPdf.share(ctx, file, title, Papers.mail(title, student, PaperPick.LATEST), student.email)
+                }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        ) { Text("📤 Send this paper to the parent") }
     }
 }
 
@@ -489,7 +507,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     remove?.let { s ->
         AlertDialog(
             onDismissRequest = { remove = null },
-            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(s.id); remove = null; onChanged() }) { Text("Remove") } },
+            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(s.id); WorkPdf.clear(ctx); remove = null; onChanged() }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
             title = { Text("Remove ${s.name}?") },
             text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone." + if (students.size == 1) " A new, empty profile takes their place." else "") },

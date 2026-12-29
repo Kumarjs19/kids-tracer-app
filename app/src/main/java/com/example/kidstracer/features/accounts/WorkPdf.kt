@@ -1,0 +1,163 @@
+package com.example.kidstracer.features.accounts
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import androidx.core.content.FileProvider
+import com.example.kidstracer.features.worksheet.data.CursiveGlyphs
+import com.example.kidstracer.features.worksheet.data.Glyph
+import com.example.kidstracer.features.worksheet.data.GlyphLibrary
+import com.example.kidstracer.features.worksheet.data.Pt
+import com.example.kidstracer.features.worksheet.data.StrokePath
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SheetOwner
+import com.example.kidstracer.features.worksheet.engine.SheetPlanner
+import com.example.kidstracer.features.worksheet.ui.AndroidPathSink
+import com.example.kidstracer.features.worksheet.ui.SheetRenderer
+import com.example.kidstracer.features.worksheet.ui.drawStamps
+import com.example.kidstracer.features.worksheet.ui.glyphEdge
+import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
+import com.example.kidstracer.features.worksheet.ui.glyphSpan
+import com.example.kidstracer.features.worksheet.ui.stampsWidth
+import java.io.File
+
+/** One child's paper, or an empty sheet with the child's name when [sub] is null. */
+class Paper(val owner: SheetOwner?, val sub: Submission?)
+
+/** Worksheets and handed-in work as a PDF, to send to a parent or to print. Nothing leaves the phone until an adult picks an app to send it with. */
+object WorkPdf {
+    private const val DIR = "papers"
+    private const val W = SheetPlanner.A4_W
+    private const val H = SheetPlanner.A4_H
+    private const val M = 36f
+
+    fun make(ctx: Context, name: String, spec: AssignmentSpec, library: GlyphLibrary, papers: List<Paper>): File {
+        clear(ctx, olderThanMs = 60 * 60 * 1000L)
+        // A folder of its own, so that two files with the same name do not replace each other while one is being sent.
+        val file = File(File(File(ctx.cacheDir, DIR), System.currentTimeMillis().toString()).apply { mkdirs() }, name)
+        val doc = PdfDocument()
+        try {
+            val renderer = SheetRenderer(library)
+            val plan = SheetPlanner(library).plan(spec)
+            var n = 0
+            fun page(draw: (Canvas) -> Unit) {
+                val p = doc.startPage(PdfDocument.PageInfo.Builder(W.toInt(), H.toInt(), ++n).create())
+                draw(p.canvas); doc.finishPage(p)
+            }
+            for (p in papers) {
+                val stamps = p.sub?.let(::stampsOf).orEmpty()
+                val room = W - M - maxOf(M, stampsWidth(stamps.size) + 18f)
+                if (p.sub != null && p.sub.paper.isEmpty()) traced(p.sub, library).let { rows ->
+                    rows.forEachIndexed { i, row ->
+                        page { c ->
+                            renderer.drawHeader(c, spec, W, M, room, p.owner)
+                            row.forEach { it(c) }
+                            drawStamps(c, stamps, W - 10f, 8f)
+                            if (i == 0) words(c, p.sub)
+                            foot(c, "KidsTracer  •  page ${i + 1} of ${rows.size}")
+                        }
+                    }
+                } else plan.pages.indices.forEach { i ->
+                    page { c ->
+                        renderer.draw(c, plan, i, room, p.owner)
+                        p.sub?.paper?.getOrNull(i)?.forEach { s -> line(c, s.points, s.color.toInt(), s.width) }
+                        drawStamps(c, stamps, W - 10f, 8f)
+                        if (i == 0) p.sub?.let { words(c, it) }
+                    }
+                }
+            }
+            file.outputStream().use { doc.writeTo(it) }
+        } finally { doc.close() }
+        return file
+    }
+
+    /** Lets the adult choose the app: mail, WhatsApp, Drive and so on. [to] is filled in where the app takes an address. */
+    fun share(ctx: Context, file: File, subject: String, text: String, to: String = "") {
+        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_STREAM, uri); putExtra(Intent.EXTRA_SUBJECT, subject); putExtra(Intent.EXTRA_TEXT, text)
+            if (to.isNotBlank()) putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        ctx.startActivity(Intent.createChooser(send, "Share worksheet"))
+    }
+
+    /** Deletes the copies that were made for sharing. All of them when a child is removed. */
+    fun clear(ctx: Context, olderThanMs: Long = -1L) {
+        val now = System.currentTimeMillis()
+        File(ctx.cacheDir, DIR).listFiles()?.filter { olderThanMs < 0 || now - it.lastModified() > olderThanMs }?.forEach { it.deleteRecursively() }
+    }
+
+    private fun ink(color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color; strokeWidth = width; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+    }
+
+    private fun text(size: Float, bold: Boolean = false) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF212121.toInt(); textSize = size; if (bold) typeface = Typeface.DEFAULT_BOLD }
+
+    private fun line(c: Canvas, pts: List<Pt>, color: Int, width: Float) {
+        if (pts.size < 2) return
+        c.drawPath(Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }, ink(color, width))
+    }
+
+    private fun foot(c: Canvas, s: String) = c.drawText(s, W / 2f, H - M / 2f, text(9f).apply { textAlign = Paint.Align.CENTER; color = 0xFF616161.toInt() })
+
+    /** The mark and what the teacher wrote, in up to three lines at the bottom. */
+    private fun words(c: Canvas, s: Submission) {
+        if (!s.reviewed) return
+        val mark = if (s.marked) "Mark: ${s.finalScore}/100" else ""
+        var rest = listOf(mark, if (s.comment.isNotBlank()) "Teacher: “${s.comment.replace('\n', ' ')}”" else "").filter { it.isNotEmpty() }.joinToString("     ")
+        val p = text(9f, bold = true).apply { color = 0xFF2E7D32.toInt() }
+        for (k in 0 until 3) {
+            if (rest.isEmpty()) return
+            val fits = p.breakText(rest, true, W - 2 * M, null)
+            val cut = if (fits >= rest.length) rest.length else rest.lastIndexOf(' ', fits).takeIf { it > 0 } ?: fits
+            c.drawText(if (k == 2 && cut < rest.length) rest.take((cut - 1).coerceAtLeast(1)) + "…" else rest.take(cut), M, 790f + k * 11f, p)
+            rest = rest.drop(cut).trim()
+        }
+    }
+
+    /** Work that was traced letter by letter: pages of things to draw. */
+    private fun traced(sub: Submission, library: GlyphLibrary): List<List<(Canvas) -> Unit>> {
+        val pages = mutableListOf(mutableListOf<(Canvas) -> Unit>())
+        var y = 104f
+        fun room(h: Float) { if (y + h > 776f) { pages += mutableListOf<(Canvas) -> Unit>(); y = 104f } }
+        for (item in sub.items) {
+            val word = library.shapes(item.item).singleOrNull()?.takeIf { CursiveGlyphs.isWord(item.item) }
+            val skipped = item.chars.none { it.completed }
+            val boxes = if (skipped) emptyList() else item.chars.map { (word ?: library.glyph(it.ch)) to it }
+            val size = if (word != null) minOf(150f, (W - 2 * M) * 100f / glyphSpan(word)) else 96f
+            room(18f + if (boxes.isEmpty()) 0f else size)
+            val label = CursiveGlyphs.labelled(item.item) + if (skipped) "  —  skipped" else "  —  ${item.score}/100"
+            y.let { at -> pages.last() += { c -> c.drawText(label, M, at + 10f, text(11f, bold = true)) } }
+            y += 16f
+            var x = M
+            boxes.forEach { (g, r) ->
+                val w = size * glyphSpan(g) / 100f
+                if (x > M && x + w > W - M + 0.5f) { x = M; y += size + 6f; room(size) }
+                val bx = x; val by = y
+                pages.last() += { c -> box(c, g, r.strokes, bx, by, w, size) }
+                x += w + 6f
+            }
+            if (boxes.isNotEmpty()) y += size
+            y += 10f
+        }
+        return pages
+    }
+
+    /** The grey letter with the child's line over it, as on the screen. */
+    private fun box(c: Canvas, g: Glyph?, strokes: List<List<Pt>>, x: Float, y: Float, w: Float, h: Float) {
+        val edge = glyphEdge(g); val k = h / (100f + 2 * edge)
+        val left = x + (w - glyphSpan(g) * k) / 2f + (if (g != null) glyphOffsetX(g) else 0f) * k
+        c.save(); c.clipRect(x, y, x + w, y + h)
+        c.drawLine(x, y + (66.67f + edge) * k, x + w, y + (66.67f + edge) * k, ink(0xFF1E88E5.toInt(), 0.8f))
+        g?.strokes?.forEach { st -> c.drawPath(Path().also { StrokePath.emit(st.segments, AndroidPathSink(it), k, k, left, y + edge * k) }, ink(0xFFD0D0D0.toInt(), 9f * k)) }
+        strokes.forEach { s -> line(c, s.map { Pt(left + it.x * k, y + (it.y + edge) * k) }, 0xFF1565C0.toInt(), 3f * k) }
+        c.restore()
+        c.drawRect(x, y, x + w, y + h, ink(0xFFD0D0D0.toInt(), 0.6f))
+    }
+}

@@ -13,6 +13,8 @@ import com.example.kidstracer.features.worksheet.engine.RowKind
 import com.example.kidstracer.features.worksheet.engine.RowPlan
 import com.example.kidstracer.features.worksheet.data.PictureCues
 import com.example.kidstracer.features.worksheet.engine.Ruling
+import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SheetOwner
 import com.example.kidstracer.features.worksheet.engine.SheetPlan
 import kotlin.math.cos
 import kotlin.math.sin
@@ -55,12 +57,13 @@ class SheetRenderer(private val library: GlyphLibrary) {
         color = 0xFF212121.toInt(); textSize = 18f; typeface = Typeface.DEFAULT_BOLD
     }
     private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF616161.toInt(); textSize = 9f }
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A237E.toInt(); typeface = Typeface.DEFAULT_BOLD }
     private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f }
     private val fieldPaint = line(0xFF9E9E9E.toInt(), 0.7f)
 
-    /** [titleRoom] is the width left for the title when stamps stand beside it. */
-    fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int, titleRoom: Float = plan.pageWidth - 2 * plan.margin) {
-        drawHeader(canvas, plan, titleRoom)
+    /** [titleRoom] is the width left for the title when stamps stand beside it. [owner] fills in the lines for name, class, school and date. */
+    fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int, titleRoom: Float = plan.pageWidth - 2 * plan.margin, owner: SheetOwner? = null) {
+        drawHeader(canvas, plan.spec, plan.pageWidth, plan.margin, titleRoom, owner)
         plan.pages.getOrNull(pageIndex)?.rows?.forEach { drawRow(canvas, plan, it) }
         val footer = "KidsTracer  •  page ${pageIndex + 1} of ${plan.pages.size}"
         smallPaint.textAlign = Paint.Align.CENTER
@@ -68,21 +71,31 @@ class SheetRenderer(private val library: GlyphLibrary) {
         smallPaint.textAlign = Paint.Align.LEFT
     }
 
-    private fun drawHeader(canvas: Canvas, plan: SheetPlan, room: Float) {
-        val m = plan.margin
+    /** The title, and under it name, date, class and school. The header keeps its height, so that writing saved earlier still fits its page. */
+    fun drawHeader(canvas: Canvas, spec: AssignmentSpec, pageWidth: Float, m: Float, room: Float, owner: SheetOwner?) {
         // A long title gets smaller, and only then shorter.
         titlePaint.textSize = 18f
-        titlePaint.measureText(plan.spec.title).let { if (it > room) titlePaint.textSize = maxOf(9f, 17.8f * room / it) }
-        val fits = titlePaint.breakText(plan.spec.title, true, room, null)
-        val title = if (fits >= plan.spec.title.length) plan.spec.title else plan.spec.title.take((fits - 1).coerceAtLeast(1)) + "…"
-        canvas.drawText(title, m, m + 14f, titlePaint)
-        if (plan.spec.showNameLine) {
-            val y = m + 40f
-            canvas.drawText("Name", m, y, smallPaint)
-            canvas.drawLine(m + 32f, y + 2f, m + 260f, y + 2f, fieldPaint)
-            canvas.drawText("Date", m + 290f, y, smallPaint)
-            canvas.drawLine(m + 320f, y + 2f, plan.pageWidth - m, y + 2f, fieldPaint)
-        }
+        titlePaint.measureText(spec.title).let { if (it > room) titlePaint.textSize = maxOf(9f, 17.8f * room / it) }
+        val fits = titlePaint.breakText(spec.title, true, room, null)
+        val title = if (fits >= spec.title.length) spec.title else spec.title.take((fits - 1).coerceAtLeast(1)) + "…"
+        canvas.drawText(title, m, m + 10f, titlePaint)
+        val right = pageWidth - m; val middle = m + (right - m) * 0.62f
+        if (spec.showNameLine) {
+            field(canvas, "Name", owner?.name.orEmpty(), m, middle - 12f, m + 28f)
+            field(canvas, "Date", owner?.date.orEmpty(), middle, right, m + 28f)
+            field(canvas, "Class", owner?.grade.orEmpty(), m, m + 150f, m + 43f)
+            field(canvas, "School", owner?.school.orEmpty(), m + 162f, right, m + 43f)
+        } else if (owner != null) canvas.drawText(listOf(owner.name, owner.grade, owner.school, owner.date).filter { it.isNotBlank() }.joinToString("  ·  "), m, m + 24f, smallPaint)
+    }
+
+    /** A label, and a line with what is known on it. */
+    private fun field(canvas: Canvas, label: String, value: String, left: Float, right: Float, y: Float) {
+        val from = left + 34f
+        canvas.drawText(label, left, y, smallPaint)
+        canvas.drawLine(from, y + 2.5f, right, y + 2.5f, fieldPaint)
+        valuePaint.textSize = 11f
+        valuePaint.measureText(value).let { if (it > right - from - 4f) valuePaint.textSize = 11f * (right - from - 4f) / it }
+        canvas.drawText(value, from + 3f, y, valuePaint)
     }
 
     private fun drawRow(canvas: Canvas, plan: SheetPlan, row: RowPlan) {

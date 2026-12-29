@@ -47,7 +47,10 @@ import com.example.kidstracer.features.sketch.SketchStroke
 import com.example.kidstracer.features.worksheet.data.GlyphLibrary
 import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SheetOwner
 import com.example.kidstracer.features.worksheet.engine.SheetPlanner
+import java.text.DateFormat
+import java.util.Date
 
 private val PAPER_COLORS = listOf(0xFF1565C0L, 0xFFD32F2FL, 0xFF2E7D32L, 0xFF212121L)
 
@@ -64,7 +67,9 @@ fun PaperTraceScreen(
     sendTo: String = "", onSend: ((List<List<SketchStroke>>) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val learner = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
+    val student = remember { ProgressRepository(SharedPrefsStore(context)).current() }
+    val learner = student.id
+    val owner = remember { SheetOwner(student.name, student.grade, student.school, DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())) }
     val saver = remember { SavedWork(SharedPrefsStore(context)) }
     val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
     val renderer = remember(library) { SheetRenderer(library) }
@@ -177,7 +182,7 @@ fun PaperTraceScreen(
                 tick.let { }
                 withTransform({ translate(ox, oy); scale(s, s, pivot = Offset.Zero) }) {
                     drawRect(Color.White, size = androidx.compose.ui.geometry.Size(plan.pageWidth, plan.pageHeight))
-                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, pageIdx) }
+                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, pageIdx, owner = owner) }
                     sketch.strokes.forEach { paperStroke(it.points, Color(it.color), it.width) }
                     if (sketch.liveStroke.size > 1) paperStroke(sketch.liveStroke, Color(color), 2.4f)
                 }
@@ -238,7 +243,7 @@ private const val PAPER_MAX_ZOOM = 4f
 
 /** Finished pages with what was written on them, one under the other. Only to look at. */
 @Composable
-fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<SketchStroke>>, stamps: List<Stamp> = emptyList()) {
+fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<SketchStroke>>, stamps: List<Stamp> = emptyList(), owner: SheetOwner? = null) {
     val plan = remember(spec, library) { SheetPlanner(library).plan(spec) }
     val renderer = remember(library) { SheetRenderer(library) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,7 +251,7 @@ fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<Sket
             Canvas(Modifier.fillMaxWidth().aspectRatio(plan.pageWidth / plan.pageHeight).border(1.dp, Color.LightGray).background(Color.White).clipToBounds()) {
                 val s = size.width / plan.pageWidth
                 withTransform({ scale(s, s, pivot = Offset.Zero) }) {
-                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i, plan.pageWidth - plan.margin - maxOf(plan.margin, stampsWidth(stamps.size) + 18f)) }
+                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i, plan.pageWidth - plan.margin - maxOf(plan.margin, stampsWidth(stamps.size) + 18f), owner) }
                     pages.getOrNull(i)?.forEach { paperStroke(it.points, Color(it.color), it.width) }
                     drawIntoCanvas { c -> drawStamps(c.nativeCanvas, stamps, plan.pageWidth - 10f, 8f) }
                 }

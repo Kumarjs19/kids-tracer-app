@@ -5,6 +5,8 @@ import com.example.kidstracer.features.accounts.CharResult
 import com.example.kidstracer.features.accounts.RevealMode
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.accounts.ItemResult
+import com.example.kidstracer.features.accounts.PaperPick
+import com.example.kidstracer.features.accounts.Papers
 import com.example.kidstracer.features.accounts.ReviewStatus
 import com.example.kidstracer.features.accounts.Role
 import com.example.kidstracer.features.feedback.AttemptRecorder
@@ -349,5 +351,17 @@ class ProfileAndLifecycleTest {
         w.savePosition("kid", good, TracePosition(0, 1, 2)); w.savePosition("kid", bad, TracePosition(0, 0, 1))
         st.putString("saved_work_v1", st.getString("saved_work_v1")!!.replace("\"pos\":[0,0,1]", "\"pos\":\"?\""))
         assertEquals(TracePosition(0, 1, 2), w.loadPosition("kid", good)); assertEquals(null, w.loadPosition("kid", bad))
+    }
+
+    @Test fun aTeacherTakesOutTheFirstTryOfEachChild() {
+        var t = 0L; var n = 0
+        val c = ClassRepository(AStore(), { ++t }, { "s${++n}" })
+        val a = c.assign(AssignmentSpec(input = "A"), "Grade 1", emptyList(), "")!!; val b = c.assign(AssignmentSpec(input = "B"), "Grade 1", emptyList(), "")!!
+        val first = c.submit(a.id, "x", emptyList()); c.submit(b.id, "x", emptyList()); val second = c.submit(a.id, "x", emptyList()); c.submit(a.id, "y", emptyList())
+        fun ids(p: PaperPick, who: String) = p.of(c.submissions(), a.id, who).map { it.id }
+        assertEquals(listOf(first.id), ids(PaperPick.FIRST, "x")); assertEquals(listOf(second.id), ids(PaperPick.LATEST, "x"))
+        assertEquals(listOf(first.id, second.id), ids(PaperPick.ALL, "x")); assertEquals(emptyList<String>(), ids(PaperPick.FIRST, "z")); assertEquals(emptyList<String>(), ids(PaperPick.EMPTY, "x"))
+        assertEquals("Cursive words - Asha R.pdf", Papers.fileName("Cursive  words/", "Asha: R")); assertEquals("Worksheet.pdf", Papers.fileName("?", ""))
+        assertEquals("ಕನ್ನಡ.pdf", Papers.fileName("ಕನ್ನಡ", "")); assertTrue(Papers.mail("Cat", Student("x", "Asha"), PaperPick.FIRST).contains("Asha"))
     }
 }

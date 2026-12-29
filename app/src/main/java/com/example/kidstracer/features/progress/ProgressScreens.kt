@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.learning.RewardBook
@@ -346,7 +347,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",
-        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(student.id); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(student.id); WorkPdf.clear(ctx); version++; confirmDelete = false }, onNo = { confirmDelete = false })
 }
 
 @Composable

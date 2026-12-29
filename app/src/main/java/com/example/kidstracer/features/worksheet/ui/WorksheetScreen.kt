@@ -92,7 +92,7 @@ fun rememberStrokeLibrary(): GlyphLibrary? {
 
 /** Build any practice sheet: pick a preset or type your own letters/words/numbers. */
 @Composable
-fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null) {
+fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null, onShare: ((AssignmentSpec, GlyphLibrary) -> Unit)? = null) {
     val context = LocalContext.current
     val library = rememberStrokeLibrary()
     val store = remember { AssignmentStore(context) }
@@ -247,7 +247,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         Stepper("Times to trace each item", spec.repeats, 1, 10) { spec = spec.copy(repeats = it) }
         SwitchRow("Show picture word (A for Apple)", spec.showWordCue) { spec = spec.copy(showWordCue = it) }
         SwitchRow("Dotted letters to trace", spec.dotted) { spec = spec.copy(dotted = it) }
-        SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
+        SwitchRow("Name, class, school and date", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
 
         Spacer(Modifier.height(8.dp))
         Text("${counted(plan.items.size, "item")} · ${counted(plan.pages.size, "page")}", style = MaterialTheme.typography.bodySmall)
@@ -269,6 +269,13 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                 onClick = { onAssign(spec) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) { Text("📌  Assign this to students…") }
+            Spacer(Modifier.height(8.dp))
+            // Only at the teacher desk, which has a PIN: a child does not send things out of the app.
+            OutlinedButton(
+                enabled = plan.items.isNotEmpty() && onShare != null,
+                onClick = { onShare?.invoke(spec, library) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("📤  Share this worksheet (PDF)") }
             Spacer(Modifier.height(8.dp))
         }
         Button(
