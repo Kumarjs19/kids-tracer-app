@@ -570,7 +570,7 @@ class LessonFlowTest {
         tap("Sentences"); picture("sentences"); tap("The cat sat.", exact = true); waitFor("Follow the grey letters"); picture("linetrace")
         tap("Skip tracing"); waitFor("Now write it yourself"); write(.1f); write(.3f); picture("linewrite"); tap("I'm done"); waitFor("Is there a space"); picture("linelook")
         tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
-        back(); waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
+        back(); waitFor("1 of 10"); tap("On your own"); picture("ownsteps"); ui.onAllNodes(hasContentDescription("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
         tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
         back(); tap("Write again:  g  a"); waitFor("Practise again")
     }

@@ -36,10 +36,10 @@ object WritingPath {
             .forEach { trace(WritingStage.LETTERS, it.replace(" ", "  ") to it, repeats = 2) }
         listOf("sh ch th", "ck ng", "an at", "ee oo", "ll ss ff").forEach { trace(WritingStage.TOGETHER, it.replace(" ", "  ") to it) }
         listOf("cat sun hen", "dog cup bus", "fish ship", "the my we", "Mum Dad", "2+1=3 4−1=3").forEach { trace(WritingStage.WORDS, it.replace(" ", "  ") to it) }
-        listOf("I can run.", "The cat sat.", "Is it hot?", "My dog is big.", "Look at the sun!", "We like to read.").forEach { add(WritingStep("sentences:$it", WritingStage.SENTENCES, it, WritingStep.Kind.LINES, it)) }
-        listOf("a" to "🍎", "d" to "🥁", "s" to "☀️").forEach { (t, p) -> add(WritingStep("alone:$t", WritingStage.ALONE, "The letter for $p", WritingStep.Kind.ALONE, t, picture = p)) }
-        listOf("cat" to "🐱", "sun" to "☀️", "dog" to "🐶", "fish" to "🐟").forEach { (t, p) -> add(WritingStep("alone:$t", WritingStage.ALONE, "The word for $p", WritingStep.Kind.ALONE, t, picture = p)) }
-        listOf("🐶", "🌧️").forEach { add(WritingStep("own:$it", WritingStage.ALONE, "Your own sentence $it", WritingStep.Kind.OWN, "", picture = it)) }
+        listOf("I can run.", "The cat sat.", "Is it hot?", "My dog is big.", "Look at the sun!", "We like to read.", "Anu has a red bag.", "Can you see me?", "A fish can swim.", "Mum and I sing.").forEach { add(WritingStep("sentences:$it", WritingStage.SENTENCES, it, WritingStep.Kind.LINES, it)) }
+        listOf("a" to "🍎", "d" to "🥁", "s" to "☀️", "b" to "⚽", "m" to "🌙", "h" to "🏠").forEach { (t, p) -> add(WritingStep("alone:$t", WritingStage.ALONE, "The letter for $p", WritingStep.Kind.ALONE, t, picture = p)) }
+        listOf("cat" to "🐱", "sun" to "☀️", "dog" to "🐶", "fish" to "🐟", "bus" to "🚌", "hen" to "🐔", "ship" to "🚢", "tree" to "🌳").forEach { (t, p) -> add(WritingStep("alone:$t", WritingStage.ALONE, "The word for $p", WritingStep.Kind.ALONE, t, picture = p)) }
+        listOf("🐶", "🌧️", "🎂", "🏠").forEach { add(WritingStep("own:$it", WritingStage.ALONE, "Your own sentence $it", WritingStep.Kind.OWN, "", picture = it)) }
     }
 
     fun of(stage: WritingStage): List<WritingStep> = steps.filter { it.stage == stage }
