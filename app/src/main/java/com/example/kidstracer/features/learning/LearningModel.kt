@@ -431,7 +431,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         private fun quiz(o: JSONObject) = Quiz(
             o.getString("teach"), o.getString("hint"), Skill.valueOf(o.getString("skill")),
             o.getJSONArray("show").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { Thing(it.getString("text"), it.getString("emoji")) },
-            o.getJSONArray("cards").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { QuizCard(it.getString("emoji"), it.getString("ask"), it.optString("text"), it.getString("right"), it.words("wrong"), it.getString("because"), it.optInt("line", -1)) },
+            o.getJSONArray("cards").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { QuizCard(it.getString("emoji"), it.getString("ask"), it.optString("text"), it.getString("right"), it.words("wrong"), it.getString("because"), it.optInt("line", -1),
+                it.optJSONArray("chart")?.let { a -> (0 until a.length()).map { n -> a.getJSONObject(n) } }.orEmpty().map { r -> ChartRow(r.getString("emoji"), r.getString("text"), r.getInt("count")) }, it.optBoolean("tally")) },
             o.optBoolean("same_sound"), o.words("tale"),
         )
 

@@ -13,7 +13,7 @@ class QuizAndCalendarTest {
     private val quizzes = content.journeys.flatMap { j -> j.items.mapNotNull { i -> i.quiz?.let { Triple(j, i, it) } } }
 
     @Test fun everyCollectionAsksFairQuestions() {
-        assertEquals(94, quizzes.size)
+        assertEquals(112, quizzes.size)
         for ((j, i, z) in quizzes) {
             assertEquals(listOf(StepKind.MEET, StepKind.QUIZ), QuestionFactory.lessonSteps(j, i))
             assertEquals(z.skill, Skill.of(StepKind.QUIZ, i, false))
@@ -40,10 +40,28 @@ class QuizAndCalendarTest {
         }
     }
 
+    /** The answers to the charts are counted here again. */
+    @Test fun theAnswersToTheChartsAreRight() {
+        val cards = quizzes.flatMap { it.third.cards }.filter { it.chart.isNotEmpty() }; assertEquals(19, cards.size)
+        for (c in cards) {
+            val n = c.chart.associate { it.name to it.count }; val more = Regex("more (\\w+) than (\\w+)").find(c.ask)
+            val right = when {
+                "most" in c.ask -> n.maxByOrNull { it.value }!!.key
+                "fewest" in c.ask -> n.minByOrNull { it.value }!!.key
+                more != null -> "${n.getValue(more.groupValues[1]) - n.getValue(more.groupValues[2])}"
+                "altogether" in c.ask -> "${n.values.sum()}"
+                else -> "${c.chart.single { it.emoji == c.emoji }.count}"
+            }
+            assertEquals(c.ask, right, c.right)
+        }
+        val z = quizzes.first { it.second.id == "data:picture" }.third; val f = Quizzes.ask(z, Random(1)).first().figure!!
+        assertTrue("the picture is there and does not tell the answer", f.chart.isNotEmpty() && f.spoken.none { it.isDigit() })
+    }
+
     @Test fun aTaleIsHeardFromStartToEndAndItsWordsStayHidden() {
-        val tales = quizzes.filter { it.third.tale.isNotEmpty() }; assertEquals(10, tales.size)
+        val tales = quizzes.filter { it.third.tale.isNotEmpty() }; assertEquals(16, tales.size)
         for ((j, i, z) in tales) {
-            assertEquals("listening_stories", j.id); assertEquals(Skill.TALES, z.skill)
+            assertTrue(j.id in listOf("listening_stories", "more_listening_stories")); assertEquals(Skill.TALES, z.skill)
             val l = Quizzes.ask(z, Random(3)); assertEquals("all of them, in the order of the story", z.cards.map { it.right }, l.map { it.options[it.answerIndex] })
             l.forEachIndexed { n, _ -> assertTrue(i.id, z.tale[z.cards[n].line] in Quizzes.hint(z, n)) }
             assertTrue("nothing on the first page tells an answer", z.show.none { s -> z.cards.any { it.right.equals(s.word, ignoreCase = true) } })

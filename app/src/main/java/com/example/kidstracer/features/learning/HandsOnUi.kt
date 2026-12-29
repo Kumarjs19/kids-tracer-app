@@ -260,7 +260,8 @@ internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> Strin
         q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
         // A sentence below its picture is read, so it is smaller than a picture or a sum.
         if (q.kind == StepKind.QUIZ) q.stimulus.split("\n").let { l ->
-            Text(l[0], fontSize = 72.sp, lineHeight = 84.sp)
+            // A chart is the picture.
+            if (q.figure == null) Text(l[0], fontSize = 72.sp, lineHeight = 84.sp)
             if (l.size > 1) Text(l[1], fontSize = 28.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         } else if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
         fun pick(i: Int) { if (!solved && i !in missed) { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } } }

@@ -130,3 +130,12 @@ fun Answers(options: List<String>, button: @Composable (Int, Modifier) -> Unit) 
         options.indices.chunked(columns).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { button(it, Modifier.weight(1f)) } } }
     }
 }
+
+/** For a phone held sideways: a page to write on, as high as the screen, and next to it what belongs to it. Left-handed children have the buttons on the left. */
+@Composable
+internal fun PageAndSide(page: @Composable BoxScope.() -> Unit, side: @Composable ColumnScope.() -> Unit) = Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val buttons = @Composable { Column(Modifier.width(250.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, content = side) }
+    if (Comfort.leftHanded) buttons()
+    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center, content = page)
+    if (!Comfort.leftHanded) buttons()
+}

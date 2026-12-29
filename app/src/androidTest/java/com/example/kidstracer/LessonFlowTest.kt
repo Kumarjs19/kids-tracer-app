@@ -478,7 +478,7 @@ class LessonFlowTest {
     @Test fun storiesByEarTheBodyTheWeatherAndEqualParts() {
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
         tap("All lessons")
-        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5), "light_sound_air" to listOf(5), "step_by_step" to listOf(1), "talk_and_team" to listOf(0))) {
+        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5), "light_sound_air" to listOf(5), "step_by_step" to listOf(1), "talk_and_team" to listOf(0), "good_sentences" to listOf(1), "charts_and_measures" to listOf(0, 1), "more_listening_stories" to listOf(1))) {
             val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
         }
     }
@@ -543,7 +543,7 @@ class LessonFlowTest {
     }
 
     private fun draw(g: Glyph, way: List<Pt>) {
-        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
+        val box = ui.onNode(hasContentDescription("Tracing space"))
         box.performTouchInput {
             val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f))
             fun at(p: Pt) = Offset((p.x + 2f + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (p.y + e) * k)
@@ -561,12 +561,50 @@ class LessonFlowTest {
         ui.mainClock.autoAdvance = true; ui.waitForIdle()
         val stem = StrokePath.resample(g.strokes[0].polyline, 2f)
         draw(g, stem); ui.onNode(hasText("Undo", substring = true) and hasClickAction()).performClick(); ui.waitForIdle(); draw(g, stem)
-        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
+        val box = ui.onNode(hasContentDescription("Tracing space"))
         box.performTouchInput {
             val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f)); val d = g.strokes[1].start
             down(Offset((d.x + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (d.y + e) * k)); advanceEventTime(120); up()
         }
         waitFor("Well done!"); picture("dot")
+    }
+
+    /** The whole of the node is on the screen, without scrolling. */
+    private fun inView(m: SemanticsMatcher, name: String): androidx.compose.ui.geometry.Rect {
+        ui.waitForIdle(); val n = ui.onNode(m).fetchSemanticsNode(); val whole = n.boundsInRoot; val root = ui.onAllNodes(androidx.compose.ui.test.isRoot())[0].fetchSemanticsNode().size
+        assertEquals("$name is cut off", n.size.height.toFloat(), whole.height, 2f); assertEquals("$name is cut off", n.size.width.toFloat(), whole.width, 2f)
+        assertTrue("$name is outside the screen", whole.top >= 0f && whole.bottom <= root.height + 1f)
+        return whole
+    }
+
+    private fun aLetterIsInView(sideways: Boolean) {
+        val g = StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()).glyph('l')!!
+        ClassRepository(store).assign(AssignmentSpec(title = "The letter l", input = "l", repeats = 1), "", listOf(child()), "")
+        app.recreate(); tap("My assignments"); tap("Trace step by step"); waitFor("Show me")
+        if (sideways) { turn(true); waitFor("Show me") }
+        val box = hasContentDescription("Tracing space"); var dp = 1f; app.onActivity { dp = it.resources.displayMetrics.density }
+        assertTrue("big enough to trace", inView(box, "The letter").height > 230 * dp)
+        val way = StrokePath.resample(g.strokes[0].polyline, 2f)
+        draw(g, way.reversed()); waitFor("Other way!"); inView(hasText("Other way!", substring = true), "The hint")
+        draw(g, way); waitFor("Well done!"); picture(if (sideways) "traceside" else "traceup")
+        inView(hasText("Finish") and hasClickAction(), "The button"); inView(box, "The finished letter")
+        if (sideways) turn(false)
+    }
+
+    @Test fun theWholeLetterAndItsButtonAreInView() = aLetterIsInView(false)
+    @Test fun theWholeLetterAndItsButtonAreInViewSideways() = aLetterIsInView(true)
+
+    @Test fun thereIsRoomForAnOwnSentenceSideways() {
+        tap("Writing", exact = true); tap("On your own"); ui.onNode(hasContentDescription("Your own sentence 🎂") and hasClickAction()).performClick(); waitFor("Write your own sentence")
+        turn(true); waitFor("Write your own sentence"); picture("ownside")
+        assertTrue("room to write", inView(hasContentDescription("Lines to write on"), "The page").let { it.height * 6 > it.width }); inView(hasText("I'm done"), "The button"); turn(false)
+    }
+
+    @Test fun eachSubjectAsksForItsOwnLessonsAgain() {
+        listOf("letter:A", "number:3").forEach { MasteryTracker(store) { MasteryTracker.DAY_MS }.apply(child(), LessonOutcome(it, listOf(true, true), 0, true)) }
+        app.recreate(); tap("Reading", exact = true); waitFor("Time to remember!")
+        ui.onNode(hasText("A", substring = false) and hasClickAction()).assertExists(); ui.onNode(hasText("3") and hasClickAction()).assertDoesNotExist(); picture("ownrevision")
+        back(); tap("Science", exact = true); waitFor("Hello"); ui.onNode(hasText("Time to remember!", substring = true)).assertDoesNotExist()
     }
 
     @Test fun theWritingJourneyGoesFromLinesToOwnSentences() {

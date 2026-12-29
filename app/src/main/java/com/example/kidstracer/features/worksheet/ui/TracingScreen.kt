@@ -44,6 +44,9 @@ import com.example.kidstracer.features.worksheet.engine.ViewState
 import com.example.kidstracer.features.worksheet.engine.ViewTransform
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import com.example.kidstracer.ui.PageAndSide
 import com.example.kidstracer.features.worksheet.data.PictureCues
 import com.example.kidstracer.features.worksheet.engine.Ruling
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -81,7 +84,7 @@ internal class ComposePathSink(private val p: Path) : PathSink {
  */
 private val INK_COLORS = listOf(Color(0xFF1565C0) to "Blue", Color(0xFFD32F2F) to "Red", Color(0xFF2E7D32) to "Green", Color(0xFF6A1B9A) to "Purple")
 
-/** One line that the child drew, while the letter was at [stroke]. */
+/** One line that the child drew, while the letter was at [stroke]. Its points are parts of the width of the box, so that they stay on the letter when the box changes its size. */
 internal class InkLine(val points: List<Offset>, val color: Color, val stroke: Int)
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -95,6 +98,8 @@ fun TracingScreen(
     saveProgress: Boolean = true,
     /** For a lesson step: called when every item is finished, or with false when the child chooses to skip. [onBack] then means leaving. */
     onDone: ((allTraced: Boolean) -> Unit)? = null,
+    /** Inside a lesson page that has its own way out at the top. */
+    framed: Boolean = false,
 ) {
     val context = LocalContext.current
     val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
@@ -171,33 +176,31 @@ fun TracingScreen(
         ItemResult(text, library.shapes(text).indices.mapNotNull { c -> results["$i:$c"] })
     }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val cue = library.cueFor(item[0]).takeIf { item.length <= 2 && !joined }
+    val picture = cue?.let { PictureCues.emoji(library.plain(item[0])) }?.takeIf { EmojiSupport.canDraw(it) }
+    val header: @Composable (big: Boolean) -> Unit = { big ->
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Back") }
-            Spacer(Modifier.weight(1f))
-            Text("Item ${itemIdx + 1} of ${items.size}")
+            if (!framed) TextButton(onClick = onBack) { Text("‹ Back") }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    if (joined) CursiveGlyphs.readable(item) else buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx && item.length > 1) "[$t]" else t); append(' ') } }.trimEnd(),
+                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                )
+                if (cue != null) Text((if (picture != null && !big) "$picture " else "") + "${library.plain(item[0]).uppercaseChar()} for $cue", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                if (rounds > 1) Text("Round $round of $rounds", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (!framed) Text("Item ${itemIdx + 1} of ${items.size}")
         }
-        Text(
-            if (joined) CursiveGlyphs.readable(item) else buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx && item.length > 1) "[$t]" else t); append(' ') } },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        if (rounds > 1) Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
-        if (resume != null) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
-        library.cueFor(item[0]).takeIf { item.length <= 2 && !joined }?.let {
-            PictureCues.emoji(library.plain(item[0]))?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
-            Text("${library.plain(item[0]).uppercaseChar()} for $it", style = MaterialTheme.typography.bodyMedium)
-        }
+        if (big && picture != null) Text(picture, fontSize = 44.sp)
+        if (resume != null && resume.item == itemIdx && resume.char == charIdx && resume.round == round) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
         if (joined) Text(
             "Write the whole word in one go. The dots and crosses come last." + if (item.length > 4) " Turn the phone sideways for more room." else "",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
+    }
 
-        // `key` gives every letter/round a fresh tracker.
-        key(itemIdx, round, charIdx) {
+    // `key` gives every letter/round a fresh tracker.
+    key(itemIdx, round, charIdx) {
             val progress = remember { StrokeProgress(glyph) }
             val finger = remember { mutableStateListOf<Offset>() }
             // Every line of this letter stays, so that the child can compare the whole of it with the grey one.
@@ -215,50 +218,77 @@ fun TracingScreen(
                 while (demoMs in 0 until demo.totalMs) { val now = withFrameMillis { it } - from; if (demoMs >= 0) demoMs = now }
                 demoMs = -1L
             }
-            // Tools sit above the page, where they cannot be missed.
-            // On a narrow phone or with large text the colours move to the next line, so the words stay whole.
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                val tight = PaddingValues(horizontal = 14.dp)
-                Button(onClick = {
-                    // The whole stroke goes, however often the finger was lifted, so that nothing of it is judged later.
-                    if (progress.undo() || mine.isNotEmpty()) { recorder.dropFrom(progress.strokeIndex); finger.clear(); mine.removeAll { it.stroke >= progress.strokeIndex }; tick++ }
-                }, contentPadding = tight) { Text("↶ Undo", maxLines = 1, softWrap = false) }
-                OutlinedButton(onClick = {
-                    progress.reset(); recorder.clear(); finger.clear(); mine.clear(); tick++
-                }, contentPadding = tight) { Text("⌫ Erase", maxLines = 1, softWrap = false) }
-                OutlinedButton(onClick = { demoMs = -1L; demos++ }, enabled = !done && demoMs < 0, contentPadding = tight) { Text("▶ Show me", maxLines = 1, softWrap = false) }
+            val view = remember { TraceView() }
+            val tools: @Composable () -> Unit = {
+                // Tools sit above the page, where they cannot be missed.
+                // On a narrow phone or with large text the colours move to the next line, so the words stay whole.
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    val tight = PaddingValues(horizontal = 14.dp)
+                    Button(onClick = {
+                        // The whole stroke goes, however often the finger was lifted, so that nothing of it is judged later.
+                        if (progress.undo() || mine.isNotEmpty()) { recorder.dropFrom(progress.strokeIndex); finger.clear(); mine.removeAll { it.stroke >= progress.strokeIndex }; tick++ }
+                    }, contentPadding = tight) { Text("↶ Undo", maxLines = 1, softWrap = false) }
+                    OutlinedButton(onClick = {
+                        progress.reset(); recorder.clear(); finger.clear(); mine.clear(); tick++
+                    }, contentPadding = tight) { Text("⌫ Erase", maxLines = 1, softWrap = false) }
+                    OutlinedButton(onClick = { demoMs = -1L; demos++ }, enabled = !done && demoMs < 0, contentPadding = tight) { Text("▶ Show me", maxLines = 1, softWrap = false) }
+                }
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+                    INK_COLORS.forEach { (c, name) ->
+                        Box(
+                            Modifier.size(48.dp).clip(CircleShape).selectable(selected = c == ink, role = Role.RadioButton) { ink = c }
+                                .semantics { contentDescription = "$name ink" }
+                                .padding(4.dp).clip(CircleShape).background(c)
+                                .border(if (c == ink) 5.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape),
+                        )
+                    }
+                    FilterChip(selected = dotted, onClick = { dotted = !dotted; settings.putInt("trace_dotted", if (dotted) 1 else 0) }, label = { Text("⋯ Dotted") })
+                }
             }
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
-                INK_COLORS.forEach { (c, name) ->
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).selectable(selected = c == ink, role = Role.RadioButton) { ink = c }
-                            .semantics { contentDescription = "$name ink" }
-                            .padding(4.dp).clip(CircleShape).background(c)
-                            .border(if (c == ink) 5.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape),
+            val end: @Composable ColumnScope.() -> Unit = {
+                if (done) {
+                    Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
+                    Button(
+                        onClick = { advance(skipped = false) },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
+                    // Below the button, so that the button is on the screen of a small phone too.
+                    Text("Look at your own line. Did it stay on the letter?", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    if (tick >= 0 && progress.wrongWay) {
+                        Text("Other way! Start at the red dot and follow the arrow.", style = MaterialTheme.typography.titleMedium)
+                    } else if (tick >= 0 && progress.scribbled) {
+                        Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
+                    }
+                    if (onDone != null) TextButton(onClick = { onDone(false) }) { Text("Skip tracing ›") }
+                    else TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
+                }
+            }
+            val box: @Composable () -> Unit = { GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, mine, tick, ink, dotted, view, if (demoMs < 0) null else demo.at(demoMs)) { demoMs = -1L; tick++ } }
+
+            // The whole letter and what to tap next are always in view. The letter takes the room that is left.
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val high = maxHeight
+                when {
+                    high < 480.dp && maxWidth > high -> PageAndSide(
+                        page = { box() },
+                        side = {
+                            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { header(false); tools(); ZoomButtons(view, glyph) }
+                            Column(Modifier.fillMaxWidth().heightIn(min = 84.dp), horizontalAlignment = Alignment.CenterHorizontally, content = end)
+                        },
                     )
+                    // Very large letters leave no room for the page, so there it scrolls.
+                    LocalDensity.current.fontScale > 1.3f -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) { header(false); tools(); box(); ZoomButtons(view, glyph); end() }
+                    else -> Column(Modifier.fillMaxSize().padding(horizontal = if (framed) 0.dp else 16.dp, vertical = if (framed) 0.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        header(high >= 820.dp); tools()
+                        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.TopCenter) { box() }
+                        // On a low screen two fingers still zoom.
+                        if (high >= 680.dp) ZoomButtons(view, glyph)
+                        Column(Modifier.fillMaxWidth().heightIn(min = 108.dp), horizontalAlignment = Alignment.CenterHorizontally, content = end)
+                    }
                 }
-                FilterChip(selected = dotted, onClick = { dotted = !dotted; settings.putInt("trace_dotted", if (dotted) 1 else 0) }, label = { Text("⋯ Dotted") })
             }
-            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, mine, tick, ink, dotted, if (demoMs < 0) null else demo.at(demoMs)) { demoMs = -1L; tick++ }
-            Spacer(Modifier.height(8.dp))
-            if (done) {
-                Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
-                Button(
-                    onClick = { advance(skipped = false) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
-                // Below the button, so that the button is on the screen of a small phone too.
-                Text("Look at your own line. Did it stay on the letter?", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                if (tick >= 0 && progress.wrongWay) {
-                    Text("Other way! Start at the red dot and follow the arrow.", style = MaterialTheme.typography.titleMedium)
-                } else if (tick >= 0 && progress.scribbled) {
-                    Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
-                }
-                if (onDone != null) TextButton(onClick = { onDone(false) }) { Text("Skip tracing ›") }
-                else TextButton(onClick = { advance(skipped = true) }) { Text("Skip this one ›") }
-            }
-        }
+    }
         if (finished) {
             if (onSubmit != null) {
                 AlertDialog(
@@ -288,8 +318,10 @@ fun TracingScreen(
                 },
             )
         }
-    }
 }
+
+/** How a letter is zoomed, and how wide its box is. */
+internal class TraceView { var state by mutableStateOf(ViewState.FIT); var wide by mutableFloatStateOf(0f) }
 
 @Composable
 private fun GlyphTraceBox(
@@ -303,13 +335,12 @@ private fun GlyphTraceBox(
     tick: Int,
     ink: Color,
     dotted: Boolean,
+    view: TraceView,
     /** What the demonstration has written, or null when none is running. Any touch ends it. */
     shown: WritingDemo.Shown?,
     onChanged: () -> Unit,
 ) {
     val m = library.metrics
-    var vs by remember { mutableStateOf(ViewState.FIT) }
-    var boxPx by remember { mutableFloatStateOf(0f) }
     // One letter has a square of 100 by 100 units. A joined word gets a wider box of the same height.
     val span = glyphSpan(glyph)
     val edge = remember(glyph) { glyphEdge(glyph) }
@@ -318,22 +349,21 @@ private fun GlyphTraceBox(
     val wide = 1f + 2f * edge / 100f
     val inkNow by rememberUpdatedState(ink)
     val joined = glyph.category == JoinedWord.WORD
-    val current by rememberUpdatedState(vs)
 
     Box(
         Modifier
             .widthIn(max = if (joined) 1000.dp else 520.dp)   // in landscape the letter box stays a sensible size instead of filling the width
-            .fillMaxWidth()
+            // As wide as it can be, but never higher than the room there is.
             .aspectRatio(span / 100f)
             .background(Color.White)
             .clipToBounds()
-            .onSizeChanged { boxPx = it.width.toFloat() }
+            .onSizeChanged { view.wide = it.width.toFloat() }
             .semantics { contentDescription = "Tracing space" }
             // One finger traces; two fingers zoom and slide the letter and never leave a mark.
             .pointerInput(glyph, progress) {
                 fun local(o: Offset): Offset {
                     val w = size.width.toFloat(); val h = size.height.toFloat()
-                    val (x, y) = ViewTransform.toContent(current, w, h, w, h, 1f, o.x, o.y)
+                    val (x, y) = ViewTransform.toContent(view.state, w, h, w, h, 1f, o.x, o.y)
                     return Offset(x, y)
                 }
                 var scribblesBefore = 0
@@ -351,7 +381,7 @@ private fun GlyphTraceBox(
                         val k = size.width / (span * wide)
                         val ux = p.x / k - edgeX - glyphOffsetX(glyph)
                         val uy = p.y / k - edge
-                        finger.add(p)
+                        finger.add(p / size.width.toFloat())
                         recorder.add(ux, uy)
                         if (progress.drag(ux, uy)) onChanged()
                     },
@@ -366,9 +396,9 @@ private fun GlyphTraceBox(
                     onDrawCancel = { progress.rollback(); recorder.cancelCurrent(); finger.clear(); onChanged() },
                     onPinch = { c, pan, z ->
                         val w = size.width.toFloat(); val h = size.height.toFloat()
-                        vs = ViewTransform.pinch(current, w, h, w, h, 1f, c.x, c.y, pan.x, pan.y, z, maxZoom = TRACE_MAX_ZOOM)
+                        view.state = ViewTransform.pinch(view.state, w, h, w, h, 1f, c.x, c.y, pan.x, pan.y, z, maxZoom = TRACE_MAX_ZOOM)
                     },
-                    onDoubleTap = { vs = ViewState.FIT },
+                    onDoubleTap = { view.state = ViewState.FIT },
                     onTap = { o ->
                         // The dot of an i is a tap.
                         val p = local(o)
@@ -377,7 +407,7 @@ private fun GlyphTraceBox(
                         val at = progress.strokeIndex
                         if (progress.tap(ux, uy)) {
                             recorder.begin(at); recorder.add(ux, uy); recorder.add(ux + .5f, uy); recorder.end()
-                            mine.add(InkLine(listOf(p, p + Offset(.5f * k, 0f)), inkNow, at))
+                            mine.add(InkLine(listOf(p, p + Offset(.5f * k, 0f)).map { it / size.width.toFloat() }, inkNow, at))
                         }
                         onChanged()
                     },
@@ -388,6 +418,7 @@ private fun GlyphTraceBox(
         Modifier
             .fillMaxSize()
             .graphicsLayer {
+                val vs = view.state
                 val w = size.width; val h = size.height
                 scaleX = vs.zoom; scaleY = vs.zoom
                 transformOrigin = TransformOrigin(0f, 0f)
@@ -449,17 +480,21 @@ private fun GlyphTraceBox(
             drawCircle(Color.White, 6f * k, pen); drawCircle(Color(0xFFE65100), 4.6f * k, pen)
         }
         for ((line, c) in mine.map { it.points to it.color } + listOf(finger.toList() to ink)) if (line.size > 1) {
-            drawPath(smooth(line), c.copy(alpha = if (progress.isComplete) 1f else 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(smooth(line.map { it * size.width }), c.copy(alpha = if (progress.isComplete) 1f else 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
     }
+}
+
+@Composable
+private fun ZoomButtons(view: TraceView, glyph: Glyph) {
     Row(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         val zoomStep = { f: Float ->
-            val w = boxPx; val h = boxPx * 100f / span
-            if (w > 0f) vs = ViewTransform.pinch(vs, w, h, w, h, 1f, w / 2f, h / 2f, 0f, 0f, f, maxZoom = TRACE_MAX_ZOOM)
+            val w = view.wide; val h = w * 100f / glyphSpan(glyph)
+            if (w > 0f) view.state = ViewTransform.pinch(view.state, w, h, w, h, 1f, w / 2f, h / 2f, 0f, 0f, f, maxZoom = TRACE_MAX_ZOOM)
         }
         OutlinedButton(onClick = { zoomStep(1f / 1.3f) }, modifier = Modifier.weight(1f)) { Text("🔍－") }
-        OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = Modifier.weight(1f)) { Text("Fit") }
+        OutlinedButton(onClick = { view.state = ViewState.FIT }, modifier = Modifier.weight(1f)) { Text("Fit") }
         OutlinedButton(onClick = { zoomStep(1.3f) }, modifier = Modifier.weight(1f)) { Text("🔍＋") }
     }
 }

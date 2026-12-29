@@ -224,7 +224,9 @@
     "new_words_alone",
     "read_and_think",
     "more_sentences",
+    "more_listening_stories",
     "first_grammar",
+    "good_sentences",
     "more_stories",
     "read_and_find_out",
     "longer_words",
@@ -247,6 +249,7 @@
     "tens_and_ones",
     "same_groups",
     "story_sums",
+    "charts_and_measures",
     "halves_and_quarters",
     "days_and_months",
     "clock_and_coins"
@@ -18409,6 +18412,2001 @@
          "that I gave up"
         ],
         "because": "To keep trying is up to you, every time."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "good_sentences",
+   "title": "Good sentences",
+   "emoji": "✍️",
+   "blurb": "Big letters, question marks, he and she, and words that join.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "grammar:capital",
+     "symbol": "Big letters",
+     "emoji": "🔠",
+     "quiz": {
+      "teach": "A sentence starts with a big letter. The name of a person, a place, a day or a month starts with a big letter too.",
+      "hint": "Is it a name? Or is it the first word?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "🧒",
+        "text": "My friend is Ravi."
+       },
+       {
+        "emoji": "🏙️",
+        "text": "We live in Mysuru."
+       },
+       {
+        "emoji": "📅",
+        "text": "Today is Monday."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧒",
+        "ask": "Which word needs a big letter?",
+        "text": "This is ravi with my ball.",
+        "right": "ravi",
+        "wrong": [
+         "ball",
+         "my"
+        ],
+        "because": "Ravi is the name of a boy."
+       },
+       {
+        "emoji": "📅",
+        "ask": "Which word needs a big letter?",
+        "text": "We can swim on sunday.",
+        "right": "sunday",
+        "wrong": [
+         "swim",
+         "can"
+        ],
+        "because": "Sunday is the name of a day."
+       },
+       {
+        "emoji": "🏙️",
+        "ask": "Which word needs a big letter?",
+        "text": "The train goes to delhi.",
+        "right": "delhi",
+        "wrong": [
+         "train",
+         "goes"
+        ],
+        "because": "Delhi is the name of a city."
+       },
+       {
+        "emoji": "🎂",
+        "ask": "Which word needs a big letter?",
+        "text": "She has a cake in june.",
+        "right": "june",
+        "wrong": [
+         "cake",
+         "has"
+        ],
+        "because": "June is the name of a month."
+       },
+       {
+        "emoji": "🐱",
+        "ask": "Which word needs a big letter?",
+        "text": "the cat likes milk.",
+        "right": "the",
+        "wrong": [
+         "cat",
+         "milk"
+        ],
+        "because": "It is the first word of the sentence."
+       },
+       {
+        "emoji": "🐯",
+        "ask": "Which word needs a big letter?",
+        "text": "In india live many tigers.",
+        "right": "india",
+        "wrong": [
+         "live",
+         "many"
+        ],
+        "because": "India is the name of a country."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "Which word needs a big letter?",
+        "text": "My big dog is moti.",
+        "right": "moti",
+        "wrong": [
+         "dog",
+         "big"
+        ],
+        "because": "Moti is the name of this dog."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:end",
+     "symbol": "What stands at the end?",
+     "emoji": "❗",
+     "quiz": {
+      "teach": "A full stop ends a sentence. A question mark ends a question. An exclamation mark shows a strong feeling.",
+      "hint": "Does the sentence tell something, ask something, or shout?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "⚫",
+        "text": "I have a kite."
+       },
+       {
+        "emoji": "❓",
+        "text": "Where is my kite?"
+       },
+       {
+        "emoji": "❗",
+        "text": "Look, it flies!"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪁",
+        "ask": "What comes at the end?",
+        "text": "Where is my kite ___",
+        "right": "a question mark",
+        "wrong": [
+         "a full stop",
+         "a comma"
+        ],
+        "because": "It asks something, so it is a question."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "What comes at the end?",
+        "text": "It rains today ___",
+        "right": "a full stop",
+        "wrong": [
+         "a question mark",
+         "a comma"
+        ],
+        "because": "It tells us something."
+       },
+       {
+        "emoji": "🔥",
+        "ask": "What comes at the end?",
+        "text": "Stop, it is hot ___",
+        "right": "an exclamation mark",
+        "wrong": [
+         "a question mark",
+         "a comma"
+        ],
+        "because": "It is a loud warning."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "What comes at the end?",
+        "text": "Do you like apples ___",
+        "right": "a question mark",
+        "wrong": [
+         "a full stop",
+         "a comma"
+        ],
+        "because": "Somebody wants to know something."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What comes at the end?",
+        "text": "The elephant drinks water ___",
+        "right": "a full stop",
+        "wrong": [
+         "a question mark",
+         "a comma"
+        ],
+        "because": "It tells us what the elephant does."
+       },
+       {
+        "emoji": "🎉",
+        "ask": "What comes at the end?",
+        "text": "Hurray, we won ___",
+        "right": "an exclamation mark",
+        "wrong": [
+         "a question mark",
+         "a comma"
+        ],
+        "because": "Everybody is happy and shouts it."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:question",
+     "symbol": "Words that ask",
+     "emoji": "❓",
+     "quiz": {
+      "teach": "Who asks about a person. Where asks about a place. When asks about the time. Why asks for a reason.",
+      "hint": "Read the answer. Is it a person, a place, a time or a reason?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "👩",
+        "text": "Who? My aunt."
+       },
+       {
+        "emoji": "🏫",
+        "text": "Where? At school."
+       },
+       {
+        "emoji": "⏰",
+        "text": "When? At six o’clock."
+       },
+       {
+        "emoji": "💭",
+        "text": "Why? Because it is late."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👵",
+        "ask": "Which word is missing?",
+        "text": "___ made the soup? Grandma made it.",
+        "right": "Who",
+        "wrong": [
+         "Where",
+         "When"
+        ],
+        "because": "The answer is a person."
+       },
+       {
+        "emoji": "🏫",
+        "ask": "Which word is missing?",
+        "text": "___ is your bag? It is at school.",
+        "right": "Where",
+        "wrong": [
+         "Who",
+         "Why"
+        ],
+        "because": "The answer is a place."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Which word is missing?",
+        "text": "___ do you sleep? I sleep at eight.",
+        "right": "When",
+        "wrong": [
+         "Who",
+         "Where"
+        ],
+        "because": "The answer is a time."
+       },
+       {
+        "emoji": "☂️",
+        "ask": "Which word is missing?",
+        "text": "___ do you need an umbrella? Because it rains.",
+        "right": "Why",
+        "wrong": [
+         "Where",
+         "Who"
+        ],
+        "because": "The answer is a reason. It starts with because."
+       },
+       {
+        "emoji": "🦁",
+        "ask": "Which word is missing?",
+        "text": "___ does the lion live? It lives in the forest.",
+        "right": "Where",
+        "wrong": [
+         "When",
+         "Why"
+        ],
+        "because": "The answer is a place."
+       },
+       {
+        "emoji": "🎂",
+        "ask": "Which word is missing?",
+        "text": "___ is your birthday? It is on Friday.",
+        "right": "When",
+        "wrong": [
+         "Where",
+         "Who"
+        ],
+        "because": "The answer is a day."
+       },
+       {
+        "emoji": "😢",
+        "ask": "Which word is missing?",
+        "text": "___ is the baby sad? Because her toy broke.",
+        "right": "Why",
+        "wrong": [
+         "When",
+         "Who"
+        ],
+        "because": "The answer is a reason."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:he",
+     "symbol": "He, she, it or they?",
+     "emoji": "👫",
+     "quiz": {
+      "teach": "We do not say a name again and again. We say he for a boy or a man, she for a girl or a woman, it for a thing, and they for more than one.",
+      "hint": "Who or what is meant? Is it one, or more than one?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Arun runs. He is fast."
+       },
+       {
+        "emoji": "👧",
+        "text": "Meena sings. She is happy."
+       },
+       {
+        "emoji": "🚲",
+        "text": "The bicycle is new. It is red."
+       },
+       {
+        "emoji": "👫",
+        "text": "The children play. They laugh."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👧",
+        "ask": "Which word fits?",
+        "text": "Meena is a girl. ___ has a red kite.",
+        "right": "She",
+        "wrong": [
+         "He",
+         "They"
+        ],
+        "because": "Meena is a girl."
+       },
+       {
+        "emoji": "👨",
+        "ask": "Which word fits?",
+        "text": "My father cooks. ___ makes good rice.",
+        "right": "He",
+        "wrong": [
+         "She",
+         "It"
+        ],
+        "because": "My father is a man."
+       },
+       {
+        "emoji": "🚌",
+        "ask": "Which word fits?",
+        "text": "The bus is late. ___ has a flat tyre.",
+        "right": "It",
+        "wrong": [
+         "He",
+         "They"
+        ],
+        "because": "The bus is a thing, and there is only one."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "Which word fits?",
+        "text": "The birds are up in the tree. ___ sing.",
+        "right": "They",
+        "wrong": [
+         "It",
+         "She"
+        ],
+        "because": "There is more than one bird."
+       },
+       {
+        "emoji": "👦",
+        "ask": "Which word fits?",
+        "text": "Arun is a boy. ___ likes to paint.",
+        "right": "He",
+        "wrong": [
+         "They",
+         "It"
+        ],
+        "because": "Arun is a boy."
+       },
+       {
+        "emoji": "👩",
+        "ask": "Which word fits?",
+        "text": "My mother is at work. ___ comes home at five.",
+        "right": "She",
+        "wrong": [
+         "It",
+         "They"
+        ],
+        "because": "My mother is a woman."
+       },
+       {
+        "emoji": "🧦",
+        "ask": "Which word fits?",
+        "text": "My two socks are wet. ___ hang in the sun.",
+        "right": "They",
+        "wrong": [
+         "It",
+         "He"
+        ],
+        "because": "There are two socks."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:this",
+     "symbol": "This, that, these, those",
+     "emoji": "👉",
+     "quiz": {
+      "teach": "This is one thing near me. That is one thing far away. These are many things near me. Those are many things far away.",
+      "hint": "Is it near or far? Is it one, or more than one?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "✏️",
+        "text": "This pencil is in my hand."
+       },
+       {
+        "emoji": "🌙",
+        "text": "That moon is far away."
+       },
+       {
+        "emoji": "👟",
+        "text": "These shoes are on my feet."
+       },
+       {
+        "emoji": "⭐",
+        "text": "Those stars are far away."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "✏️",
+        "ask": "Which word fits?",
+        "text": "___ pencil in my hand is blue.",
+        "right": "This",
+        "wrong": [
+         "Those",
+         "These"
+        ],
+        "because": "There is one pencil, and it is near."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Which word fits?",
+        "text": "___ moon up in the sky is round.",
+        "right": "That",
+        "wrong": [
+         "These",
+         "Those"
+        ],
+        "because": "There is one moon, and it is far away."
+       },
+       {
+        "emoji": "👟",
+        "ask": "Which word fits?",
+        "text": "___ shoes on my feet are new.",
+        "right": "These",
+        "wrong": [
+         "This",
+         "That"
+        ],
+        "because": "There are two shoes, and they are near."
+       },
+       {
+        "emoji": "⭐",
+        "ask": "Which word fits?",
+        "text": "___ stars up there are small.",
+        "right": "Those",
+        "wrong": [
+         "That",
+         "This"
+        ],
+        "because": "There are many stars, and they are far away."
+       },
+       {
+        "emoji": "⛰️",
+        "ask": "Which word fits?",
+        "text": "___ hill far away is green.",
+        "right": "That",
+        "wrong": [
+         "Those",
+         "These"
+        ],
+        "because": "There is one hill, and it is far away."
+       },
+       {
+        "emoji": "🍇",
+        "ask": "Which word fits?",
+        "text": "___ grapes on my plate are sweet.",
+        "right": "These",
+        "wrong": [
+         "This",
+         "That"
+        ],
+        "because": "There are many grapes, and they are near."
+       }
+      ]
+     }
+    },
+    {
+     "id": "grammar:join",
+     "symbol": "Join two sentences",
+     "emoji": "🔗",
+     "quiz": {
+      "teach": "And adds something. But shows that something is different. Because gives the reason. Or gives a choice.",
+      "hint": "Does the second part add something, turn it round, or give the reason?",
+      "skill": "GRAMMAR",
+      "show": [
+       {
+        "emoji": "➕",
+        "text": "I eat rice and dal."
+       },
+       {
+        "emoji": "↩️",
+        "text": "It is old, but it works."
+       },
+       {
+        "emoji": "💭",
+        "text": "I drink because I am thirsty."
+       },
+       {
+        "emoji": "⚖️",
+        "text": "Do you want milk or juice?"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥤",
+        "ask": "Which word fits?",
+        "text": "I drink water ___ I am thirsty.",
+        "right": "because",
+        "wrong": [
+         "but",
+         "or"
+        ],
+        "because": "Being thirsty is the reason."
+       },
+       {
+        "emoji": "🐢",
+        "ask": "Which word fits?",
+        "text": "The tortoise is slow, ___ he wins.",
+        "right": "but",
+        "wrong": [
+         "because",
+         "or"
+        ],
+        "because": "Slow and winning do not seem to go together."
+       },
+       {
+        "emoji": "🍛",
+        "ask": "Which word fits?",
+        "text": "We eat rice ___ dal.",
+        "right": "and",
+        "wrong": [
+         "but",
+         "because"
+        ],
+        "because": "Two things are added."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "Which word fits?",
+        "text": "Do you want milk ___ juice?",
+        "right": "or",
+        "wrong": [
+         "because",
+         "but"
+        ],
+        "because": "You can choose one of them."
+       },
+       {
+        "emoji": "🤒",
+        "ask": "Which word fits?",
+        "text": "He stays in bed ___ he is ill.",
+        "right": "because",
+        "wrong": [
+         "or",
+         "but"
+        ],
+        "because": "Being ill is the reason."
+       },
+       {
+        "emoji": "🏊",
+        "ask": "Which word fits?",
+        "text": "I want to swim, ___ the pool is closed.",
+        "right": "but",
+        "wrong": [
+         "or",
+         "because"
+        ],
+        "because": "We want to, and it is not possible."
+       },
+       {
+        "emoji": "🎶",
+        "ask": "Which word fits?",
+        "text": "She can sing ___ dance.",
+        "right": "and",
+        "wrong": [
+         "because",
+         "but"
+        ],
+        "because": "She does both."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "charts_and_measures",
+   "title": "Charts and big numbers",
+   "emoji": "📊",
+   "blurb": "Count with marks, read a chart, and find the right measure.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "data:tally",
+     "symbol": "Count with marks",
+     "emoji": "🖐️",
+     "quiz": {
+      "teach": "We draw one line for each thing we see. The fifth line goes across the other four. So we can count in fives.",
+      "hint": "Count the full bundles first. Each bundle is five. Then count the single lines.",
+      "skill": "NUMBERS",
+      "show": [
+       {
+        "emoji": "1️⃣",
+        "text": "One line is one."
+       },
+       {
+        "emoji": "🖐️",
+        "text": "A full bundle is five."
+       },
+       {
+        "emoji": "🔟",
+        "text": "Two full bundles are ten."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐝",
+        "ask": "How many bees did we see?",
+        "right": "9",
+        "wrong": [
+         "8",
+         "5"
+        ],
+        "because": "One bundle of 5 and 4 more make 9.",
+        "chart": [
+         {
+          "emoji": "🐦",
+          "text": "birds",
+          "count": 7
+         },
+         {
+          "emoji": "🦋",
+          "text": "butterflies",
+          "count": 4
+         },
+         {
+          "emoji": "🐝",
+          "text": "bees",
+          "count": 9
+         }
+        ],
+        "tally": true
+       },
+       {
+        "emoji": "🐦",
+        "ask": "How many birds did we see?",
+        "right": "7",
+        "wrong": [
+         "6",
+         "10"
+        ],
+        "because": "One bundle of 5 and 2 more make 7.",
+        "chart": [
+         {
+          "emoji": "🐦",
+          "text": "birds",
+          "count": 7
+         },
+         {
+          "emoji": "🦋",
+          "text": "butterflies",
+          "count": 4
+         },
+         {
+          "emoji": "🐝",
+          "text": "bees",
+          "count": 9
+         }
+        ],
+        "tally": true
+       },
+       {
+        "emoji": "☀️",
+        "ask": "How many sunny days were there?",
+        "right": "8",
+        "wrong": [
+         "7",
+         "3"
+        ],
+        "because": "One bundle of 5 and 3 more make 8.",
+        "chart": [
+         {
+          "emoji": "☀️",
+          "text": "sunny days",
+          "count": 8
+         },
+         {
+          "emoji": "🌧️",
+          "text": "rainy days",
+          "count": 5
+         },
+         {
+          "emoji": "☁️",
+          "text": "cloudy days",
+          "count": 6
+         }
+        ],
+        "tally": true
+       },
+       {
+        "emoji": "☁️",
+        "ask": "How many cloudy days were there?",
+        "right": "6",
+        "wrong": [
+         "5",
+         "9"
+        ],
+        "because": "One bundle of 5 and 1 more make 6.",
+        "chart": [
+         {
+          "emoji": "☀️",
+          "text": "sunny days",
+          "count": 8
+         },
+         {
+          "emoji": "🌧️",
+          "text": "rainy days",
+          "count": 5
+         },
+         {
+          "emoji": "☁️",
+          "text": "cloudy days",
+          "count": 6
+         }
+        ],
+        "tally": true
+       },
+       {
+        "emoji": "🚗",
+        "ask": "How many cars went by?",
+        "right": "11",
+        "wrong": [
+         "10",
+         "12"
+        ],
+        "because": "Two bundles are 10, and 1 more makes 11.",
+        "chart": [
+         {
+          "emoji": "🚗",
+          "text": "cars",
+          "count": 11
+         },
+         {
+          "emoji": "🚌",
+          "text": "buses",
+          "count": 3
+         },
+         {
+          "emoji": "🚲",
+          "text": "bicycles",
+          "count": 6
+         }
+        ],
+        "tally": true
+       },
+       {
+        "emoji": "🚌",
+        "ask": "How many buses went by?",
+        "right": "3",
+        "wrong": [
+         "4",
+         "5"
+        ],
+        "because": "There is no full bundle. There are 3 single lines.",
+        "chart": [
+         {
+          "emoji": "🚗",
+          "text": "cars",
+          "count": 11
+         },
+         {
+          "emoji": "🚌",
+          "text": "buses",
+          "count": 3
+         },
+         {
+          "emoji": "🚲",
+          "text": "bicycles",
+          "count": 6
+         }
+        ],
+        "tally": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "data:picture",
+     "symbol": "Read a picture chart",
+     "emoji": "📊",
+     "quiz": {
+      "teach": "In a picture chart each picture stands for one. Each kind has its own row. Count the pictures in the row.",
+      "hint": "Find the right row first. Then count only that row.",
+      "skill": "NUMBERS",
+      "show": [
+       {
+        "emoji": "📊",
+        "text": "Each row is one kind."
+       },
+       {
+        "emoji": "🐶",
+        "text": "One picture stands for one dog."
+       },
+       {
+        "emoji": "👉",
+        "text": "Put your finger on the row and count."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐶",
+        "ask": "How many children have a dog?",
+        "right": "5",
+        "wrong": [
+         "3",
+         "2"
+        ],
+        "because": "There are 5 pictures in the row of dogs.",
+        "chart": [
+         {
+          "emoji": "🐶",
+          "text": "dogs",
+          "count": 5
+         },
+         {
+          "emoji": "🐱",
+          "text": "cats",
+          "count": 3
+         },
+         {
+          "emoji": "🐟",
+          "text": "fish",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "emoji": "🐟",
+        "ask": "How many children have a fish?",
+        "right": "2",
+        "wrong": [
+         "5",
+         "3"
+        ],
+        "because": "There are 2 pictures in the row of fish.",
+        "chart": [
+         {
+          "emoji": "🐶",
+          "text": "dogs",
+          "count": 5
+         },
+         {
+          "emoji": "🐱",
+          "text": "cats",
+          "count": 3
+         },
+         {
+          "emoji": "🐟",
+          "text": "fish",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "emoji": "🥭",
+        "ask": "How many mangoes are there?",
+        "right": "6",
+        "wrong": [
+         "4",
+         "5"
+        ],
+        "because": "There are 6 pictures in the row of mangoes.",
+        "chart": [
+         {
+          "emoji": "🥭",
+          "text": "mangoes",
+          "count": 6
+         },
+         {
+          "emoji": "🍎",
+          "text": "apples",
+          "count": 4
+         },
+         {
+          "emoji": "🍌",
+          "text": "bananas",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "emoji": "🍌",
+        "ask": "How many bananas are there?",
+        "right": "1",
+        "wrong": [
+         "4",
+         "2"
+        ],
+        "because": "There is only 1 picture in the row of bananas.",
+        "chart": [
+         {
+          "emoji": "🥭",
+          "text": "mangoes",
+          "count": 6
+         },
+         {
+          "emoji": "🍎",
+          "text": "apples",
+          "count": 4
+         },
+         {
+          "emoji": "🍌",
+          "text": "bananas",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "emoji": "🚌",
+        "ask": "How many children come by bus?",
+        "right": "4",
+        "wrong": [
+         "5",
+         "2"
+        ],
+        "because": "There are 4 pictures in the row of the bus.",
+        "chart": [
+         {
+          "emoji": "🚌",
+          "text": "bus",
+          "count": 4
+         },
+         {
+          "emoji": "🚲",
+          "text": "bicycle",
+          "count": 2
+         },
+         {
+          "emoji": "🚶",
+          "text": "on foot",
+          "count": 5
+         }
+        ]
+       },
+       {
+        "emoji": "⚽",
+        "ask": "How many balls are there?",
+        "right": "3",
+        "wrong": [
+         "5",
+         "4"
+        ],
+        "because": "There are 3 pictures in the row of balls.",
+        "chart": [
+         {
+          "emoji": "⚽",
+          "text": "balls",
+          "count": 3
+         },
+         {
+          "emoji": "🪁",
+          "text": "kites",
+          "count": 5
+         },
+         {
+          "emoji": "🚗",
+          "text": "cars",
+          "count": 4
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "data:compare",
+     "symbol": "Most, fewest, how many more?",
+     "emoji": "📈",
+     "quiz": {
+      "teach": "A chart helps us to compare. The longest row has the most. The shortest row has the fewest.",
+      "hint": "Put your finger at the end of each row. Which one goes further, and by how much?",
+      "skill": "COMPARING",
+      "show": [
+       {
+        "emoji": "📈",
+        "text": "The longest row has the most."
+       },
+       {
+        "emoji": "📉",
+        "text": "The shortest row has the fewest."
+       },
+       {
+        "emoji": "↔️",
+        "text": "What sticks out tells us how many more."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐾",
+        "ask": "Which pet do most children have?",
+        "right": "dogs",
+        "wrong": [
+         "cats",
+         "fish"
+        ],
+        "because": "The row of dogs is the longest.",
+        "chart": [
+         {
+          "emoji": "🐶",
+          "text": "dogs",
+          "count": 5
+         },
+         {
+          "emoji": "🐱",
+          "text": "cats",
+          "count": 3
+         },
+         {
+          "emoji": "🐟",
+          "text": "fish",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "emoji": "🏫",
+        "ask": "How do most children come to school?",
+        "right": "on foot",
+        "wrong": [
+         "bus",
+         "bicycle"
+        ],
+        "because": "The row of children on foot is the longest.",
+        "chart": [
+         {
+          "emoji": "🚌",
+          "text": "bus",
+          "count": 4
+         },
+         {
+          "emoji": "🚲",
+          "text": "bicycle",
+          "count": 2
+         },
+         {
+          "emoji": "🚶",
+          "text": "on foot",
+          "count": 5
+         }
+        ]
+       },
+       {
+        "emoji": "🧺",
+        "ask": "Which fruit do we have the fewest of?",
+        "right": "bananas",
+        "wrong": [
+         "mangoes",
+         "apples"
+        ],
+        "because": "The row of bananas is the shortest.",
+        "chart": [
+         {
+          "emoji": "🥭",
+          "text": "mangoes",
+          "count": 6
+         },
+         {
+          "emoji": "🍎",
+          "text": "apples",
+          "count": 4
+         },
+         {
+          "emoji": "🍌",
+          "text": "bananas",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "emoji": "🧸",
+        "ask": "Which toy do we have the most of?",
+        "right": "kites",
+        "wrong": [
+         "balls",
+         "cars"
+        ],
+        "because": "The row of kites is the longest.",
+        "chart": [
+         {
+          "emoji": "⚽",
+          "text": "balls",
+          "count": 3
+         },
+         {
+          "emoji": "🪁",
+          "text": "kites",
+          "count": 5
+         },
+         {
+          "emoji": "🚗",
+          "text": "cars",
+          "count": 4
+         }
+        ]
+       },
+       {
+        "emoji": "🐶",
+        "ask": "How many more dogs than cats are there?",
+        "right": "2",
+        "wrong": [
+         "3",
+         "5"
+        ],
+        "because": "5 dogs take away 3 cats leaves 2.",
+        "chart": [
+         {
+          "emoji": "🐶",
+          "text": "dogs",
+          "count": 5
+         },
+         {
+          "emoji": "🐱",
+          "text": "cats",
+          "count": 3
+         },
+         {
+          "emoji": "🐟",
+          "text": "fish",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "emoji": "🥭",
+        "ask": "How many more mangoes than bananas are there?",
+        "right": "5",
+        "wrong": [
+         "6",
+         "2"
+        ],
+        "because": "6 mangoes take away 1 banana leaves 5.",
+        "chart": [
+         {
+          "emoji": "🥭",
+          "text": "mangoes",
+          "count": 6
+         },
+         {
+          "emoji": "🍎",
+          "text": "apples",
+          "count": 4
+         },
+         {
+          "emoji": "🍌",
+          "text": "bananas",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "emoji": "🧮",
+        "ask": "How many toys are there altogether?",
+        "right": "12",
+        "wrong": [
+         "9",
+         "5"
+        ],
+        "because": "3 and 5 and 4 make 12.",
+        "chart": [
+         {
+          "emoji": "⚽",
+          "text": "balls",
+          "count": 3
+         },
+         {
+          "emoji": "🪁",
+          "text": "kites",
+          "count": 5
+         },
+         {
+          "emoji": "🚗",
+          "text": "cars",
+          "count": 4
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "data:hundreds",
+     "symbol": "Hundreds",
+     "emoji": "💯",
+     "quiz": {
+      "teach": "Ten tens make one hundred. The first digit tells the hundreds, the next one the tens, and the last one the ones.",
+      "hint": "Read it from the left: hundreds, tens, ones.",
+      "skill": "TENS",
+      "show": [
+       {
+        "emoji": "💯",
+        "text": "100 is one hundred."
+       },
+       {
+        "emoji": "🧱",
+        "text": "130 is one hundred and three tens."
+       },
+       {
+        "emoji": "🔢",
+        "text": "205 is two hundreds, no tens and five ones."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧱",
+        "ask": "What is 100 and 30?",
+        "right": "130",
+        "wrong": [
+         "103",
+         "300"
+        ],
+        "because": "One hundred and three tens is 130."
+       },
+       {
+        "emoji": "🔢",
+        "ask": "What is 200 and 5?",
+        "right": "205",
+        "wrong": [
+         "250",
+         "25"
+        ],
+        "because": "There are no tens, so a zero stands in the middle."
+       },
+       {
+        "emoji": "🔟",
+        "ask": "How many tens make one hundred?",
+        "right": "10",
+        "wrong": [
+         "100",
+         "5"
+        ],
+        "because": "Count in tens: the tenth ten is one hundred."
+       },
+       {
+        "emoji": "📈",
+        "ask": "Which number is the biggest?",
+        "right": "310",
+        "wrong": [
+         "301",
+         "130"
+        ],
+        "because": "It has 3 hundreds and also a ten."
+       },
+       {
+        "emoji": "➡️",
+        "ask": "Which number comes after 199?",
+        "right": "200",
+        "wrong": [
+         "190",
+         "1000"
+        ],
+        "because": "199 and 1 more is 200."
+       },
+       {
+        "emoji": "👀",
+        "ask": "In 472, how many hundreds are there?",
+        "right": "4",
+        "wrong": [
+         "7",
+         "2"
+        ],
+        "because": "The first digit tells the hundreds."
+       },
+       {
+        "emoji": "⬅️",
+        "ask": "Which number comes before 150?",
+        "right": "149",
+        "wrong": [
+         "151",
+         "140"
+        ],
+        "because": "150 take away 1 is 149."
+       }
+      ]
+     }
+    },
+    {
+     "id": "data:units",
+     "symbol": "Metre, kilogram or litre?",
+     "emoji": "⚖️",
+     "quiz": {
+      "teach": "We measure how long something is in metres and centimetres. We measure how heavy it is in kilograms and grams. We measure how much fits into a bottle in litres.",
+      "hint": "Do I want to know how long, how heavy, or how much it holds?",
+      "skill": "SHAPES",
+      "show": [
+       {
+        "emoji": "📏",
+        "text": "Metres: how long is the room?"
+       },
+       {
+        "emoji": "⚖️",
+        "text": "Kilograms: how heavy is the bag?"
+       },
+       {
+        "emoji": "🥛",
+        "text": "Litres: how much milk?"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥛",
+        "ask": "The milk in a big bottle. What do we measure it in?",
+        "right": "litres",
+        "wrong": [
+         "metres",
+         "kilograms"
+        ],
+        "because": "Milk is a liquid, and we measure it in litres."
+       },
+       {
+        "emoji": "🍚",
+        "ask": "A big bag of rice. How heavy is it? What do we measure it in?",
+        "right": "kilograms",
+        "wrong": [
+         "litres",
+         "metres"
+        ],
+        "because": "Kilograms tell how heavy something is."
+       },
+       {
+        "emoji": "🏫",
+        "ask": "How long is the school wall? What do we measure it in?",
+        "right": "metres",
+        "wrong": [
+         "litres",
+         "kilograms"
+        ],
+        "because": "Metres tell how long something is."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "How long is a pencil? What do we measure it in?",
+        "right": "centimetres",
+        "wrong": [
+         "kilograms",
+         "litres"
+        ],
+        "because": "A pencil is short, so we use small steps: centimetres."
+       },
+       {
+        "emoji": "🍅",
+        "ask": "You want to know how heavy the tomatoes are. What do you use?",
+        "right": "scales",
+        "wrong": [
+         "a ruler",
+         "a clock"
+        ],
+        "because": "Scales show how heavy something is."
+       },
+       {
+        "emoji": "📏",
+        "ask": "You want to know how long the table is. What do you use?",
+        "right": "a tape measure",
+        "wrong": [
+         "a spoon",
+         "a thermometer"
+        ],
+        "because": "A tape measure shows metres and centimetres."
+       }
+      ]
+     }
+    },
+    {
+     "id": "data:order",
+     "symbol": "First, second, third",
+     "emoji": "🏁",
+     "quiz": {
+      "teach": "In a row everybody has a place: first, second, third, fourth, fifth. Last is the place at the very end.",
+      "hint": "Start at the front and count the places.",
+      "skill": "NUMBERS",
+      "show": [
+       {
+        "emoji": "🥇",
+        "text": "First is place one."
+       },
+       {
+        "emoji": "🥈",
+        "text": "Second is place two."
+       },
+       {
+        "emoji": "🥉",
+        "text": "Third is place three."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏁",
+        "ask": "They run in this order. Who is second?",
+        "text": "cat, dog, hen, pig",
+        "right": "the dog",
+        "wrong": [
+         "the cat",
+         "the hen"
+        ],
+        "because": "Count from the front: cat, dog. The dog is second."
+       },
+       {
+        "emoji": "🏁",
+        "ask": "They run in this order. Who is last?",
+        "text": "cat, dog, hen, pig",
+        "right": "the pig",
+        "wrong": [
+         "the cat",
+         "the dog"
+        ],
+        "because": "After the pig nobody comes."
+       },
+       {
+        "emoji": "🚉",
+        "ask": "They stand in a queue. Who is third?",
+        "text": "Anu, Meena, Ravi, Arun",
+        "right": "Ravi",
+        "wrong": [
+         "Anu",
+         "Meena"
+        ],
+        "because": "Anu is first, Meena is second, and Ravi is third."
+       },
+       {
+        "emoji": "🚉",
+        "ask": "They stand in a queue. Who is first?",
+        "text": "Anu, Meena, Ravi, Arun",
+        "right": "Anu",
+        "wrong": [
+         "Arun",
+         "Ravi"
+        ],
+        "because": "Anu stands at the front."
+       },
+       {
+        "emoji": "🔤",
+        "ask": "Which letter is fourth?",
+        "text": "A, B, C, D, E",
+        "right": "D",
+        "wrong": [
+         "C",
+         "E"
+        ],
+        "because": "Count: A, B, C, D."
+       },
+       {
+        "emoji": "🎨",
+        "ask": "Which colour is in the middle?",
+        "text": "red, green, blue",
+        "right": "green",
+        "wrong": [
+         "red",
+         "blue"
+        ],
+        "because": "One colour is before it and one is after it."
+       },
+       {
+        "emoji": "📅",
+        "ask": "Which day is the fifth in this row?",
+        "text": "Monday, Tuesday, Wednesday, Thursday, Friday",
+        "right": "Friday",
+        "wrong": [
+         "Thursday",
+         "Monday"
+        ],
+        "because": "Count the days: Friday is number five."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_listening_stories",
+   "title": "More listening stories",
+   "emoji": "🎙️",
+   "blurb": "New stories to hear. Listen for who, where and why.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "tale:lamp",
+     "symbol": "The night without lights",
+     "emoji": "🕯️",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "One evening all the lights in the village went out.",
+       "Asha was afraid, and she held her grandmother’s hand.",
+       "Grandma lit a small lamp and put it in the window.",
+       "A man who had lost his way saw it and came to the house.",
+       "He said: your little lamp showed me the road."
+      ],
+      "show": [
+       {
+        "emoji": "👧",
+        "text": "Asha"
+       },
+       {
+        "emoji": "👵",
+        "text": "Grandma"
+       },
+       {
+        "emoji": "🌃",
+        "text": "a dark night"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "💡",
+        "ask": "What went out in the village?",
+        "right": "the lights",
+        "wrong": [
+         "the cows",
+         "the children"
+        ],
+        "because": "All the lights went out.",
+        "line": 0
+       },
+       {
+        "emoji": "😟",
+        "ask": "How did Asha feel?",
+        "right": "afraid",
+        "wrong": [
+         "proud",
+         "angry"
+        ],
+        "because": "She was afraid, so she held her grandmother’s hand.",
+        "line": 1
+       },
+       {
+        "emoji": "🪟",
+        "ask": "Where did Grandma put the lamp?",
+        "right": "in the window",
+        "wrong": [
+         "under the bed",
+         "on the road"
+        ],
+        "because": "She put it in the window.",
+        "line": 2
+       },
+       {
+        "emoji": "🚶",
+        "ask": "How did the lamp help the man?",
+        "right": "he found the way",
+        "wrong": [
+         "he could cook rice",
+         "he became warm"
+        ],
+        "because": "It showed him the road.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:well",
+     "symbol": "The bucket with a hole",
+     "emoji": "🪣",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Kiran had two buckets, and one of them had a small hole.",
+       "Each day he carried water home on the same path.",
+       "The bucket with the hole was always half empty at home.",
+       "After some weeks flowers grew on one side of the path.",
+       "Kiran laughed: the hole had watered them every day."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Kiran"
+       },
+       {
+        "emoji": "🪣",
+        "text": "a bucket"
+       },
+       {
+        "emoji": "🌱",
+        "text": "small plants"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪣",
+        "ask": "What was wrong with one bucket?",
+        "right": "it had a hole",
+        "wrong": [
+         "it was too heavy",
+         "it had no handle"
+        ],
+        "because": "One of them had a small hole.",
+        "line": 0
+       },
+       {
+        "emoji": "🏠",
+        "ask": "How full was that bucket at home?",
+        "right": "half empty",
+        "wrong": [
+         "quite full",
+         "full of sand"
+        ],
+        "because": "On the way water ran out.",
+        "line": 2
+       },
+       {
+        "emoji": "🌼",
+        "ask": "What grew beside the path?",
+        "right": "flowers",
+        "wrong": [
+         "mango trees",
+         "rice"
+        ],
+        "because": "Flowers grew on one side of the path.",
+        "line": 3
+       },
+       {
+        "emoji": "💧",
+        "ask": "Who watered them?",
+        "right": "the bucket did",
+        "wrong": [
+         "the rain did",
+         "a farmer did"
+        ],
+        "because": "Water dropped out of the hole every day.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:drum",
+     "symbol": "The lost drum",
+     "emoji": "🥁",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Leela wanted to play her drum at the school feast.",
+       "In the morning the drum was not on the shelf.",
+       "She looked under the bed, and she looked behind the door.",
+       "Then she heard it from the garden: dum, dum, dum.",
+       "The goat was there, and it was dancing on the drum!"
+      ],
+      "show": [
+       {
+        "emoji": "👧",
+        "text": "Leela"
+       },
+       {
+        "emoji": "🥁",
+        "text": "a drum"
+       },
+       {
+        "emoji": "🐐",
+        "text": "a goat"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎉",
+        "ask": "Where did Leela want to play?",
+        "right": "at the school feast",
+        "wrong": [
+         "at the bus station",
+         "at the doctor’s"
+        ],
+        "because": "She wanted to play at the school feast.",
+        "line": 0
+       },
+       {
+        "emoji": "🔎",
+        "ask": "Where did she look first?",
+        "right": "under the bed",
+        "wrong": [
+         "in the garden",
+         "on the roof"
+        ],
+        "because": "First she looked under the bed.",
+        "line": 2
+       },
+       {
+        "emoji": "👂",
+        "ask": "How did she know where the drum was?",
+        "right": "she heard it",
+        "wrong": [
+         "she smelled it",
+         "her aunt told her"
+        ],
+        "because": "She heard dum, dum, dum from the garden.",
+        "line": 3
+       },
+       {
+        "emoji": "🐐",
+        "ask": "Who had the drum?",
+        "right": "the goat",
+        "wrong": [
+         "her brother",
+         "the dog"
+        ],
+        "because": "The goat was dancing on it.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:seedling",
+     "symbol": "Two friends and a tree",
+     "emoji": "🌳",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Ravi and Sana planted a little tree near the school.",
+       "In the hot month of April its leaves hung down.",
+       "Ravi said: it is dead, let us go.",
+       "Sana gave it a cup of water every morning.",
+       "In June it had new green leaves, and Ravi carried the water too."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Ravi"
+       },
+       {
+        "emoji": "👧",
+        "text": "Sana"
+       },
+       {
+        "emoji": "🌱",
+        "text": "a little tree"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏫",
+        "ask": "Where did they plant the tree?",
+        "right": "near the school",
+        "wrong": [
+         "by the river",
+         "on a hill"
+        ],
+        "because": "They planted it near the school.",
+        "line": 0
+       },
+       {
+        "emoji": "🍂",
+        "ask": "What was wrong with the leaves in April?",
+        "right": "they hung down",
+        "wrong": [
+         "they turned blue",
+         "a goat ate them"
+        ],
+        "because": "It was hot, and the tree was thirsty.",
+        "line": 1
+       },
+       {
+        "emoji": "🥤",
+        "ask": "What did Sana do every morning?",
+        "right": "she gave it water",
+        "wrong": [
+         "she sang to it",
+         "she cut it"
+        ],
+        "because": "She gave it a cup of water.",
+        "line": 3
+       },
+       {
+        "emoji": "💚",
+        "ask": "Why did Ravi carry water at the end?",
+        "right": "he saw that it helped",
+        "wrong": [
+         "he was thirsty",
+         "he had to go home"
+        ],
+        "because": "The new leaves showed him that Sana was right.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:coin",
+     "symbol": "The coin on the road",
+     "emoji": "🪙",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Imran found a ten rupee coin on the road.",
+       "He wanted to buy a sweet with it.",
+       "Then he saw an old man who was looking for something in the dust.",
+       "Imran asked: is this yours? The old man smiled and said yes.",
+       "He could now take the bus home, and he thanked Imran."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Imran"
+       },
+       {
+        "emoji": "🛣️",
+        "text": "a road"
+       },
+       {
+        "emoji": "👴",
+        "text": "an old man"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪙",
+        "ask": "What did Imran find?",
+        "right": "a coin",
+        "wrong": [
+         "a key",
+         "a ring"
+        ],
+        "because": "He found a ten rupee coin.",
+        "line": 0
+       },
+       {
+        "emoji": "🍬",
+        "ask": "What did he want to buy at first?",
+        "right": "a sweet",
+        "wrong": [
+         "a kite",
+         "a pen"
+        ],
+        "because": "He wanted to buy a sweet.",
+        "line": 1
+       },
+       {
+        "emoji": "👴",
+        "ask": "Who had lost it?",
+        "right": "the old man",
+        "wrong": [
+         "his sister",
+         "the driver"
+        ],
+        "because": "The old man was looking for it.",
+        "line": 3
+       },
+       {
+        "emoji": "🚌",
+        "ask": "What did the old man need it for?",
+        "right": "the bus",
+        "wrong": [
+         "a cup of tea",
+         "a newspaper"
+        ],
+        "because": "With the coin he could take the bus home.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:cloud",
+     "symbol": "The little cloud",
+     "emoji": "☁️",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "A small cloud was sad, because the big clouds laughed at it.",
+       "It flew away alone, over hills and fields.",
+       "There it saw a frog in a pond that was nearly dry.",
+       "The little cloud rained until not one drop was left.",
+       "The frog jumped into the water and sang all night."
+      ],
+      "show": [
+       {
+        "emoji": "☁️",
+        "text": "a small cloud"
+       },
+       {
+        "emoji": "🐸",
+        "text": "a frog"
+       },
+       {
+        "emoji": "🏞️",
+        "text": "a dry pond"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "☁️",
+        "ask": "Why was the small cloud sad?",
+        "right": "the others laughed at it",
+        "wrong": [
+         "it was too hot for it",
+         "it had lost its hat"
+        ],
+        "because": "The big clouds laughed at it.",
+        "line": 0
+       },
+       {
+        "emoji": "🏞️",
+        "ask": "What was wrong with the pond?",
+        "right": "it was nearly dry",
+        "wrong": [
+         "it was too deep",
+         "it was full of ice"
+        ],
+        "because": "There was hardly any water left.",
+        "line": 2
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "What did the cloud do?",
+        "right": "it rained",
+        "wrong": [
+         "it snowed",
+         "it slept"
+        ],
+        "because": "It rained until not one drop was left.",
+        "line": 3
+       },
+       {
+        "emoji": "🐸",
+        "ask": "How did the frog feel at the end?",
+        "right": "happy",
+        "wrong": [
+         "cross",
+         "lonely"
+        ],
+        "because": "It jumped into the water and sang all night.",
+        "line": 4
        }
       ]
      }

@@ -5,6 +5,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -36,6 +38,7 @@ import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.worksheet.engine.StrokeProgress
 import com.example.kidstracer.features.worksheet.engine.WritingStep
 import com.example.kidstracer.ui.KidsColors
+import com.example.kidstracer.ui.PageAndSide
 import com.example.kidstracer.ui.PrimaryActionButton
 import com.example.kidstracer.ui.Text
 import org.json.JSONArray
@@ -76,14 +79,18 @@ fun LineWritingScreen(step: WritingStep, library: GlyphLibrary, onSay: (String) 
     // The word itself is said, never shown, before it is written.
     LaunchedEffect(step.id, part) { onSay(if (part == LinePart.WRITE && kind == WritingStep.Kind.ALONE && !letter) "Write the word ${step.input}." else if (part == LinePart.TRACE) "${step.input} Follow the grey letters." else task) }
     BackHandler { onBack() }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val head: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text(task, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (step.picture.isNotEmpty()) Text(step.picture, fontSize = 44.sp)
         }
+    }
+    val model: @Composable () -> Unit = {
         if (part == LinePart.LOOK && kind != WritingStep.Kind.OWN || part == LinePart.WRITE && kind == WritingStep.Kind.LINES) Model(step.input, library)
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    }
+    val page: @Composable (Modifier) -> Unit = { m ->
+        BoxWithConstraints(m.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val w = maxWidth.value; val h = maxHeight.value
             val sheet = remember(step.id, w, h) { LineSheet.of(if (kind == WritingStep.Kind.OWN) OWN_ROOM else step.input, library, w, h, 1.5f, .5f) }
             if (sheet != null) key(step.id, part, w) {
@@ -94,6 +101,8 @@ fun LineWritingScreen(step: WritingStep, library: GlyphLibrary, onSay: (String) 
                 }
             }
         }
+    }
+    val buttons: @Composable () -> Unit = {
         if (part == LinePart.WRITE) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { keep(lines.dropLast(1)) }, enabled = lines.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text("↶ Undo") }
             OutlinedButton(onClick = { keep(emptyList()) }, enabled = lines.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text("⌫ Erase") }
@@ -106,6 +115,19 @@ fun LineWritingScreen(step: WritingStep, library: GlyphLibrary, onSay: (String) 
                 PrimaryActionButton("👍  Yes, finished", { onDone(lines) }, Modifier.fillMaxWidth())
                 OutlinedButton(onClick = { ink = ""; part = LinePart.WRITE }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Write it once more") }
             }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Sideways everything but the lines moves to the side, because height is what is missing there.
+        if (maxHeight < 480.dp && maxWidth > maxHeight) PageAndSide(
+            page = { Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { model(); page(Modifier.weight(1f)) } },
+            side = {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { head() }
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { buttons() }
+            },
+        )
+        else Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            head(); model(); page(Modifier.weight(1f)); buttons()
         }
     }
 }
