@@ -379,14 +379,14 @@ private fun LessonScreen(
                 id = attempt.id, tasks = remember(attempt.id) { LetterTeams.read(item.teams, attempt.seed, rnd) }, words = remember(attempt.id) { LetterTeams.toRead(item.teams, attempt.seed) }, voice = voice,
                 onHint = { change(attempt.hint(kind)) }, onResult = { part, right, _, helped -> change(attempt.answer(kind, Skill.of(kind, item, false), right, null, part, helped)) }, onNext = { next() },
             )
-            StepKind.LAY, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER, StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS, StepKind.CALENDAR, StepKind.WHERE -> item.hands?.let { h ->
+            StepKind.LAY, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER, StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS, StepKind.CALENDAR, StepKind.WHERE, StepKind.SIGNS, StepKind.PARTS -> item.hands?.let { h ->
                 val onHint = { change(attempt.hint(kind)) }
                 val onResult = { part: Int, right: Boolean, helped: Boolean -> change(attempt.answer(kind, Skill.of(kind, item, false), right, null, part, helped)) }
                 when (kind) {
                     StepKind.LAY -> LayBlocksCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.lengths(h.blocks!!, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.ORDER -> OrderCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.orders(h, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.CLOCK -> ChoiceParts(attempt.id, remember(attempt.id) { HandsOnTasks.readClock(h.clock, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
-                    StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS, StepKind.CALENDAR, StepKind.WHERE -> ChoiceParts(attempt.id, remember(attempt.id) { ShapeTasks.ask(h.shapes!!, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
+                    StepKind.GEOMETRY, StepKind.ALGEBRA, StepKind.TENS_ONES, StepKind.GROUPS, StepKind.CALENDAR, StepKind.WHERE, StepKind.SIGNS, StepKind.PARTS -> ChoiceParts(attempt.id, remember(attempt.id) { ShapeTasks.ask(h.shapes!!, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
                     StepKind.LATER -> ChoiceParts(attempt.id, remember(attempt.id) { HandsOnTasks.later(h.clock, rnd) }, { h.hint }, voice, onHint, onResult) { next() }
                     StepKind.SET_CLOCK -> SetClockCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.setClock(h.clock, rnd) }, voice, onHint, onResult) { next() }
                     StepKind.PAY -> PayCard(attempt.id, h, remember(attempt.id) { HandsOnTasks.pay(h, rnd) }, voice, onHint, onResult) { next() }
@@ -394,7 +394,7 @@ private fun LessonScreen(
                 }
             }
             StepKind.QUIZ -> item.quiz?.let { z ->
-                ChoiceParts(attempt.id, remember(attempt.id) { Quizzes.ask(z, rnd) }, { z.hint }, voice, { change(attempt.hint(kind)) }, { part, right, helped -> change(attempt.answer(kind, z.skill, right, null, part, helped)) }) { next() }
+                ChoiceParts(attempt.id, remember(attempt.id) { Quizzes.ask(z, rnd) }, { Quizzes.hint(z, it) }, voice, { change(attempt.hint(kind)) }, { part, right, helped -> change(attempt.answer(kind, z.skill, right, null, part, helped)) }) { next() }
             }
             StepKind.TRUTH -> {
                 val tasks = remember(attempt.id) { Truths.ask(item, rnd) }

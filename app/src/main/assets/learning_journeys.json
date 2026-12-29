@@ -1,5 +1,5 @@
 {
- "schema_version": "1.24.0",
+ "schema_version": "1.25.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -70,8 +70,8 @@
    "id": "i",
    "ipa": "ɪ",
    "kind": "VOWEL",
-   "example": "idli",
-   "guide": "Short, as in idli and pig. Not \"ee\".",
+   "example": "insect",
+   "guide": "Short, as in insect and pig. Not \"ee\".",
    "review": "DRAFT"
   },
   {
@@ -213,6 +213,7 @@
     "listening_games",
     "letter_sounds",
     "blend_and_read",
+    "listening_stories",
     "little_words",
     "first_sentences",
     "first_stories",
@@ -241,9 +242,11 @@
     "number_line",
     "number_bonds",
     "adding_and_taking_away",
+    "zero_and_signs",
     "number_patterns",
     "tens_and_ones",
     "same_groups",
+    "halves_and_quarters",
     "days_and_months",
     "clock_and_coins"
    ]
@@ -255,8 +258,11 @@
    "turn": 1,
    "journeys": [
     "world_around_us",
+    "my_body",
     "animal_life",
+    "safe_and_well",
     "fruits_and_seeds",
+    "weather_and_seasons",
     "try_and_see"
    ]
   },
@@ -361,8 +367,8 @@
     {
      "id": "letter:I",
      "symbol": "I",
-     "cue": "Idli",
-     "emoji": "🍚",
+     "cue": "Insect",
+     "emoji": "🐞",
      "confusable": [
       "L",
       "T"
@@ -498,15 +504,15 @@
     {
      "id": "letter:X",
      "symbol": "X",
-     "cue": "Xylophone",
-     "emoji": "🎵",
+     "cue": "X-ray",
+     "emoji": "🦴",
      "confusable": []
     },
     {
      "id": "letter:Y",
      "symbol": "Y",
-     "cue": "Yak",
-     "emoji": "🐂",
+     "cue": "Yarn",
+     "emoji": "🧶",
      "confusable": []
     },
     {
@@ -1957,7 +1963,7 @@
         "emoji": "",
         "ask": "Which one is a rectangle?",
         "fact": "The {it} is a rectangle.",
-        "why": "A rectangle has 4 straight sides and 4 corners.",
+        "why": "A rectangle has 4 straight sides and 4 square corners.",
         "things": [
          [
           "envelope",
@@ -2909,8 +2915,8 @@
     {
      "id": "sound:i",
      "symbol": "i",
-     "cue": "Idli",
-     "emoji": "🍚",
+     "cue": "Insect",
+     "emoji": "🐞",
      "quantity": 0,
      "sound": "i",
      "confusable": [
@@ -3072,8 +3078,8 @@
     {
      "id": "sound:y",
      "symbol": "y",
-     "cue": "Yak",
-     "emoji": "🐂",
+     "cue": "Yarn",
+     "emoji": "🧶",
      "quantity": 0,
      "sound": "y",
      "confusable": []
@@ -3715,25 +3721,25 @@
       "listen": true,
       "groups": [
        {
-        "name": "cat",
-        "emoji": "🐱",
-        "ask": "Which one rhymes with cat?",
-        "fact": "Listen: {it}, cat. They rhyme.",
-        "why": "Listen to the end: cat, hat, bat.",
+        "name": "bag",
+        "emoji": "🎒",
+        "ask": "Which one rhymes with bag?",
+        "fact": "Listen: {it}, bag. They rhyme.",
+        "why": "Listen to the end: bag, flag, tag.",
         "things": [
          [
-          "hat",
-          "🎩"
+          "flag",
+          "🚩"
          ],
          [
-          "bat",
-          "🦇"
+          "tag",
+          "🏷️"
          ]
         ],
         "new": [
          [
-          "rat",
-          "🐀"
+          "wag",
+          "🐕"
          ]
         ]
        },
@@ -9871,7 +9877,7 @@
         "right": "bunch",
         "wrong": [
          "slice",
-         "cup"
+         "drop"
         ],
         "because": "A bunch is many that grow or are held together."
        },
@@ -11010,6 +11016,2261 @@
      }
     }
    ]
+  },
+  {
+   "id": "listening_stories",
+   "title": "Listening stories",
+   "emoji": "🎧",
+   "blurb": "Hear a short story, then say what happened.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "tale:mango",
+     "symbol": "The high mango",
+     "emoji": "🥭",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Anu saw a ripe mango high up in the tree.",
+       "She jumped, but she could not reach it.",
+       "A monkey sat on the branch and looked at her.",
+       "Anu gave the monkey a banana.",
+       "The monkey shook the branch, and the mango fell down."
+      ],
+      "show": [
+       {
+        "emoji": "👧",
+        "text": "Anu"
+       },
+       {
+        "emoji": "🥭",
+        "text": "a mango"
+       },
+       {
+        "emoji": "🐒",
+        "text": "a monkey"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌳",
+        "ask": "Where was the mango?",
+        "right": "in the tree",
+        "wrong": [
+         "in a basket",
+         "on the table"
+        ],
+        "because": "The mango was high up in the tree.",
+        "line": 0
+       },
+       {
+        "emoji": "🎁",
+        "ask": "What did Anu give the monkey?",
+        "right": "🍌 banana",
+        "wrong": [
+         "🥭 mango",
+         "🥜 nut"
+        ],
+        "because": "Anu gave the monkey a banana.",
+        "line": 3
+       },
+       {
+        "emoji": "🥭",
+        "ask": "How did the mango come down?",
+        "right": "the monkey shook the branch",
+        "wrong": [
+         "Anu climbed up",
+         "the wind blew"
+        ],
+        "because": "The monkey shook the branch, and the mango fell.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:rain",
+     "symbol": "The paper boat",
+     "emoji": "⛵",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "It rained all morning, and Ravi could not play outside.",
+       "He was sad and sat at the window.",
+       "His grandmother folded a boat from an old newspaper.",
+       "When the rain stopped, Ravi put the boat in a puddle.",
+       "It sailed to the other side, and Ravi laughed."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Ravi"
+       },
+       {
+        "emoji": "🌧️",
+        "text": "a rainy day"
+       },
+       {
+        "emoji": "⛵",
+        "text": "a boat"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪟",
+        "ask": "Why was Ravi sad?",
+        "right": "he could not play outside",
+        "wrong": [
+         "he lost his boat",
+         "he was hungry"
+        ],
+        "because": "It rained, so he could not play outside.",
+        "line": 0
+       },
+       {
+        "emoji": "👵",
+        "ask": "Who made the boat?",
+        "right": "his grandmother",
+        "wrong": [
+         "his sister",
+         "Ravi"
+        ],
+        "because": "His grandmother folded it.",
+        "line": 2
+       },
+       {
+        "emoji": "📰",
+        "ask": "What was the boat made of?",
+        "right": "newspaper",
+        "wrong": [
+         "wood",
+         "a leaf"
+        ],
+        "because": "She folded it from an old newspaper.",
+        "line": 2
+       },
+       {
+        "emoji": "😄",
+        "ask": "How did Ravi feel at the end?",
+        "right": "happy",
+        "wrong": [
+         "angry",
+         "scared"
+        ],
+        "because": "He laughed, so he was happy.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:puppy",
+     "symbol": "Where is Moti?",
+     "emoji": "🐶",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Moti the puppy was not in his basket.",
+       "Tara looked under the bed, but she found only a shoe.",
+       "Then she heard a small sound from the kitchen.",
+       "Moti sat inside the big cooking pot.",
+       "He wagged his tail, and Tara lifted him out."
+      ],
+      "show": [
+       {
+        "emoji": "👧",
+        "text": "Tara"
+       },
+       {
+        "emoji": "🐶",
+        "text": "Moti"
+       },
+       {
+        "emoji": "🥘",
+        "text": "a pot"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🛏️",
+        "ask": "What did Tara find under the bed?",
+        "right": "👟 shoe",
+        "wrong": [
+         "🐶 puppy",
+         "⚽ ball"
+        ],
+        "because": "She found only a shoe.",
+        "line": 1
+       },
+       {
+        "emoji": "👂",
+        "ask": "How did Tara know where to look next?",
+        "right": "she heard a sound",
+        "wrong": [
+         "she saw his tail",
+         "her mother told her"
+        ],
+        "because": "She heard a small sound from the kitchen.",
+        "line": 2
+       },
+       {
+        "emoji": "🔎",
+        "ask": "Where was Moti?",
+        "right": "in the cooking pot",
+        "wrong": [
+         "in his basket",
+         "in the garden"
+        ],
+        "because": "He sat inside the big cooking pot.",
+        "line": 3
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:seed",
+     "symbol": "Two seeds",
+     "emoji": "🌱",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "Sam and Asha each planted a seed.",
+       "Asha gave her seed a little water every day.",
+       "Sam forgot his seed, because he wanted to play.",
+       "After two weeks Asha had a small green plant.",
+       "Sam was sad, so Asha gave him a new seed and said: we will water it together."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Sam"
+       },
+       {
+        "emoji": "👧",
+        "text": "Asha"
+       },
+       {
+        "emoji": "🌱",
+        "text": "a plant"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "💧",
+        "ask": "What did Asha do every day?",
+        "right": "she watered the seed",
+        "wrong": [
+         "she dug it up",
+         "she sang to it"
+        ],
+        "because": "Asha gave her seed a little water every day.",
+        "line": 1
+       },
+       {
+        "emoji": "🤔",
+        "ask": "Why did nothing grow in Sam’s pot?",
+        "right": "it got no water",
+        "wrong": [
+         "a bird ate the seed",
+         "it was too small"
+        ],
+        "because": "Sam forgot his seed, so it got no water.",
+        "line": 2
+       },
+       {
+        "emoji": "🤝",
+        "ask": "What did Asha do when Sam was sad?",
+        "right": "she gave him a new seed",
+        "wrong": [
+         "she laughed at him",
+         "she took his pot"
+        ],
+        "because": "She gave him a new seed and wanted to help him.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:bus",
+     "symbol": "The empty seat",
+     "emoji": "🚌",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "The bus was full, and Omar had the last seat.",
+       "An old man got in with two heavy bags.",
+       "Omar stood up and said: please sit here.",
+       "The old man smiled and sat down.",
+       "When Omar got off, the man waved to him from the window."
+      ],
+      "show": [
+       {
+        "emoji": "👦",
+        "text": "Omar"
+       },
+       {
+        "emoji": "👴",
+        "text": "an old man"
+       },
+       {
+        "emoji": "🚌",
+        "text": "a bus"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧳",
+        "ask": "What did the old man carry?",
+        "right": "two heavy bags",
+        "wrong": [
+         "a small dog",
+         "an umbrella"
+        ],
+        "because": "He got in with two heavy bags.",
+        "line": 1
+       },
+       {
+        "emoji": "💺",
+        "ask": "Why did Omar stand up?",
+        "right": "the old man needed the seat",
+        "wrong": [
+         "he wanted to get off",
+         "the seat was wet"
+        ],
+        "because": "Omar gave his seat to the old man.",
+        "line": 2
+       },
+       {
+        "emoji": "👋",
+        "ask": "What did the man do at the end?",
+        "right": "he waved",
+        "wrong": [
+         "he cried",
+         "he slept"
+        ],
+        "because": "He waved to Omar from the window.",
+        "line": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "tale:crow",
+     "symbol": "The clever crow",
+     "emoji": "🐦",
+     "quiz": {
+      "teach": "Listen to the story. The words are hidden, so listen well. Then answer the questions.",
+      "hint": "Listen to that part once more.",
+      "skill": "TALES",
+      "tale": [
+       "On a hot day a crow was very thirsty.",
+       "It found a pot, but the water was far down.",
+       "The crow dropped small stones into the pot, one by one.",
+       "The water came up, higher and higher.",
+       "Then the crow could drink."
+      ],
+      "show": [
+       {
+        "emoji": "🐦",
+        "text": "a crow"
+       },
+       {
+        "emoji": "🏺",
+        "text": "a pot"
+       },
+       {
+        "emoji": "☀️",
+        "text": "a hot day"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "😮",
+        "ask": "What did the crow want?",
+        "right": "water",
+        "wrong": [
+         "food",
+         "a nest"
+        ],
+        "because": "The crow was very thirsty.",
+        "line": 0
+       },
+       {
+        "emoji": "🏺",
+        "ask": "Why could it not drink at first?",
+        "right": "the water was too far down",
+        "wrong": [
+         "the pot was closed",
+         "the water was hot"
+        ],
+        "because": "The water was far down in the pot.",
+        "line": 1
+       },
+       {
+        "emoji": "🪨",
+        "ask": "What did the crow drop into the pot?",
+        "right": "stones",
+        "wrong": [
+         "leaves",
+         "eggs"
+        ],
+        "because": "It dropped small stones, one by one.",
+        "line": 2
+       },
+       {
+        "emoji": "⬆️",
+        "ask": "What happened to the water?",
+        "right": "it came up",
+        "wrong": [
+         "it ran out",
+         "it froze"
+        ],
+        "because": "The stones took up room, so the water came up.",
+        "line": 3
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "my_body",
+   "title": "My body and my senses",
+   "emoji": "🧒",
+   "blurb": "Parts of the body, the five senses, and what the body needs.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "body:parts",
+     "symbol": "Parts of my body",
+     "emoji": "🧒",
+     "quiz": {
+      "teach": "Your body has many parts. Each part has its own work to do.",
+      "hint": "Touch that part of your own body. What do you use it for?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👋",
+        "text": "We wave with our hands."
+       },
+       {
+        "emoji": "👣",
+        "text": "We stand on our feet."
+       },
+       {
+        "emoji": "🦷",
+        "text": "We bite with our teeth."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏃",
+        "ask": "What do we run with?",
+        "right": "legs",
+        "wrong": [
+         "ears",
+         "teeth"
+        ],
+        "because": "Our legs and feet carry us when we run."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "What do we bite an apple with?",
+        "right": "teeth",
+        "wrong": [
+         "knees",
+         "fingers"
+        ],
+        "because": "Teeth bite and chew the food."
+       },
+       {
+        "emoji": "✍️",
+        "ask": "What holds the pencil when we write?",
+        "right": "fingers",
+        "wrong": [
+         "toes",
+         "lips"
+        ],
+        "because": "Our fingers hold the pencil."
+       },
+       {
+        "emoji": "💪",
+        "ask": "Where does your arm bend?",
+        "right": "elbow",
+        "wrong": [
+         "knee",
+         "neck"
+        ],
+        "because": "The elbow is in the middle of the arm."
+       },
+       {
+        "emoji": "🦵",
+        "ask": "Where does your leg bend?",
+        "right": "knee",
+        "wrong": [
+         "elbow",
+         "chin"
+        ],
+        "because": "The knee is in the middle of the leg."
+       },
+       {
+        "emoji": "🤸",
+        "ask": "What joins your head to your body?",
+        "right": "neck",
+        "wrong": [
+         "wrist",
+         "ankle"
+        ],
+        "because": "The neck holds the head and lets it turn."
+       },
+       {
+        "emoji": "🦶",
+        "ask": "What is at the end of each foot?",
+        "right": "toes",
+        "wrong": [
+         "thumbs",
+         "elbows"
+        ],
+        "because": "Most people have five toes on each foot."
+       },
+       {
+        "emoji": "🤷",
+        "ask": "What is at the top of each arm?",
+        "right": "shoulder",
+        "wrong": [
+         "heel",
+         "knee"
+        ],
+        "because": "The arm starts at the shoulder."
+       },
+       {
+        "emoji": "👁️",
+        "ask": "What closes when we blink?",
+        "right": "eyelids",
+        "wrong": [
+         "nostrils",
+         "ears"
+        ],
+        "because": "Eyelids close to keep the eyes clean and safe."
+       }
+      ]
+     }
+    },
+    {
+     "id": "body:senses",
+     "symbol": "My five senses",
+     "emoji": "👃",
+     "quiz": {
+      "teach": "We see, hear, smell, taste and touch. These are our five senses. They tell us about the world. Some people use one sense less and the others more.",
+      "hint": "Close your eyes and think. How would you find out about this thing?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👀",
+        "text": "We see with our eyes."
+       },
+       {
+        "emoji": "👂",
+        "text": "We hear with our ears."
+       },
+       {
+        "emoji": "✋",
+        "text": "We feel with our skin."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌈",
+        "ask": "How do we find out about a rainbow?",
+        "right": "see it",
+        "wrong": [
+         "hear it",
+         "smell it"
+        ],
+        "because": "A rainbow has no sound and no smell. We see it."
+       },
+       {
+        "emoji": "🎵",
+        "ask": "How do we find out about a song?",
+        "right": "hear it",
+        "wrong": [
+         "taste it",
+         "smell it"
+        ],
+        "because": "Sound comes in through our ears."
+       },
+       {
+        "emoji": "🌹",
+        "ask": "What do we smell a rose with?",
+        "right": "nose",
+        "wrong": [
+         "ears",
+         "tongue"
+        ],
+        "because": "Smells go in through the nose."
+       },
+       {
+        "emoji": "🍋",
+        "ask": "Which part tells us that a lemon is sour?",
+        "right": "tongue",
+        "wrong": [
+         "skin",
+         "ears"
+        ],
+        "because": "We taste with the tongue."
+       },
+       {
+        "emoji": "🧊",
+        "ask": "Which part tells us that ice is cold?",
+        "right": "skin",
+        "wrong": [
+         "ears",
+         "nose"
+        ],
+        "because": "We feel hot and cold with our skin."
+       },
+       {
+        "emoji": "🔔",
+        "ask": "Which part tells us that the bell is ringing?",
+        "right": "ears",
+        "wrong": [
+         "tongue",
+         "nose"
+        ],
+        "because": "We hear the bell with our ears."
+       },
+       {
+        "emoji": "📖",
+        "ask": "Which part do most people use to read a page?",
+        "right": "eyes",
+        "wrong": [
+         "ears",
+         "tongue"
+        ],
+        "because": "Most people read with their eyes. Blind people can read dots with their fingers."
+       },
+       {
+        "emoji": "🐱",
+        "ask": "You stroke a cat. Which sense tells you that it is soft?",
+        "right": "touch",
+        "wrong": [
+         "taste",
+         "hearing"
+        ],
+        "because": "We feel soft and rough with touch."
+       }
+      ]
+     }
+    },
+    {
+     "id": "body:inside",
+     "symbol": "Inside my body",
+     "emoji": "🧠",
+     "quiz": {
+      "teach": "Under the skin there is a lot at work, all day and all night.",
+      "hint": "Think about what each part does: pump, breathe, think or hold you up.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧠",
+        "text": "The brain thinks."
+       },
+       {
+        "emoji": "🦴",
+        "text": "Bones hold us up."
+       },
+       {
+        "emoji": "💨",
+        "text": "Lungs take in air."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "💓",
+        "ask": "Which part pumps blood around the body?",
+        "right": "heart",
+        "wrong": [
+         "brain",
+         "stomach"
+        ],
+        "because": "The heart pumps blood all day and all night."
+       },
+       {
+        "emoji": "🧠",
+        "ask": "Which part do we think with?",
+        "right": "brain",
+        "wrong": [
+         "heart",
+         "lungs"
+        ],
+        "because": "The brain thinks, and tells the body what to do."
+       },
+       {
+        "emoji": "💨",
+        "ask": "Which part fills with air when we breathe in?",
+        "right": "lungs",
+        "wrong": [
+         "bones",
+         "stomach"
+        ],
+        "because": "We have two lungs. They fill with air."
+       },
+       {
+        "emoji": "🍛",
+        "ask": "Where does food go after we swallow it?",
+        "right": "stomach",
+        "wrong": [
+         "lungs",
+         "brain"
+        ],
+        "because": "The food goes down to the stomach."
+       },
+       {
+        "emoji": "🦴",
+        "ask": "What makes the body strong and gives it its shape?",
+        "right": "bones",
+        "wrong": [
+         "blood",
+         "air"
+        ],
+        "because": "All the bones together are called the skeleton."
+       },
+       {
+        "emoji": "💪",
+        "ask": "What pulls on the bones so that we can move?",
+        "right": "muscles",
+        "wrong": [
+         "hair",
+         "teeth"
+        ],
+        "because": "Muscles pull on the bones, and then we move."
+       },
+       {
+        "emoji": "🧒",
+        "ask": "What covers the whole body on the outside?",
+        "right": "skin",
+        "wrong": [
+         "bones",
+         "lungs"
+        ],
+        "because": "Skin keeps the inside of the body safe."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "What beats faster when you run?",
+        "right": "heart",
+        "wrong": [
+         "stomach",
+         "bones"
+        ],
+        "because": "When you run, your heart beats faster."
+       }
+      ]
+     }
+    },
+    {
+     "id": "body:needs",
+     "symbol": "What my body needs",
+     "emoji": "💧",
+     "quiz": {
+      "teach": "To grow and to feel well, the body needs food, water, sleep, air and moving about.",
+      "hint": "What would you miss first if it was not there?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "💧",
+        "text": "We need water."
+       },
+       {
+        "emoji": "😴",
+        "text": "We need sleep."
+       },
+       {
+        "emoji": "🏃",
+        "text": "We need to move."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥵",
+        "ask": "You played in the sun. What does your body need first?",
+        "right": "a drink of water",
+        "wrong": [
+         "a warm coat",
+         "a loud song"
+        ],
+        "because": "We lose water when we sweat, so we have to drink."
+       },
+       {
+        "emoji": "🥱",
+        "ask": "You yawn and your eyes close. What do you need?",
+        "right": "sleep",
+        "wrong": [
+         "a race",
+         "salt"
+        ],
+        "because": "The body rests and grows while we sleep."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "What makes our muscles strong?",
+        "right": "running and playing",
+        "wrong": [
+         "sitting all day",
+         "a long bath"
+        ],
+        "because": "Muscles get stronger when we use them."
+       },
+       {
+        "emoji": "💨",
+        "ask": "What do we need all the time, even while we are asleep?",
+        "right": "air",
+        "wrong": [
+         "toys",
+         "shoes"
+        ],
+        "because": "We breathe air day and night."
+       },
+       {
+        "emoji": "🥕",
+        "ask": "What should be on your plate?",
+        "right": "many different foods",
+        "wrong": [
+         "only sweets",
+         "only chips"
+        ],
+        "because": "Different foods help the body in different ways."
+       },
+       {
+        "emoji": "🤒",
+        "ask": "You feel ill. What should you do?",
+        "right": "tell a grown-up",
+        "wrong": [
+         "keep it a secret",
+         "run a race"
+        ],
+        "because": "A grown-up can help you or take you to a doctor."
+       },
+       {
+        "emoji": "🩹",
+        "ask": "You cut your finger. What comes first?",
+        "right": "wash it clean",
+        "wrong": [
+         "rub it with sand",
+         "hide it"
+        ],
+        "because": "A grown-up washes the cut with clean water and then covers it."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "When does the body rest the most?",
+        "right": "at night",
+        "wrong": [
+         "at lunch",
+         "at school"
+        ],
+        "because": "Most people sleep at night, for many hours."
+       }
+      ]
+     }
+    },
+    {
+     "id": "body:feelings",
+     "symbol": "How do I feel?",
+     "emoji": "😊",
+     "quiz": {
+      "teach": "Everybody has feelings. All feelings are allowed. We can say how we feel, and that often helps.",
+      "hint": "Look at the face. What has just happened? How would you feel?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "😀",
+        "text": "I feel happy."
+       },
+       {
+        "emoji": "😢",
+        "text": "I feel sad."
+       },
+       {
+        "emoji": "😱",
+        "text": "I feel scared."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎁",
+        "ask": "Mina gets a gift. She smiles and jumps. How does she feel?",
+        "right": "happy",
+        "wrong": [
+         "angry",
+         "sleepy"
+        ],
+        "because": "A smile and a jump often mean happy."
+       },
+       {
+        "emoji": "🧸",
+        "ask": "Ravi lost his teddy. He is crying. How does he feel?",
+        "right": "sad",
+        "wrong": [
+         "proud",
+         "hungry"
+        ],
+        "because": "We can feel sad when we lose something we love."
+       },
+       {
+        "emoji": "⛈️",
+        "ask": "The thunder is loud. Asha hides behind her father. How does she feel?",
+        "right": "scared",
+        "wrong": [
+         "bored",
+         "proud"
+        ],
+        "because": "Loud sounds can scare us. It helps to stay close to someone."
+       },
+       {
+        "emoji": "🏗️",
+        "ask": "Someone kicks over the tower that Sam built. His face is hot. How does he feel?",
+        "right": "angry",
+        "wrong": [
+         "sleepy",
+         "happy"
+        ],
+        "because": "Angry is all right. Hitting is not. We can say: please stop."
+       },
+       {
+        "emoji": "🏅",
+        "ask": "Tara worked hard and can ride her bike now. How does she feel?",
+        "right": "proud",
+        "wrong": [
+         "angry",
+         "scared"
+        ],
+        "because": "We feel proud when we have learned something hard."
+       },
+       {
+        "emoji": "🥱",
+        "ask": "It is late and Omar rubs his eyes. How does he feel?",
+        "right": "sleepy",
+        "wrong": [
+         "angry",
+         "proud"
+        ],
+        "because": "Rubbing our eyes often means that we need sleep."
+       },
+       {
+        "emoji": "😤",
+        "ask": "You are very angry. What can help?",
+        "right": "slow, deep breaths",
+        "wrong": [
+         "pushing a friend",
+         "breaking a toy"
+        ],
+        "because": "Slow, deep breaths help the body to calm down."
+       },
+       {
+        "emoji": "😢",
+        "ask": "Your friend is sad. What can you do?",
+        "right": "ask and listen",
+        "wrong": [
+         "laugh at them",
+         "walk away"
+        ],
+        "because": "Ask: are you all right? Then listen."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe_and_well",
+   "title": "Clean, safe and kind",
+   "emoji": "🧼",
+   "blurb": "Keeping clean, staying safe, and being kind.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "safe:clean",
+     "symbol": "Keeping clean",
+     "emoji": "🧼",
+     "quiz": {
+      "teach": "Germs are so small that we cannot see them. Some germs make us ill. Washing takes them away.",
+      "hint": "What takes germs and dirt away? When do they get in?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧼",
+        "text": "Wash hands with soap."
+       },
+       {
+        "emoji": "🪥",
+        "text": "Brush your teeth."
+       },
+       {
+        "emoji": "🚿",
+        "text": "Take a bath."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍽️",
+        "ask": "When should we wash our hands?",
+        "right": "before we eat",
+        "wrong": [
+         "only on Sundays",
+         "only when it rains"
+        ],
+        "because": "Then germs do not get from our hands into our food."
+       },
+       {
+        "emoji": "🧼",
+        "ask": "What do we use with water to wash off germs?",
+        "right": "soap",
+        "wrong": [
+         "sand",
+         "oil"
+        ],
+        "because": "Soap lifts dirt and germs off the skin."
+       },
+       {
+        "emoji": "🦷",
+        "ask": "How often should we brush our teeth?",
+        "right": "two times a day",
+        "wrong": [
+         "once a year",
+         "once a month"
+        ],
+        "because": "We brush in the morning and before bed."
+       },
+       {
+        "emoji": "🤧",
+        "ask": "You have to sneeze. Where do you sneeze?",
+        "right": "into your elbow",
+        "wrong": [
+         "into your hand",
+         "at your friend"
+        ],
+        "because": "In your elbow the germs do not get onto your hands."
+       },
+       {
+        "emoji": "🚽",
+        "ask": "You have used the toilet. What comes next?",
+        "right": "wash your hands",
+        "wrong": [
+         "eat a snack",
+         "rub your eyes"
+        ],
+        "because": "Germs from the toilet can make us ill."
+       },
+       {
+        "emoji": "💅",
+        "ask": "Why do we keep our nails short?",
+        "right": "dirt hides under long nails",
+        "wrong": [
+         "so that they shine",
+         "so that we run faster"
+        ],
+        "because": "Dirt and germs hide under long nails."
+       },
+       {
+        "emoji": "🗑️",
+        "ask": "You have finished a banana. Where does the peel go?",
+        "right": "in the bin",
+        "wrong": [
+         "on the road",
+         "under the bed"
+        ],
+        "because": "Rubbish in the bin keeps the place clean and safe."
+       },
+       {
+        "emoji": "🥭",
+        "ask": "What do we do with fruit before we eat it?",
+        "right": "wash it",
+        "wrong": [
+         "drop it",
+         "colour it"
+        ],
+        "because": "Washing takes away dust and germs."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:home",
+     "symbol": "Safe at home",
+     "emoji": "🏠",
+     "quiz": {
+      "teach": "Some things at home are only for grown-ups: fire, hot pans, sharp knives, plugs and medicine.",
+      "hint": "Could it burn, cut or hurt you? Then call a grown-up.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🔥",
+        "text": "Fire is hot."
+       },
+       {
+        "emoji": "🔪",
+        "text": "A knife is sharp."
+       },
+       {
+        "emoji": "🔌",
+        "text": "Never play with plugs."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍳",
+        "ask": "The pan is on the stove. What do you do?",
+        "right": "stay away from it",
+        "wrong": [
+         "touch it",
+         "pull it down"
+        ],
+        "because": "The pan and the food in it are very hot."
+       },
+       {
+        "emoji": "🔌",
+        "ask": "Your hands are wet. What should you never touch?",
+        "right": "a plug",
+        "wrong": [
+         "a towel",
+         "soap"
+        ],
+        "because": "Water and electricity together are very dangerous."
+       },
+       {
+        "emoji": "💊",
+        "ask": "You find a pill on the floor. What do you do?",
+        "right": "give it to a grown-up",
+        "wrong": [
+         "taste it",
+         "give it to the baby"
+        ],
+        "because": "Medicine can look like a sweet, but it can make you very ill."
+       },
+       {
+        "emoji": "🔥",
+        "ask": "You see smoke in the house. What do you do?",
+        "right": "go out and call for help",
+        "wrong": [
+         "hide under the bed",
+         "open the oven"
+        ],
+        "because": "Get out quickly. Never hide from a fire."
+       },
+       {
+        "emoji": "🧸",
+        "ask": "Your toys lie on the stairs. Why is that not safe?",
+        "right": "someone could fall",
+        "wrong": [
+         "the toys get cold",
+         "the stairs get wet"
+        ],
+        "because": "Put the toys away, so that nobody trips."
+       },
+       {
+        "emoji": "✂️",
+        "ask": "How do you carry scissors?",
+        "right": "closed, with the tips down",
+        "wrong": [
+         "open, while running",
+         "in your mouth"
+        ],
+        "because": "Then nobody gets cut. Walk, and do not run."
+       },
+       {
+        "emoji": "🪟",
+        "ask": "A window upstairs is open. What do you do?",
+        "right": "keep away from it",
+        "wrong": [
+         "lean out",
+         "climb up"
+        ],
+        "because": "A fall from a window can hurt you badly."
+       },
+       {
+        "emoji": "🧴",
+        "ask": "A bottle has cleaning water in it. Who may use it?",
+        "right": "only a grown-up",
+        "wrong": [
+         "any child",
+         "the baby"
+        ],
+        "because": "Things for cleaning can burn the skin or make you ill."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:road",
+     "symbol": "Safe on the road",
+     "emoji": "🚦",
+     "quiz": {
+      "teach": "Roads are for cars, buses and bikes. We cross them with a grown-up. In India cars keep to the left.",
+      "hint": "Stop first. Then look and listen. What keeps you out of the way of the cars?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🔴",
+        "text": "Red means stop."
+       },
+       {
+        "emoji": "🟢",
+        "text": "Green means go."
+       },
+       {
+        "emoji": "🦓",
+        "text": "Cross at the zebra crossing."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🔴",
+        "ask": "The light for people is red. What do you do?",
+        "right": "stop and wait",
+        "wrong": [
+         "run across",
+         "close your eyes"
+        ],
+        "because": "Red means stop. We wait until it is green."
+       },
+       {
+        "emoji": "🚶",
+        "ask": "Where do we walk when there is a footpath?",
+        "right": "on the footpath",
+        "wrong": [
+         "in the middle of the road",
+         "behind a bus"
+        ],
+        "because": "The footpath keeps us away from the cars."
+       },
+       {
+        "emoji": "👀",
+        "ask": "What do we do before we cross?",
+        "right": "look both ways",
+        "wrong": [
+         "look at a phone",
+         "tie a shoe"
+        ],
+        "because": "Look right, look left, and right again. Listen too."
+       },
+       {
+        "emoji": "🤝",
+        "ask": "Who should a small child cross the road with?",
+        "right": "a grown-up",
+        "wrong": [
+         "a puppy",
+         "nobody"
+        ],
+        "because": "Hold the hand of a grown-up."
+       },
+       {
+        "emoji": "🛵",
+        "ask": "What do we wear on a scooter or a bike?",
+        "right": "a helmet",
+        "wrong": [
+         "a paper hat",
+         "slippers"
+        ],
+        "because": "A helmet keeps the head safe if we fall."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "What do we put on in a car?",
+        "right": "a seat belt",
+        "wrong": [
+         "a raincoat",
+         "a mask"
+        ],
+        "because": "The belt holds us when the car stops suddenly."
+       },
+       {
+        "emoji": "⚽",
+        "ask": "Your ball rolls onto the road. What do you do?",
+        "right": "stop and call a grown-up",
+        "wrong": [
+         "run after it",
+         "kick it back"
+        ],
+        "because": "A driver may not see you. A ball can wait."
+       },
+       {
+        "emoji": "🦓",
+        "ask": "Which black and white stripes help us to cross?",
+        "right": "a zebra crossing",
+        "wrong": [
+         "a chess board",
+         "a football"
+        ],
+        "because": "Cars should stop there for people who want to cross."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:people",
+     "symbol": "People who help me",
+     "emoji": "🤝",
+     "quiz": {
+      "teach": "Your body belongs to you. If someone makes you feel bad or scared, say no, go away, and tell a grown-up you trust.",
+      "hint": "Who do you know well? Who can help you?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👮",
+        "text": "The police can help."
+       },
+       {
+        "emoji": "🩺",
+        "text": "A doctor can help."
+       },
+       {
+        "emoji": "👵",
+        "text": "Family can help."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏪",
+        "ask": "You are lost in a shop. Who can you ask?",
+        "right": "a person who works there",
+        "wrong": [
+         "nobody",
+         "a person outside in a car"
+        ],
+        "because": "Stay in the shop and ask someone who works there."
+       },
+       {
+        "emoji": "🍬",
+        "ask": "Someone you do not know offers you sweets and wants you to come along. What do you say?",
+        "right": "No!",
+        "wrong": [
+         "Yes, please",
+         "Maybe"
+        ],
+        "because": "Say no, go away quickly, and tell a grown-up you trust."
+       },
+       {
+        "emoji": "🤫",
+        "ask": "Someone tells you to keep a secret that makes you feel bad. What do you do?",
+        "right": "tell a grown-up you trust",
+        "wrong": [
+         "keep it",
+         "forget it"
+        ],
+        "because": "You may always tell. It is not your fault."
+       },
+       {
+        "emoji": "🤗",
+        "ask": "You do not want a hug. What can you do?",
+        "right": "say no, thank you",
+        "wrong": [
+         "cry alone",
+         "say sorry"
+        ],
+        "because": "It is your body. You may say no, also to people you know."
+       },
+       {
+        "emoji": "📱",
+        "ask": "A game asks for your name and where you live. What do you do?",
+        "right": "ask your parents first",
+        "wrong": [
+         "type it in",
+         "send a photo"
+        ],
+        "because": "Our name and address are private."
+       },
+       {
+        "emoji": "🚒",
+        "ask": "There is a fire. Who comes with a big red truck?",
+        "right": "firefighters",
+        "wrong": [
+         "teachers",
+         "bakers"
+        ],
+        "because": "Firefighters put out the fire."
+       },
+       {
+        "emoji": "☎️",
+        "ask": "Which number helps children in India, day and night?",
+        "right": "1098",
+        "wrong": [
+         "1000",
+         "2222"
+        ],
+        "because": "1098 is the Childline number. The call is free."
+       },
+       {
+        "emoji": "🤕",
+        "ask": "A friend fell and is hurt. What do you do?",
+        "right": "get help",
+        "wrong": [
+         "laugh",
+         "go home"
+        ],
+        "because": "Stay calm and call a grown-up."
+       }
+      ]
+     }
+    },
+    {
+     "id": "safe:kind",
+     "symbol": "Being kind",
+     "emoji": "🤝",
+     "quiz": {
+      "teach": "Kind words and small acts make everyone feel better, also you.",
+      "hint": "How would you like others to treat you?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🙏",
+        "text": "Say please."
+       },
+       {
+        "emoji": "🍪",
+        "text": "Share a snack."
+       },
+       {
+        "emoji": "👂",
+        "text": "Listen to others."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎁",
+        "ask": "Someone gives you a gift. What do you say?",
+        "right": "Thank you",
+        "wrong": [
+         "Go away",
+         "I want more"
+        ],
+        "because": "We say thank you when someone is kind to us."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "You want some milk. What is a kind way to ask?",
+        "right": "Milk, please",
+        "wrong": [
+         "Give me milk!",
+         "Now!"
+        ],
+        "because": "Please is a small word that makes asking kind."
+       },
+       {
+        "emoji": "💥",
+        "ask": "You bump into a friend. What do you say?",
+        "right": "Sorry",
+        "wrong": [
+         "Move!",
+         "Bye"
+        ],
+        "because": "We say sorry when we have hurt someone, even by chance."
+       },
+       {
+        "emoji": "🧒",
+        "ask": "A new child is alone at school. What can you do?",
+        "right": "ask them to play",
+        "wrong": [
+         "point at them",
+         "hide their bag"
+        ],
+        "because": "It feels good to be asked."
+       },
+       {
+        "emoji": "🛝",
+        "ask": "Others are waiting at the slide. What do you do?",
+        "right": "take turns",
+        "wrong": [
+         "push in front",
+         "stay on top"
+        ],
+        "because": "When we take turns, everyone can slide."
+       },
+       {
+        "emoji": "🗣️",
+        "ask": "A friend is talking. What do you do?",
+        "right": "listen",
+        "wrong": [
+         "shout",
+         "talk louder"
+        ],
+        "because": "When you listen, your friend feels important."
+       },
+       {
+        "emoji": "😔",
+        "ask": "You lost a game. What can you say to the winner?",
+        "right": "Well done",
+        "wrong": [
+         "You cheated",
+         "I hate you"
+        ],
+        "because": "It is hard to lose. We can still be kind."
+       },
+       {
+        "emoji": "🐕",
+        "ask": "How do we treat animals?",
+        "right": "gently",
+        "wrong": [
+         "roughly",
+         "loudly"
+        ],
+        "because": "Animals feel pain and fear, just as we do."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "weather_and_seasons",
+   "title": "Weather, seasons, day and night",
+   "emoji": "🌦️",
+   "blurb": "Rain and sun, the seasons, and why it gets dark.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "weather:kinds",
+     "symbol": "What is the weather like?",
+     "emoji": "⛅",
+     "quiz": {
+      "teach": "The weather changes from day to day. It can be sunny, cloudy, rainy or windy.",
+      "hint": "Look at the sky in the picture. What falls down? What moves?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "☀️",
+        "text": "It is sunny."
+       },
+       {
+        "emoji": "🌧️",
+        "text": "It is raining."
+       },
+       {
+        "emoji": "💨",
+        "text": "It is windy."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "☀️",
+        "ask": "The sky is blue and it is bright. What is the weather like?",
+        "right": "sunny",
+        "wrong": [
+         "rainy",
+         "stormy"
+        ],
+        "because": "We see the sun, so it is sunny."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "Drops fall from the sky. What is the weather like?",
+        "right": "rainy",
+        "wrong": [
+         "sunny",
+         "windy"
+        ],
+        "because": "Rain falls from the clouds."
+       },
+       {
+        "emoji": "🪁",
+        "ask": "Your kite flies high and the leaves dance. What is the weather like?",
+        "right": "windy",
+        "wrong": [
+         "foggy",
+         "snowy"
+        ],
+        "because": "Wind is air that moves."
+       },
+       {
+        "emoji": "⛈️",
+        "ask": "You hear thunder and see lightning. What is it?",
+        "right": "a storm",
+        "wrong": [
+         "fog",
+         "a rainbow"
+        ],
+        "because": "In a storm we stay indoors."
+       },
+       {
+        "emoji": "🌫️",
+        "ask": "You cannot see the end of the road. The air is white. What is it?",
+        "right": "fog",
+        "wrong": [
+         "snow",
+         "thunder"
+        ],
+        "because": "Fog is a cloud that lies on the ground."
+       },
+       {
+        "emoji": "🌈",
+        "ask": "The sun shines while it rains. What can you see?",
+        "right": "a rainbow",
+        "wrong": [
+         "the moon",
+         "snow"
+        ],
+        "because": "Sunlight and raindrops together make a rainbow."
+       },
+       {
+        "emoji": "☁️",
+        "ask": "Grey clouds hide the sun. What is the weather like?",
+        "right": "cloudy",
+        "wrong": [
+         "sunny",
+         "snowy"
+        ],
+        "because": "When clouds cover the sky, it is cloudy."
+       },
+       {
+        "emoji": "⚡",
+        "ask": "Which comes first in a storm, for our eyes and ears?",
+        "right": "the lightning",
+        "wrong": [
+         "the thunder",
+         "the rainbow"
+        ],
+        "because": "Light travels faster than sound, so we see the flash first."
+       }
+      ]
+     }
+    },
+    {
+     "id": "weather:wear",
+     "symbol": "What shall I wear?",
+     "emoji": "🧥",
+     "quiz": {
+      "teach": "We dress for the weather, so that we are not too hot, too cold or wet.",
+      "hint": "Will you get wet? Will you be hot or cold?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "☂️",
+        "text": "An umbrella for rain."
+       },
+       {
+        "emoji": "🧢",
+        "text": "A cap for the sun."
+       },
+       {
+        "emoji": "🧣",
+        "text": "A scarf for the cold."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌧️",
+        "ask": "It is raining. What do you take along?",
+        "right": "☂️ umbrella",
+        "wrong": [
+         "🧤 gloves",
+         "🕶️ dark glasses"
+        ],
+        "because": "An umbrella keeps the rain off."
+       },
+       {
+        "emoji": "🥶",
+        "ask": "It is very cold. What do you wear?",
+        "right": "🧥 warm coat",
+        "wrong": [
+         "🩳 shorts",
+         "🩴 slippers"
+        ],
+        "because": "A coat keeps your own warmth in."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "The sun is hot. What do you put on your head?",
+        "right": "🧢 cap",
+        "wrong": [
+         "🧦 socks",
+         "🧣 scarf"
+        ],
+        "because": "A cap gives shade to your face."
+       },
+       {
+        "emoji": "🥵",
+        "ask": "It is hot. Which clothes are best?",
+        "right": "thin cotton clothes",
+        "wrong": [
+         "a woollen sweater",
+         "a thick coat"
+        ],
+        "because": "Thin cotton lets the air through."
+       },
+       {
+        "emoji": "💦",
+        "ask": "The road is full of puddles. What keeps your feet dry?",
+        "right": "rubber boots",
+        "wrong": [
+         "socks",
+         "sandals"
+        ],
+        "because": "Water cannot get through rubber."
+       },
+       {
+        "emoji": "❄️",
+        "ask": "You play in the snow. What keeps your fingers warm?",
+        "right": "🧤 gloves",
+        "wrong": [
+         "👒 a sun hat",
+         "🩴 slippers"
+        ],
+        "because": "Gloves keep the cold away from your fingers."
+       },
+       {
+        "emoji": "🏊",
+        "ask": "You go swimming. What do you wear?",
+        "right": "a swimsuit",
+        "wrong": [
+         "a coat",
+         "a school uniform"
+        ],
+        "because": "Swimsuits are light and dry fast."
+       }
+      ]
+     }
+    },
+    {
+     "id": "weather:seasons",
+     "symbol": "The seasons in India",
+     "emoji": "🌦️",
+     "quiz": {
+      "teach": "In most of India the year goes from cool winter to hot summer, and then the monsoon brings rain. In some places the seasons are different.",
+      "hint": "Think of the months. When is it hottest? When does it rain most?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🥭",
+        "text": "Summer is hot."
+       },
+       {
+        "emoji": "🌧️",
+        "text": "The monsoon brings rain."
+       },
+       {
+        "emoji": "🧣",
+        "text": "Winter is cool."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥭",
+        "ask": "In which season do we eat fresh mangoes?",
+        "right": "summer",
+        "wrong": [
+         "winter",
+         "monsoon"
+        ],
+        "because": "Mangoes get ripe in the hot months."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "What do we call the months with a lot of rain?",
+        "right": "the monsoon",
+        "wrong": [
+         "the summer",
+         "the winter"
+        ],
+        "because": "In much of India the monsoon starts around June."
+       },
+       {
+        "emoji": "🧣",
+        "ask": "When do people in Delhi need sweaters?",
+        "right": "in winter",
+        "wrong": [
+         "in summer",
+         "in the monsoon"
+        ],
+        "because": "December and January are the coldest months there."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "Why are many farmers happy when the monsoon comes?",
+        "right": "the plants get water",
+        "wrong": [
+         "it gets dark",
+         "the school closes"
+        ],
+        "because": "Rice and many other plants need a lot of water."
+       },
+       {
+        "emoji": "🥵",
+        "ask": "Which months are very hot in much of India?",
+        "right": "April and May",
+        "wrong": [
+         "December and January",
+         "August and September"
+        ],
+        "because": "April and May are summer months."
+       },
+       {
+        "emoji": "🐸",
+        "ask": "When do we often hear many frogs?",
+        "right": "when the rain comes",
+        "wrong": [
+         "when it is dry",
+         "when it snows"
+        ],
+        "because": "Frogs lay their eggs in water."
+       },
+       {
+        "emoji": "🏔️",
+        "ask": "Where in India does snow fall in winter?",
+        "right": "high in the mountains",
+        "wrong": [
+         "on the beach",
+         "in the desert"
+        ],
+        "because": "It snows high up in the Himalayas."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "Which season comes after winter, with many new flowers?",
+        "right": "spring",
+        "wrong": [
+         "monsoon",
+         "autumn"
+        ],
+        "because": "In spring many plants flower. In India it is short."
+       }
+      ]
+     }
+    },
+    {
+     "id": "weather:water",
+     "symbol": "Where does rain come from?",
+     "emoji": "💧",
+     "quiz": {
+      "teach": "The sun warms the water. Some of it goes up into the air. High up it gets cold and makes clouds. Then it falls as rain, and it all starts again.",
+      "hint": "Follow the water: up into the air, into a cloud, and down again.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "☀️",
+        "text": "The sun warms the water."
+       },
+       {
+        "emoji": "☁️",
+        "text": "Clouds are tiny drops."
+       },
+       {
+        "emoji": "🌧️",
+        "text": "Rain falls down."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "☁️",
+        "ask": "What are clouds made of?",
+        "right": "tiny drops of water",
+        "wrong": [
+         "cotton",
+         "smoke"
+        ],
+        "because": "Tiny drops of water and bits of ice float in a cloud."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "What makes the water of the sea go up into the air?",
+        "right": "the warm sun",
+        "wrong": [
+         "the fish",
+         "the moon"
+        ],
+        "because": "The sun warms the water, and some of it goes into the air. We cannot see it."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "The drops in a cloud get big and heavy. What happens?",
+        "right": "they fall as rain",
+        "wrong": [
+         "they turn green",
+         "they fly to the sun"
+        ],
+        "because": "Heavy drops cannot float, so they fall."
+       },
+       {
+        "emoji": "🏞️",
+        "ask": "Where does the rain go that falls on the hills?",
+        "right": "into rivers",
+        "wrong": [
+         "back up to the hills",
+         "to the moon"
+        ],
+        "because": "Water runs down into streams and rivers, and then to the sea."
+       },
+       {
+        "emoji": "💦",
+        "ask": "A puddle is gone after a sunny day. Where is the water?",
+        "right": "in the air",
+        "wrong": [
+         "in the sun",
+         "under your bed"
+        ],
+        "because": "The water dried up. It went into the air."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "Where do most rivers end?",
+        "right": "in the sea",
+        "wrong": [
+         "on a hill",
+         "in a cloud"
+        ],
+        "because": "Rivers flow down until they reach the sea."
+       },
+       {
+        "emoji": "🚰",
+        "ask": "How can we save water?",
+        "right": "close the tap",
+        "wrong": [
+         "let it run",
+         "wash a clean car"
+        ],
+        "because": "Close the tap while you brush your teeth."
+       },
+       {
+        "emoji": "🥶",
+        "ask": "What does water turn into when it gets very cold?",
+        "right": "ice",
+        "wrong": [
+         "steam",
+         "sand"
+        ],
+        "because": "Frozen water is called ice."
+       }
+      ]
+     }
+    },
+    {
+     "id": "weather:day",
+     "symbol": "Day and night",
+     "emoji": "🌗",
+     "quiz": {
+      "teach": "The Earth is a big ball that turns round once every day. Where the sun shines on it, it is day. On the other side it is night.",
+      "hint": "Think of a ball in the light of a lamp. Which side is dark?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌅",
+        "text": "The sun comes up in the morning."
+       },
+       {
+        "emoji": "🌇",
+        "text": "The sun goes down in the evening."
+       },
+       {
+        "emoji": "🌙",
+        "text": "At night it is dark."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌍",
+        "ask": "What turns, so that we have day and night?",
+        "right": "the Earth",
+        "wrong": [
+         "the clouds",
+         "the stars"
+        ],
+        "because": "The Earth turns round once in a day and a night."
+       },
+       {
+        "emoji": "🌅",
+        "ask": "When does the sun come up?",
+        "right": "in the morning",
+        "wrong": [
+         "at midnight",
+         "in the evening"
+        ],
+        "because": "We call it sunrise."
+       },
+       {
+        "emoji": "🌇",
+        "ask": "What do we call it when the sun goes down?",
+        "right": "sunset",
+        "wrong": [
+         "sunrise",
+         "noon"
+        ],
+        "because": "After sunset it gets dark."
+       },
+       {
+        "emoji": "🌃",
+        "ask": "It is night here. What is it on the other side of the Earth?",
+        "right": "day",
+        "wrong": [
+         "evening",
+         "night too"
+        ],
+        "because": "When our side is dark, the sun shines on the other side."
+       },
+       {
+        "emoji": "🦉",
+        "ask": "Which animal is awake at night?",
+        "right": "🦉 owl",
+        "wrong": [
+         "🐔 hen",
+         "🦋 butterfly"
+        ],
+        "because": "Many owls sleep in the day and hunt at night."
+       },
+       {
+        "emoji": "🕛",
+        "ask": "The sun is high in the sky. What time is it?",
+        "right": "about noon",
+        "wrong": [
+         "midnight",
+         "late evening"
+        ],
+        "because": "Around noon the sun is at its highest."
+       },
+       {
+        "emoji": "⏳",
+        "ask": "How long are a day and a night together?",
+        "right": "24 hours",
+        "wrong": [
+         "7 days",
+         "1 hour"
+        ],
+        "because": "One day and one night together have 24 hours."
+       },
+       {
+        "emoji": "🌑",
+        "ask": "Why is it dark at night?",
+        "right": "our side is turned away from the sun",
+        "wrong": [
+         "the sun is switched off",
+         "the moon hides the sun"
+        ],
+        "because": "The sun always shines. At night it shines on the other side of the Earth."
+       }
+      ]
+     }
+    },
+    {
+     "id": "weather:sky",
+     "symbol": "Sun, moon and stars",
+     "emoji": "🌟",
+     "quiz": {
+      "teach": "The sun is a star. It gives us light and warmth. The moon goes round the Earth. Never look straight at the sun.",
+      "hint": "Which one is a star? Which one goes round the Earth?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌞",
+        "text": "The sun is a star."
+       },
+       {
+        "emoji": "🌙",
+        "text": "The moon goes round the Earth."
+       },
+       {
+        "emoji": "🌍",
+        "text": "We live on the Earth."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌞",
+        "ask": "What gives us light in the day?",
+        "right": "the sun",
+        "wrong": [
+         "the moon",
+         "a cloud"
+        ],
+        "because": "The sun gives us light and warmth."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "What goes round the Earth?",
+        "right": "the moon",
+        "wrong": [
+         "the sun",
+         "a cloud"
+        ],
+        "because": "The moon needs about a month to go round once."
+       },
+       {
+        "emoji": "🌍",
+        "ask": "Where do we live?",
+        "right": "on the Earth",
+        "wrong": [
+         "on the moon",
+         "on the sun"
+        ],
+        "because": "The Earth is our planet."
+       },
+       {
+        "emoji": "🌟",
+        "ask": "What do we see at night when the sky is clear?",
+        "right": "stars",
+        "wrong": [
+         "rainbows",
+         "kites"
+        ],
+        "because": "There are far more stars than we can count."
+       },
+       {
+        "emoji": "🌓",
+        "ask": "Why does the moon seem to change its shape?",
+        "right": "we see more or less of its bright side",
+        "wrong": [
+         "someone cuts it",
+         "it melts"
+        ],
+        "because": "The moon stays round. We only see the part with sunlight on it."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "What kind of thing is the sun?",
+        "right": "a star",
+        "wrong": [
+         "a planet",
+         "a lamp"
+        ],
+        "because": "It looks big because it is much nearer than the other stars."
+       },
+       {
+        "emoji": "🕶️",
+        "ask": "What must we never do?",
+        "right": "look straight at the sun",
+        "wrong": [
+         "look at the moon",
+         "look at the stars"
+        ],
+        "because": "The sun is so bright that it can hurt our eyes."
+       },
+       {
+        "emoji": "🚀",
+        "ask": "Who flies to space?",
+        "right": "astronauts",
+        "wrong": [
+         "farmers",
+         "drivers"
+        ],
+        "because": "Rakesh Sharma was the first Indian in space, in 1984."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "zero_and_signs",
+   "title": "Zero, more and less",
+   "emoji": "🐊",
+   "blurb": "Nothing at all, and the signs for more, less and the same.",
+   "steps": [
+    "MEET",
+    "GROUPS",
+    "SIGNS"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "zero:nothing",
+     "symbol": "Zero means none",
+     "emoji": "🫙",
+     "hands": {
+      "teach": "3 dots and 3 dots go away. No dots are left. We write 0 and say zero.",
+      "hint": "Zero means none. If you add none or take none away, the number stays the same.",
+      "shapes": "ZERO"
+     }
+    },
+    {
+     "id": "zero:signs",
+     "symbol": "Which sign fits?",
+     "emoji": "🐊",
+     "hands": {
+      "teach": "The wide side of the sign looks at the bigger number. 5 > 3 means 5 is more than 3. 3 < 5 means 3 is less than 5. The sign = means both are the same.",
+      "hint": "Find the bigger number. The wide side of the sign opens to it.",
+      "shapes": "SIGNS"
+     }
+    },
+    {
+     "id": "zero:both",
+     "symbol": "Is it the same?",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "2 + 3 is the same as 5, so we write 2 + 3 = 5. Work out the sum first. Then look at the other number.",
+      "hint": "Work out the sum first. Say the number softly. Then compare it.",
+      "shapes": "SIGN_SUM"
+     }
+    }
+   ],
+   "trace_prefix": ""
+  },
+  {
+   "id": "halves_and_quarters",
+   "title": "Halves and quarters",
+   "emoji": "🍕",
+   "blurb": "Cutting and sharing into equal parts.",
+   "steps": [
+    "MEET",
+    "PARTS"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "part:fair",
+     "symbol": "Is it cut fairly?",
+     "emoji": "🍕",
+     "hands": {
+      "teach": "This circle is cut into 2 equal parts. Both parts are just as big, so it is fair.",
+      "hint": "Put one part on top of the other in your head. Are they all just as big?",
+      "shapes": "FAIR"
+     }
+    },
+    {
+     "id": "part:name",
+     "symbol": "Half and quarter",
+     "emoji": "🥧",
+     "hands": {
+      "teach": "Cut into 2 equal parts, each part is one half. Cut into 4 equal parts, each part is one quarter.",
+      "hint": "Count all the parts first. Then count the coloured ones.",
+      "shapes": "PART_NAME"
+     }
+    },
+    {
+     "id": "part:of",
+     "symbol": "Half of a heap",
+     "emoji": "🍇",
+     "hands": {
+      "teach": "Half of 6 dots: share them on 2 plates. Every plate gets 3. So half of 6 is 3.",
+      "hint": "For a half use 2 plates. For a quarter use 4 plates. Put one dot on each, again and again.",
+      "shapes": "PART_OF"
+     }
+    }
+   ],
+   "trace_prefix": ""
   }
  ],
  "new_words": [

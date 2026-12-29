@@ -9,9 +9,9 @@ import org.json.JSONObject
  * was not checked against ICSE or any other syllabus.
  */
 enum class Grade(val label: String, val journeys: List<String>) {
-    KG("KG", listOf("letters_to_reading", "listening_games", "letter_sounds", "blend_and_read", "little_words", "numbers_to_maths", "shapes_and_measuring", "world_around_us", "animal_life")),
-    ONE("Grade 1", listOf("first_sentences", "first_stories", "more_listening", "more_words", "word_changes", "more_little_words", "numbers_to_20", "number_line", "number_bonds", "adding_and_taking_away", "measure_and_order", "geometry", "try_and_see", "first_grammar", "fruits_and_seeds", "days_and_months")),
-    TWO("Grade 2", listOf("new_words_alone", "read_and_think", "more_sentences", "more_stories", "read_and_find_out", "longer_words", "letter_teams", "word_meanings", "number_patterns", "tens_and_ones", "same_groups", "clock_and_coins", "shape_algebra"));
+    KG("KG", listOf("letters_to_reading", "listening_games", "letter_sounds", "blend_and_read", "little_words", "listening_stories", "numbers_to_maths", "shapes_and_measuring", "world_around_us", "my_body", "animal_life", "safe_and_well")),
+    ONE("Grade 1", listOf("first_sentences", "first_stories", "more_listening", "more_words", "word_changes", "more_little_words", "numbers_to_20", "number_line", "number_bonds", "adding_and_taking_away", "zero_and_signs", "measure_and_order", "geometry", "try_and_see", "first_grammar", "fruits_and_seeds", "weather_and_seasons", "days_and_months")),
+    TWO("Grade 2", listOf("new_words_alone", "read_and_think", "more_sentences", "more_stories", "read_and_find_out", "longer_words", "letter_teams", "word_meanings", "number_patterns", "tens_and_ones", "same_groups", "halves_and_quarters", "clock_and_coins", "shape_algebra"));
 
     companion object {
         /** From what a grown-up typed in the profile: "Grade 1", "2nd", "UKG", "class 1 B". Null when it is another year. */

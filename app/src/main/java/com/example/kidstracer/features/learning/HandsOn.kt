@@ -52,7 +52,7 @@ data class Price(val thing: Thing, val rupees: Int, val given: Int = 0, val fewe
 
 enum class ShapeKind(val label: String, val plural: String, val sides: Int, val rule: String) {
     TRIANGLE("triangle", "triangles", 3, "A triangle has 3 straight sides."),
-    SQUARE("square", "squares", 4, "A square has 4 sides that are all the same length."),
+    SQUARE("square", "squares", 4, "A square has 4 sides that are all the same length, and 4 square corners."),
     /** A square is a rectangle too, so the two are never shown together. */
     RECTANGLE("rectangle", "rectangles", 4, "A rectangle has 4 sides and 4 square corners."),
     PENTAGON("pentagon", "pentagons", 5, "A pentagon has 5 sides."),
@@ -64,7 +64,7 @@ data class TurnedShape(val kind: ShapeKind, val turn: Int, val form: Int, val si
     /** For a screen reader: what can be counted, not the name. */
     val spoken: String get() = when (kind) {
         ShapeKind.CIRCLE -> "round shape"
-        ShapeKind.SQUARE -> "shape with 4 sides, all the same length"
+        ShapeKind.SQUARE -> "shape with 4 sides, all the same length, and corners like a page"
         ShapeKind.RECTANGLE -> "shape with 4 sides, two long and two short"
         else -> "shape with ${kind.sides} sides"
     }

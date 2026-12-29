@@ -19,6 +19,10 @@ enum class ShapeGoal(val step: StepKind) {
     PLATES(StepKind.GROUPS), SHARE_OUT(StepKind.GROUPS), TIMES(StepKind.GROUPS),
     /** Days, months and a calendar page, and where a ball is. See [CalendarTasks]. */
     DAYS(StepKind.CALENDAR), TOMORROW(StepKind.CALENDAR), MONTHS(StepKind.CALENDAR), PAGE(StepKind.CALENDAR), WHERE(StepKind.WHERE),
+    /** Zero, and the signs for more, less and the same. */
+    ZERO(StepKind.GROUPS), SIGNS(StepKind.SIGNS), SIGN_SUM(StepKind.SIGNS),
+    /** Halves and quarters: fair cuts, their names, and a part of a heap. */
+    FAIR(StepKind.PARTS), PART_NAME(StepKind.PARTS), PART_OF(StepKind.PARTS),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -53,13 +57,20 @@ data class Shadows(val stick: Int, val tree: Int, val times: Int)
 /** Plates with the same number of dots. With [each] 0 the plates are empty and the [loose] dots wait to be shared. */
 data class Plates(val count: Int, val each: Int, val loose: Int = 0)
 
+/** Something round, or else a bar, that is cut into [parts]. The first [coloured] of them have a colour. When it is not [fair], the first part is much bigger. */
+data class Cut(val round: Boolean, val parts: Int, val coloured: Int = 0, val fair: Boolean = true) {
+    /** How much of the whole each part is. */
+    val shares: List<Float> get() = if (fair) List(parts) { 1f / parts } else List(parts) { if (it == 0) BIG else (1 - BIG) / (parts - 1) }
+    private companion object { const val BIG = .7f }
+}
+
 data class Figure(
     val shapes: List<List<Pt>> = emptyList(), val fold: Pair<Pt, Pt>? = null, val balance: Balance? = null, val sticks: Sticks? = null,
     val area: Area? = null, val ramps: List<Ramp> = emptyList(), val shadows: Shadows? = null,
     /** Numbers shown as bars of ten and single cubes, one below the other. */
     val tens: List<Int> = emptyList(), val plates: Plates? = null,
     /** A list in its order, a calendar page, or a ball and a box. */
-    val names: List<String> = emptyList(), val page: MonthPage? = null, val spot: BallSpot? = null,
+    val names: List<String> = emptyList(), val page: MonthPage? = null, val spot: BallSpot? = null, val cut: Cut? = null,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -166,6 +177,41 @@ object ShapeTasks {
         ShapeGoal.READ_TENS, ShapeGoal.TEN_MORE, ShapeGoal.BIGGER, ShapeGoal.ADD_TENS, ShapeGoal.NEW_TEN, ShapeGoal.OPEN_TEN, ShapeGoal.ADD_BOTH -> tensAndOnes(task, rnd)
         ShapeGoal.PLATES, ShapeGoal.SHARE_OUT, ShapeGoal.TIMES -> groups(task, rnd)
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.ask(task, rnd)
+        ShapeGoal.ZERO -> (2..9).shuffled(rnd).take(PARTS).let { (a, b, c) ->
+            // Zero for "plus nothing", or the number itself for "take all away", is the usual mistake.
+            listOf(
+                numbers(StepKind.GROUPS, "All of them go away. How many are left?", 0, listOf(0, 1, a), plates(Plates(0, 0, a)), "Take away every single one. Is there still one there?", "$a take away $a is 0. None are left.", "$a − $a"),
+                numbers(StepKind.GROUPS, "You add nothing. How many are there now?", b, listOf(0, b, b + 1), plates(Plates(0, 0, b)), "Nothing new comes. Count the dots.", "$b and 0 more is still $b.", "$b + 0"),
+                numbers(StepKind.GROUPS, "You take nothing away. How many are there now?", c, listOf(0, c - 1, c), plates(Plates(0, 0, c)), "None goes away. Count the dots.", "$c take away 0 is still $c.", "$c − 0"),
+            ).shuffled(rnd)
+        }
+        ShapeGoal.SIGNS -> TWO_DIGITS.shuffled(rnd).let { t ->
+            val small = (1..9).shuffled(rnd); val lo = minOf(small[0], small[1]); val hi = maxOf(small[0], small[1])
+            // One question for each sign. The biggest number is made of a number and the same number turned round, or of two small ones.
+            val far = t.first { turnedRound(it) > it }
+            listOf(if (rnd.nextBoolean()) hi to lo else turnedRound(far) to far, if (rnd.nextBoolean()) lo to hi else far to turnedRound(far), small[2].let { it to it }).shuffled(rnd).map { (a, b) -> sign("$a", "$b", a, b, "Which sign fits between the numbers?") }
+        }
+        ShapeGoal.SIGN_SUM -> (1..5).flatMap { a -> (1..5).map { a to it } }.shuffled(rnd).take(PARTS).zip(listOf(0, 1 + rnd.nextInt(2), -1 - rnd.nextInt(2))).shuffled(rnd).map { (s, more) ->
+            val sum = s.first + s.second; sign("${s.first} + ${s.second}", "${sum + more}", sum, sum + more, "Work out the sum. Which sign fits?")
+        }
+        ShapeGoal.FAIR -> listOf(true, false, rnd.nextBoolean()).shuffled(rnd).zip(listOf(2, 4, 3).shuffled(rnd)) { fair, n ->
+            Question(StepKind.PARTS, "Are all the parts just as big?", "", listOf("Yes", "No"), if (fair) 0 else 1, hint = "",
+                explanation = if (fair) "Look at every part. Is one of them really bigger?" else "Look for the biggest part. Would you give all the others the same?",
+                praise = if (fair) "It is cut into $n equal parts. That is fair." else "One part is much bigger. That is not fair.", figure = cut(Cut(rnd.nextBoolean(), n, fair = fair)))
+        }
+        ShapeGoal.PART_NAME -> listOf(Triple(2, 1, "one half"), Triple(4, 1, "one quarter"), Triple(4, 3, "three quarters")).let { all ->
+            all.shuffled(rnd).map { (n, c, name) ->
+                val o = all.map { it.third }.shuffled(rnd)
+                Question(StepKind.PARTS, "How much of it is blue?", "", o, o.indexOf(name), hint = "", explanation = "How many equal parts are there? How many of them are blue?",
+                    praise = "It has $n equal parts and $c of them ${if (c == 1) "is" else "are"} blue. That is $name.", speak = "How much of it is blue? ${o[0]}, ${o[1]}, or ${o[2]}?", figure = cut(Cut(rnd.nextBoolean(), n, c)))
+            }
+        }
+        ShapeGoal.PART_OF -> ((2..5).shuffled(rnd).take(2).map { 2 to it } + (4 to 1 + rnd.nextInt(3))).map { (n, each) ->
+            val all = n * each; val name = if (n == 2) "half" else "one quarter"
+            // The number that was taken off, or all of them halved only once, is the usual mistake.
+            numbers(StepKind.PARTS, "What is $name of $all?", each, (listOf(all - n, if (n == 4) 2 * each else each + 1, each + 1, each + 2, all).filter { it != each && it > 0 }.distinct().take(2) + each).sorted(), plates(Plates(n, 0, all)),
+                "Share the $all dots on the $n plates, one by one. How many does one plate get?", "$n plates get $each each, so $name of $all is $each.")
+        }
         ShapeGoal.SHADOW -> listOf(Shadows(1, 3, 1), Shadows(1, 2, 2), Shadows(1, 3, 2), Shadows(2, 4, 2), Shadows(1, 2, 3), Shadows(2, 4, 1)).shuffled(rnd).take(PARTS).map { s ->
             // The length of the shadow itself is always offered, unless it is the right answer.
             val long = s.tree * s.times
@@ -174,6 +220,15 @@ object ShapeTasks {
                 if (s.times == 1) "The shadow is $long long, so the tree is $long tall." else "${s.times} times ${s.tree} is $long, and that is how long the shadow is.")
         }
     }
+
+    private val SIGN = listOf("> more than", "< less than", "= the same as")
+    private fun sign(left: String, right: String, a: Int, b: Int, ask: String): Question {
+        val o = if (a > b) 0 else if (a < b) 1 else 2; val words = SIGN[o].drop(2)
+        fun said(s: String) = s.replace("+", "and")
+        return Question(StepKind.SIGNS, ask, "$left ? $right", SIGN, o, hint = "", canSay = false, explanation = if (left.length > 3) "First find out what ${said(left)} make. Then compare it with $right." else "Which number is bigger? The wide side of the sign opens to it.",
+            praise = (if (left.length > 3) "${said(left)} make $a. " else "") + "$a is $words $b. We write $left ${SIGN[o].first()} $right.", speak = "$ask ${said(left)}, and $right. More than, less than, or the same as?")
+    }
+    private fun cut(c: Cut) = Figure(cut = c, spoken = (if (c.round) "A circle" else "A bar") + " cut into ${c.parts} parts" + if (c.coloured > 0) ", ${c.coloured} of them blue" else if (c.fair) ". The cuts are evenly spaced." else ". One cut is far to one side.")
 
     private val TWO_DIGITS = (21..98).filter { it % 10 != 0 && it % 10 != it / 10 }
     private fun turnedRound(n: Int) = n % 10 * 10 + n / 10
@@ -230,7 +285,7 @@ object ShapeTasks {
     }
 
     private fun tens(vararg n: Int) = Figure(tens = n.toList(), spoken = n.joinToString(", and ") { "${it / 10} ${if (it / 10 == 1) "bar" else "bars"} of ten with ${it % 10} single ${if (it % 10 == 1) "cube" else "cubes"}" })
-    private fun plates(p: Plates) = Figure(plates = p, spoken = if (p.each > 0) "${p.count} plates with ${p.each} dots each" else "${p.loose} dots and ${p.count} empty plates")
+    private fun plates(p: Plates) = Figure(plates = p, spoken = if (p.each > 0) "${p.count} plates with ${p.each} dots each" else if (p.count == 0) "${p.loose} dots" else "${p.loose} dots and ${p.count} empty plates")
 
     /** What the lesson shows before it asks. These are the numbers in the lesson's own words. */
     fun example(task: ShapeGoal): Figure? = when (task) {
@@ -256,6 +311,11 @@ object ShapeTasks {
         ShapeGoal.PLATES -> plates(Plates(3, 4))
         ShapeGoal.SHARE_OUT -> plates(Plates(3, 0, 6))
         ShapeGoal.TIMES -> plates(Plates(4, 2))
+        ShapeGoal.ZERO -> plates(Plates(0, 0, 3))
+        ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM -> null
+        ShapeGoal.FAIR -> cut(Cut(true, 2))
+        ShapeGoal.PART_NAME -> cut(Cut(true, 4, 1))
+        ShapeGoal.PART_OF -> plates(Plates(2, 0, 6))
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.example(task)
     }
 

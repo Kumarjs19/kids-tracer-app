@@ -13,7 +13,7 @@ class QuizAndCalendarTest {
     private val quizzes = content.journeys.flatMap { j -> j.items.mapNotNull { i -> i.quiz?.let { Triple(j, i, it) } } }
 
     @Test fun everyCollectionAsksFairQuestions() {
-        assertEquals(21, quizzes.size)
+        assertEquals(43, quizzes.size)
         for ((j, i, z) in quizzes) {
             assertEquals(listOf(StepKind.MEET, StepKind.QUIZ), QuestionFactory.lessonSteps(j, i))
             assertEquals(z.skill, Skill.of(StepKind.QUIZ, i, false))
@@ -28,6 +28,19 @@ class QuizAndCalendarTest {
                 }
             }
         }
+    }
+
+    @Test fun aTaleIsHeardFromStartToEndAndItsWordsStayHidden() {
+        val tales = quizzes.filter { it.third.tale.isNotEmpty() }; assertEquals(6, tales.size)
+        for ((j, i, z) in tales) {
+            assertEquals("listening_stories", j.id); assertEquals(Skill.TALES, z.skill)
+            val l = Quizzes.ask(z, Random(3)); assertEquals("all of them, in the order of the story", z.cards.map { it.right }, l.map { it.options[it.answerIndex] })
+            l.forEachIndexed { n, _ -> assertTrue(i.id, z.tale[z.cards[n].line] in Quizzes.hint(z, n)) }
+            assertTrue("nothing on the first page tells an answer", z.show.none { s -> z.cards.any { it.right.equals(s.word, ignoreCase = true) } })
+        }
+        val z = tales[0].third
+        assertTrue(Quizzes.problems("x", z.copy(cards = z.cards.reversed())).any { "follow the tale" in it })
+        assertEquals("other hints stay as they are", quizzes[0].third.hint, Quizzes.hint(quizzes[0].third, 0))
     }
 
     @Test fun aSentenceIsSaidWholeOnlyWhenItsSpellingIsAsked() {

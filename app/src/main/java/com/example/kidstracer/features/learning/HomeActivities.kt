@@ -82,6 +82,8 @@ object HomeActivities {
         Skill.WORDS -> "Word of the day" to "Pick one new word in the morning. Each of you uses it in a sentence before bedtime."
         Skill.GRAMMAR -> "Hide the teddy" to "Hide a toy and give clues: it is under something, next to something. Then swap: your child hides it and tells you."
         Skill.CALENDAR -> "Our calendar" to "Every morning find today on a calendar. Say what day it is, what yesterday was, and what comes tomorrow."
+        Skill.TALES -> "Story at bedtime" to "Tell a short story without a book. Then ask who was in it, what went wrong, and how it ended."
+        Skill.FRACTIONS -> "Fair shares" to "Cut a roti or an apple into two equal parts, then into four. Ask which part is bigger, a half or a quarter."
         Skill.SORTING -> "Tidy and sort" to "Sort toys or kitchen things into groups. Ask your child to say why each thing belongs."
         Skill.LISTENING -> "Rhyme and clap" to "Say a word and find one that rhymes. Then clap the parts of your names."
         Skill.LITTLE_WORDS -> "Word spotting" to "Choose one little word. Count how often you find it on one page of a book."
