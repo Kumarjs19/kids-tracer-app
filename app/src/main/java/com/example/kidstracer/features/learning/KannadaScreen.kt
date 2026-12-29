@@ -175,26 +175,29 @@ private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Uni
 /** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada, but only real writing gets "Next". See [WriteOver]. */
 @Composable
 private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
+    // Measured from the middle of the paper, where the letter stands. On a low screen the paper changes its size when Tutu speaks, and the writing has to stay on the letter.
     val strokes = remember(id) { mutableStateListOf<List<Offset>>() }
     var now by remember(id) { mutableStateOf(listOf<Offset>()) }
     var paper by remember { mutableStateOf(IntSize.Zero) }
     var letter by remember(id) { mutableStateOf<TextLayoutResult?>(null) }
+    val middle = Offset(paper.width / 2f, paper.height / 2f)
+    val centre by rememberUpdatedState(middle)
     val rule = remember(paper, letter) { letter?.takeIf { paper.width > 0 && paper.height > 0 }?.let { writeOver(it, paper) } }
     val lines = strokes.toList()
-    val written = remember(lines, rule) { rule?.done(lines.map { l -> l.map { Spot(it.x / paper.width, it.y / paper.height) } }) == true }
+    val written = remember(lines, rule) { rule?.done(lines.map { l -> l.map { Spot((it.x + middle.x) / paper.width, (it.y + middle.y) / paper.height) } }) == true }
     LaunchedEffect(id, voice.kannadaReady) { voice.sayKannada("Write over the letter with your finger.", item.say) }
     Text(if (item.kind == KnKind.NUMBER) "Write over the number" else "Write over the letter", style = MaterialTheme.typography.titleLarge)
     Box(
         Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(24.dp)).clipToBounds()
             .onSizeChanged { paper = it }
             .semantics { contentDescription = "Writing space for ${item.symbol}" }
-            .pointerInput(id) { detectDrawOrPinch({ now = listOf(it) }, { now = now + it }, { strokes += now; now = emptyList() }, { now = emptyList() }, { _, _, _ -> }) },
+            .pointerInput(id) { detectDrawOrPinch({ now = listOf(it - centre) }, { now = now + (it - centre) }, { strokes += now; now = emptyList() }, { now = emptyList() }, { _, _, _ -> }) },
         contentAlignment = Alignment.Center,
     ) {
         Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1, onTextLayout = { letter = it })
         Canvas(Modifier.fillMaxSize()) {
             (strokes + listOf(now)).filter { it.isNotEmpty() }.forEach { l ->
-                val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) } }
+                val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) }; translate(middle) }
                 drawPath(path, KidsColors.coral, style = Stroke(12.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
