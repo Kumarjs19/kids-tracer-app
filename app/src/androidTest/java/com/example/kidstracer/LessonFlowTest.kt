@@ -530,6 +530,23 @@ class LessonFlowTest {
         ui.waitForIdle()
     }
 
+    @Test fun aLetterIsShownWrittenTakenBackAndItsDotIsATap() {
+        ClassRepository(store).assign(AssignmentSpec(title = "The letter i", input = "i", repeats = 1), "", listOf(child()), "")
+        val g = StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()).glyph('i')!!
+        tap("My assignments"); tap("Trace step by step"); waitFor("Show me")
+        ui.mainClock.autoAdvance = false
+        ui.onNode(hasText("Show me", substring = true) and hasClickAction()).performClick(); ui.mainClock.advanceTimeBy(700); picture("showme")
+        ui.mainClock.autoAdvance = true; ui.waitForIdle()
+        val stem = StrokePath.resample(g.strokes[0].polyline, 2f)
+        draw(g, stem); ui.onNode(hasText("Undo", substring = true) and hasClickAction()).performClick(); ui.waitForIdle(); draw(g, stem)
+        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
+        box.performTouchInput {
+            val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f)); val d = g.strokes[1].start
+            down(Offset((d.x + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (d.y + e) * k)); advanceEventTime(120); up()
+        }
+        waitFor("Well done!"); picture("dot")
+    }
+
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
         val classes = ClassRepository(store)
         classes.assign(AssignmentSpec(title = "Joined words for Grade 1 on Monday", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
