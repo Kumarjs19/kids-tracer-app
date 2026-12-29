@@ -48,6 +48,9 @@ object LetterTeams {
         }
     }
 
+    /** The picture of every word in the lessons about teams. */
+    fun pictures(content: Content): Map<String, String> = content.journeys.flatMap { it.items }.flatMap { it.teams }.flatMap { it.words }.associate { it.word to it.emoji }
+
     private fun asItem(w: TeamWord) = LearningItem("team:${w.word}", w.word, "", w.emoji, emptyList(), 0, parts = w.parts)
 
     fun problems(id: String, teams: List<LetterTeam>, letters: Set<String>): List<String> = buildList {

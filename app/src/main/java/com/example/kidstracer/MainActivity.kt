@@ -36,6 +36,7 @@ import com.example.kidstracer.features.learning.NextUp
 import com.example.kidstracer.features.learning.NextUpCard
 import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.StartCheckScreen
+import com.example.kidstracer.features.learning.StoryShelfScreen
 import com.example.kidstracer.features.learning.StickerBookScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
 import com.example.kidstracer.features.progress.StudentChip
@@ -43,7 +44,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -103,7 +104,8 @@ class MainActivity : ComponentActivity() {
                         Screen.MY_WORK -> MyAssignmentsScreen(onBack = ::back)
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = ::back)
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = ::back)
-                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) })
+                        Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) })
+                        Screen.SHELF -> StoryShelfScreen(onBack = ::back)
                         Screen.CHECK_UP -> CheckUpScreen(onBack = ::back)
                         Screen.START_CHECK -> StartCheckScreen(onBack = ::back)
                         Screen.STICKERS -> StickerBookScreen(onBack = ::back)
@@ -137,7 +139,7 @@ private fun Home(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        SceneBox(Scenery.Place.HOME, 230.dp) {
+        SceneBox(Scenery.Place.HOME, 230.dp, clouds = false) {
             Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
@@ -149,17 +151,17 @@ private fun Home(
         StudentChip(repo, onChanged = { childChanges++ })
         key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp, onStickers = onStickers) }
         val gap = Arrangement.spacedBy(14.dp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
-            PictureCard(SubjectArt.Topic.READING, "Reading", "Letters, words, stories", Color(0xFFFFE9A8), Modifier.weight(1f)) { onLearn("reading") }
-            PictureCard(SubjectArt.Topic.MATHS, "Maths", "Numbers & sums", Color(0xFFCDEFCB), Modifier.weight(1f)) { onLearn("maths") }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.READING, "Reading", "Letters, words, stories", Color(0xFFFFE9A8), Modifier.weight(1f).fillMaxHeight()) { onLearn("reading") }
+            PictureCard(SubjectArt.Topic.MATHS, "Maths", "Numbers & sums", Color(0xFFCDEFCB), Modifier.weight(1f).fillMaxHeight()) { onLearn("maths") }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
-            PictureCard(SubjectArt.Topic.SHAPES, "Shapes", "Geometry & algebra", Color(0xFFFFD6C7), Modifier.weight(1f)) { onLearn("shapes") }
-            PictureCard(SubjectArt.Topic.SCIENCE, "Science", "Sort & try things", Color(0xFFC9E6FA), Modifier.weight(1f)) { onLearn("science") }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.SHAPES, "Shapes", "Geometry & algebra", Color(0xFFFFD6C7), Modifier.weight(1f).fillMaxHeight()) { onLearn("shapes") }
+            PictureCard(SubjectArt.Topic.SCIENCE, "Science", "Sort & try things", Color(0xFFC9E6FA), Modifier.weight(1f).fillMaxHeight()) { onLearn("science") }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
-            PictureCard(SubjectArt.Topic.WRITING, "Writing", "Trace & practise", Color(0xFFF6E3C5), Modifier.weight(1f), onWorksheets)
-            PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f), onFreeTrace)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = gap) {
+            PictureCard(SubjectArt.Topic.WRITING, "Writing", "Trace & practise", Color(0xFFF6E3C5), Modifier.weight(1f).fillMaxHeight(), onWorksheets)
+            PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f).fillMaxHeight(), onFreeTrace)
         }
         SoftCard(onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }

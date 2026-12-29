@@ -35,6 +35,8 @@ import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.HomeActivities
 import com.example.kidstracer.features.learning.HomeBook
+import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.NextUp
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -176,6 +178,14 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 d.lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
             }
         }
+        val shelf = remember(version) { ShelfBook(SharedPrefsStore(ctx)).of(student.id) }
+        if (shelf.level > 0) {
+            Section("Stories just for me")
+            Text("Reads on level ${shelf.level} of ${StoryShelf.LEVELS.last}: ${StoryShelf.ABOUT[shelf.level - 1]}. ${shelf.seen.size} ${if (shelf.seen.size == 1) "story" else "stories"} so far.")
+            shelf.kinds.forEach { (k, v) -> Text("•  ${k.label}: ${v.first} of ${v.second} at the first try", style = MaterialTheme.typography.bodyMedium) }
+            shelf.toPractise?.let { Text("To try with any book: ${it.tip}", style = MaterialTheme.typography.bodyMedium) }
+            Text("The next story gets harder after one that was read and understood alone, and easier after two that were too hard. The levels are the app's own and are not a school grade.", style = MaterialTheme.typography.bodySmall)
+        }
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
         val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).history(student.id) }
         if (proved.isNotEmpty()) {
@@ -224,7 +234,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 starts[p.id]?.let(content::journey)?.let { Text("${p.title}: the starting check pointed to \"${it.title}\". Easier lessons stay open.", style = MaterialTheme.typography.bodySmall) }
             }
         }
-        content?.waitingForReview()?.takeIf { it.isNotEmpty() }?.let {
+        (content?.waitingForReview().orEmpty() + "Stories just for me").let {
             Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
         }
         if (summary.totalSessions == 0) {

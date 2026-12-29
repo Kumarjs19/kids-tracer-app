@@ -161,14 +161,14 @@ fun SubjectPicture(topic: SubjectArt.Topic, modifier: Modifier = Modifier) {
 
 /** A painted landscape with [content] in front of it. It always fills the space; what does not fit is cut from the sky and the sides. */
 @Composable
-fun SceneBox(place: Scenery.Place, height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun SceneBox(place: Scenery.Place, height: Dp, modifier: Modifier = Modifier, clouds: Boolean = true, content: @Composable BoxScope.() -> Unit) {
     val marks = remember(place) { Scenery.draw(place).drawn() }
-    val clouds = remember(place) { Scenery.clouds(place).drawn() }
+    val sky = remember(place, clouds) { if (clouds) Scenery.clouds(place).drawn() else emptyList() }
     Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(24.dp))) {
         Canvas(Modifier.matchParentSize().clearAndSetSemantics { }) {
             val k = max(size.width / 100f, size.height / 60f)
             show(marks, k, (size.width - 100 * k) / 2, size.height - 60 * k)
-            show(clouds, k, (size.width - 100 * k) / 2, size.height - 60 * k)
+            show(sky, k, (size.width - 100 * k) / 2, size.height - 60 * k)
         }
         content()
     }

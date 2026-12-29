@@ -48,6 +48,7 @@ object KidsColors {
     val coral = c(DesignTokens.CORAL)
     val success = c(DesignTokens.SUCCESS)
     val encourage = c(DesignTokens.ENCOURAGE)
+    val deepCoral = Color(0xFFB5401C)
     val coralEdge = Color(0xFFD9663F)
     val whiteEdge = Color(0xFFDCD3C2)
     /** The same colour, darker: the lower edge of a [ChunkyButton]. */
@@ -63,7 +64,8 @@ enum class Subject(val rgb: Int) {
 @Composable
 fun KidsTheme(content: @Composable () -> Unit) {
     val scheme = lightColorScheme(
-        primary = KidsColors.coral, onPrimary = KidsColors.slate,
+        // Words and filled buttons need a darker coral to be easy to read on ivory. The big action keeps the bright one.
+        primary = KidsColors.deepCoral, onPrimary = Color.White,
         secondary = KidsColors.slate, onSecondary = Color.White,
         background = KidsColors.ivory, onBackground = KidsColors.slate,
         surface = KidsColors.ivory, onSurface = KidsColors.slate,
@@ -136,7 +138,7 @@ fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boo
         face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,
         edge = if (right) Color(0xFF1B5E20) else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge,
         line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = 64.dp,
-    ) { Text(text, fontSize = 28.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
+    ) { Text(text, fontSize = 28.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
 }
 
 /** How far the lesson has come: one thick bar that fills up, and the name of the step under it. */

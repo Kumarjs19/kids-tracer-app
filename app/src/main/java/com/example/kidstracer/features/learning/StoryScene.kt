@@ -17,7 +17,9 @@ data class StoryScene(
         const val NOT = "🚫"
 
         /** Every word with a picture gets its own; other words are only heard. */
-        fun of(story: Story, pictures: Map<String, String>): List<StoryScene> = story.lines.map { l ->
+        fun of(story: Story, pictures: Map<String, String>): List<StoryScene> = of(story.lines, pictures)
+
+        fun of(lines: List<String>, pictures: Map<String, String>): List<StoryScene> = lines.map { l ->
             val words = l.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
             val link = words.indexOfFirst { it == "in" || it == "on" }
             val who = words.take(link.coerceAtLeast(0)).firstNotNullOfOrNull { pictures[it] }

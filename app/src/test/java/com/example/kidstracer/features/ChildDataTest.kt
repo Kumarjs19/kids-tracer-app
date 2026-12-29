@@ -15,6 +15,10 @@ import com.example.kidstracer.features.learning.CheckQuestion
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.DayPlans
 import com.example.kidstracer.features.learning.HomeBook
+import com.example.kidstracer.features.learning.ReadingAnswer
+import com.example.kidstracer.features.learning.ReadingAsk
+import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Question
 import com.example.kidstracer.features.learning.Skill
@@ -59,6 +63,7 @@ class ChildDataTest {
         Placement(store).save(id, "maths", "number_bonds")
         HomeBook(store).tick(id, Skill.LETTERS, true)
         DayPlans(store).today(Content.parse(listOf("src/main/assets/learning_journeys.json", "app/src/main/assets/learning_journeys.json").map(::File).first { it.exists() }.readText()), id)
+        ShelfBook(store).save(id, ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))))
         CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
@@ -98,7 +103,9 @@ class ChildDataTest {
     @Test fun clearingHistoryKeepsStickersAndSavedWork() {
         val id = repo.current().id
         fill(id)
+        assertEquals(ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))), ShelfBook(store).of(id))
         ChildData(store).clearHistory(id)
+        assertEquals(ShelfPlace(), ShelfBook(store).of(id))
         assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty())
         assertEquals(1, RewardBook(store).stickers(id).size); assertEquals(1, SavedWork(store).list(id).size)
     }

@@ -1,0 +1,938 @@
+{
+ "id": "shelf",
+ "review": "DRAFT",
+ "passages": [
+  {
+   "id": "shelf:nut",
+   "level": 1,
+   "title": "The nut",
+   "lines": [
+    "The pig has a nut.",
+    "The nut is in a bag.",
+    "The bag is on the bus."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What does the pig have?",
+     "right": "a nut",
+     "wrong": [
+      "a map",
+      "a hat"
+     ],
+     "line": 0,
+     "because": "The first line says that the pig has a nut."
+    },
+    {
+     "kind": "FIND",
+     "ask": "What is the nut in?",
+     "right": "a bag",
+     "wrong": [
+      "a mug",
+      "a bed"
+     ],
+     "line": 1,
+     "because": "The nut is in a bag."
+    },
+    {
+     "kind": "THINK",
+     "ask": "The bus drives away. What goes with it?",
+     "right": "the bag",
+     "wrong": [
+      "the bed",
+      "the sun"
+     ],
+     "line": 2,
+     "because": "The bag is on the bus, so it goes where the bus goes."
+    }
+   ]
+  },
+  {
+   "id": "shelf:wet-bed",
+   "level": 1,
+   "title": "The wet bed",
+   "lines": [
+    "The dog is wet.",
+    "The dog is on the bed.",
+    "The bed is wet."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who is on the bed?",
+     "right": "the dog",
+     "wrong": [
+      "the cat",
+      "the man"
+     ],
+     "line": 1,
+     "because": "The dog is on the bed."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why is the bed wet?",
+     "right": "The dog is wet.",
+     "wrong": [
+      "The sun is hot.",
+      "The dog is red."
+     ],
+     "line": 0,
+     "because": "A wet dog makes a bed wet too."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "What was wet first?",
+     "right": "the dog",
+     "wrong": [
+      "the bed",
+      "the hat"
+     ],
+     "line": 0,
+     "because": "The dog was wet before it was on the bed."
+    }
+   ]
+  },
+  {
+   "id": "shelf:hot-man",
+   "level": 1,
+   "title": "The hot man",
+   "lines": [
+    "The sun is hot.",
+    "The man is hot.",
+    "The man has a hat.",
+    "The man is not hot!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What does the man have?",
+     "right": "a hat",
+     "wrong": [
+      "a mug",
+      "a bag"
+     ],
+     "line": 2,
+     "because": "The man has a hat."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why was the man hot?",
+     "right": "The sun is hot.",
+     "wrong": [
+      "The man has a hat.",
+      "The man is wet."
+     ],
+     "line": 0,
+     "because": "The hot sun made the man hot."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "How is the man at the end?",
+     "right": "not hot",
+     "wrong": [
+      "hot",
+      "sad"
+     ],
+     "line": 3,
+     "because": "The hat keeps the sun off, so at the end he is not hot."
+    }
+   ]
+  },
+  {
+   "id": "shelf:map",
+   "level": 1,
+   "title": "Who has the map?",
+   "lines": [
+    "The hen has a map.",
+    "The fox has the map.",
+    "The hen is sad."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who has the map now?",
+     "right": "the fox",
+     "wrong": [
+      "the hen",
+      "the pig"
+     ],
+     "line": 1,
+     "because": "First the hen had it. Then the fox has it."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why is the hen sad?",
+     "right": "The fox has the map.",
+     "wrong": [
+      "The hen has the map.",
+      "The fox is sad."
+     ],
+     "line": 1,
+     "because": "The map was with the hen, and now it is gone."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "Who had the map first?",
+     "right": "the hen",
+     "wrong": [
+      "the fox",
+      "the dog"
+     ],
+     "line": 0,
+     "because": "The first line says that the hen has a map."
+    }
+   ]
+  },
+  {
+   "id": "shelf:bug",
+   "level": 2,
+   "title": "The bug can hop",
+   "lines": [
+    "The bug is in a mug.",
+    "The bug can hop.",
+    "The bug is not in the mug.",
+    "The bug is on the cat!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Where is the bug at the end?",
+     "right": "on the cat",
+     "wrong": [
+      "in the mug",
+      "on the bed"
+     ],
+     "line": 3,
+     "because": "The last line says that the bug is on the cat."
+    },
+    {
+     "kind": "THINK",
+     "ask": "What did the bug do to get out of the mug?",
+     "right": "hop",
+     "wrong": [
+      "dig",
+      "nap"
+     ],
+     "line": 1,
+     "because": "The bug can hop, so it could hop out."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "Where was the bug first?",
+     "right": "in the mug",
+     "wrong": [
+      "on the cat",
+      "in the bus"
+     ],
+     "line": 0,
+     "because": "The story begins with the bug in a mug."
+    }
+   ]
+  },
+  {
+   "id": "shelf:ham",
+   "level": 2,
+   "title": "The ham",
+   "lines": [
+    "The man has ham.",
+    "The man has a nap.",
+    "The dog can not nap.",
+    "The dog has the ham!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who can not nap?",
+     "right": "the dog",
+     "wrong": [
+      "the man",
+      "the hen"
+     ],
+     "line": 2,
+     "because": "The dog can not nap."
+    },
+    {
+     "kind": "THINK",
+     "ask": "How will the man feel when he gets up?",
+     "right": "sad",
+     "wrong": [
+      "wet",
+      "red"
+     ],
+     "line": 3,
+     "because": "His ham is gone, so he will be sad."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "Who had the ham first?",
+     "right": "the man",
+     "wrong": [
+      "the dog",
+      "the fox"
+     ],
+     "line": 0,
+     "because": "At the start the man has ham."
+    }
+   ]
+  },
+  {
+   "id": "shelf:cap",
+   "level": 2,
+   "title": "The wet cap",
+   "lines": [
+    "The cap is red.",
+    "The cap is in the mug.",
+    "The cap is wet.",
+    "The cap is in the sun."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Where is the cap at the end?",
+     "right": "in the sun",
+     "wrong": [
+      "in the mug",
+      "in the bin"
+     ],
+     "line": 3,
+     "because": "The last line says that the cap is in the sun."
+    },
+    {
+     "kind": "THINK",
+     "ask": "How did the cap get wet?",
+     "right": "The cap is in the mug.",
+     "wrong": [
+      "The cap is red.",
+      "The sun is hot."
+     ],
+     "line": 1,
+     "because": "There was something to drink in the mug, so the cap got wet."
+    },
+    {
+     "kind": "THINK",
+     "ask": "What will the hot sun do?",
+     "right": "The cap is not wet.",
+     "wrong": [
+      "The cap is not red.",
+      "The cap is in a bag."
+     ],
+     "line": 3,
+     "because": "The hot sun dries things. Soon the cap is not wet."
+    }
+   ]
+  },
+  {
+   "id": "shelf:cub",
+   "level": 2,
+   "title": "The sad cub",
+   "lines": [
+    "The cub is sad.",
+    "The cub can not nap.",
+    "The man can hug the cub.",
+    "The cub can nap."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who can hug the cub?",
+     "right": "the man",
+     "wrong": [
+      "the cat",
+      "the pig"
+     ],
+     "line": 2,
+     "because": "The man can hug the cub."
+    },
+    {
+     "kind": "THINK",
+     "ask": "What helped the cub to nap?",
+     "right": "a hug",
+     "wrong": [
+      "a run",
+      "a hat"
+     ],
+     "line": 2,
+     "because": "Before the hug the cub can not nap. After the hug it can."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "How was the cub at the start?",
+     "right": "sad",
+     "wrong": [
+      "hot",
+      "wet"
+     ],
+     "line": 0,
+     "because": "The first line says that the cub is sad."
+    }
+   ]
+  },
+  {
+   "id": "shelf:my-bag",
+   "level": 3,
+   "title": "My red bag",
+   "lines": [
+    "My bag is red.",
+    "It has a map and a ham in it.",
+    "The dog can see the ham.",
+    "The ham is not in my bag!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What was in the bag with the ham?",
+     "right": "a map",
+     "wrong": [
+      "a cap",
+      "a nut"
+     ],
+     "line": 1,
+     "because": "It has a map and a ham in it."
+    },
+    {
+     "kind": "WORD",
+     "ask": "\"It has a map.\" What is \"it\"?",
+     "right": "my bag",
+     "wrong": [
+      "my dog",
+      "the ham"
+     ],
+     "line": 0,
+     "because": "The line before is about my bag, so \"it\" is my bag."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Who has the ham now, do you think?",
+     "right": "the dog",
+     "wrong": [
+      "the hen",
+      "the bug"
+     ],
+     "line": 2,
+     "because": "The dog could see the ham, and then it was gone. So we can guess."
+    }
+   ]
+  },
+  {
+   "id": "shelf:kind-kid",
+   "level": 3,
+   "title": "The kid and the hen",
+   "lines": [
+    "The kid has a nut.",
+    "The hen can see the nut.",
+    "The hen is sad.",
+    "The kid can see the sad hen.",
+    "The hen has the nut!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What could the hen see?",
+     "right": "a nut",
+     "wrong": [
+      "a net",
+      "a hat"
+     ],
+     "line": 1,
+     "because": "The hen can see the nut."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why did the kid give the nut away?",
+     "right": "The hen is sad.",
+     "wrong": [
+      "The nut is hot.",
+      "The kid is sad."
+     ],
+     "line": 3,
+     "because": "The kid saw that the hen was sad, and was kind."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "Who had the nut first?",
+     "right": "the kid",
+     "wrong": [
+      "the hen",
+      "the pig"
+     ],
+     "line": 0,
+     "because": "The kid had the nut, and at the end the hen has it."
+    }
+   ]
+  },
+  {
+   "id": "shelf:bat",
+   "level": 3,
+   "title": "The bat in the net",
+   "lines": [
+    "The man can see a bat.",
+    "It is in a net, and it is sad.",
+    "He has the net.",
+    "The bat is not in it!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What was the bat in?",
+     "right": "a net",
+     "wrong": [
+      "a nut",
+      "a bin"
+     ],
+     "line": 1,
+     "because": "The bat is in a net."
+    },
+    {
+     "kind": "WORD",
+     "ask": "\"He has the net.\" Who is \"he\"?",
+     "right": "the man",
+     "wrong": [
+      "the bat",
+      "the dog"
+     ],
+     "line": 0,
+     "because": "The story is about a man and a bat. \"He\" is the man."
+    },
+    {
+     "kind": "THINK",
+     "ask": "How does the bat feel at the end?",
+     "right": "not sad",
+     "wrong": [
+      "sad",
+      "wet"
+     ],
+     "line": 3,
+     "because": "It was sad in the net. Now it is free, so it is not sad."
+    }
+   ]
+  },
+  {
+   "id": "shelf:hot-dog",
+   "level": 3,
+   "title": "My hot dog",
+   "lines": [
+    "My cat can nap in the sun.",
+    "My dog is hot and sad.",
+    "He can see my mug.",
+    "My mug is on the dog!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who can nap in the sun?",
+     "right": "my cat",
+     "wrong": [
+      "my dog",
+      "my hen"
+     ],
+     "line": 0,
+     "because": "My cat can nap in the sun."
+    },
+    {
+     "kind": "WORD",
+     "ask": "\"He can see my mug.\" Who is \"he\"?",
+     "right": "my dog",
+     "wrong": [
+      "my cat",
+      "the sun"
+     ],
+     "line": 1,
+     "because": "The line before is about my dog, so \"he\" is my dog."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why did the dog want the mug?",
+     "right": "He is hot.",
+     "wrong": [
+      "He is red.",
+      "He is wet."
+     ],
+     "line": 1,
+     "because": "A hot dog wants something to drink."
+    }
+   ]
+  },
+  {
+   "id": "shelf:cab",
+   "level": 4,
+   "title": "The cab and the bus",
+   "lines": [
+    "The man has a cab.",
+    "The hen has a bus.",
+    "The bus is in the sun.",
+    "It is hot in the bus.",
+    "The pig and the dog see the hot bus.",
+    "The pig and the dog hop in the cab!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who has a bus?",
+     "right": "the hen",
+     "wrong": [
+      "the man",
+      "the pig"
+     ],
+     "line": 1,
+     "because": "The hen has a bus."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why did they not get in the bus?",
+     "right": "It is hot in the bus.",
+     "wrong": [
+      "The cab is wet.",
+      "The hen is sad."
+     ],
+     "line": 3,
+     "because": "They saw that the bus was hot, so they took the cab."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Who will drive the pig and the dog?",
+     "right": "the man",
+     "wrong": [
+      "the hen",
+      "the cat"
+     ],
+     "line": 0,
+     "because": "They are in the cab, and the cab is the man's."
+    }
+   ]
+  },
+  {
+   "id": "shelf:red-dot",
+   "level": 4,
+   "title": "The red dot",
+   "lines": [
+    "The kid has a red cap.",
+    "He can run in the sun.",
+    "The cap is not on the kid!",
+    "The dog can see a red dot.",
+    "It is not a dot.",
+    "It is the cap!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who saw a red dot?",
+     "right": "the dog",
+     "wrong": [
+      "the kid",
+      "the man"
+     ],
+     "line": 3,
+     "because": "The dog can see a red dot."
+    },
+    {
+     "kind": "THINK",
+     "ask": "How did the cap come off?",
+     "right": "The kid can run.",
+     "wrong": [
+      "The dog can nap.",
+      "The cap is wet."
+     ],
+     "line": 1,
+     "because": "He ran, and after that the cap was not on him."
+    },
+    {
+     "kind": "WORD",
+     "ask": "\"It is not a dot.\" What is \"it\"?",
+     "right": "the cap",
+     "wrong": [
+      "the sun",
+      "the dog"
+     ],
+     "line": 5,
+     "because": "The next line tells you. It is the cap."
+    }
+   ]
+  },
+  {
+   "id": "shelf:tin",
+   "level": 4,
+   "title": "The tin",
+   "lines": [
+    "The man has ham in a tin.",
+    "The cat and the dog can see the tin.",
+    "The dog can hop on the tin.",
+    "The cat has the ham!",
+    "The dog has the tin.",
+    "The dog is sad."
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who hopped on the tin?",
+     "right": "the dog",
+     "wrong": [
+      "the cat",
+      "the man"
+     ],
+     "line": 2,
+     "because": "The dog can hop on the tin."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why is the dog sad?",
+     "right": "The cat has the ham.",
+     "wrong": [
+      "The tin is hot.",
+      "The cat is sad."
+     ],
+     "line": 3,
+     "because": "He did the work, but the cat got the ham."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "Where was the ham at the start?",
+     "right": "in the tin",
+     "wrong": [
+      "in the bag",
+      "on the bed"
+     ],
+     "line": 0,
+     "because": "The man has ham in a tin."
+    }
+   ]
+  },
+  {
+   "id": "shelf:hop-hat",
+   "level": 4,
+   "title": "The hat can hop",
+   "lines": [
+    "We see a hat on the bed.",
+    "The hat can hop!",
+    "My cat can see it and run.",
+    "A hat can not hop.",
+    "The man has the hat.",
+    "We see a hen on the bed!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Who picked up the hat?",
+     "right": "the man",
+     "wrong": [
+      "the kid",
+      "the hen"
+     ],
+     "line": 4,
+     "because": "The man has the hat."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why could the hat hop?",
+     "right": "The hen is in the hat.",
+     "wrong": [
+      "The hat is a bug.",
+      "The cat is in the hat."
+     ],
+     "line": 5,
+     "because": "When the hat was gone, there was the hen. She made it hop."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "What did the cat do when the hat could hop?",
+     "right": "run",
+     "wrong": [
+      "nap",
+      "dig"
+     ],
+     "line": 2,
+     "because": "A hat that hops is a surprise, so the cat ran away."
+    }
+   ]
+  },
+  {
+   "id": "shelf:storm",
+   "level": 5,
+   "title": "The ship in the storm",
+   "lines": [
+    "The goat is on a hill.",
+    "She can see a ship in a storm.",
+    "The goat has a bell. Ring, ring!",
+    "The man on the ship can see the hill.",
+    "The ship is not in the storm!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What did the goat have?",
+     "right": "a bell",
+     "wrong": [
+      "a shell",
+      "a boat"
+     ],
+     "line": 2,
+     "because": "The goat has a bell."
+    },
+    {
+     "kind": "THINK",
+     "ask": "Why did the goat ring the bell?",
+     "right": "The ship is in a storm.",
+     "wrong": [
+      "The goat is in the rain.",
+      "The bell is wet."
+     ],
+     "line": 1,
+     "because": "She wanted the man to look up and find the hill."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "What came right after the bell?",
+     "right": "The man can see the hill.",
+     "wrong": [
+      "The goat is on the ship.",
+      "The ship is in a storm."
+     ],
+     "line": 3,
+     "because": "The bell rings in one line, and in the next the man can see the hill."
+    }
+   ]
+  },
+  {
+   "id": "shelf:sock",
+   "level": 5,
+   "title": "The red sock",
+   "lines": [
+    "The king can not see the red sock.",
+    "It is not in the bed.",
+    "It is not in the boot.",
+    "He can see a bird in a tree.",
+    "The bird can nap in the red sock!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "Where did the king look after the bed?",
+     "right": "in the boot",
+     "wrong": [
+      "in the boat",
+      "in the bag"
+     ],
+     "line": 2,
+     "because": "The bed comes first, and then the boot."
+    },
+    {
+     "kind": "WORD",
+     "ask": "\"It is not in the bed.\" What is \"it\"?",
+     "right": "the sock",
+     "wrong": [
+      "the king",
+      "the bird"
+     ],
+     "line": 0,
+     "because": "The king looks for the sock, so \"it\" is the sock."
+    },
+    {
+     "kind": "THINK",
+     "ask": "What is the sock to the bird?",
+     "right": "a bed",
+     "wrong": [
+      "a hat",
+      "a boat"
+     ],
+     "line": 4,
+     "because": "The bird naps in the sock, so the sock is its bed."
+    }
+   ]
+  },
+  {
+   "id": "shelf:duck",
+   "level": 5,
+   "title": "The duck and the fish",
+   "lines": [
+    "The duck is in a boat.",
+    "She can see a fish in a net.",
+    "The duck has the net. The fish is not in it!",
+    "A storm! The duck is not in the boat.",
+    "The fish can see the duck.",
+    "The duck is on the fish!"
+   ],
+   "questions": [
+    {
+     "kind": "ORDER",
+     "ask": "Who needed help first?",
+     "right": "the fish",
+     "wrong": [
+      "the duck",
+      "the bird"
+     ],
+     "line": 1,
+     "because": "First the fish was in a net. The storm came later."
+    },
+    {
+     "kind": "FIND",
+     "ask": "What did the storm do to the duck?",
+     "right": "The duck is not in the boat.",
+     "wrong": [
+      "The duck is in the net.",
+      "The duck is on a hill."
+     ],
+     "line": 3,
+     "because": "After the storm the duck is not in the boat."
+    },
+    {
+     "kind": "THINK",
+     "ask": "How did the fish help the duck?",
+     "right": "The duck is on the fish.",
+     "wrong": [
+      "The fish is in the boat.",
+      "The duck has a bell."
+     ],
+     "line": 5,
+     "because": "The duck had no boat, so the fish carried her. The duck had helped the fish first."
+    }
+   ]
+  },
+  {
+   "id": "shelf:moon",
+   "level": 5,
+   "title": "The moon in the road",
+   "lines": [
+    "The road is wet.",
+    "The girl can see the moon in the road!",
+    "She has a net.",
+    "The net is wet. The moon is not in it.",
+    "She can see a cloud and a star.",
+    "The moon is not in the road!"
+   ],
+   "questions": [
+    {
+     "kind": "FIND",
+     "ask": "What did the girl use to catch the moon?",
+     "right": "a net",
+     "wrong": [
+      "a sock",
+      "a boot"
+     ],
+     "line": 2,
+     "because": "She has a net."
+    },
+    {
+     "kind": "THINK",
+     "ask": "What was in the road?",
+     "right": "rain",
+     "wrong": [
+      "a star",
+      "a goat"
+     ],
+     "line": 0,
+     "because": "The rain on the road was like a mirror. She saw the moon in it."
+    },
+    {
+     "kind": "ORDER",
+     "ask": "What did she see after the net was wet?",
+     "right": "a cloud and a star",
+     "wrong": [
+      "a ship and a bird",
+      "a tree and a bee"
+     ],
+     "line": 4,
+     "because": "Then she looked up, and there were a cloud and a star."
+    }
+   ]
+  }
+ ]
+}

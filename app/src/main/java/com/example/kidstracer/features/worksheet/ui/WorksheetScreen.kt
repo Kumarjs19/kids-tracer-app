@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -353,7 +354,7 @@ private fun LetterGrid(letters: List<Char>, selected: String, onToggle: (Char) -
                 Box(
                     Modifier.weight(1f).heightIn(min = 44.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (on) MaterialTheme.colorScheme.primary else Color.White)
+                        .background(if (on) KidsColors.coral else Color.White)
                         .border(1.dp, if (on) MaterialTheme.colorScheme.onSurface else Color.Gray, RoundedCornerShape(10.dp))
                         .clickable(role = Role.Checkbox) { onToggle(c) }
                         .semantics { contentDescription = "Letter $c, ${if (on) "chosen" else "not chosen"}" },

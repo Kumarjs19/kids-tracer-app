@@ -41,7 +41,10 @@ import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
+import com.example.kidstracer.features.learning.ShelfBook
+import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.StepKind
+import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.Truths
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -354,7 +357,32 @@ class LessonFlowTest {
         tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
         tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
         val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
-        val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right")
+        val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
+        tap("Letters, words, stories"); picture("reading"); tap("Stories just for me"); picture("shelf")
+        val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
+        tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
+        s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
+        tap("Watch the story"); picture("story")
+    }
+
+    @Test fun storiesFollowTheReader() {
+        val shelf = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText())
+        fun read(wrongFirst: Boolean) {
+            val story = shelf.next(ShelfBook(store).of(child()))!!
+            waitFor(story.title); tap("I read the story")
+            story.questions.forEach { q ->
+                waitFor(q.ask)
+                if (wrongFirst) { tap(q.wrong[0], exact = true); waitFor("Read the yellow line again") }
+                tap(q.right, exact = true); waitFor(q.because); tap("Next", exact = true)
+            }
+            waitFor("You read \"${story.title}\"!")
+        }
+        tap("Letters, words, stories"); tap("Stories just for me")
+        read(false); assertEquals(2, ShelfBook(store).of(child()).level)
+        tap("Watch the story"); tap("What happens next?"); tap("Another story")
+        read(true); assertTrue(ShelfBook(store).of(child()).hard); assertEquals(2, ShelfBook(store).of(child()).level)
+        tap("Another story"); read(true); assertEquals("two hard ones: easier", 1, ShelfBook(store).of(child()).level)
+        back(); waitFor("Stories just for me")
     }
 
     @Test fun shapesOpenFromTheHomeScreen() {

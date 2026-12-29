@@ -8,6 +8,7 @@ import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.RewardBook
+import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.worksheet.engine.SavedWork
@@ -31,6 +32,7 @@ class ChildData(private val store: KeyValueStore) {
         DayPlans(store).forget(studentId)
         HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
+        ShelfBook(store).forget(studentId)
         RewardBook(store).forget(studentId)
         SavedWork(store).forget(studentId)
         return true
@@ -44,6 +46,7 @@ class ChildData(private val store: KeyValueStore) {
         DayPlans(store).forget(studentId)
         HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
+        ShelfBook(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
     }
 }

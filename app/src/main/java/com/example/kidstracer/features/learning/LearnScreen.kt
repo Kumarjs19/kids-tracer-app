@@ -100,7 +100,7 @@ private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
  * can do alone (not how fast) sets their level, and things they know come back after 1, 3, 7, 14 and 30 days.
  */
 @Composable
-fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}) {
+fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
         runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
@@ -161,6 +161,15 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                                 AssistChip(onClick = { journeyId = j.id; itemId = due1.id; revision = true }, label = { Text(due1.name, fontSize = 20.sp) })
                             }
                         }
+                    }
+                }
+            }
+            if (path == null || path == "reading") ChunkyButton(onShelf, Modifier.fillMaxWidth(), face = Color(0xFFFFE9A8), edge = Color(0xFFD9BE6A)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("📖", fontSize = 34.sp, modifier = Modifier.clearAndSetSemantics { })
+                    Column(Modifier.weight(1f)) {
+                        Text("Stories just for me", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
+                        Text("The next story fits how you read.", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
                     }
                 }
             }
@@ -433,7 +442,7 @@ private fun ReadStory(story: Story, title: String, voice: LessonVoice, sounds: M
 
 /** The treat after a story: its pictures, one line at a time, read aloud. The child sets the pace, so nothing plays on its own for long. */
 @Composable
-private fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<String, List<String>>) {
+internal fun StoryShow(scenes: List<StoryScene>, voice: LessonVoice, sounds: Map<String, List<String>>) {
     var at by rememberSaveable { mutableIntStateOf(-1) }
     val scene = scenes.getOrNull(at)
     if (scene == null) {

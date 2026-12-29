@@ -129,7 +129,7 @@ private fun PlanRow(step: DayStep, now: Boolean) {
     ) {
         Text(if (step.done) "✅" else step.part.emoji, fontSize = 24.sp)
         Text(step.part.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Text(step.pick.item.name, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
+        Text(step.pick.item.name, Modifier.widthIn(max = 110.dp), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
     }
 }
 
