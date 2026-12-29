@@ -503,18 +503,22 @@ class LessonFlowTest {
     }
 
     /** Follows every line of [g] with the finger, a little beside it, as a child does. */
-    private fun trace(g: Glyph) {
-        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
-        g.strokes.forEach { s ->
-            box.performTouchInput {
-                val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f))
-                fun at(p: Pt) = Offset((p.x + 2f + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (p.y + e) * k)
-                val way = StrokePath.resample(s.polyline, 2f)
-                down(at(way.first())); way.drop(1).forEach { moveTo(at(it)) }; up()
-            }
-            ui.waitForIdle()
+    private fun trace(g: Glyph, backFirst: Boolean = false) {
+        if (backFirst) {
+            draw(g, StrokePath.resample(g.strokes[0].polyline, 2f).reversed()); waitFor("Other way!"); picture("otherway")
         }
+        g.strokes.forEach { draw(g, StrokePath.resample(it.polyline, 2f)) }
         waitFor("Well done!")
+    }
+
+    private fun draw(g: Glyph, way: List<Pt>) {
+        val box = ui.onNode(hasContentDescription("Tracing space")).performScrollTo()
+        box.performTouchInput {
+            val e = glyphEdge(g); val k = width / (glyphSpan(g) * (1f + 2f * e / 100f))
+            fun at(p: Pt) = Offset((p.x + 2f + glyphSpan(g) * e / 100f + glyphOffsetX(g)) * k, (p.y + e) * k)
+            down(at(way.first())); way.drop(1).forEach { moveTo(at(it)) }; up()
+        }
+        ui.waitForIdle()
     }
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
@@ -531,7 +535,7 @@ class LessonFlowTest {
         val words = CompositeGlyphLibrary(StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()),
             CursiveGlyphs.remap(StrokeLibrary.parse(context.assets.open("kidstracer_cursive_stroke_data.json").bufferedReader().readText())))
         fun word(s: String) = words.shapes(s.map { CursiveGlyphs.charFor(it)!! }.joinToString("")).single()
-        tap("Trace step by step"); picture("dotted"); trace(word("hen")); picture("traced"); tap("Next")
+        tap("Trace step by step"); picture("dotted"); trace(word("hen"), backFirst = true); picture("traced"); tap("Next")
         // Stopping half way keeps the first word.
         waitFor("Item 2 of 2"); back(); tap("Trace step by step"); waitFor("Carrying on"); trace(word("dog")); tap("Finish")
         waitFor("All finished!"); picture("finished"); tapInDialog("Submit to teacher"); tapInDialog("OK")

@@ -132,6 +132,17 @@ object StrokePath {
         return out
     }
 
+    /** The point [far] units along [poly] after the point nearest to [from], or its end if that comes sooner, and the way the line goes there. */
+    fun ahead(poly: List<Pt>, from: Pt, far: Float): Pair<Pt, Pt>? {
+        val line = resample(poly, 1f)
+        if (line.size < 8) return null   // a dot goes nowhere
+        val at = line.indices.minByOrNull { hypot(line[it].x - from.x, line[it].y - from.y) } ?: return null
+        val tip = minOf(at + far.toInt(), line.lastIndex)
+        val a = line[maxOf(0, tip - 4)]; val b = line[minOf(line.lastIndex, tip + 2)]
+        val len = hypot(b.x - a.x, b.y - a.y)
+        return if (tip <= at || len < 1f) null else line[tip] to Pt((b.x - a.x) / len, (b.y - a.y) / len)
+    }
+
     fun angleDeg(from: Pt, to: Pt): Float =
         Math.toDegrees(atan2((to.y - from.y).toDouble(), (to.x - from.x).toDouble())).toFloat()
 }
