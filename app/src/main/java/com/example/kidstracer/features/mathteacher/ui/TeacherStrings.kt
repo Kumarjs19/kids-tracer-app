@@ -19,6 +19,8 @@ object TeacherStrings {
         "ಹ್ಮ್, ಇದರ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಕೇಳಿ.")
     fun dailyLimit(l: PilotLanguage) = t(l, "That is all the maths questions for today. Come back tomorrow!",
         "ಇಂದಿನ ಗಣಿತ ಪ್ರಶ್ನೆಗಳು ಮುಗಿದವು. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ!")
+    fun askGrownUp(l: PilotLanguage) = t(l, "This phone cannot listen yet. A grown-up can switch it on in the Parent dashboard.",
+        "ಈ ಫೋನ್ ಇನ್ನೂ ಮಾತು ಕೇಳುವುದಿಲ್ಲ. ಆನ್ ಮಾಡಲು ದೊಡ್ಡವರಿಗೆ ಹೇಳಿ.")
     fun noRecognizer(l: PilotLanguage) = t(l, "Speech recognition is not available on this phone.",
         "ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತಿನ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ.")
 }

@@ -69,6 +69,7 @@ import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.mathteacher.data.parentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.voice.ui.OnlineVoiceSwitch
 import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
@@ -368,7 +369,8 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         BackupButton(Modifier.fillMaxWidth()) { version++; restored++ }
         Button(onClick = onRecordSounds, modifier = Modifier.fillMaxWidth()) { Text("🎙 Record letter sounds") }
         OutlinedButton(onClick = onVoiceTest) { Text("🎤 Voice test (pilot)") }
-        Text("Progress stays on this phone. When a child answers by voice, the phone\u0027s own speech service may use the internet to understand it.", style = MaterialTheme.typography.bodySmall)
+        OnlineVoiceSwitch()
+        Text("Progress stays on this phone.", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { confirmClear = true }) { Text("Clear history") }
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }

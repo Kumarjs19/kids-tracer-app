@@ -66,6 +66,8 @@ class ArithmeticQuizViewModel(app: Application, private val kept: SavedStateHand
     private fun keep() { kept[KEPT] = session?.takeUnless { it.finished }?.save(); kept[KEPT_LANGUAGE] = _ui.value.language.name }
 
     val recognizerAvailable: Boolean get() = stt.isAvailable()
+    /** Speaking works on this phone only after a grown-up has allowed it. */
+    val micWaitsForGrownUp: Boolean get() = stt.waitsForGrownUp()
 
     fun setLanguage(l: PilotLanguage) = _ui.update { it.copy(language = l) }
     fun setLevel(l: Level) = _ui.update { it.copy(level = l) }
@@ -108,7 +110,7 @@ class ArithmeticQuizViewModel(app: Application, private val kept: SavedStateHand
         if (session == null) return
         tts.stop()
         val l = _ui.value.language
-        stt.listen(l, preferOffline = false,
+        stt.listen(l, preferOffline = true,
             onListening = { _ui.update { it.copy(listening = true, message = "") } },
             onResult = { heard ->
                 _ui.update { it.copy(listening = false) }
@@ -132,6 +134,7 @@ class ArithmeticQuizViewModel(app: Application, private val kept: SavedStateHand
                 _ui.update { it.copy(heard = if (top.isEmpty()) "" else if (understood != null) "$top  →  $understood" else "$top  →  (not a number)") }
                 when {
                     q == null -> Unit
+                    stt.needsGrownUp(heard) -> say(if (l == PilotLanguage.KANNADA) "ಈ ಫೋನ್ ಇನ್ನೂ ಮಾತು ಕೇಳುವುದಿಲ್ಲ. ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ" else "This phone can't listen yet. Type the answer.", false)
                     heard.alternatives.isEmpty() -> say(if (l == PilotLanguage.KANNADA) "ಕೇಳಿಸಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ" else "I didn't hear that. Tap the mic again, or type the answer.", false)
                     // Any of the recogniser's guesses matching counts: speech engines often rank them oddly.
                     parsed.any { it == q.answer } -> submit(q.answer)
