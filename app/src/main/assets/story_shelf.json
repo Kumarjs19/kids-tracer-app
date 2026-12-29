@@ -254,8 +254,7 @@
       "nap"
      ],
      "line": 1,
-     "because": "The bug can hop, so it could hop out.",
-     "prove": true
+     "because": "The bug can hop, so it could hop out."
     },
     {
      "kind": "ORDER",
@@ -266,7 +265,8 @@
       "in the bus"
      ],
      "line": 0,
-     "because": "The story begins with the bug in a mug."
+     "because": "The story begins with the bug in a mug.",
+     "prove": true
     }
    ],
    "show": [
@@ -301,7 +301,8 @@
       "the hen"
      ],
      "line": 2,
-     "because": "The dog can not nap."
+     "because": "The dog can not nap.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -312,8 +313,7 @@
       "red"
      ],
      "line": 3,
-     "because": "His ham is gone, so he will be sad.",
-     "prove": true
+     "because": "His ham is gone, so he will be sad."
     },
     {
      "kind": "ORDER",
@@ -360,7 +360,8 @@
       "in the bin"
      ],
      "line": 4,
-     "because": "The last line says that the cap is in the sun."
+     "because": "The last line says that the cap is in the sun.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -382,8 +383,7 @@
       "in a bag"
      ],
      "line": 4,
-     "because": "The hot sun dries things, so the cap will not be wet.",
-     "prove": true
+     "because": "The hot sun dries things, so the cap will not be wet."
     }
    ],
    "show": [
@@ -595,7 +595,8 @@
       "a bin"
      ],
      "line": 1,
-     "because": "The bat is in a net."
+     "because": "The bat is in a net.",
+     "prove": true
     },
     {
      "kind": "WORD",
@@ -617,8 +618,7 @@
       "wet"
      ],
      "line": 3,
-     "because": "It was sad in the net. Now it is free, so it is not sad.",
-     "prove": true
+     "because": "It was sad in the net. Now it is free, so it is not sad."
     }
    ],
    "show": [
@@ -889,7 +889,8 @@
       "the hen"
      ],
      "line": 4,
-     "because": "The man has the hat."
+     "because": "The man has the hat.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -900,8 +901,7 @@
       "The cat is in the hat."
      ],
      "line": 5,
-     "because": "There was a hen in the hat. She made it hop.",
-     "prove": true
+     "because": "There was a hen in the hat. She made it hop."
     },
     {
      "kind": "ORDER",
