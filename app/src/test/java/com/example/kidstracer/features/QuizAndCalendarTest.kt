@@ -13,7 +13,7 @@ class QuizAndCalendarTest {
     private val quizzes = content.journeys.flatMap { j -> j.items.mapNotNull { i -> i.quiz?.let { Triple(j, i, it) } } }
 
     @Test fun everyCollectionAsksFairQuestions() {
-        assertEquals(43, quizzes.size)
+        assertEquals(62, quizzes.size)
         for ((j, i, z) in quizzes) {
             assertEquals(listOf(StepKind.MEET, StepKind.QUIZ), QuestionFactory.lessonSteps(j, i))
             assertEquals(z.skill, Skill.of(StepKind.QUIZ, i, false))
@@ -31,7 +31,7 @@ class QuizAndCalendarTest {
     }
 
     @Test fun aTaleIsHeardFromStartToEndAndItsWordsStayHidden() {
-        val tales = quizzes.filter { it.third.tale.isNotEmpty() }; assertEquals(6, tales.size)
+        val tales = quizzes.filter { it.third.tale.isNotEmpty() }; assertEquals(10, tales.size)
         for ((j, i, z) in tales) {
             assertEquals("listening_stories", j.id); assertEquals(Skill.TALES, z.skill)
             val l = Quizzes.ask(z, Random(3)); assertEquals("all of them, in the order of the story", z.cards.map { it.right }, l.map { it.options[it.answerIndex] })
