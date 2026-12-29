@@ -50,7 +50,7 @@ class WorkBoardTest {
         clock = 2 * day; val s = classes.submit(one.id, "a", emptyList())
         val all = listOf(asha, ben, chitra)
         fun b(now: Long, grade: String = "") = ClassBoard.of(all, classes.assignments(), classes.submissions(), now, grade)
-        b(3 * day).let { assertEquals(listOf(3, 2, 1, 1, 0, 1, 1), listOf(it.students, it.given, it.sent, it.waiting, it.checked, it.overdue, it.pending)); assertEquals(listOf(ben), it.assignments.single().missing) }
+        b(3 * day).let { assertEquals(listOf(3, 2, 1, 1, 0, 1, 1), listOf(it.students, it.given, it.sent, it.waiting, it.checked, it.overdue, it.pending)); assertEquals(listOf(ben), it.assignments.single().missing); assertEquals(1, it.assignments.single().overdue) }
         assertEquals("not overdue before the day", 0, b(day).overdue)
         classes.review(s.id, "", 2); assertEquals(1, b(3 * day).checked)
         assertEquals(0, b(3 * day, "Grade 2").given)

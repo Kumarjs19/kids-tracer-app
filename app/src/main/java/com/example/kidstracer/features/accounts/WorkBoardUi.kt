@@ -112,7 +112,7 @@ fun ClassOverview(b: ClassBoard) {
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(c.assignment.spec.title, style = MaterialTheme.typography.titleSmall)
-                ShareBar(c.checked, c.sent - c.checked, 0, c.given - c.sent)
+                ShareBar(c.checked, c.sent - c.checked, c.overdue, c.given - c.sent - c.overdue)
                 Text("${c.sent} of ${c.given} sent, ${c.checked} checked" + if (c.assignment.dueMs > 0) "  ·  due ${dayText(c.assignment.dueMs)}" else "", style = MaterialTheme.typography.bodyMedium)
                 if (c.missing.isNotEmpty()) Text("Not sent: " + c.missing.take(8).joinToString(", ") { it.name } + if (c.missing.size > 8) " and ${c.missing.size - 8} more" else "", style = MaterialTheme.typography.bodySmall)
             }

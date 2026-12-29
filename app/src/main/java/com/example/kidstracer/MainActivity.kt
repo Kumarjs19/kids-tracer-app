@@ -190,9 +190,11 @@ private fun Home(
             owner.lifecycle.addObserver(look); onDispose { owner.lifecycle.removeObserver(look) }
         }
         val title = if (light.dark) Color.White else KidsColors.slate
-        SceneBox(Scenery.Place.HOME, 150.dp, clouds = false, light = light) {
+        // On a short phone the six subjects come into sight a little higher.
+        val short = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 700
+        SceneBox(Scenery.Place.HOME, if (short) 118.dp else 150.dp, clouds = false, light = light) {
             Text("Kids Tracer", Modifier.align(Alignment.TopCenter).padding(top = 6.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = title)
-            TutuOwl(if (light.dark) Owl.Mood.SLEEPY else Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(92.dp), playful = true)
+            TutuOwl(if (light.dark) Owl.Mood.SLEEPY else Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(if (short) 66.dp else 92.dp), playful = true)
         }
         // Rebuild the card when another child is chosen, so nobody sees someone else's next lesson or stickers.
         var childChanges by remember { mutableIntStateOf(0) }
@@ -222,9 +224,9 @@ private fun Home(
         // Homework is only in the way when there is some.
         val homework = remember(childChanges) { val me = repo.current(); com.example.kidstracer.features.accounts.ClassRepository(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx)).assignments().any { it.appliesTo(me) } }
         if (homework) SoftCard(onClick = onMyWork) { Text("📚  My assignments${new(fresh.student)}", style = MaterialTheme.typography.titleMedium) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SoftCard(Modifier.weight(1f), onClick = onMore) { Text("🎲  Play and make", style = MaterialTheme.typography.titleMedium) }
-            SoftCard(Modifier.weight(1f), onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SoftCard(Modifier.weight(1.15f).fillMaxHeight(), onClick = onMore) { Text("🎲  Play and make", style = MaterialTheme.typography.titleMedium) }
+            SoftCard(Modifier.weight(1f).fillMaxHeight(), onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
         }
         // Closed at first, so that the page belongs to the child.
         var grownUps by rememberSaveable { mutableStateOf(false) }

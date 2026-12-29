@@ -37,15 +37,17 @@ import com.example.kidstracer.ui.Text
 internal fun ReadToTutu(
     id: String, lines: List<String>, voice: LessonVoice, sounds: Map<String, List<String>>,
     listen: (String, (List<String>, Int?) -> Unit) -> Unit = { line, done -> voice.listen(listOf(line), reading = true, onHeard = done) }, micAllowed: Boolean? = null,
+    /** Opens it on a page of its own instead of here. */ onOpen: (() -> Unit)? = null, /** Given when this is that page. */ onClose: (() -> Unit)? = null,
 ) {
-    var open by rememberSaveable("$id tutu") { mutableStateOf(false) }
-    if (!open) { OutlinedButton(onClick = { open = true; voice.say("Read the story to me! Tap the microphone and read the line.") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("🎤 Read it to Tutu") }; return }
+    var open by rememberSaveable("$id tutu") { mutableStateOf(onClose != null) }
+    if (!open) { OutlinedButton(onClick = { if (onOpen != null) onOpen() else open = true; voice.say("Read the story to me! Tap the microphone and read the line.") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("🎤 Read it to Tutu") }; return }
     var at by rememberSaveable("$id line") { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (at >= lines.size) {
             MascotFeedback("You read me the whole story. Thank you!", cheer = true)
             LaunchedEffect(Unit) { voice.say("You read me the whole story. Thank you!") }
             TextButton(onClick = { at = 0 }) { Text("Read it again") }
+            if (onClose != null) PrimaryActionButton("Back to the story", onClose, Modifier.fillMaxWidth())
         } else key(at) { OneLine("$id $at", lines[at], "Line ${at + 1} of ${lines.size}", voice, sounds, listen, micAllowed, last = at == lines.lastIndex) { voice.cancelListening(); voice.stopSpeaking(); at++ } }
     }
 }
@@ -87,10 +89,10 @@ private fun OneLine(id: String, line: String, where: String, voice: LessonVoice,
     }
     if (voice.listening && voice.hearing.isNotBlank()) Text("“${voice.hearing}”", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     if (note.isNotEmpty()) MascotFeedback(note, cheer = heard?.all == true, thinking = heard?.all != true)
-    if (heard?.all != true) Button(
-        enabled = !voice.listening, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    if (heard?.all != true) PrimaryActionButton(
+        if (voice.micOpen) "👂 Read now…" else if (voice.listening) "One moment…" else if (tries == 0) "🎤 Read this line" else "🎤 Read it once more", enabled = !voice.listening, modifier = Modifier.fillMaxWidth(),
         onClick = { if (micAllowed ?: (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)) start() else ask.launch(Manifest.permission.RECORD_AUDIO) },
-    ) { Text(if (voice.micOpen) "👂 Read now…" else if (voice.listening) "One moment…" else if (tries == 0) "🎤 Read this line" else "🎤 Read it once more") }
+    )
     val next = if (last) "I read it all" else "Next line"
     if (heard?.all == true) PrimaryActionButton(next, onNext, Modifier.fillMaxWidth()) else TextButton(onClick = onNext) { Text(next) }
 }

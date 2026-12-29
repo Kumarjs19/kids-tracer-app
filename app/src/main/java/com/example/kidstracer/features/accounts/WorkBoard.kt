@@ -43,7 +43,7 @@ data class WorkBoard(val lines: List<WorkLine>) {
 }
 
 /** How a class is doing with one assignment. */
-data class AssignmentCount(val assignment: ClassAssignment, val given: Int, val sent: Int, val checked: Int, val missing: List<Student>)
+data class AssignmentCount(val assignment: ClassAssignment, val given: Int, val sent: Int, val checked: Int, val overdue: Int, val missing: List<Student>)
 
 /** The numbers at the top of the teacher's page. Every number counts one child with one assignment. */
 data class ClassBoard(val students: Int, val given: Int, val sent: Int, val waiting: Int, val checked: Int, val overdue: Int, val late: Int, val assignments: List<AssignmentCount>) {
@@ -58,7 +58,7 @@ data class ClassBoard(val students: Int, val given: Int, val sent: Int, val wait
             return ClassBoard(some.size, lines.size, lines.count { it.sent }, n(WorkState.WAITING), n(WorkState.CHECKED), n(WorkState.OVERDUE), lines.count { it.late },
                 assignments.mapNotNull { a ->
                     val its = boards.mapNotNull { (s, b) -> b.lines.firstOrNull { it.assignment.id == a.id }?.let { s to it } }
-                    if (its.isEmpty()) null else AssignmentCount(a, its.size, its.count { it.second.sent }, its.count { it.second.state == WorkState.CHECKED }, its.filter { !it.second.sent }.map { it.first })
+                    if (its.isEmpty()) null else AssignmentCount(a, its.size, its.count { it.second.sent }, its.count { it.second.state == WorkState.CHECKED }, its.count { it.second.state == WorkState.OVERDUE }, its.filter { !it.second.sent }.map { it.first })
                 })
         }
     }

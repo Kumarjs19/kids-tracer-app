@@ -61,6 +61,8 @@ fun StoryShelfScreen(onBack: () -> Unit) {
     var proof by rememberSaveable { mutableStateOf("") }
     // False when the story was read a few days ago, so that remembering it is not counted.
     var counts by rememberSaveable { mutableStateOf(true) }
+    // On after the story, when the child reads it to Tutu.
+    var reading by rememberSaveable(storyId, seed) { mutableStateOf(false) }
     val story = shelf?.stories?.firstOrNull { it.id == storyId }
 
     FitPage(scroll = remember(storyId, step) { ScrollState(0) }, gap = 14.dp, align = Alignment.CenterHorizontally) {
@@ -103,6 +105,11 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                     onDone = { right -> if (counts) book.save(learner, shelf.ordered(book.of(learner), right, System.currentTimeMillis())) },
                     onNext = { voice.stopSpeaking(); step++ },
                 )
+                // On a page of its own, so that the line, the microphone and the next line are all in sight, also with large letters.
+                reading -> {
+                    androidx.activity.compose.BackHandler { voice.stopSpeaking(); reading = false }
+                    ReadToTutu(story.id, story.lines, voice, content.sounds, onClose = { reading = false })
+                }
                 else -> {
                     LaunchedEffect(storyId, voice.ready) { voice.say("You read ${story.title}! Now you can see the pictures.") }
                     InPage { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -111,7 +118,7 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                     TellAgain(story, voice)
                     ReadSmoothly(story, voice)
                     // Listening needs speech recognition on this phone.
-                    if (voice.canListen) ReadToTutu(story.id, story.lines, voice, content.sounds)
+                    if (voice.canListen) ReadToTutu(story.id, story.lines, voice, content.sounds, onOpen = { reading = true })
                     } }
                     PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; proof = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }

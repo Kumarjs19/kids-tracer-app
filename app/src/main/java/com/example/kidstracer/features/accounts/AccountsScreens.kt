@@ -188,7 +188,8 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
         if (mine.isEmpty()) {
             Text("No assignments yet. Your teacher can set work for your class or for you in the Teacher desk.")
         }
-        mine.forEach { asg ->
+        // In the same order as for the parent: what is overdue first, then what is to do.
+        board.lines.map { it.assignment }.forEach { asg ->
             val status = classes.status(asg.id, student.id)
             val latest = classes.submissionsFor(asg.id, student.id).lastOrNull()
             OutlinedCard(Modifier.fillMaxWidth()) {
