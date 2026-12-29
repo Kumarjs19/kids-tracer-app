@@ -47,7 +47,15 @@ class HandTest {
     }
 
     @Test fun twoQuickTapsFitThePage() {
-        at(0, f(1, 50f)); at(80); at(200, f(2, 52f)); assertEquals(listOf(DoubleTap), at(260)); at(300, f(3, 50f)); assertTrue(at(350).isEmpty())
-        at(2000, f(4, 0f)); at(2050); at(2100, f(5, 200f)); assertTrue("two places are not a double tap", at(2150).isEmpty()); assertTrue(at(2160).isEmpty())
+        at(0, f(1, 50f)); at(80); at(200, f(2, 52f)); assertEquals(listOf(DoubleTap), at(260)); at(300, f(3, 50f)); assertEquals("a third tap is a tap, not a double one", listOf(Tap(50f, 0f)), at(350))
+        at(2000, f(4, 0f)); at(2050); at(2100, f(5, 200f)); assertEquals("two places are not a double tap", listOf(Tap(200f, 0f)), at(2150)); assertTrue(at(2160).isEmpty())
+    }
+
+    @Test fun aTapIsToldAlsoWhileTheHandRests() {
+        at(0, f(1, 40f, 30f)); at(500, f(1, 44f, 31f)); assertEquals("a slow little finger", listOf(Tap(40f, 30f)), at(700))
+        at(3000, palm); at(3400, palm, f(2, 10f)); assertEquals(listOf(Tap(10f, 0f)), at(3500, palm)); assertTrue("the hand itself is no tap", at(5000).isEmpty())
+        at(6000, f(3, 0f), f(4, 100f)); assertTrue("two fingers are no tap", at(6100).isEmpty()); at(7000, palm); assertTrue("a hand lying there", at(8000).isEmpty())
+        // A dot between two strokes, while the hand rests.
+        at(9000, palm); at(9300, palm, f(5, 0f)); at(9320, palm, f(5, 20f)); at(9400, palm); at(9500, palm, f(6, 7f)); assertEquals(listOf(Tap(7f, 0f)), at(9600, palm)); at(9900)
     }
 }

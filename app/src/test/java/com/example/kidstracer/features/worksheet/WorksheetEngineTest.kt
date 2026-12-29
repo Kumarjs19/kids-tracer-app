@@ -99,10 +99,17 @@ class WorksheetEngineTest {
     }
 
     @Test fun badInputIsReportedNotSilentlyDropped() {
-        val r = AssignmentParser.parse("a-Z 9-3 120-130 hello! ಅ ok")
+        val r = AssignmentParser.parse("a-Z 9-3 120-130 hel*lo ಅ ok")
         assertEquals(listOf("ok"), r.items)
         assertEquals(5, r.warnings.size)
         assertTrue(r.warnings.any { it.contains("Kannada") })
+    }
+
+    @Test fun sentencesAndSumsAreTyped() {
+        val r = AssignmentParser.parse("cat \"The cat sat.\" 2+3=5, 5-1=4 “Is it  hot?” 1-3 stop!")
+        assertEquals(listOf("cat", "The cat sat.", "2+3=5", "5−1=4", "Is it hot?", "1", "2", "3", "stop!"), r.items); assertTrue("${r.warnings}", r.warnings.isEmpty())
+        assertEquals(1, AssignmentParser.parse("\"This sentence is much too long for one line.\"").warnings.size)
+        assertEquals(1, AssignmentParser.parse("\"ಅ\" \"\"").warnings.size)
     }
 
     @Test fun capsItemCount() {

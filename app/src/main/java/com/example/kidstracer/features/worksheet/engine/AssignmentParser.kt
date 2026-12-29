@@ -9,18 +9,23 @@ import com.example.kidstracer.features.worksheet.data.PatternGlyphs
  *   "A-Z" / "a-z"   letter ranges            "1-10"  number ranges (up to 100)
  *   "CAT DOG, sun"  words (separate by space, comma, semicolon or new line)
  *   "#cursive-words:cat+sun"  words in joined cursive
+ *   "The cat sat." in quotes  a whole sentence on one line        2+3=5  a sum
  *
- * Only characters the stroke data can draw (A-Z, a-z, 0-9) are accepted. Anything else
+ * Only characters the stroke data can draw (A-Z, a-z, 0-9 and . , ? ! + - =) are accepted. Anything else
  * is reported in [ParseResult.warnings] instead of silently dropped.
  */
 object AssignmentParser {
     const val MAX_ITEMS = 60
     const val MAX_WORD_LENGTH = 12
 
-    private val SPLIT = Regex("[\\s,;]+")
+    const val MAX_SENTENCE_LENGTH = 32
+
+    /** A sentence in quotes, or anything up to the next space, comma or semicolon. */
+    private val TOKEN = Regex("[\"“”]([^\"“”]*)[\"“”]|[^\\s,;\"“”]+")
     private val LETTER_RANGE = Regex("^([A-Za-z])-([A-Za-z])$")
     private val NUMBER_RANGE = Regex("^(\\d{1,3})-(\\d{1,3})$")
-    private val DRAWABLE = Regex("^[A-Za-z0-9]+$")
+    private val DRAWABLE = Regex("^[A-Za-z0-9.?!+=−]+$")
+    private val SENTENCE = Regex("^[A-Za-z0-9.,?!+=− ]+$")
 
     fun parse(input: String, caseMode: CaseMode = CaseMode.AS_TYPED): ParseResult {
         val items = ArrayList<String>()
@@ -31,7 +36,19 @@ object AssignmentParser {
             items += s
         }
 
-        for (token in input.trim().split(SPLIT).filter { it.isNotEmpty() }) {
+        for (found in TOKEN.findAll(input)) {
+            if (found.value[0] in QUOTES) {
+                val said = found.groupValues[1].trim().replace(Regex("\\s+"), " ").replace('-', '−')
+                when {
+                    said.isEmpty() -> Unit
+                    !SENTENCE.matches(said) -> warnings += unsupported(said)
+                    said.length > MAX_SENTENCE_LENGTH -> warnings += "'$said' is longer than $MAX_SENTENCE_LENGTH letters and was skipped."
+                    else -> add(said)
+                }
+                continue
+            }
+            // Between numbers and signs a hyphen is a minus. "1-10" alone stays a range.
+            val token = found.value.let { if (it[0] != '#' && ('=' in it || '+' in it)) it.replace('-', '−') else it }
             val lr = LETTER_RANGE.matchEntire(token)
             val nr = NUMBER_RANGE.matchEntire(token)
             when {
@@ -88,6 +105,8 @@ object AssignmentParser {
         return ParseResult(items.map { applyCase(it, caseMode) }, warnings)
     }
 
+    private const val QUOTES = "\"“”"
+
     private fun tooLong(word: String) = "'$word' is longer than $MAX_WORD_LENGTH letters and was skipped."
 
     private fun unsupported(token: String): String {
@@ -95,7 +114,7 @@ object AssignmentParser {
         return if (kannada) {
             "'$token': Kannada tracing arrives after the teacher review of stroke order."
         } else {
-            "'$token' has characters that cannot be traced yet (only A-Z, a-z and 0-9)."
+            "'$token' has characters that cannot be traced yet (only A-Z, a-z, 0-9 and . , ? ! + - =)."
         }
     }
 

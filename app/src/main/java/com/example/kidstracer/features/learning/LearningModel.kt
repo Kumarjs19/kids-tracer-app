@@ -97,6 +97,10 @@ enum class StepKind(val label: String) {
     CALENDAR("Days and months"),
     /** Say where something is: in, on, under. */
     WHERE("Where is it?"),
+    /** The signs for more, less and the same. */
+    SIGNS("Which sign?"),
+    /** Halves and quarters. */
+    PARTS("Equal parts"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -427,8 +431,8 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         private fun quiz(o: JSONObject) = Quiz(
             o.getString("teach"), o.getString("hint"), Skill.valueOf(o.getString("skill")),
             o.getJSONArray("show").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { Thing(it.getString("text"), it.getString("emoji")) },
-            o.getJSONArray("cards").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { QuizCard(it.getString("emoji"), it.getString("ask"), it.optString("text"), it.getString("right"), it.words("wrong"), it.getString("because")) },
-            o.optBoolean("same_sound"),
+            o.getJSONArray("cards").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { QuizCard(it.getString("emoji"), it.getString("ask"), it.optString("text"), it.getString("right"), it.words("wrong"), it.getString("because"), it.optInt("line", -1)) },
+            o.optBoolean("same_sound"), o.words("tale"),
         )
 
         private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))

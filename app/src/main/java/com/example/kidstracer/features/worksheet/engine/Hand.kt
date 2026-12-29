@@ -14,6 +14,8 @@ sealed class HandAct {
     object Cancel : HandAct()
     object Pinch : HandAct()
     object DoubleTap : HandAct()
+    /** A finger that touched one place and was lifted, as for the dot of an i. A second quick one is a [DoubleTap] instead. */
+    data class Tap(val x: Float, val y: Float) : HandAct()
 }
 
 /**
@@ -22,10 +24,11 @@ sealed class HandAct {
  * - One finger writes, once it has moved further than [slop].
  * - Two fingers that land together zoom and slide. They never leave a mark, until all are lifted.
  * - A hand that lies still while a finger writes, or that comes down in the middle of a stroke, is a resting hand: it is ignored until it is lifted.
+ * - A finger that comes down and is lifted without moving is a tap, also while the hand rests on the glass.
  * - While a pen touches the glass, only the pen writes.
  */
 class Hand(private val slop: Float) {
-    private class Landed(val x: Float, val y: Float, val ms: Long) { var moved = 0f }
+    private class Landed(val x: Float, val y: Float, val ms: Long, val pen: Boolean) { var moved = 0f }
 
     private val down = LinkedHashMap<Long, Landed>()
     private val resting = HashSet<Long>()
@@ -45,9 +48,10 @@ class Hand(private val slop: Float) {
         if (down.isEmpty() && now.isEmpty()) return out
         if (down.isEmpty() && now.isNotEmpty()) { firstMs = ms; marked = false; mostFingers = 0 }
         val ids = now.map { it.id }.toSet()
+        val tapped = tapOf(ms, ids)
         down.keys.retainAll(ids); resting.retainAll(ids)
         val new = now.filter { it.id !in down }
-        now.forEach { t -> down.getOrPut(t.id) { Landed(t.x, t.y, ms) }.let { it.moved = maxOf(it.moved, hypot(t.x - it.x, t.y - it.y)) } }
+        now.forEach { t -> down.getOrPut(t.id) { Landed(t.x, t.y, ms, t.pen) }.let { it.moved = maxOf(it.moved, hypot(t.x - it.x, t.y - it.y)) } }
         mostFingers = maxOf(mostFingers, now.size)
         now.firstOrNull()?.let { last = it }
 
@@ -75,18 +79,31 @@ class Hand(private val slop: Float) {
         }
 
         if (now.isEmpty()) {
-            val t = last
+            val t = last; var twice = false
             if (!marked && !pinching && mostFingers == 1 && t != null && ms - firstMs < TAP_MS) {
-                if (ms - tapMs < TWICE_MS && hypot(t.x - tapX, t.y - tapY) < slop * 6) { tapMs = Long.MIN_VALUE / 2; out += HandAct.DoubleTap } else { tapMs = ms; tapX = t.x; tapY = t.y }
+                if (ms - tapMs < TWICE_MS && hypot(t.x - tapX, t.y - tapY) < slop * 6) { tapMs = Long.MIN_VALUE / 2; twice = true; out += HandAct.DoubleTap } else { tapMs = ms; tapX = t.x; tapY = t.y }
             }
+            if (tapped != null && !twice) out += tapped
             pinching = false; resting.clear(); down.clear()
-        }
+        } else if (tapped != null) out += tapped
         return out
+    }
+
+    /** The tap that ends now that only [left] are on the glass, if there is one. */
+    private fun tapOf(ms: Long, left: Set<Long>): HandAct.Tap? {
+        if (writer != null || pinching) return null
+        val (id, t) = down.entries.filter { it.key !in left && it.key !in resting }.maxByOrNull { it.value.ms } ?: return null
+        val others = down.filterKeys { it != id }.values
+        val penElsewhere = !t.pen && others.any { it.pen }
+        if (penElsewhere || t.moved > slop || ms - t.ms >= PRESS_MS || !t.pen && others.any { t.ms - it.ms < TOGETHER_MS }) return null
+        return HandAct.Tap(t.x, t.y)
     }
 
     companion object {
         /** Fingers that land within this time belong to one pinch. */
         const val TOGETHER_MS = 200L
+        /** A small child presses a dot slowly. Longer than this is a hand that lies there. */
+        private const val PRESS_MS = 900L
         private const val TAP_MS = 300L
         private const val TWICE_MS = 350L
     }

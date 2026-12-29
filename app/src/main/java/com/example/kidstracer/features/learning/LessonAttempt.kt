@@ -44,7 +44,10 @@ enum class Skill(val label: String) {
     ALGEBRA("Finds the number a shape stands for"),
     WORDS("Knows what words mean"),
     GRAMMAR("Puts words together the right way"),
-    CALENDAR("Knows days, months and the calendar");
+    CALENDAR("Knows days, months and the calendar"),
+    /** Heard only: the words are never shown. Not the same as [STORIES], which are read. */
+    TALES("Understands a story by listening"),
+    FRACTIONS("Knows halves and quarters");
 
     companion object {
         /**
@@ -72,6 +75,8 @@ enum class Skill(val label: String) {
             StepKind.QUIZ -> item.quiz?.skill
             StepKind.CALENDAR -> CALENDAR
             StepKind.WHERE -> GRAMMAR
+            StepKind.SIGNS -> COMPARING
+            StepKind.PARTS -> FRACTIONS
             StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
             StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES

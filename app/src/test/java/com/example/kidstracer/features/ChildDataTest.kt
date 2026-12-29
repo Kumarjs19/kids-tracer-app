@@ -51,6 +51,7 @@ import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
 import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.worksheet.engine.TracePosition
+import com.example.kidstracer.features.worksheet.engine.WritingBook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,6 +96,7 @@ class ChildDataTest {
         CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
         GrowthBook(store).add(id, 0, listOf(9, 3, 1, 12, 4), 2)
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
+        WritingBook(store).run { finish(id, "words:cat sun hen"); add(id, 'a', 90, 0); keepInk(id, "alone:cat", listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))) }
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
         SavedWork(store).savePosition(id, spec, TracePosition(0, 1, 0))
         val a = ClassRepository(store).assign(spec, "", listOf(id), "")!!

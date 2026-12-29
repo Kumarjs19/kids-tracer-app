@@ -34,6 +34,7 @@ suspend fun PointerInputScope.detectDrawOrPinch(
     onDrawCancel: () -> Unit,
     onPinch: (centroid: Offset, pan: Offset, zoom: Float) -> Unit,
     onDoubleTap: () -> Unit = {},
+    onTap: (Offset) -> Unit = {},
 ) {
     val hand = Hand(viewConfiguration.touchSlop)
     awaitEachGesture {
@@ -47,6 +48,7 @@ suspend fun PointerInputScope.detectDrawOrPinch(
                     HandAct.End -> onDrawEnd()
                     HandAct.Cancel -> onDrawCancel()
                     HandAct.DoubleTap -> onDoubleTap()
+                    is HandAct.Tap -> onTap(Offset(a.x, a.y))
                     HandAct.Pinch -> {
                         val zoom = event.calculateZoom(); val pan = event.calculatePan()
                         if (zoom != 1f || pan != Offset.Zero) onPinch(event.calculateCentroid(useCurrent = true), pan, zoom)

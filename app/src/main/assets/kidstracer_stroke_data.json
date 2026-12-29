@@ -23,7 +23,7 @@
     "F": "Flower",
     "G": "Grapes",
     "H": "House",
-    "I": "Idli",
+    "I": "Insect",
     "J": "Jug",
     "K": "Kite",
     "L": "Leaf",
@@ -38,8 +38,8 @@
     "U": "Umbrella",
     "V": "Van",
     "W": "Water",
-    "X": "Xylophone",
-    "Y": "Yak",
+    "X": "X-ray",
+    "Y": "Yarn",
     "Z": "Zebra"
   },
   "total_glyphs": 62,
@@ -425,7 +425,7 @@
       "baseline_y": 66.67,
       "top_y": 0.0,
       "descender_y": 66.67,
-      "word_cue": "Idli",
+      "word_cue": "Insect",
       "strokes": [
         {
           "order": 1,
@@ -1090,7 +1090,7 @@
       "baseline_y": 66.67,
       "top_y": 0.0,
       "descender_y": 66.67,
-      "word_cue": "Xylophone",
+      "word_cue": "X-ray",
       "strokes": [
         {
           "order": 1,
@@ -1130,7 +1130,7 @@
       "baseline_y": 66.67,
       "top_y": 0.0,
       "descender_y": 66.67,
-      "word_cue": "Yak",
+      "word_cue": "Yarn",
       "strokes": [
         {
           "order": 1,
@@ -1530,7 +1530,7 @@
       "baseline_y": 66.67,
       "top_y": 33.33,
       "descender_y": 66.67,
-      "word_cue": "Idli",
+      "word_cue": "Insect",
       "strokes": [
         {
           "order": 1,
@@ -2143,7 +2143,7 @@
       "baseline_y": 66.67,
       "top_y": 33.33,
       "descender_y": 66.67,
-      "word_cue": "Xylophone",
+      "word_cue": "X-ray",
       "strokes": [
         {
           "order": 1,
@@ -2183,7 +2183,7 @@
       "baseline_y": 66.67,
       "top_y": 33.33,
       "descender_y": 100.0,
-      "word_cue": "Yak",
+      "word_cue": "Yarn",
       "strokes": [
         {
           "order": 1,

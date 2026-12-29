@@ -56,7 +56,7 @@ internal fun FigureView(f: Figure) {
         if (f.tens.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { f.tens.forEachIndexed { i, n -> Canvas(Modifier.size(((n / 10) * 20 + 60).dp, 122.dp)) { tens(n, i) } } }
         f.plates?.let { p -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) { repeat(p.loose) { dot(Offset((it % LOOSE + .5f) * size.width / LOOSE, (it / LOOSE * 26 + 13).dp.toPx())) } }
-            Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
+            if (p.count > 0) Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
         } }
         if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             f.names.withIndex().chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
@@ -64,6 +64,7 @@ internal fun FigureView(f: Figure) {
             }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
         }
         f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
+        f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
@@ -131,6 +132,21 @@ private fun DrawScope.shadows(s: Shadows) {
     val r = s.tree * u * .34f
     drawOval(Color(0xFF66BB6A), Offset(b - r * .8f, floor - s.tree * u), Size(r * 1.6f, s.tree * u * .72f))
     write("?", Offset(b, floor - s.tree * u * .62f), minOf(s.tree * u * .4f, 34.dp.toPx()))
+}
+
+/** Pieces of a circle that begin at the top, or pieces of a bar from the left. */
+private fun DrawScope.cut(c: Cut) {
+    val line = Stroke(4.dp.toPx(), join = StrokeJoin.Round); val edge = 3.dp.toPx(); var from = 0f
+    val box = Size(size.width - 2 * edge, size.height - 2 * edge)
+    c.shares.forEachIndexed { i, share ->
+        val fill = if (i < c.coloured) BLUE else Color(0xFFFFF3D6)
+        if (c.round) {
+            drawArc(fill, from * 360 - 90, share * 360, true, Offset(edge, edge), box); drawArc(LINE, from * 360 - 90, share * 360, true, Offset(edge, edge), box, style = line)
+        } else {
+            val at = Offset(edge + from * box.width, edge); val part = Size(share * box.width, box.height); drawRect(fill, at, part); drawRect(LINE, at, part, style = line)
+        }
+        from += share
+    }
 }
 
 private const val LOOSE = 10
