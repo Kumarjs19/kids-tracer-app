@@ -12,6 +12,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -152,8 +153,10 @@ class SmallScreenTest {
         for (p in listOf(Phone(360, 592), Phone(411, 850), Phone(640, 336), Phone(800, 360), Phone(800, 1200))) {
             fun seen(what: String, node: SemanticsNodeInteraction) {
                 ui.waitForIdle()
-                val screen = ui.onNodeWithTag("phone").getUnclippedBoundsInRoot(); val at = node.getUnclippedBoundsInRoot(); val one = 1.dp
-                assertTrue("$page on ${p.wide} x ${p.high}: $what is cut off: $at of $screen", at.left >= screen.left - one && at.right <= screen.right + one && at.top >= screen.top - one && at.bottom <= screen.bottom + one)
+                // Both corners as they are drawn: a page that is drawn smaller has bounds that forget the scale.
+                fun corners(n: SemanticsNodeInteraction) = n.fetchSemanticsNode().let { it.layoutInfo.coordinates.localToRoot(Offset.Zero) to it.layoutInfo.coordinates.localToRoot(Offset(it.size.width.toFloat(), it.size.height.toFloat())) }
+                val (from, to) = corners(ui.onNodeWithTag("phone")); val (a, b) = corners(node)
+                assertTrue("$page on ${p.wide} x ${p.high}: $what is cut off: $a to $b of $from to $to", a.x >= from.x - 2 && b.x <= to.x + 2 && a.y >= from.y - 2 && b.y <= to.y + 2)
             }
             phone = p
             page = "abacus"; ui.waitForIdle()
