@@ -103,10 +103,11 @@ class StoryShelfTest {
     }
 
     @Test fun aLineIsReadInGroupsOfWords() {
-        fun g(l: String) = Phrases.of(l).joinToString(" | ")
-        assertEquals("The pig | has a nut.", g("The pig has a nut.")); assertEquals("My cat | can nap | in the sun.", g("My cat can nap in the sun."))
-        assertEquals("It is in a net, | and it is sad.", g("It is in a net, and it is sad.")); assertEquals("The pig and the dog | hop in the cab!", g("The pig and the dog hop in the cab!"))
-        for (l in shelf.stories.flatMap { it.lines }) { val p = Phrases.of(l); assertEquals(l, p.joinToString(" ")); println("PH " + p.joinToString(" | ")) }
+        assertEquals(listOf("My cat can nap", "in the sun."), shelf.stories.flatMap { it.aloud }.first { it[0].startsWith("My cat can nap") })
+        val s = shelf.stories[0]
+        fun wrong(aloud: List<List<String>>) = StoryShelf(shelf.stories + s.copy(id = "x", aloud = aloud), shelf.review).problems(emptySet(), emptySet())
+        assertTrue(wrong(s.aloud.drop(1)).any { "not the words of the story" in it }); assertTrue(wrong(s.lines.map { it.split(' ') }).any { "too short" in it })
+        assertTrue(shelf.stories.flatMap { it.lines.zip(it.aloud) }.filter { (l, _) -> l.split(' ').size >= 7 }.all { (_, g) -> g.size > 1 })
     }
 
     @Test fun aStoryIsPutInOrder() {

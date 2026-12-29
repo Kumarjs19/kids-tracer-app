@@ -189,7 +189,7 @@ private fun ProveIt(id: String, q: ShelfQuestion, story: ShelfStory, voice: Less
 private fun ReadSmoothly(story: ShelfStory, voice: LessonVoice) {
     var open by rememberSaveable("${story.id} smooth") { mutableStateOf(false) }
     if (!open) { OutlinedButton(onClick = { open = true; voice.say("Read each group of words in one go, as if you are talking.") }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Read it like talking") }; return }
-    val lines = remember(story) { story.lines.map(Phrases::of) }
+    val lines = story.aloud
     val all = remember(lines) { lines.flatten() }
     var now by remember(story) { mutableIntStateOf(-1) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

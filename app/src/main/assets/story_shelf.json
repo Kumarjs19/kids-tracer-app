@@ -11,6 +11,11 @@
     "The nut is in a bag.",
     "The bag is on the bus."
    ],
+   "aloud": [
+    "The pig | has a nut.",
+    "The nut | is in a bag.",
+    "The bag | is on the bus."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -60,6 +65,11 @@
    "lines": [
     "The dog is wet.",
     "The dog is on the bed.",
+    "The bed is wet."
+   ],
+   "aloud": [
+    "The dog is wet.",
+    "The dog | is on the bed.",
     "The bed is wet."
    ],
    "questions": [
@@ -119,6 +129,12 @@
     "The man has a hat.",
     "The man is not hot!"
    ],
+   "aloud": [
+    "The sun is hot.",
+    "The man is hot.",
+    "The man | has a hat.",
+    "The man | is not hot!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -174,6 +190,11 @@
    "lines": [
     "The hen has a map.",
     "The fox has the map.",
+    "The hen is sad."
+   ],
+   "aloud": [
+    "The hen | has a map.",
+    "The fox | has the map.",
     "The hen is sad."
    ],
    "questions": [
@@ -233,6 +254,12 @@
     "The bug is not in the mug.",
     "The bug is on the cat!"
    ],
+   "aloud": [
+    "The bug | is in a mug.",
+    "The bug can hop.",
+    "The bug | is not in the mug.",
+    "The bug | is on the cat!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -290,6 +317,12 @@
     "The man has a nap.",
     "The dog can not nap.",
     "The dog has the ham!"
+   ],
+   "aloud": [
+    "The man has ham.",
+    "The man | has a nap.",
+    "The dog | can not nap.",
+    "The dog | has the ham!"
    ],
    "questions": [
     {
@@ -350,6 +383,13 @@
     "The cap is wet.",
     "The cap is in the sun."
    ],
+   "aloud": [
+    "The cap is red.",
+    "The mug is wet.",
+    "The cap | is in the mug.",
+    "The cap is wet.",
+    "The cap | is in the sun."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -407,6 +447,12 @@
     "The cub is sad.",
     "The cub can not nap.",
     "The man can hug the cub.",
+    "The cub can nap."
+   ],
+   "aloud": [
+    "The cub is sad.",
+    "The cub | can not nap.",
+    "The man | can hug the cub.",
     "The cub can nap."
    ],
    "questions": [
@@ -467,6 +513,12 @@
     "The dog can see the ham.",
     "The ham is not in my bag!"
    ],
+   "aloud": [
+    "My bag is red.",
+    "It has a map | and a ham in it.",
+    "The dog | can see the ham.",
+    "The ham | is not in my bag!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -525,6 +577,13 @@
     "The hen is sad.",
     "The kid can see the sad hen.",
     "The hen has the nut!"
+   ],
+   "aloud": [
+    "The kid | has a nut.",
+    "The hen | can see the nut.",
+    "The hen is sad.",
+    "The kid | can see | the sad hen.",
+    "The hen | has the nut!"
    ],
    "questions": [
     {
@@ -585,6 +644,12 @@
     "He has the net.",
     "The bat is not in it!"
    ],
+   "aloud": [
+    "The man | can see a bat.",
+    "It is in a net, | and it is sad.",
+    "He has the net.",
+    "The bat | is not in it!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -637,6 +702,12 @@
     "My dog is hot and sad.",
     "He can see my mug.",
     "My mug is on the dog!"
+   ],
+   "aloud": [
+    "My cat can nap | in the sun.",
+    "My dog | is hot and sad.",
+    "He can see | my mug.",
+    "My mug | is on the dog!"
    ],
    "questions": [
     {
@@ -698,6 +769,14 @@
     "The pig and the dog see the hot bus.",
     "The pig and the dog hop in the cab!"
    ],
+   "aloud": [
+    "The man | has a cab.",
+    "The hen | has a bus.",
+    "The bus | is in the sun.",
+    "It is hot | in the bus.",
+    "The pig and the dog | see the hot bus.",
+    "The pig and the dog | hop in the cab!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -752,6 +831,14 @@
     "He can run in the sun.",
     "The cap is not on the kid!",
     "The dog can see a red dot.",
+    "It is not a dot.",
+    "It is the cap!"
+   ],
+   "aloud": [
+    "The kid | has a red cap.",
+    "He can run | in the sun.",
+    "The cap | is not on the kid!",
+    "The dog can see | a red dot.",
     "It is not a dot.",
     "It is the cap!"
    ],
@@ -817,6 +904,14 @@
     "The dog has the tin.",
     "The dog is sad."
    ],
+   "aloud": [
+    "The man has ham | in a tin.",
+    "The cat and the dog | can see the tin.",
+    "The dog can hop | on the tin.",
+    "The cat | has the ham!",
+    "The dog | has the tin.",
+    "The dog is sad."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -879,6 +974,14 @@
     "The man has the hat.",
     "We see a hen in it!"
    ],
+   "aloud": [
+    "We see a hat | on the bed.",
+    "The hat can hop!",
+    "My cat can see it | and run.",
+    "A hat | can not hop.",
+    "The man | has the hat.",
+    "We see a hen | in it!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -940,6 +1043,13 @@
     "The man on the ship can see the hill.",
     "The ship is not in the storm!"
    ],
+   "aloud": [
+    "The goat | is on a hill.",
+    "She can see a ship | in a storm.",
+    "The goat | has a bell. | Ring, ring!",
+    "The man on the ship | can see the hill.",
+    "The ship | is not in the storm!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -999,6 +1109,13 @@
     "It is not in the boot.",
     "He can see a bird in a tree.",
     "The bird can nap in the red sock!"
+   ],
+   "aloud": [
+    "The king | can not see | the red sock.",
+    "It is not | in the bed.",
+    "It is not | in the boot.",
+    "He can see a bird | in a tree.",
+    "The bird can nap | in the red sock!"
    ],
    "questions": [
     {
@@ -1061,6 +1178,14 @@
     "The fish can see the duck.",
     "The duck is on the fish!"
    ],
+   "aloud": [
+    "The duck | is in a boat.",
+    "She can see a fish | in a net.",
+    "The duck | has the net. | The fish | is not in it!",
+    "A storm! | The duck | is not in the boat.",
+    "The fish | can see the duck.",
+    "The duck | is on the fish!"
+   ],
    "questions": [
     {
      "kind": "ORDER",
@@ -1122,6 +1247,14 @@
     "The net is wet. The moon is not in it.",
     "She can see a cloud and a star.",
     "The moon is not in the road!"
+   ],
+   "aloud": [
+    "The road is wet. | It has rain on it.",
+    "The girl | can see the moon | in the road!",
+    "She has a net.",
+    "The net is wet. | The moon | is not in it.",
+    "She can see a cloud | and a star.",
+    "The moon | is not in the road!"
    ],
    "questions": [
     {

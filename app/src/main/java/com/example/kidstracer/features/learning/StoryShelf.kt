@@ -21,7 +21,7 @@ data class ShelfQuestion(val kind: ReadingAsk, val ask: String, val right: Strin
 
 /** [order] is three lines that can only have happened one after the other, or nothing when the story does not tell what came first.
  * [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
-data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines, val order: List<Int> = emptyList()) {
+data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines, val order: List<Int> = emptyList(), /** Each line in the groups of words that belong together when it is read aloud, written by hand: "My cat can nap", "in the sun." */ val aloud: List<List<String>> = lines.map { listOf(it) }) {
     /** The three lines mixed up, and never already in order. */
     fun mixed(rnd: Random): List<Int> = generateSequence { order.shuffled(rnd) }.first { it != order || order.size < 2 }
 
@@ -101,6 +101,8 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             if (s.order.isNotEmpty() && (s.order.size != 3 || s.order != s.order.distinct().sorted() || s.order.any { it !in s.lines.indices } || s.order.map { s.lines[it] }.toSet().size != 3)) add("${s.id}: needs three different lines to put in order")
             if (s.questions.count { it.prove } != 1) add("${s.id}: needs one question whose line the child finds")
             if (s.questions.any { q -> q.prove && s.lines.count { it == s.lines.getOrNull(q.line) } != 1 }) add("${s.id}: the line to find is there twice")
+            if (s.aloud.map { it.joinToString(" ") } != s.lines) add("${s.id}: the groups to read aloud are not the words of the story")
+            s.aloud.flatten().filter { g -> g.split(' ').size !in 2..5 }.forEach { add("${s.id}: \"$it\" is too short or too long to read in one go") }
             if (s.show.size != s.lines.size) add("${s.id}: every line needs its picture")
             if (s.questions.none { it.kind != ReadingAsk.FIND }) add("${s.id}: needs a question to think about")
             for (q in s.questions) {
@@ -137,28 +139,10 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             return StoryShelf(root.getJSONArray("passages").objects().map { o ->
                 ShelfStory(o.getString("id"), o.getInt("level"), o.getString("title"), o.getJSONArray("lines").strings(), o.getJSONArray("questions").objects().map { q ->
                     ShelfQuestion(ReadingAsk.valueOf(q.getString("kind")), q.getString("ask"), q.getString("right"), q.getJSONArray("wrong").strings(), q.getInt("line"), q.getString("because"), q.optBoolean("prove"))
-                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings(), o.optJSONArray("order")?.let { a -> (0 until a.length()).map(a::getInt) } ?: emptyList())
+                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings(), o.optJSONArray("order")?.let { a -> (0 until a.length()).map(a::getInt) } ?: emptyList(),
+                    o.getJSONArray("aloud").strings().map { it.split(" | ") })
             }, ContentReview.valueOf(root.optString("review", "DRAFT")))
         }
-    }
-}
-
-/** Splits a line into the groups of words that belong together when it is read aloud: "My cat | can nap | in the sun." */
-object Phrases {
-    private val DOING = setOf("is", "has", "can", "see", "hop")
-    private val PLACE = setOf("in", "on")
-
-    fun of(line: String): List<String> = line.split(Regex("(?<=[.!]) +|(?<=,) +(?=and )")).flatMap { part ->
-        val words = part.split(' '); val said = words.map { it.lowercase().trim('.', '!', ',') }
-        // Who it is about, when that takes two words or more. "He can" and "It is" stay together.
-        val who = said.indexOfFirst { it in DOING }.takeIf { it >= 2 && said[0] != "and" } ?: 0
-        (if (who > 0) listOf(words.take(who)) else emptyList()) + tail(words.drop(who), said.drop(who))
-    }.map { it.joinToString(" ") }
-
-    private fun tail(words: List<String>, said: List<String>): List<List<String>> {
-        if (words.size < 5) return listOf(words)
-        val cut = (2 until said.size).firstOrNull { i -> (said[i] in PLACE && said.size - i >= 3 || said[i] == "and") && said[i - 1] != "not" && !(i == 2 && said[1] == "is") } ?: return listOf(words)
-        return listOf(words.take(cut), words.drop(cut))
     }
 }
 
