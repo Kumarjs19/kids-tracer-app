@@ -1,6 +1,5 @@
 package com.example.kidstracer.features.worksheet.ui
 
-import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -27,7 +26,7 @@ private const val STAMP_H = 48f
 private const val STAMP_GAP = 8f
 
 /** Puts [stamps] side by side with their right end at [right], in page points. A little crooked, as a hand would. */
-internal fun drawStamps(canvas: Canvas, stamps: List<Stamp>, right: Float, top: Float) {
+internal fun drawStamps(canvas: android.graphics.Canvas, stamps: List<Stamp>, right: Float, top: Float) {
     val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f }
     val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
     stamps.forEachIndexed { i, s ->
