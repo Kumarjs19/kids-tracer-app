@@ -157,7 +157,6 @@ jobs:
           script: |
             adb logcat -G 16M
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true
-            adb shell settings put secure show_ime_with_hard_keyboard 1
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
             gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; exit 1; }
             cat /tmp/pictures.txt

@@ -109,16 +109,16 @@ class SystemBarsTest {
         tap("Exit"); SystemClock.sleep(1000); clear("page_after")
     }
 
-    @Test fun zzProbe() {
-        if (Build.VERSION.SDK_INT < 35) return
-        val dump = android.os.ParcelFileDescriptor.AutoCloseInputStream(tools.uiAutomation.executeShellCommand("dumpsys statusbar")).bufferedReader().readLines().filter { "ppearance" in it || "mode" in it.lowercase() && "nav" in it.lowercase() }
-        dump.take(20).forEach { Log.i("KTPIC", "PROBE $it") }
-        android.os.ParcelFileDescriptor.AutoCloseInputStream(tools.uiAutomation.executeShellCommand("cmd overlay list")).bufferedReader().readLines().filter { "navbar" in it }.forEach { Log.i("KTPIC", "PROBE $it") }
-        tools.uiAutomation.executeShellCommand("am start -a android.settings.SETTINGS").close(); SystemClock.sleep(4000); photo("probe_settings")
-    }
+    private fun shell(command: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(tools.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
 
+    /** Only here: in other tests a keyboard that slides in moves the buttons away from the finger. */
     @Test fun theKeyboardLeavesTheFieldInView() {
-        tap("For grown-ups"); tap("Parent dashboard"); photo("pin")
-        ui.onNode(hasSetTextAction()).performClick(); SystemClock.sleep(2000); photo("pin_keyboard")
+        shell("settings put secure show_ime_with_hard_keyboard 1")
+        try {
+            tap("For grown-ups"); tap("Parent dashboard"); clear("pin")
+            ui.onNode(hasSetTextAction()).performClick()
+            if (Build.VERSION.SDK_INT >= 35) ui.waitUntil(15_000) { insets(WindowInsetsCompat.Type.ime()).bottom > 0 }
+            SystemClock.sleep(1000); clear("pin_keyboard")
+        } finally { shell("settings put secure show_ime_with_hard_keyboard 0") }
     }
 }

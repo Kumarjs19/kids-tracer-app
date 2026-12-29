@@ -629,6 +629,8 @@ class LessonFlowTest {
         paper.performTouchInput { swipe(Offset(width * 0.15f, height * 0.88f), Offset(width * 0.4f, height * 0.9f)) }
         waitFor("Keep going!"); assertTrue(shown(hasText("Skip writing"))); assertFalse(shown(hasText("Next")))
         tap("Try again")
+        // On a low screen the way to that button moves the paper up.
+        paper.performScrollTo(); ui.waitForIdle()
         // Follow the grey letter as it is on the screen, always on to the nearest part that is left.
         val map = paper.captureToImage().toPixelMap()
         val step = map.width / 40
@@ -645,7 +647,7 @@ class LessonFlowTest {
             while (left.isNotEmpty()) { at = left.minByOrNull { (it - at).getDistance() }!!; left.remove(at); moveTo(0, at * full) }
             up(0); up(1)
         }
-        waitFor("Well done!"); tap("Next", exact = true)
+        ui.waitForIdle(); picture("written"); waitFor("Well done!"); tap("Next", exact = true)
     }
 
     /** The real model on the device, with a word from a computer voice. A child's voice is harder. */
