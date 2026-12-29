@@ -195,7 +195,7 @@ private fun Home(
         }
         val title = if (light.dark) Color.White else KidsColors.slate
         // On a short phone the six subjects come into sight a little higher.
-        val short = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 700
+        val short = pageHeight() < 700.dp
         SceneBox(Scenery.Place.HOME, if (short) 118.dp else 150.dp, clouds = false, light = light) {
             Text("Kids Tracer", Modifier.align(Alignment.TopCenter).padding(top = 6.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = title)
             TutuOwl(if (light.dark) Owl.Mood.SLEEPY else Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(if (short) 66.dp else 92.dp), playful = true)
