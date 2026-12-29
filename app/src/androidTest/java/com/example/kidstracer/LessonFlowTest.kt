@@ -414,7 +414,7 @@ class LessonFlowTest {
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
         val classes = ClassRepository(store)
-        classes.assign(AssignmentSpec(title = "Joined words", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
+        classes.assign(AssignmentSpec(title = "Joined words for Grade 1 on Monday", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
         tap("My assignments"); waitFor("hen dog"); picture("assignment")
         tap("Write on the worksheet")
         ui.onNode(hasContentDescription("Worksheet page 1")).performTouchInput { swipe(Offset(width * .2f, height * .3f), Offset(width * .6f, height * .4f)) }

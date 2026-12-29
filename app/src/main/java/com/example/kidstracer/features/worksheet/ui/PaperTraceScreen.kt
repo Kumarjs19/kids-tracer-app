@@ -246,7 +246,7 @@ fun PaperWork(spec: AssignmentSpec, library: GlyphLibrary, pages: List<List<Sket
             Canvas(Modifier.fillMaxWidth().aspectRatio(plan.pageWidth / plan.pageHeight).border(1.dp, Color.LightGray).background(Color.White).clipToBounds()) {
                 val s = size.width / plan.pageWidth
                 withTransform({ scale(s, s, pivot = Offset.Zero) }) {
-                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i) }
+                    drawIntoCanvas { c -> renderer.draw(c.nativeCanvas, plan, i, plan.pageWidth - plan.margin - maxOf(plan.margin, stampsWidth(stamps.size) + 18f)) }
                     pages.getOrNull(i)?.forEach { paperStroke(it.points, Color(it.color), it.width) }
                     drawIntoCanvas { c -> drawStamps(c.nativeCanvas, stamps, plan.pageWidth - 10f, 8f) }
                 }

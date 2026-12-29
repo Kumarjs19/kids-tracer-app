@@ -23,7 +23,7 @@ import com.example.kidstracer.ui.Text
  * words were only nearly one of the answers. With [confirm] it always asks, for pages where an answer cannot be tried again. Not understanding is never a wrong answer. [onPick] gets the answer that was said.
  */
 @Composable
-internal fun SpeakAnswer(id: Any, q: Question, voice: LessonVoice, enabled: Boolean, confirm: Boolean = false, onPick: (Int) -> Unit) {
+internal fun SpeakAnswer(id: Any, q: Question, voice: LessonVoice, enabled: Boolean, confirm: Boolean = false, practice: Boolean = false, onPick: (Int) -> Unit) {
     if (!voice.canListen) return
     if (!q.canSay) { if (enabled) Text("👆 Tap your answer for this one.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center); return }
     var note by remember(id) { mutableStateOf("") }
@@ -36,7 +36,7 @@ internal fun SpeakAnswer(id: Any, q: Question, voice: LessonVoice, enabled: Bool
         note = ""; maybe = null
         voice.listen(VoiceAnswers.sayable(q)) { words, err ->
             val r = VoiceAnswers.match(q, words).let { if (confirm && it is VoiceAnswers.Result.Picked) VoiceAnswers.Result.Maybe(it.index, it.heard) else it }
-            note = VoiceAnswers.note(r, words, err)
+            note = VoiceAnswers.note(r, words, err, practice)
             when (r) {
                 is VoiceAnswers.Result.Picked -> pick(r.index)
                 is VoiceAnswers.Result.Maybe -> { maybe = r.index; voice.say("Did you say ${VoiceAnswers.sayable(q)[r.index]}?") }
@@ -45,7 +45,7 @@ internal fun SpeakAnswer(id: Any, q: Question, voice: LessonVoice, enabled: Bool
         }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) listen() else note = "The microphone is switched off for this app. Tap your answer, or ask a grown-up to allow it."
+        if (ok) listen() else note = VoiceAnswers.note(VoiceAnswers.Result.NotSure, emptyList(), 9, practice)
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (enabled) Button(

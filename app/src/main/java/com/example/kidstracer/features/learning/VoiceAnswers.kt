@@ -61,7 +61,7 @@ object VoiceAnswers {
     ).flatMap { g -> g.split(" ").let { l -> l.map { it to l[0] } } }.toMap()
 
     /** One word for all that sound like it, and for one thing and many: "cats" is as good as "cat". */
-    private fun plain(w: String): String = (sameSound[w] ?: w).let { if (it.length > 3 && it.endsWith("s") && !it.endsWith("ss")) it.dropLast(1) else it }
+    private fun plain(w: String): String = (if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w.dropLast(1) else w).let { one -> sameSound[w] ?: sameSound[one] ?: one }
 
     /** What a child would say for each answer, in the same order. */
     fun sayable(q: Question): List<String> = q.said.ifEmpty { q.options }
@@ -146,11 +146,17 @@ object VoiceAnswers {
      * What the child reads after speaking. It always shows the words that were heard. Without any words it says what to do about it,
      * by [error], the number that Android gives (SpeechRecognizer.ERROR_…).
      */
-    fun note(r: Result, heard: List<String>, error: Int?): String = when {
+    fun note(r: Result, heard: List<String>, error: Int?, practice: Boolean = false): String = noteFor(r, heard, error).let {
+        // On a practice page there are no answers to tap.
+        if (!practice) it else it.replace(" I can't find that in the answers. Say it again, or tap your answer.", " Say it again.")
+            .replace(", or tap your answer", "").replace(" Tap your answer, or ask", " Ask").replace(" Tap your answer.", " You can go on with Next.")
+    }
+
+    private fun noteFor(r: Result, heard: List<String>, error: Int?): String = when {
         r is Result.Picked -> "I heard “${r.heard}”"
         r is Result.Maybe -> "I heard “${r.heard}”. Is that what you said?"
         heard.isNotEmpty() -> "I heard “${heard.first()}”. I can't find that in the answers. Say it again, or tap your answer."
-        error == 1 || error == 2 || error == 4 || error == 11 -> "This phone needs the internet to understand speech just now. Tap your answer."
+        error == 1 || error == 2 || error == 4 -> "This phone needs the internet to understand speech just now. Tap your answer."
         error == 9 -> "The microphone is switched off for this app. Tap your answer, or ask a grown-up to allow it."
         error == 12 || error == 13 -> "This phone cannot understand spoken English yet. A grown-up can add it in the phone's speech settings. Tap your answer."
         error == 6 -> "I was listening, but no voice reached me. Wait for “Speak now”, then speak close to the phone."

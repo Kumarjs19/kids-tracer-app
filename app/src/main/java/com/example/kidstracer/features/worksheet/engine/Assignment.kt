@@ -40,7 +40,10 @@ data class AssignmentSpec(
     val showWordCue: Boolean = true,
     val showNameLine: Boolean = true,
     /** Letters to trace are dots to join instead of a grey line, on paper and on screen. */
-    val dotted: Boolean = false,) {
+    val dotted: Boolean = false,
+    /** The assignment that this sheet belongs to. Unfinished work is kept for each one, also when two sheets look the same. */
+    val workId: String = "",
+) {
     /** What there is to write, in plain words: the codes for cursive are only for the app. */
     val readable: String get() = input.replace(CursiveGlyphs.WORDS, "").replace("#cursive:", "").replace("#cursive-", "cursive ").replace("#", "").replace('+', ' ')
 }

@@ -58,8 +58,9 @@ class SheetRenderer(private val library: GlyphLibrary) {
     private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f }
     private val fieldPaint = line(0xFF9E9E9E.toInt(), 0.7f)
 
-    fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int) {
-        drawHeader(canvas, plan)
+    /** [titleRoom] is the width left for the title when stamps stand beside it. */
+    fun draw(canvas: Canvas, plan: SheetPlan, pageIndex: Int, titleRoom: Float = plan.pageWidth - 2 * plan.margin) {
+        drawHeader(canvas, plan, titleRoom)
         plan.pages.getOrNull(pageIndex)?.rows?.forEach { drawRow(canvas, plan, it) }
         val footer = "KidsTracer  •  page ${pageIndex + 1} of ${plan.pages.size}"
         smallPaint.textAlign = Paint.Align.CENTER
@@ -67,9 +68,14 @@ class SheetRenderer(private val library: GlyphLibrary) {
         smallPaint.textAlign = Paint.Align.LEFT
     }
 
-    private fun drawHeader(canvas: Canvas, plan: SheetPlan) {
+    private fun drawHeader(canvas: Canvas, plan: SheetPlan, room: Float) {
         val m = plan.margin
-        canvas.drawText(plan.spec.title, m, m + 14f, titlePaint)
+        // A long title gets smaller, and only then shorter.
+        titlePaint.textSize = 18f
+        titlePaint.measureText(plan.spec.title).let { if (it > room) titlePaint.textSize = maxOf(9f, 17.8f * room / it) }
+        val fits = titlePaint.breakText(plan.spec.title, true, room, null)
+        val title = if (fits >= plan.spec.title.length) plan.spec.title else plan.spec.title.take((fits - 1).coerceAtLeast(1)) + "…"
+        canvas.drawText(title, m, m + 14f, titlePaint)
         if (plan.spec.showNameLine) {
             val y = m + 40f
             canvas.drawText("Name", m, y, smallPaint)

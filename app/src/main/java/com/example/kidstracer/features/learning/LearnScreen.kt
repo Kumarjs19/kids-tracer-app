@@ -538,7 +538,7 @@ private fun Meet(item: LearningItem, voice: LessonVoice, onNext: () -> Unit) {
             // Only for practice: nothing is counted, and "Next" is always there.
             val word = remember(item.id) { Question(StepKind.MEET, "", "", listOf(item.cue), 0, "", "", said = listOf(item.cue)) }
             var saidIt by remember(item.id) { mutableStateOf(false) }
-            SpeakAnswer("meet ${item.id}", word, voice, enabled = true) { saidIt = true; voice.say("Yes! ${item.cue}!") }
+            SpeakAnswer("meet ${item.id}", word, voice, enabled = true, practice = true) { saidIt = true; voice.say("Yes! ${item.cue}!") }
             if (saidIt) Text("⭐ You said ${item.cue}!", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
         if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

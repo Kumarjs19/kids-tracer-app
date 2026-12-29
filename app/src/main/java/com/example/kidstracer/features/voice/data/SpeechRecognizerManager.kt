@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -22,6 +24,7 @@ class SpeechRecognizerManager(private val context: Context) {
 
     private var recognizer: SpeechRecognizer? = null
     private var endOfSpeechAt = 0L
+    private val main = Handler(Looper.getMainLooper())
 
     fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
@@ -40,13 +43,19 @@ class SpeechRecognizerManager(private val context: Context) {
         onHearing: (String) -> Unit = {},
         onResult: (Heard) -> Unit,
     ) {
+        cancel()
         val tags = listOf(lang.tag) + lang.fallbackTags
+        // A language that is missing is the real reason, also when a later try fails in another way.
+        var missing: Int? = null
         fun attempt(i: Int): Unit = listenOnce(tags[i], preferOffline, onListening, expect, onHearing) { heard ->
+            if (heard.errorCode in NO_LANGUAGE && missing == null) missing = heard.errorCode
             val instantNoMatch = heard.errorCode == SpeechRecognizer.ERROR_NO_MATCH &&
                 heard.alternatives.isEmpty() && heard.latencyMs in -1L..INSTANT_MS
             // A phone without this kind of English may have another one. A busy microphone is free again a moment later.
             val tryNext = instantNoMatch || heard.errorCode in RETRY
-            if (tryNext && i + 1 < tags.size && i < MAX_RETRIES) attempt(i + 1) else onResult(heard)
+            // The old recogniser needs a moment to let go. Started at once, the next one may fail without ever saying so.
+            if (tryNext && i + 1 < tags.size && i < MAX_RETRIES) main.postDelayed({ attempt(i + 1) }, PAUSE_MS)
+            else onResult(if (heard.errorCode in NOT_THE_REASON && missing != null) heard.copy(errorCode = missing) else heard)
         }
         attempt(0)
     }
@@ -61,35 +70,45 @@ class SpeechRecognizerManager(private val context: Context) {
     ) {
         cancel()
         var soFar = ""
+        var told = false
         val r = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
         endOfSpeechAt = 0L
 
+        // Every try gives exactly one answer, also when the phone's speech service never calls back.
+        fun answer(h: Heard) {
+            if (told || recognizer !== r) return
+            told = true
+            cancel()
+            onResult(h)
+        }
+        fun watch(ms: Long) {
+            main.removeCallbacksAndMessages(null)
+            main.postDelayed({ answer(if (soFar.isNotBlank()) Heard(listOf(soFar), -1L, null) else Heard(emptyList(), -1L, SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) }, ms)
+        }
+
         r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) { onListening() }
-            override fun onBeginningOfSpeech() {}
+            override fun onReadyForSpeech(params: Bundle?) { watch(QUIET_MS); onListening() }
+            override fun onBeginningOfSpeech() { watch(QUIET_MS) }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { endOfSpeechAt = System.currentTimeMillis() }
+            override fun onEndOfSpeech() { watch(START_MS); endOfSpeechAt = System.currentTimeMillis() }
             override fun onPartialResults(partialResults: Bundle?) {
                 val words = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-                if (words.isNotBlank()) { soFar = words; onHearing(words) }
+                if (words.isNotBlank()) { soFar = words; watch(QUIET_MS); onHearing(words) }
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
 
             override fun onError(error: Int) {
                 // Some phones show the word while listening and then end with "no match". The word was heard, so it counts.
-                onResult(if (soFar.isNotBlank()) Heard(listOf(soFar), latency(), null) else Heard(emptyList(), latency(), error))
-                // onResult may have started a retry with a new recognizer; only close our own.
-                if (recognizer === r) cancel()
+                answer(if (soFar.isNotBlank()) Heard(listOf(soFar), latency(), null) else Heard(emptyList(), latency(), error))
             }
 
             override fun onResults(results: Bundle?) {
                 val list = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     .orEmpty().filter { it.isNotBlank() }.ifEmpty { listOf(soFar).filter { it.isNotBlank() } }
-                onResult(Heard(list, latency(), if (list.isEmpty()) SpeechRecognizer.ERROR_NO_MATCH else null))
-                if (recognizer === r) cancel()
+                answer(Heard(list, latency(), if (list.isEmpty()) SpeechRecognizer.ERROR_NO_MATCH else null))
             }
 
             private fun latency(): Long =
@@ -110,17 +129,27 @@ class SpeechRecognizerManager(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2500)
         }
+        watch(START_MS)
         r.startListening(intent)
     }
 
     private companion object {
         const val INSTANT_MS = 600L
         const val MAX_RETRIES = 2
-        /** ERROR_CLIENT, ERROR_RECOGNIZER_BUSY, ERROR_LANGUAGE_NOT_SUPPORTED and ERROR_LANGUAGE_UNAVAILABLE. */
-        val RETRY = setOf(5, 8, 12, 13)
+        /** ERROR_CLIENT, ERROR_RECOGNIZER_BUSY, ERROR_SERVER_DISCONNECTED, ERROR_LANGUAGE_NOT_SUPPORTED and ERROR_LANGUAGE_UNAVAILABLE. */
+        val RETRY = setOf(5, 8, 11, 12, 13)
+        val NO_LANGUAGE = setOf(12, 13)
+        /** Client, busy and disconnected: what a phone may say after a quick second try. */
+        val NOT_THE_REASON = setOf(5, 8, 11, 12, 13)
+        const val PAUSE_MS = 300L
+        /** How long the speech service may take to start, or to answer after the child stopped speaking. */
+        const val START_MS = 6_000L
+        /** How long a child may be silent or speak without a new word being heard. Phones end sooner by themselves. */
+        const val QUIET_MS = 12_000L
     }
 
     fun cancel() {
+        main.removeCallbacksAndMessages(null)
         recognizer?.apply { cancel(); destroy() }
         recognizer = null
     }

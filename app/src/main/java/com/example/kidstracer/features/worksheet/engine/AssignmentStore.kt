@@ -37,6 +37,7 @@ class AssignmentStore(context: Context) {
                     put("cue", s.showWordCue)
                     put("name", s.showNameLine)
                     put("dots", s.dotted)
+                    if (s.workId.isNotEmpty()) put("work", s.workId)
                 })
             }
         }.toString()
@@ -58,6 +59,7 @@ class AssignmentStore(context: Context) {
                         showWordCue = o.optBoolean("cue", true),
                         showNameLine = o.optBoolean("name", true),
                         dotted = o.optBoolean("dots", false),
+                        workId = o.optString("work", ""),
                     )
                 }
             } catch (e: Exception) {

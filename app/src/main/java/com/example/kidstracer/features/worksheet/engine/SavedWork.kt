@@ -28,7 +28,7 @@ class SavedWork(private val store: KeyValueStore, private val now: () -> Long = 
 
     fun keyFor(learner: String, spec: AssignmentSpec): String =
         listOf(learner, spec.input.trim(), spec.caseMode.name, spec.ruling.name, spec.traceRows, spec.blankRows, spec.repeats)
-            .joinToString("|")
+            .joinToString("|") + if (spec.workId.isEmpty()) "" else "|${spec.workId}"
 
     fun list(learner: String): List<SavedEntry> = read().filter { it.learner == learner }.sortedByDescending { it.updatedMs }
 

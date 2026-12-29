@@ -318,6 +318,10 @@ class ProfileAndLifecycleTest {
         val done = mapOf("0:0" to char('c', 70), "0:1" to char('a', 80))
         w.savePosition("kid", spec, TracePosition(0, 1, 2), ClassRepository.encodeResults(done))
         assertEquals(done, ClassRepository.decodeResults(w.loadDone("kid", spec)))
+        // Two assignments may look the same. Each one keeps its own work, and so does the sheet by itself.
+        for (id in listOf("a1", "a2")) { assertEquals("", w.loadDone("kid", spec.copy(workId = id))); w.savePosition("kid", spec.copy(workId = id), TracePosition(1, 1, 0), id) }
+        assertEquals("a1", w.loadDone("kid", spec.copy(workId = "a1"))); assertEquals("a2", w.loadDone("kid", spec.copy(workId = "a2")))
+        assertEquals(setOf("", "a1", "a2"), w.list("kid").map { it.spec.workId }.toSet())
         assertEquals("", w.loadDone("other", spec)); assertTrue(ClassRepository.decodeResults("").isEmpty())
     }
 

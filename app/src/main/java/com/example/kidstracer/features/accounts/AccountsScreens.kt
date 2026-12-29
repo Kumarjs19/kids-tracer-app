@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role as TapRole
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -145,12 +147,12 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
     val a = remember(activeId, version) { classes.assignments().firstOrNull { it.id == activeId } }
     looking?.let { (sub, asg) -> if (library != null) { MyWorkScreen(sub, asg, library) { looking = null }; return } }
     if (a != null && library != null && onPaper) {
-        PaperTraceScreen(a.spec, library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages) to a; activeId = null; version++ })
+        PaperTraceScreen(a.spec.copy(workId = a.id), library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages) to a; activeId = null; version++ })
         return
     }
     if (a != null && library != null) {
         TracingScreen(
-            spec = a.spec, library = library, onBack = { activeId = null },
+            spec = a.spec.copy(workId = a.id), library = library, onBack = { activeId = null },
             onSubmit = { items -> feedback = classes.submit(a.id, student.id, items) to a; activeId = null; version++ },
         )
         return
@@ -351,8 +353,11 @@ private fun AssignDialog(
                 }
                 Text("…and/or selected students", style = MaterialTheme.typography.labelLarge)
                 students.forEach { s ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = s.id in chosen, onCheckedChange = { if (it) chosen.add(s.id) else chosen.remove(s.id) })
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(s.id in chosen, role = TapRole.Checkbox) { if (it) chosen.add(s.id) else chosen.remove(s.id) },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(checked = s.id in chosen, onCheckedChange = null)
                         Text(if (s.grade.isBlank()) s.name else "${s.name}  (${s.grade})")
                     }
                 }
@@ -403,7 +408,10 @@ private fun ReviewDetail(
 ) {
     var markText by remember { mutableStateOf(if (sub.teacherScore >= 0) sub.teacherScore.toString() else "") }
     var comment by remember { mutableStateOf(sub.comment) }
-    var starsPicked by remember { mutableIntStateOf(if (sub.teacherStars > 0) sub.teacherStars else StrokeAnalyzer.starsFor(sub.score).coerceAtLeast(1)) }
+    var starsPicked by remember { mutableIntStateOf(sub.teacherStars) }
+    val mark = markText.toIntOrNull()?.coerceIn(0, 100) ?: -1
+    // Stars that the teacher did not pick follow the mark. A written page has none until there is a mark.
+    val given = if (starsPicked > 0) starsPicked else if (mark >= 0 || sub.paper.isEmpty()) StrokeAnalyzer.starsFor(if (mark >= 0) mark else sub.score).coerceAtLeast(1) else 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("$name — $title", fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -425,9 +433,10 @@ private fun ReviewDetail(
         OutlinedTextField(value = comment, onValueChange = { comment = it.take(300) }, label = { Text("Your comment for the student") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Your rating:")
-            (1..3).forEach { n -> FilterChip(selected = starsPicked == n, onClick = { starsPicked = n }, label = { Text(stars(n)) }) }
+            (1..3).forEach { n -> FilterChip(selected = given == n, onClick = { starsPicked = n }, label = { Text(stars(n)) }) }
         }
-        Button(onClick = { onSave(comment, starsPicked, markText.toIntOrNull()?.coerceIn(0, 100) ?: -1) }, Modifier.fillMaxWidth().height(52.dp)) {
+        if (given == 0) Text("Give a mark or pick stars first.", style = MaterialTheme.typography.bodySmall)
+        Button(enabled = given > 0, onClick = { onSave(comment, given, mark) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(if (sub.reviewed) "Update review" else "Mark as reviewed")
         }
     }

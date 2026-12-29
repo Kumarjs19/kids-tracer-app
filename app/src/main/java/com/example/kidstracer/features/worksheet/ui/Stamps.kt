@@ -25,6 +25,8 @@ private const val STAMP_W = 172f
 private const val STAMP_H = 48f
 private const val STAMP_GAP = 8f
 
+internal fun stampsWidth(n: Int): Float = if (n == 0) 0f else n * STAMP_W + (n - 1) * STAMP_GAP
+
 /** Puts [stamps] side by side with their right end at [right], in page points. A little crooked, as a hand would. */
 internal fun drawStamps(canvas: android.graphics.Canvas, stamps: List<Stamp>, right: Float, top: Float) {
     val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f }
@@ -52,6 +54,6 @@ fun StampRow(stamps: List<Stamp>) {
     val w = 2 * STAMP_W + STAMP_GAP + 8f; val h = STAMP_H + 12f
     Canvas(Modifier.fillMaxWidth().aspectRatio(w / h)) {
         val s = size.width / w
-        withTransform({ scale(s, s, pivot = Offset.Zero) }) { drawIntoCanvas { drawStamps(it.nativeCanvas, stamps, 4f + stamps.size * STAMP_W + (stamps.size - 1) * STAMP_GAP, 6f) } }
+        withTransform({ scale(s, s, pivot = Offset.Zero) }) { drawIntoCanvas { drawStamps(it.nativeCanvas, stamps, 4f + stampsWidth(stamps.size), 6f) } }
     }
 }

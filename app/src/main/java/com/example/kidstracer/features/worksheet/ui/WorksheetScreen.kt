@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -104,7 +105,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
     val learnerId = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
     val workSaver = remember { SavedWork(SharedPrefsStore(context)) }
     // Refreshed whenever we come back from tracing or the writing page.
-    var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId)) }
+    var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId).filter { it.spec.workId.isEmpty() }) }
 
     BackHandler { onBack() }
     if (library == null) {
@@ -341,9 +342,10 @@ private fun Stepper(label: String, value: Int, min: Int, max: Int, onChange: (In
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The words belong to the switch: a tap anywhere in the line changes it.
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

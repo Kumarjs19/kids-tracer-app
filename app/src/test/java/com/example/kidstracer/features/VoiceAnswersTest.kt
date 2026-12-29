@@ -103,7 +103,7 @@ class VoiceAnswersTest {
 
     @Test fun wordsThatSoundTheSameAndPluralsCount() {
         assertEquals(2, picked(VoiceAnswers.match(pictures, listOf("son"))))
-        assertEquals(0, picked(VoiceAnswers.match(pictures, listOf("balls"))))
+        for ((said, i) in listOf("balls" to 0, "trees" to 1, "suns" to 2, "three" to 1)) assertEquals(said, i, picked(VoiceAnswers.match(pictures, listOf(said))))
         assertEquals(1, picked(VoiceAnswers.match(q(listOf("2", "3", "4"), 1), listOf("tree"))))
         assertEquals(0, picked(VoiceAnswers.match(q(listOf("Yes", "No"), 0), listOf("yeah"))))
         // The very word wins over one that only sounds like it.
@@ -136,6 +136,7 @@ class VoiceAnswersTest {
     @Test fun theChildAlwaysReadsWhatWasHeardOrWhatToDo() {
         for (words in listOf("ball", "bell", "elephant")) assertTrue(words in VoiceAnswers.note(VoiceAnswers.match(pictures, listOf(words)), listOf(words), null))
         for (error in (1..13) + null) VoiceAnswers.note(Result.NotSure, emptyList(), error).let { assertTrue(it.length > 20); assertFalse("nothing" in it) }
+        for (words in listOf(emptyList(), listOf("elephant"))) for (error in (1..13) + null) VoiceAnswers.note(Result.NotSure, words, error, practice = true).let { assertFalse(it, "answer" in it); assertTrue(it.length > 15) }
     }
 
     @Test fun letterNamesDoNotCollide() {
