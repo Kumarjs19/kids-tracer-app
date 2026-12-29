@@ -142,9 +142,11 @@ class LessonFlowTest {
     private fun tap(text: String, exact: Boolean = false) {
         val m = hasText(text, substring = !exact) and hasClickAction()
         await(m)
-        ui.onNode(m).performScrollTo().performClick()
-        ui.waitForIdle()
+        press(m)
     }
+
+    /** The big button stands below the page, where nothing scrolls. */
+    private fun press(m: SemanticsMatcher) { runCatching { ui.onNode(m).performScrollTo() }; ui.onNode(m).performClick(); ui.waitForIdle() }
 
     /** Dialog buttons are not inside anything that scrolls. */
     private fun tapInDialog(text: String) { waitFor(text); ui.onNode(hasText(text) and hasClickAction()).performClick(); ui.waitForIdle() }
@@ -462,7 +464,9 @@ class LessonFlowTest {
         tap("Letters, words, stories"); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
         for (n in 1..WordLadder.ROUND) {
             waitFor("$n of 6"); if (n in listOf(1, 2, 3)) picture("word$n")
-            for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) { ui.onNode(m).performScrollTo().performClick(); ui.waitForIdle() } }
+            for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) press(m) }
+            if (n in 1..3) { ui.waitForIdle(); picture("wordok$n") }
+            ui.onNode(hasText(if (n < WordLadder.ROUND) "Next one" else "Next") and hasClickAction()).assertIsDisplayed()
             if (n < WordLadder.ROUND) tap("Next one") else tap("Next", exact = true)
             // Left after two words: the other four wait.
             if (n == 2) { back(); tap("Easy, medium or hard"); waitFor("Go on: 2 of 6 words done"); picture("goon"); tap("Go on: 2 of 6") }
@@ -480,7 +484,7 @@ class LessonFlowTest {
 
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
-        waitFor("Review (1)"); waitFor("Waiting for review"); picture("review")
+        tap("Review (1)"); waitFor("Waiting for review"); picture("review")
         tap("Paper plate sun"); tapInDialog("⭐⭐"); tapInDialog("Save"); assertEquals(2, CraftBook(store).of(child()).getValue("sun_mask").stars)
         tap("Plans", exact = true); tap("Grade 2", exact = true); tap("Grade 1", exact = true); waitFor("The plan Grade 2 was replaced."); tap("Undo", exact = true); assertEquals("Grade 2", PlanBook(store).of(child())!!.name); tap("Grade 1", exact = true); picture("plans"); assertEquals(Grade.ONE.journeys, PlanBook(store).of(child())!!.journeys); back()
         tap("All lessons"); waitFor("My plan: Grade 1"); waitFor("More to explore"); picture("myplan")
@@ -557,6 +561,13 @@ class LessonFlowTest {
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
         tap("Assign", exact = true); tap("Share papers"); waitFor("First try"); waitFor("Send to Asha's parent"); picture("papers"); tap("One PDF for 2 students"); waitFor("Do not send it to a parent."); tapInDialog("Not now")
         tap("Every try"); waitFor("3 papers"); back(); waitFor("New assignment")
+
+        // Everybody sees who has sent what, and the news about it.
+        classes.assign(AssignmentSpec(title = "Letters a to e", input = "abcde"), "Grade 1", emptyList(), "", dueMs = System.currentTimeMillis() - 1000)
+        tap("Class", exact = true); waitFor("Not sent: Asha"); waitFor("⏰ Asha has not sent “Letters a to e”."); picture("class"); back()
+        waitFor("Parent dashboard"); picture("bells"); tap("Parent dashboard"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        waitFor("1 of 2 done"); waitFor("Given  ·  "); waitFor("“Letters a to e” is overdue."); picture("parent")
+        runCatching { ui.onAllNodes(hasText("Checked by the teacher", substring = true))[0].performScrollTo() }; ui.waitForIdle(); picture("parent2"); back()
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {

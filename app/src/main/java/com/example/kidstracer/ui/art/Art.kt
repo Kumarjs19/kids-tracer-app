@@ -46,7 +46,11 @@ internal class Drawing {
 
 /** Tutu the owl, on a square of 100 by 100. */
 object Owl {
-    enum class Mood { HAPPY, THINK, CHEER, SLEEPY, PROUD, SURPRISED }
+    enum class Mood {
+        HAPPY, THINK, CHEER, SLEEPY, PROUD, SURPRISED,
+        /** Not right yet: a kind "oops", never sad or cross, so that nobody is afraid to try again. */
+        OOPS,
+    }
 
     private const val BODY = 0x5B7FA6
     private const val WING = 0x43648A
@@ -64,18 +68,18 @@ object Owl {
         // Feet and tail behind the body.
         for (x in listOf(40f, 60f)) for (t in -1..1) oval(x + t * 4f, 94f, 2.6f, 4.4f, BEAK, t * -24f)
         val lift = wings.coerceIn(0f, 1f) * 128f
-        val chin = mood == Mood.THINK
+        val chin = mood == Mood.THINK; val oops = mood == Mood.OOPS
         // A raised wing goes behind the head, a resting one lies on the body.
         fun wing(left: Boolean) {
             val s = if (left) -1f else 1f
-            val turn = if (chin && !left) 0f else s * (-14f - lift)
+            val turn = if ((chin || oops) && !left) 0f else s * (-14f - lift)
             oval(50f + s * 30f, 68f, 9.5f, 20f, WING, turn, Pt(50f + s * 27f, 52f))
         }
         if (lift > 60f) { wing(true); wing(false) }
         path("M 22 30 C 19 18 19 11 22 5 C 28 11 36 14 43 15 L 57 15 C 64 14 72 11 78 5 C 81 11 81 18 78 30 C 84 42 86 56 84 68 C 81 86 67 93 50 93 C 33 93 19 86 16 68 C 14 56 16 42 22 30", BODY)
         oval(50f, 72f, 22f, 19.5f, CREAM)
         for ((x, y) in listOf(41f to 72f, 50f to 72f, 59f to 72f, 45.5f to 80f, 54.5f to 80f)) path("M ${x - 3.2f} $y Q $x ${y + 4.5f} ${x + 3.2f} $y", FEATHER, 1.7f)
-        if (lift <= 60f) { wing(true); if (!chin) wing(false) }
+        if (lift <= 60f) { wing(true); if (!chin && !oops) wing(false) }
         // Face.
         oval(36f, 36f, 16.5f, 16.5f, FACE); oval(64f, 36f, 16.5f, 16.5f, FACE)
         val open = 1f - blink.coerceIn(0f, 1f)
@@ -84,6 +88,8 @@ object Owl {
             val inward = if (x < 50f) 1f else -1f
             when {
                 mood == Mood.CHEER || mood == Mood.PROUD -> path("M ${x - 7.5f} 39 Q $x 27 ${x + 7.5f} 39", DARK, 3.4f)
+                // Big eyes that look down to the answers, for another try.
+                oops && open >= 0.15f -> { val px = x + 1.4f; oval(px, 38f, 9.4f, 10.2f * open, DARK); oval(px + 3f, 34f, 3.4f, 3.6f * open, WHITE); oval(px - 2.8f, 42f, 1.7f, 1.7f * open, WHITE) }
                 mood == Mood.SURPRISED -> { oval(x, 35f, 10.4f, 11.4f, DARK); oval(x + 3f, 31f, 4f, 4.2f, WHITE); oval(x - 3.4f, 40f, 1.8f, 1.8f, WHITE) }
                 mood == Mood.SLEEPY || open < 0.15f -> path("M ${x - 7.5f} 37 Q $x 41 ${x + 7.5f} 37", DARK, 3f)
                 else -> {
@@ -97,16 +103,26 @@ object Owl {
         if (mood == Mood.SURPRISED) { path("M 28 15 Q 35 10 43 14", WING, 2.8f); path("M 57 14 Q 65 10 72 15", WING, 2.8f) }
         if (mood == Mood.SLEEPY) for ((x, y, s) in listOf(Triple(80f, 24f, 5f), Triple(88f, 13f, 6.5f))) path("M ${x - s / 2} ${y - s / 2} L ${x + s / 2} ${y - s / 2} L ${x - s / 2} ${y + s / 2} L ${x + s / 2} ${y + s / 2}", 0xDCE6F7, 1.8f)
         if (chin) { path("M 27 17.5 Q 34 13.5 42 17", WING, 2.8f); path("M 57 13 Q 66 9 73 13.5", WING, 2.8f) }
+        // Brows that go up in the middle.
+        if (oops) { path("M 27 19.5 Q 34 17 42 12.5", WING, 3f); path("M 58 12.5 Q 66 17 73 19.5", WING, 3f) }
         // Rosy cheeks.
         oval(25.5f, 49f, 4.4f, 2.8f, 0xFFB7A0); oval(74.5f, 49f, 4.4f, 2.8f, 0xFFB7A0)
         if (mood == Mood.CHEER) {
             path("M 43 44 Q 50 40 57 44 Q 55 57 50 57.5 Q 45 57 43 44", 0xC4472E)
             path("M 42.5 44.5 Q 50 38 57.5 44.5 Q 50 49.5 42.5 44.5", BEAK)
+        } else if (oops) {
+            path("M 45 43 Q 50 40 55 43 Q 53.5 48.5 50 50 Q 46.5 48.5 45 43", BEAK)
+            path("M 43.5 54 Q 46.5 51.4 50 53.6 Q 53.5 55.8 56.5 53", DARK, 1.9f)
         } else path("M 44 42.5 Q 50 39 56 42.5 Q 54 51 50 54 Q 46 51 44 42.5", BEAK)
         // A scarf, so nobody takes Tutu for somebody else's bird.
         path("M 24 56 Q 50 68 76 56 Q 78 60 75.5 63.5 Q 50 75 24.5 63.5 Q 22 60 24 56", SCARF)
         path("M 62 64 Q 67 72 65 81 L 74 79 Q 76 70 70 62 Q 66 62 62 64", SCARF_DARK)
         if (chin) oval(66f, 65f, 8.5f, 18f, WING, 52f)
+        // It scratches its head.
+        if (oops) { oval(83f, 37f, 8.5f, 21f, WING, 8f); path("M 90 14 Q 94 11 96 7", WING, 2f); path("M 92 20 Q 96 19 99 16", WING, 2f) }
+        // Stars fly when it cheers.
+        if (mood == Mood.CHEER && wings > .7f) for ((x, y, r) in listOf(Triple(7f, 12f, 6f), Triple(93f, 12f, 6f), Triple(50f, 5f, 5f), Triple(5f, 66f, 4f), Triple(95f, 66f, 4f)))
+            path((0..8).joinToString(" L ", "M ") { i -> val a = Math.toRadians(45.0 * i - 90); val q = if (i % 2 == 0) r else r * .4f; "${x + q * cos(a).toFloat()} ${y + q * sin(a).toFloat()}" }, 0xFFC83D)
         // A medal on the scarf.
         if (mood == Mood.PROUD) {
             path("M 44 64 L 50 78 L 56 64", 0x4A9FD8, 3.4f); oval(50f, 81f, 8f, 8f, 0xF2B632); oval(50f, 81f, 6.2f, 6.2f, 0xFFD84D)

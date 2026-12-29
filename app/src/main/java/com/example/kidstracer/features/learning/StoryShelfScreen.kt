@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
+import com.example.kidstracer.ui.FitPage
+import com.example.kidstracer.ui.InPage
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
@@ -60,10 +63,7 @@ fun StoryShelfScreen(onBack: () -> Unit) {
     var counts by rememberSaveable { mutableStateOf(true) }
     val story = shelf?.stories?.firstOrNull { it.id == storyId }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(remember(storyId, step) { ScrollState(0) }).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    FitPage(scroll = remember(storyId, step) { ScrollState(0) }, gap = 14.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             if (story != null) LessonStageIndicator(listOf("Read") + story.questions.map { "Think" } + (if (story.order.isEmpty()) emptyList() else listOf("In order")) + "Pictures", step, Modifier.weight(1f))
@@ -105,12 +105,14 @@ fun StoryShelfScreen(onBack: () -> Unit) {
                 )
                 else -> {
                     LaunchedEffect(storyId, voice.ready) { voice.say("You read ${story.title}! Now you can see the pictures.") }
+                    InPage { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     MascotFeedback("You read \"${story.title}\"!", cheer = true)
                     StoryShow(remember(storyId) { StoryScene.of(story.lines, content.pictures + LetterTeams.pictures(content)) }, voice, content.sounds, story.show)
                     TellAgain(story, voice)
                     ReadSmoothly(story, voice)
                     // Listening needs speech recognition on this phone.
                     if (voice.canListen) ReadToTutu(story.id, story.lines, voice, content.sounds)
+                    } }
                     PrimaryActionButton("Another story", { storyId = pick(); seed++; answers = ""; proof = ""; heard = 0; step = 0 }, Modifier.fillMaxWidth())
                     TextButton(onClick = onBack) { Text("Stop here for today") }
                 }
@@ -150,9 +152,9 @@ private fun ShelfQuestionCard(id: String, q: ShelfQuestion, options: List<String
         else if (i == right) { solved = true; voice.say("Yes! ${q.because}") } else { wrong = wrong + i; voice.say(lookAgain) }
     }
     SpeakAnswer(id, remember(id) { Question(StepKind.READ, q.ask, "", options, right, "", "") }, voice, enabled = !solved, onPick = ::pick)
-    options.forEachIndexed { i, o ->
+    Answers(options) { i, m ->
         key(id, i) {
-            AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == right, wrong = i in wrong)
+            AnswerButton(options[i], { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == right, wrong = i in wrong, modifier = m)
         }
     }
     if (solved) {
@@ -169,7 +171,7 @@ private fun ProveIt(id: String, q: ShelfQuestion, story: ShelfStory, voice: Less
     val again = if (missed.size < 2) "Good try! Look for the line that tells you: ${q.right}" else "The yellow line tells you. Read it and tap it."
     LaunchedEffect(id, voice.ready) { if (missed.isEmpty()) voice.say("Yes! $ask") }
 
-    MascotFeedback("⭐ Yes! You said: ${q.right}", cheer = true)
+    InPage { MascotFeedback("⭐ Yes! You said: ${q.right}", cheer = true) }
     Text(q.ask, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     Text(ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     story.lines.forEachIndexed { i, l ->

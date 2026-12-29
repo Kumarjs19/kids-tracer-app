@@ -78,7 +78,7 @@ class WordLadder(val levels: List<LadderLevel>, val review: ContentReview) {
         fun vowel(s: String) = s.any { it in "aeiou" }
         val others = level.words.flatMap { o -> if (w.halves) listOfNotNull(o.parts.getOrNull(gap)) else o.parts }.distinct().filter { it != right && (w.halves || vowel(it) == vowel(right)) }
         val some = (others.shuffled(rnd).take(2) + right).shuffled(rnd)
-        return Question(StepKind.TEAM, "Which part is missing?", "${w.emoji}\n" + w.parts.mapIndexed { i, p -> if (i == gap) "__" else p }.joinToString(""), some, some.indexOf(right),
+        return Question(StepKind.TEAM, "Which part is missing?", "${w.emoji}\n" + w.parts.mapIndexed { i, p -> if (i == gap) "_" else p }.joinToString(""), some, some.indexOf(right),
             "Say what you see in the picture. Say it slowly and listen for the missing part.", "Put each part in the gap and read the word.", told(w), canSay = false)
     }
 

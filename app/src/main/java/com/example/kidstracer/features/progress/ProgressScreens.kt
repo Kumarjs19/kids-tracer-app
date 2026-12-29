@@ -25,6 +25,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.AssignmentsOverview
+import com.example.kidstracer.features.accounts.ClassRepository
+import com.example.kidstracer.features.accounts.NoticeBook
+import com.example.kidstracer.features.accounts.NoticeList
+import com.example.kidstracer.features.accounts.Notices
+import com.example.kidstracer.features.accounts.WorkBoard
 import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
@@ -180,6 +186,9 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         }
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
+        val now = System.currentTimeMillis()
+        val board = remember(version) { ClassRepository(SharedPrefsStore(ctx)).let { WorkBoard.of(student, it.assignments(), it.submissions(), now) } }
+        key(student.id) { NoticeList(NoticeBook.parent(student.id), Notices.forParent(student.name, board, now), phone = true); AssignmentsOverview(board) }
         if (lessons != null && lessons.started) LessonsSection(lessons)
         val last = remember(version) { if (content == null) emptyList() else LessonDetail.of(content, LessonAttempts(SharedPrefsStore(ctx)).all(student.id)) }
         if (last.isNotEmpty()) {
@@ -270,10 +279,12 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             }
         }
         (content?.waitingForReview().orEmpty() + "Stories just for me" + "New words" + "Craft projects" + "Kannada").let {
-            Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
+            var open by rememberSaveable { mutableStateOf(false) }
+            TextButton(onClick = { open = !open }) { Text("${it.size} groups of lessons are not yet approved by a teacher  ${if (open) "▴" else "▾"}", style = MaterialTheme.typography.bodySmall) }
+            if (open) Text(it.joinToString(", "), style = MaterialTheme.typography.bodySmall)
         }
         if (summary.totalSessions == 0) {
-            if (lessons?.started != true) Text("Nothing recorded yet. Finish a lesson, tracing, quiz or abacus round and it appears here.")
+            if (lessons?.started != true) Text("No practice recorded yet. Finish a lesson, tracing, quiz or abacus round and it appears here.")
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Stat("Sessions", summary.totalSessions.toString(), Modifier.weight(1f))

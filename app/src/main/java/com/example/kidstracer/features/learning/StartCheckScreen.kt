@@ -2,8 +2,6 @@ package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,6 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.ui.Answers
+import com.example.kidstracer.ui.FitPage
+import com.example.kidstracer.ui.InPage
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
 
@@ -34,10 +35,7 @@ fun StartCheckScreen(onBack: () -> Unit) {
     var done by rememberSaveable { mutableStateOf(false) }
     val path = content?.paths?.firstOrNull { it.id == pathId }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    FitPage(gap = 12.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Find my starting place", style = MaterialTheme.typography.titleLarge)
@@ -47,7 +45,7 @@ fun StartCheckScreen(onBack: () -> Unit) {
             LaunchedEffect(voice.ready) { voice.say("What shall we look at first?") }
             MascotFeedback("Let's see what you know already. Some questions will be new, and that is fine!")
             content.paths.filter { StartCheck.canCheck(content, it) }.forEach { p ->
-                PrimaryActionButton("${p.emoji}  ${p.title}", { seed = System.currentTimeMillis(); stage = 0; asked = 0; done = false; pathId = p.id }, Modifier.fillMaxWidth())
+                InPage { PrimaryActionButton("${p.emoji}  ${p.title}", { seed = System.currentTimeMillis(); stage = 0; asked = 0; done = false; pathId = p.id }, Modifier.fillMaxWidth()) }
             }
         } else {
             val check = StartCheck(path, seed, stage, asked, done)
@@ -84,8 +82,8 @@ private fun PlainQuestion(q: Question, voice: LessonVoice, onAnswer: (right: Boo
     q.line?.let { NumberLineView(it) }
     if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 40.sp, lineHeight = 48.sp, textAlign = TextAlign.Center)
     SpeakAnswer(q, q, voice, enabled = true, confirm = true) { onAnswer(it == q.answerIndex) }
-    q.options.forEachIndexed { i, o ->
-        Button(onClick = { onAnswer(i == q.answerIndex) }, Modifier.fillMaxWidth().height(64.dp)) { Text(o, fontSize = 28.sp) }
+    Answers(q.options) { i, m ->
+        Button(onClick = { onAnswer(i == q.answerIndex) }, m.fillMaxWidth().height(64.dp)) { Text(q.options[i], fontSize = 28.sp) }
     }
     // Better than a guess, which would make the child look further on than they are.
     OutlinedButton(onClick = { onAnswer(false) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("I don't know this yet") }
@@ -105,10 +103,7 @@ fun CheckUpScreen(onBack: () -> Unit) {
     // Taken once: saving the results changes the records, and must not change the questions.
     val questions = remember { content?.let { CheckUp.questions(it, MasteryTracker(store).all(learner), seed) }.orEmpty() }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    FitPage(gap = 12.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Show what you know", style = MaterialTheme.typography.titleLarge)

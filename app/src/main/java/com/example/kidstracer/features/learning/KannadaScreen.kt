@@ -41,6 +41,8 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.Activity
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
+import com.example.kidstracer.ui.FitPage
 import com.example.kidstracer.ui.ChunkyButton
 import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.LessonStageIndicator
@@ -126,10 +128,7 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
     fun result() = proofs.map { pages[it.dropLast(1).toInt()].item.id to it.endsWith("+") }
     fun next() { voice.stopSpeaking(); step++; if (step == pages.size) onDone(result()) }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(remember(id, step) { ScrollState(0) }).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    FitPage(scroll = remember(id, step) { ScrollState(0) }, gap = 14.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             if (step < pages.size) LessonStageIndicator(pages.map { it.step.name.lowercase() }, step, Modifier.weight(1f))
@@ -259,14 +258,15 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
         }
     }
     if (heard && (listen || !read && item.kind != KnKind.NUMBER) || clue?.second == "" && voice.ready && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
-    p.options.forEachIndexed { i, o ->
+    Answers(p.options) { i, m ->
         key(id, i) {
+            val o = p.options[i]
             AnswerButton(o, {
                 if (!solved && i !in wrong) {
                     if (wrong.isEmpty() && (heard || !listen)) onFirst(o == p.right)
                     if (o == p.right) { solved = true; voice.sayKannada("Yes!", if (listen) item.say else item.word) } else { wrong = wrong + i; tell(slow = true) }
                 }
-            }, enabled = !solved && i !in wrong, right = solved && o == p.right, wrong = i in wrong)
+            }, enabled = !solved && i !in wrong, right = solved && o == p.right, wrong = i in wrong, modifier = m)
         }
     }
     if (solved) {

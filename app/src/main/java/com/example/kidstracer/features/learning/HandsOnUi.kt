@@ -37,6 +37,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.enters
 import com.example.kidstracer.ui.PrimaryActionButton
@@ -108,8 +109,10 @@ private fun Parts(
     LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(speak(at)) }
     Column(Modifier.fillMaxWidth().enters("$id $at"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(ask(at), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text("${before + at + 1} of ${before + count}", style = MaterialTheme.typography.bodyMedium)
-        if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("${before + at + 1} of ${before + count}", style = MaterialTheme.typography.bodyMedium)
+            if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
+        }
         key(id, at) {
             one(at, solved, { say -> if (!missed) onResult(at, true, helped); solved = true; note = say; voice.say("Yes! $say") },
                 { say -> if (!missed) onResult(at, false, helped); missed = true; note = say; voice.say("Good try! $say") })
@@ -262,9 +265,9 @@ internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> Strin
         } else if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
         fun pick(i: Int) { if (!solved && i !in missed) { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } } }
         SpeakAnswer("$id $at", q, voice, enabled = !solved, onPick = ::pick)
-        q.options.forEachIndexed { i, o ->
-            AnswerButton(o, { pick(i) },
-                enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed)
+        Answers(q.options) { i, m ->
+            AnswerButton(q.options[i], { pick(i) },
+                enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed, modifier = m)
         }
     }
 

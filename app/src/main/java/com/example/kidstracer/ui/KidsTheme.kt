@@ -117,7 +117,10 @@ fun ChunkyButton(
 /** The one big action on a screen. Slate text on coral (see DesignTokens for why). */
 @Composable
 fun PrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    ChunkyButton(onClick, modifier, enabled, face = if (enabled) KidsColors.coral else Color(0xFFE6DFD2), edge = if (enabled) KidsColors.coralEdge else KidsColors.whiteEdge) {
+    val foot = LocalFoot.current
+    // On a page that fits the screen it stands at the bottom edge. See [FitPage].
+    if (foot != null) Pinned(foot.buttons) { PrimaryActionButton(text, onClick, modifier, enabled) }
+    else ChunkyButton(onClick, modifier, enabled, face = if (enabled) KidsColors.coral else Color(0xFFE6DFD2), edge = if (enabled) KidsColors.coralEdge else KidsColors.whiteEdge) {
         Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = KidsColors.slate.copy(alpha = if (enabled) 1f else 0.6f))
     }
 }
@@ -179,6 +182,13 @@ fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false, /** False where the page must not move, as while a child writes. */ comeIntoView: Boolean = cheer || thinking) {
+    val foot = LocalFoot.current
+    if (foot != null && comeIntoView) Pinned(foot.said) { MascotFeedback(message, modifier, cheer, thinking, comeIntoView = false) } else MascotCard(message, modifier, cheer, thinking, comeIntoView)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MascotCard(message: String, modifier: Modifier, cheer: Boolean, thinking: Boolean, comeIntoView: Boolean) {
     // What an answer brought is often below the edge of a small phone. It comes into view with the button under it.
     val self = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -189,10 +199,10 @@ fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolea
         self.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
     }
     Row(
-        modifier.fillMaxWidth().bringIntoViewRequester(self).onSizeChanged { size = it }.clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(12.dp),
+        modifier.fillMaxWidth().bringIntoViewRequester(self).onSizeChanged { size = it }.clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.THINK else Owl.Mood.HAPPY, Modifier.size(72.dp))
+        TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.OOPS else Owl.Mood.HAPPY, Modifier.size(76.dp), news = message)
         Text(message, fontSize = 18.sp, fontWeight = if (cheer) FontWeight.Bold else FontWeight.Normal, color = KidsColors.slate, modifier = Modifier.weight(1f))
     }
 }

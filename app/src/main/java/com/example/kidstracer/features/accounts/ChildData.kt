@@ -34,6 +34,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         if (last) VoiceAttemptLog(store).clear()
         LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
+        NoticeBook(store).forget(studentId)
         MasteryTracker(store).forget(studentId)
         Placement(store).forget(studentId)
         DayPlans(store).forget(studentId)

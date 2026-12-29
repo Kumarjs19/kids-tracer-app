@@ -1,0 +1,95 @@
+package com.example.kidstracer.ui
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+/** What stands below the page and is always on the screen: what Tutu says, and the big buttons. */
+internal class Foot {
+    val said = mutableStateListOf<@Composable () -> Unit>()
+    val buttons = mutableStateListOf<@Composable () -> Unit>()
+}
+
+internal val LocalFoot = staticCompositionLocalOf<Foot?> { null }
+
+/** Puts [content] into the foot of the page. */
+@Composable
+internal fun Pinned(into: SnapshotListOf, content: @Composable () -> Unit) {
+    val now by rememberUpdatedState(content)
+    DisposableEffect(into) {
+        val mine: @Composable () -> Unit = { now() }
+        into.add(mine)
+        onDispose { into.remove(mine) }
+    }
+}
+internal typealias SnapshotListOf = MutableList<@Composable () -> Unit>
+
+/** In here, buttons and Tutu's words stay in the page, for example where a page shows several things one below the other. */
+@Composable
+fun InPage(content: @Composable () -> Unit) = CompositionLocalProvider(LocalFoot provides null, content = content)
+
+/**
+ * A page that a child sees without scrolling, on every phone. The big button and what Tutu says stand at the bottom edge. The rest is
+ * drawn a little smaller when it would not fit. Only a page that is much too long still scrolls, and its button stays in view.
+ */
+@Composable
+fun FitPage(
+    modifier: Modifier = Modifier, scroll: ScrollState = rememberScrollState(), gap: Dp = 10.dp, align: Alignment.Horizontal = Alignment.Start, content: @Composable ColumnScope.() -> Unit,
+) {
+    val foot = remember { Foot() }
+    val large = LocalDensity.current.fontScale > 1.2f
+    val fitter = remember(large) { Fitter(if (large) Fitter.SMALLEST_LARGE_TEXT else Fitter.SMALLEST) }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var room by remember { mutableIntStateOf(0) }
+    val high = LocalConfiguration.current.screenHeightDp.dp
+    Column(modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalFoot provides foot) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth()
+                    .layout { m, c -> room = c.maxHeight; m.measure(c).let { p -> layout(p.width, p.height) { p.place(0, 0) } } }
+                    .verticalScroll(scroll)
+                    .layout { m, c ->
+                        val s = scale
+                        val wide = (c.maxWidth / s).roundToInt()
+                        val p = m.measure(Constraints(minWidth = wide, maxWidth = wide))
+                        scale = fitter.next(p.height, room, s)
+                        layout(c.maxWidth, ceil(p.height * s).toInt()) { p.placeWithLayer(0, 0) { scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 0f) } }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(gap), content = content,
+            )
+        }
+        if (foot.said.isNotEmpty() || foot.buttons.isNotEmpty()) InPage {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Long words of Tutu never push the button off the screen.
+                if (foot.said.isNotEmpty()) Column(Modifier.heightIn(max = high * 0.3f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { foot.said.forEach { it() } }
+                foot.buttons.forEach { it() }
+            }
+        }
+    }
+}
+
+/** The answers of one question, next to each other when they are short. [button] draws answer number n. */
+@Composable
+fun Answers(options: List<String>, button: @Composable (Int, Modifier) -> Unit) {
+    val columns = AnswerRows.columns(options, LocalDensity.current.fontScale)
+    if (columns == 1) options.indices.forEach { button(it, Modifier) }
+    else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.indices.chunked(columns).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { button(it, Modifier.weight(1f)) } } }
+    }
+}

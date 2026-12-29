@@ -284,10 +284,10 @@ class WordsAndPlanTest {
             val all = i.teams.flatMap { it.words }
             val h = LetterTeams.hear(i.teams, seed, Random(seed)); assertEquals("each team once", i.teams.map { it.letters }.toSet(), h.map { it.options[it.answerIndex] }.toSet())
             // A gap can turn a harmless word into a rude one.
-            assertTrue(h.none { it.stimulus.substringAfter("\n") in listOf("f__k", "sh__t") })
+            assertTrue(h.none { it.stimulus.substringAfter("\n") in listOf("f_k", "sh_t") })
             for (q in h) {
                 val w = all.single { it.emoji == q.stimulus.substringBefore("\n") }
-                assertEquals(w.word, q.stimulus.substringAfter("\n").replace("__", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)
+                assertEquals(w.word, q.stimulus.substringAfter("\n").replace("_", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)
             }
             val r = LetterTeams.read(i.teams, seed, Random(seed)); val words = LetterTeams.toRead(i.teams, seed)
             assertEquals(words.map { it.symbol }, r.map { it.stimulus }); assertTrue(r.size >= 2)

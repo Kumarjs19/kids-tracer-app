@@ -90,7 +90,7 @@ private fun DrawScope.show(marks: List<Drawn>, scale: Float, dx: Float, dy: Floa
  * whatever it means is also said in words next to it, so a screen reader passes over it.
  */
 @Composable
-fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = false) {
+fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = false, /** When this changes, it moves again. */ news: Any? = null) {
     val blink = remember { Animatable(0f) }
     val wings = remember { Animatable(0f) }
     val hop = remember { Animatable(0f) }
@@ -103,6 +103,13 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
         played = Owl.Mood.SURPRISED; hop.animateTo(-.12f, tween(160)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
         played = Owl.Mood.CHEER; delay(1100); played = null
     }
+    // Right: two hops. Not right yet: the head goes from side to side, and then it thinks along.
+    val sway = remember { Animatable(0f) }
+    LaunchedEffect(mood, news) {
+        sway.snapTo(0f)
+        if (mood == Owl.Mood.CHEER) repeat(2) { hop.animateTo(-.13f, tween(150)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)) }
+        if (mood == Owl.Mood.OOPS) { for (a in listOf(-9f, 8f, -5f, 0f)) sway.animateTo(a, tween(170)); delay(3500); played = Owl.Mood.THINK; delay(2500); played = null }
+    }
     LaunchedEffect(face) {
         blink.snapTo(0f)
         if (face == Owl.Mood.CHEER) { wings.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)); return@LaunchedEffect }
@@ -112,7 +119,7 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
             blink.animateTo(1f, tween(90)); blink.animateTo(0f, tween(130))
         }
     }
-    Canvas(modifier.clearAndSetSemantics { }.graphicsLayer { translationY = hop.value * size.height }.then(if (playful) Modifier.pointerInput(Unit) { detectTapGestures { taps++ } } else Modifier)) {
+    Canvas(modifier.clearAndSetSemantics { }.graphicsLayer { translationY = hop.value * size.height; rotationZ = sway.value }.then(if (playful) Modifier.pointerInput(Unit) { detectTapGestures { taps++ } } else Modifier)) {
         val k = min(size.width, size.height) / 100f
         show(Owl.draw(face, blink.value, wings.value).drawn(), k, (size.width - 100 * k) / 2, (size.height - 100 * k) / 2)
     }

@@ -30,7 +30,7 @@ object LetterTeams {
     fun hear(teams: List<LetterTeam>, lesson: Long, rnd: Random): List<Question> = words(teams, lesson).first.shuffled(rnd).map { (t, w) ->
         val options = teams.map { it.letters }.shuffled(rnd)
         val cut = w.parts.joinToString(" · ")
-        Question(StepKind.TEAM, "Which letters are missing?", "${w.emoji}\n${w.parts.joinToString("") { if (it == t.letters) "__" else it }}", options, options.indexOf(t.letters),
+        Question(StepKind.TEAM, "Which letters are missing?", "${w.emoji}\n${w.parts.joinToString("") { if (it == t.letters) "_" else it }}", options, options.indexOf(t.letters),
             hint = "Say the word slowly. Then compare: " + teams.joinToString(", ") { "${it.letters} is in ${it.example.word}" } + ".",
             explanation = "It is ${w.word}: $cut.", praise = "$cut makes ${w.word}.", speak = "${w.word}. Which letters are missing from ${w.word}?", canSay = false)
     }

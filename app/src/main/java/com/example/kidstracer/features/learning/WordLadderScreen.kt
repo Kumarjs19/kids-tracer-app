@@ -5,9 +5,8 @@ package com.example.kidstracer.features.learning
 import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.progress.Student
+import com.example.kidstracer.ui.FitPage
 import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
@@ -57,7 +57,7 @@ fun WordLadderScreen(onBack: () -> Unit) {
         ended = tasks.joinToString("\n") { "${it.word.word}  ${it.word.emoji}" }; page = 2
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    FitPage(scroll = remember(page) { ScrollState(0) }, gap = 12.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("New words", style = MaterialTheme.typography.titleLarge)

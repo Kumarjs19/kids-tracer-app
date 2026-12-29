@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.ui.FitPage
 import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
@@ -54,10 +55,7 @@ fun SentenceBuilderScreen(onBack: () -> Unit) {
     // Sentences the child built on an earlier day.
     val known = rememberSaveable(seed) { book.of(learner).built.keys.filter { s -> tasks.any { it.text == s } } }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(remember(seed, at) { ScrollState(0) }).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    FitPage(scroll = remember(seed, at) { ScrollState(0) }, gap = 12.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             if (tasks.isNotEmpty()) LessonStageIndicator(tasks.map { "Build" } + "Done", at, Modifier.weight(1f))

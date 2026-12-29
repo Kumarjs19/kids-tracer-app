@@ -108,7 +108,7 @@ class MoreToDoTest {
                 when (q.kind) {
                     StepKind.DECODE -> { assertEquals(w.emoji, right); assertEquals(w.word, q.said[q.answerIndex]); assertFalse("the voice must not read it first", Regex("\\b${w.word}\\b").containsMatchIn(q.prompt.lowercase().replace("word", ""))) }
                     StepKind.READ -> { assertEquals(w.word, right); assertFalse(w.word in q.hint.split(Regex("[^a-z]+")) && level != 4 && level != 5) }
-                    else -> { assertEquals(w.word, q.stimulus.lines()[1].replace("__", right)); q.options.filter { it != right }.forEach { assertNotEquals(w.word, q.stimulus.lines()[1].replace("__", it)) } }
+                    else -> { assertEquals(w.word, q.stimulus.lines()[1].replace("_", right)); q.options.filter { it != right }.forEach { assertNotEquals(w.word, q.stimulus.lines()[1].replace("_", it)) } }
                 }
             }
             assertTrue("different ways to ask", tasks.map { it.question.kind }.toSet().size >= 2)

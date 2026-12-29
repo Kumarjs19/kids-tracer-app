@@ -31,6 +31,7 @@ import com.example.kidstracer.features.worksheet.ui.WorksheetScreen
 import com.example.kidstracer.features.abacus.AbacusScreen
 import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
 import com.example.kidstracer.features.progress.DashboardScreen
+import com.example.kidstracer.features.accounts.Fresh
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
 import com.example.kidstracer.features.accounts.WorkPdf
@@ -181,6 +182,9 @@ private fun Home(
         var childChanges by remember { mutableIntStateOf(0) }
         StudentChip(repo, onChanged = { childChanges++ })
         key(childChanges) { NextUpCard(onStart = onStart, onCheck = onCheck, onCheckUp = onCheckUp, onStickers = onStickers) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val fresh by produceState(Fresh(), childChanges) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Fresh.of(com.example.kidstracer.features.mathteacher.data.SharedPrefsStore(ctx), repo.current(), repo.students(), System.currentTimeMillis()) }.getOrDefault(Fresh()) } }
+        fun new(n: Int) = if (n > 0) "  🔔 $n" else ""
         val gap = Arrangement.spacedBy(14.dp)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = gap) {
             PictureCard(SubjectArt.Topic.READING, "Reading", "Letters, words, stories", Color(0xFFFFE9A8), Modifier.weight(1f).fillMaxHeight()) { onLearn("reading") }
@@ -198,15 +202,15 @@ private fun Home(
         SoftCard(onClick = onColouring) { Text("🎨  Colouring", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onCrafts) { Text("✂️  Make something", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
-        SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
+        SoftCard(onClick = onMyWork) { Text("📚  My assignments${new(fresh.student)}", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onAbacus) { Text("🧮  Abacus", style = MaterialTheme.typography.titleMedium) }
         // Closed at first, so that the page belongs to the child.
         var grownUps by rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { grownUps = !grownUps }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (grownUps) "👪  For grown-ups  ▴" else "👪  For grown-ups  ▾", style = MaterialTheme.typography.titleMedium) }
+        TextButton(onClick = { grownUps = !grownUps }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (grownUps) "👪  For grown-ups  ▴" else "👪  For grown-ups${new(fresh.parent + fresh.teacher)}  ▾", style = MaterialTheme.typography.titleMedium) }
         if (grownUps) {
-            SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard", style = MaterialTheme.typography.titleMedium) }
-            SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)", style = MaterialTheme.typography.titleMedium) }
+            SoftCard(onClick = onDashboard) { Text("📊  Parent dashboard${new(fresh.parent)}", style = MaterialTheme.typography.titleMedium) }
+            SoftCard(onClick = onTeacherDesk) { Text("🎓  Teacher desk (assign & review)${new(fresh.teacher)}", style = MaterialTheme.typography.titleMedium) }
             SoftCard(onClick = onTeacher) { Text("🎓  Ask the Maths Teacher (AI)", style = MaterialTheme.typography.titleMedium) }
         }
     }

@@ -58,6 +58,9 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
+import com.example.kidstracer.ui.FitPage
+import com.example.kidstracer.ui.InPage
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.art.Owl
 import com.example.kidstracer.ui.art.PrizeScene
@@ -282,10 +285,7 @@ private fun LessonScreen(
         LaunchedEffect(item.id) { finish() }
         val rec = outcome
         LaunchedEffect(rec != null, voice.ready) { if (rec != null) voice.say("Well done! The ${item.name.replace(" + ", " and ")} lesson is finished.") }
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        FitPage(gap = 12.dp, align = Alignment.CenterHorizontally) {
             // A medal when every answer was right at the first try.
             PrizeScene(mood = if (attempt.answers.isNotEmpty() && attempt.answers.all { it.correct } && attempt.hinted.isEmpty()) Owl.Mood.PROUD else Owl.Mood.CHEER) { Confetti(play = earned != null) }
             Text("${item.name} lesson done!", style = MaterialTheme.typography.headlineMedium)
@@ -307,7 +307,7 @@ private fun LessonScreen(
             // The sentence as a picture, once the child has worked it out alone.
             if (item.sentence != null) remember(item.id) { StoryArt.of(item.symbol) }?.let { StoryStage(it, Modifier.widthIn(max = 520.dp)) }
             item.experiment?.let { SoftCard { Text("🏠  Try it for real", style = MaterialTheme.typography.titleMedium); Text(it.home) } }
-            item.story?.let { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice, sounds) }
+            item.story?.let { InPage { StoryShow(remember(item.id) { StoryScene.of(it, pictures) }, voice, sounds) } }
             PrimaryActionButton("Back to today's plan", onHome, Modifier.fillMaxWidth())
             if (nextItem != null) OutlinedButton(onClick = { onNext(nextItem.id) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Next: ${nextItem.name}") }
             OutlinedButton(onClick = onExit, Modifier.fillMaxWidth().height(52.dp)) { Text("Back to the list") }
@@ -316,8 +316,11 @@ private fun LessonScreen(
     }
 
     // Tracing scrolls by itself. Inside a second scrolling page its lower buttons end up off a small screen.
-    val page = if (kind == StepKind.TRACE) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-    Column(page.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val page: @Composable (@Composable ColumnScope.() -> Unit) -> Unit = { inside ->
+        if (kind == StepKind.TRACE) Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = inside)
+        else FitPage(scroll = remember(attempt.id, stepIdx) { ScrollState(0) }, content = inside)
+    }
+    page {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onExit) { Text("✕ Stop") }
             LessonStageIndicator(stages = steps.map { it.label }, current = stepIdx, modifier = Modifier.weight(1f))
@@ -904,9 +907,9 @@ private fun QuestionCard(
         if (stimulus.isNotEmpty()) Text(stimulus, fontSize = if ('\n' in stimulus) 22.sp else 40.sp, lineHeight = if ('\n' in stimulus) 32.sp else TextUnit.Unspecified, textAlign = TextAlign.Center)
         if (q.hintPicture.isNotEmpty() && (showHint || wrongPicks.isNotEmpty())) Text(q.hintPicture, fontSize = 28.sp, lineHeight = 40.sp, textAlign = TextAlign.Center)
         if (q.beats.isNotEmpty() && !solved) key(q) { ClapPad(voice) }
-        q.options.forEachIndexed { i, o ->
+        Answers(q.options) { i, m ->
             // A new question gets new buttons, so an old jump or shake is not carried over.
-            key(q, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrongPicks, right = solved && i == q.answerIndex, wrong = i in wrongPicks) }
+            key(q, i) { AnswerButton(q.options[i], { pick(i) }, enabled = !solved && i !in wrongPicks, right = solved && i == q.answerIndex, wrong = i in wrongPicks, modifier = m) }
         }
         if (wrongPicks.isNotEmpty() && !solved) {
             MascotFeedback(VoiceAnswers.feedback(q, correct = false, firstTry = false, slip = slip, picked = lastWrong), thinking = true)

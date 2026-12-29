@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
 
@@ -106,7 +107,7 @@ internal fun GuessCard(e: Experiment, q: Question, voice: LessonVoice, onGuess: 
         Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         HearAgain(voice) { slow -> voice.say(q.speak, slow) }
         SpeakAnswer(q, q, voice, enabled = true) { voice.stopSpeaking(); onGuess(q.options[it]) }
-        q.options.forEach { o -> key(q, o) { AnswerButton(o, { voice.stopSpeaking(); onGuess(o) }, enabled = true, right = false, wrong = false) } }
+        Answers(q.options) { i, m -> val o = q.options[i]; key(q, o) { AnswerButton(o, { voice.stopSpeaking(); onGuess(o) }, enabled = true, right = false, wrong = false, modifier = m) } }
         Text("Any guess is a good guess. We will try it and see!", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }
 }
@@ -185,8 +186,8 @@ internal fun TruthCard(id: String, tasks: List<Question>, voice: LessonVoice, on
         Text(q.prompt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text("${at + 1} of ${tasks.size}", style = MaterialTheme.typography.bodyMedium)
         if (q.stimulus.isNotEmpty()) TextToRead(q.stimulus)
-        q.options.forEachIndexed { i, o ->
-            key(id, at, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong) }
+        Answers(q.options) { i, m ->
+            key(id, at, i) { AnswerButton(q.options[i], { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong, modifier = m) }
         }
         if (!solved) {
             if (wrong.isNotEmpty()) MascotFeedback(again(), thinking = true)

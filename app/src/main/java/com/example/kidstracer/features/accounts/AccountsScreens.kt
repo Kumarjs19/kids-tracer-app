@@ -149,19 +149,21 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
     var activeId by rememberSaveable { mutableStateOf<String?>(null) }
     var onPaper by rememberSaveable { mutableStateOf(false) }
     var looking by remember { mutableStateOf<Pair<Submission, ClassAssignment>?>(null) }
+    val ctx = LocalContext.current
+    fun sent(sub: Submission, to: ClassAssignment, who: Student) { PhoneNotices.tell(ctx, "Work was sent", "${who.name} sent “${to.spec.title}”" + if (sub.isLate(to)) ", late." else ".") }
     var feedback by remember { mutableStateOf<Pair<Submission, ClassAssignment>?>(null) }
     val student = remember(version) { progress.current() }
 
     val a = remember(activeId, version) { classes.assignments().firstOrNull { it.id == activeId } }
     looking?.let { (sub, asg) -> if (library != null) { MyWorkScreen(sub, asg, library, Papers.owner(student, dayText(sub.submittedMs))) { looking = null }; return } }
     if (a != null && library != null && onPaper) {
-        PaperTraceScreen(a.spec.copy(workId = a.id), library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages) to a; activeId = null; version++ })
+        PaperTraceScreen(a.spec.copy(workId = a.id), library, onBack = { activeId = null }, sendTo = "Send to teacher", onSend = { pages -> feedback = classes.submit(a.id, student.id, emptyList(), pages).also { sent(it, a, student) } to a; activeId = null; version++ })
         return
     }
     if (a != null && library != null) {
         TracingScreen(
             spec = a.spec.copy(workId = a.id), library = library, onBack = { activeId = null },
-            onSubmit = { items -> feedback = classes.submit(a.id, student.id, items) to a; activeId = null; version++ },
+            onSubmit = { items -> feedback = classes.submit(a.id, student.id, items).also { sent(it, a, student) } to a; activeId = null; version++ },
         )
         return
     }
@@ -175,6 +177,9 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
         }
         Text("My assignments", fontSize = 26.sp, fontWeight = FontWeight.Bold)
         if (student.grade.isNotBlank()) Text("Class: ${student.grade}", style = MaterialTheme.typography.bodySmall)
+        val now = System.currentTimeMillis(); val board = remember(version) { WorkBoard.of(student, mine, classes.submissions(), now) }
+        key(student.id) { NoticeList(NoticeBook.student(student.id), Notices.forStudent(board, now)) }
+        if (mine.isNotEmpty()) Text("${board.sent} of ${mine.size} done", style = MaterialTheme.typography.titleMedium)
         if (mine.isEmpty()) {
             Text("No assignments yet. Your teacher can set work for your class or for you in the Teacher desk.")
         }
@@ -263,8 +268,10 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
         })
         pendingSpec?.let { spec ->
             AssignDialog(spec, students, onCancel = { pendingSpec = null }, onAssign = { grade, ids, note, due, reveal ->
-                if (classes.assign(spec, grade, ids, note, due, reveal) != null) {
-                    pendingSpec = null; creating = false; tab = 1; version++; true
+                val set = classes.assign(spec, grade, ids, note, due, reveal)
+                if (set != null) {
+                    PhoneNotices.tell(ctx, "New assignment", "“${spec.title}” for ${set.targetLabel(students)}.")
+                    pendingSpec = null; creating = false; tab = 2; version++; true
                 } else false
             })
         }
@@ -281,7 +288,9 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             sub = open, student = students.firstOrNull { it.id == open.studentId }, name = students.firstOrNull { it.id == open.studentId }?.name ?: "Removed student",
             title = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Deleted assignment",
             spec = classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec, library = library, onBack = { reviewing = null },
-            onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score); reviewing = null; version++ },
+            onSave = { comment, stars, score -> classes.review(open.id, comment, stars, score)
+                PhoneNotices.tell(ctx, "Work was checked", "${students.firstOrNull { it.id == open.studentId }?.name ?: "A student"}: “${classes.assignments().firstOrNull { it.id == open.assignmentId }?.spec?.title ?: "Assignment"}”.")
+                reviewing = null; version++ },
         )
         return
     }
@@ -292,13 +301,13 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
         val pending = subs.count { !it.reviewed } + remember(version, students) { craftsWaiting(CraftBook(SharedPrefsStore(ctx)), students) }
-        val tabs = listOf(if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans", "Insights")
+        val tabs = listOf("Class", if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans")
         // All five fit side by side, unless the writing on this phone is set to large.
         if (LocalDensity.current.fontScale > 1.15f) ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) } }
         else TabRow(selectedTabIndex = tab) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }) { Text(t, Modifier.heightIn(min = 48.dp).wrapContentHeight(), fontSize = 13.sp, textAlign = TextAlign.Center) } } }
         when (tab) {
-            0 -> ReviewList(subs, students, classes.assignments(), pending, { waiting -> CraftReview(students, waiting, version) { version++ } }) { reviewing = it }
-            1 -> {
+            1 -> ReviewList(subs, students, classes.assignments(), pending, { waiting -> CraftReview(students, waiting, version) { version++ } }) { reviewing = it }
+            2 -> {
                 Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("＋  New assignment") }
                 val all = classes.assignments()
                 if (all.isEmpty()) Text("No assignments yet. Make one, then choose a grade or students.")
@@ -320,8 +329,8 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            2 -> StudentsTab(progress, classes, students) { version++ }
-            3 -> PlansTab(students)
+            3 -> StudentsTab(progress, classes, students) { version++ }
+            4 -> PlansTab(students)
             else -> InsightsTab(students, classes.assignments(), subs)
         }
     }
@@ -560,14 +569,18 @@ private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignme
     var grade by remember { mutableStateOf("") }
     var detail by remember { mutableStateOf<Student?>(null) }
     val grades = remember(students) { students.map { it.grade }.filter { it.isNotBlank() }.distinct() }
+    val now = System.currentTimeMillis()
+    NoticeList(NoticeBook.TEACHER, remember(assignments, subs, students) { Notices.forTeacher(students, assignments, subs, now) }, phone = true)
+    if (grades.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = grade.isEmpty(), onClick = { grade = "" }, label = { Text("Everyone") })
+        grades.forEach { g -> FilterChip(selected = grade == g, onClick = { grade = g }, label = { Text(g) }) }
+    }
+    ClassOverview(remember(assignments, subs, students, grade) { ClassBoard.of(students, assignments, subs, now, grade) })
     if (subs.isEmpty()) {
         Text("Insights appear after students submit assignments: who is doing well, which letters need practice, and whether scores are improving.")
         return
     }
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        FilterChip(selected = grade.isEmpty(), onClick = { grade = "" }, label = { Text("Everyone") })
-        grades.forEach { g -> FilterChip(selected = grade == g, onClick = { grade = g }, label = { Text(g) }) }
-    }
+    Text("Each student", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     val rows = remember(students, assignments, subs, grade) { Analytics.classRows(students, assignments, subs, grade) }
     val scored = rows.map { it.second.avgScore }.filter { it >= 0 }
     Text(
