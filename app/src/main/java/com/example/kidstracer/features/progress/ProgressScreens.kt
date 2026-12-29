@@ -67,6 +67,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.Skill
+import com.example.kidstracer.features.mathteacher.data.deskPin
 import com.example.kidstracer.features.mathteacher.data.parentPin
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.voice.ui.OnlineVoiceSwitch
@@ -115,11 +116,11 @@ fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
     }
 }
 
-/** 4-digit PIN gate shared with the maths-teacher parent controls. */
+/** 4-digit PIN gate. [desk]: for the teacher's desk, which can have a PIN of its own. */
 @Composable
-fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
+fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit, desk: Boolean = false) {
     val ctx = LocalContext.current
-    val pin = remember { parentPin(ctx) }
+    val pin = remember { if (desk) deskPin(ctx) else parentPin(ctx) }
     var setting by remember { mutableStateOf(!pin.isSet()) }
     var adult by remember { mutableStateOf(!setting) }
     var forgot by remember { mutableStateOf(false) }
@@ -128,7 +129,7 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
     var error by remember { mutableStateOf("") }
     // At the top, so that the buttons stay under the finger when the keyboard slides in.
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("🔒 Teacher / parent area", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(if (desk) "🔒 Teacher desk" else "🔒 Parent area", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         if (!adult) {
             GrownUpGate("To choose the PIN, answer this first.") { adult = true }

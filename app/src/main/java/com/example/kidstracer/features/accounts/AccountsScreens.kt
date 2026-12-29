@@ -35,6 +35,7 @@ import com.example.kidstracer.features.backup.BackupButton
 import com.example.kidstracer.features.backup.DataNotes
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.mathteacher.data.teacherPin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import com.example.kidstracer.features.learning.CraftBook
@@ -255,7 +256,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
 @Composable
 fun TeacherDeskScreen(onBack: () -> Unit) {
     var unlocked by rememberSaveable { mutableStateOf(false) }
-    if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
+    if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack, desk = true); return }
     LockAfterAway { unlocked = false }
 
     val progress = rememberProgressRepository()
@@ -344,7 +345,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            3 -> StudentsTab(progress, classes, students) { version++ }
+            3 -> { StudentsTab(progress, classes, students) { version++ }; DeskPin() }
             4 -> PlansTab(students)
             else -> InsightsTab(students, classes.assignments(), subs) { growth = it.id }
         }
@@ -358,6 +359,33 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             text = { Text("The assignment and all submitted work for it will be removed from this phone.") },
         )
     }
+}
+
+/** The teacher's desk can get a PIN of its own, so that the PIN of the parents' page does not open it, and the other way round. */
+@Composable
+private fun DeskPin() {
+    val ctx = LocalContext.current
+    val own = remember { teacherPin(ctx) }
+    var has by remember { mutableStateOf(own.isSet()) }
+    var choosing by remember { mutableStateOf(false) }
+    var entry by remember { mutableStateOf("") }
+    Text("PIN of this desk", style = MaterialTheme.typography.titleMedium)
+    Text(if (has) "The teacher desk has its own PIN. The parent PIN does not open it." else "The parent PIN also opens the teacher desk. If teachers and parents share this phone, give the desk its own PIN.")
+    OutlinedButton(onClick = { choosing = true }) { Text(if (has) "Change the desk PIN" else "Give the desk its own PIN") }
+    if (has) TextButton(onClick = { own.clear(); has = false }) { Text("Use the parent PIN again") }
+    if (choosing) AlertDialog(
+        onDismissRequest = { choosing = false; entry = "" },
+        confirmButton = { TextButton(enabled = entry.length == 4, onClick = { if (own.set(entry)) { has = true; choosing = false; entry = "" } }) { Text("Save PIN") } },
+        dismissButton = { TextButton(onClick = { choosing = false; entry = "" }) { Text("Cancel") } },
+        title = { Text("New PIN for the teacher desk") },
+        text = {
+            OutlinedTextField(
+                value = entry, onValueChange = { if (it.length <= 4) entry = it.filter(Char::isDigit) }, label = { Text("4 digits") }, singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+            )
+        },
+    )
 }
 
 @Composable

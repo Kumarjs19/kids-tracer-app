@@ -176,10 +176,11 @@ def test_daily_limit_and_rate_limit():
 # ---- LLM guard rails (fake model; the real OpenAI call is not exercised here) ---
 class FakeLlm:
     def __init__(self, parse=None, explain=None):
-        self._p, self._e, self.calls = parse, explain, 0
+        self._p, self._e, self.calls, self.seen = parse, explain, 0, []
 
     async def parse(self, text, lang, last):
         self.calls += 1
+        self.seen.append(text)
         return self._p
 
     async def explain(self, expression, answer, steps, lang):
@@ -195,6 +196,17 @@ def test_llm_parse_used_only_when_rules_fail_and_result_recomputed():
     c = llm_client(parse={"is_math": True, "expression": "(2+3)*2"})
     r = ask(c, "Meena has two bags with three marbles... then adds two more groups").json()
     assert r["kind"] == "answer" and r["result"] == 10 and r["source"] == "llm"
+
+
+def test_names_never_reach_the_ai_provider():
+    from app.words import sum_words
+    llm = FakeLlm(parse={"is_math": True, "expression": "5-2"})
+    c = TestClient(create_app(llm=llm, quota=Quota(per_install_daily=100, per_minute=100), explain_with_llm=False))
+    ask(c, "My name is Asha Rao from Mysuru, Ravi has two bags with three marbles then adds two more groups")
+    assert llm.seen == ["… is … from … has two bags with three … then adds two more groups"]
+    assert sum_words("call me on 9876543210 or a.b@c.com") == "… on … or a …"
+    kn = sum_words("ಆಶಾ ಬಳಿ ಐದು ಮಾವು ಇವೆ, ರವಿಗೆ ಎರಡು ಕೊಟ್ಟಳು. ಎಷ್ಟು ಉಳಿದಿವೆ?")
+    assert "ಆಶಾ" not in kn and "ರವಿ" not in kn and "ಐದು" in kn and "ಎರಡು" in kn and "ಉಳಿದಿವೆ" in kn
 
 
 def test_llm_cannot_inject_code_or_offtopic():

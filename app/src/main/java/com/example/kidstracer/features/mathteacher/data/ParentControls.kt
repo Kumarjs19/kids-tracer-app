@@ -79,6 +79,13 @@ data class GrownUpCheck(val a: Int, val b: Int) {
     }
 }
 
+/** The AI Maths Teacher sends the words of a question over the internet, so it is off until a grown-up switches it on. */
+class MathTeacherSwitch(private val store: KeyValueStore) {
+    var on: Boolean
+        get() = store.getInt("math_teacher_on", 0) == 1
+        set(v) = store.putInt("math_teacher_on", if (v) 1 else 0)
+}
+
 /** 4-digit parent PIN: salted SHA-256, with a lockout so a child cannot brute-force it. */
 class ParentPin(
     private val store: KeyValueStore,
@@ -87,7 +94,15 @@ class ParentPin(
     /** Time since the phone was started, which its clock setting cannot change, and the number of that start. 0: not known. */
     private val upMs: () -> Long = { 0L },
     private val start: () -> Int = { 0 },
+    /** Each PIN has its own place, its own lock and its own reset. */
+    place: String = PARENT,
 ) {
+    private val K_RESET_AT = "${place}_reset_at"
+    private val K_SALT = "${place}_salt"
+    private val K_HASH = "${place}_hash"
+    private val K_FAILS = "${place}_fails"
+    private val K_LOCK_UNTIL = "${place}_lock_until"
+
     /**
      * What is left of a wait. As long as the phone has not been started again, the time since then counts and not the
      * clock, so that setting the clock forward does not end it.
@@ -104,6 +119,9 @@ class ParentPin(
     }
 
     fun isSet(): Boolean = store.getString(K_HASH) != null
+
+    /** Takes the PIN away, for somebody who is already behind it. */
+    fun clear() = listOf(K_HASH, K_SALT, K_RESET_AT, K_LOCK_UNTIL, K_FAILS).forEach { store.remove(it) }
 
     fun set(pin: String): Boolean {
         if (!valid(pin)) return false
@@ -127,7 +145,7 @@ class ParentPin(
     /** Forgets the old PIN once the wait is over. */
     fun finishReset(): Boolean {
         if (resetWaitMs() != 0L) return false
-        listOf(K_HASH, K_SALT, K_RESET_AT, K_LOCK_UNTIL, K_FAILS).forEach { store.remove(it) }
+        clear()
         return true
     }
 
@@ -162,10 +180,10 @@ class ParentPin(
         const val RESET_WAIT_MS = 24 * 60 * 60 * 1000L
         private const val UP = "_up"
         private const val START = "_start"
-        private const val K_RESET_AT = "parent_pin_reset_at"
-        private const val K_SALT = "parent_pin_salt"
-        private const val K_HASH = "parent_pin_hash"
-        private const val K_FAILS = "parent_pin_fails"
-        private const val K_LOCK_UNTIL = "parent_pin_lock_until"
+        const val PARENT = "parent_pin"
+        const val TEACHER = "teacher_pin"
+
+        /** The PIN that opens the teacher's desk: its own when it has one, otherwise the one of the parents' page. */
+        fun ofDesk(teacher: ParentPin, parent: ParentPin) = if (teacher.isSet()) teacher else parent
     }
 }

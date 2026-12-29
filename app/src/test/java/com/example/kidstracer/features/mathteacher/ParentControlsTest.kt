@@ -2,6 +2,7 @@ package com.example.kidstracer.features.mathteacher
 
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.mathteacher.data.GrownUpCheck
+import com.example.kidstracer.features.mathteacher.data.MathTeacherSwitch
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import com.example.kidstracer.features.mathteacher.data.UsageLimiter
 import org.junit.Assert.assertEquals
@@ -57,6 +58,20 @@ class UsageLimiterTest {
 }
 
 class ParentPinTest {
+    @Test fun theDeskCanHaveItsOwnPin() {
+        val s = FakeStore(); var t = 1_000L
+        val parent = ParentPin(s, { t }); val teacher = ParentPin(s, { t }, place = ParentPin.TEACHER)
+        parent.set("1234"); assertTrue("one PIN for both at first", ParentPin.ofDesk(teacher, parent).verify("1234"))
+        teacher.set("5678"); val desk = ParentPin.ofDesk(teacher, parent)
+        assertFalse(desk.verify("1234")); assertTrue(desk.verify("5678")); assertFalse(parent.verify("5678")); assertTrue(parent.verify("1234"))
+        repeat(ParentPin.MAX_FAILS) { teacher.verify("0000") }
+        assertTrue(teacher.lockedForMs() > 0); assertEquals("a locked desk does not lock out the parents", 0L, parent.lockedForMs())
+        teacher.requestReset(); assertNull(parent.resetWaitMs())
+        teacher.clear(); assertTrue(ParentPin.ofDesk(teacher, parent).verify("1234"))
+    }
+    @Test fun theMathsTeacherIsOffAtFirst() {
+        val s = FakeStore(); assertFalse(MathTeacherSwitch(s).on); MathTeacherSwitch(s).on = true; assertTrue(MathTeacherSwitch(s).on)
+    }
     @Test fun setAndVerify() {
         val p = ParentPin(FakeStore(), { 0L })
         assertFalse(p.isSet())

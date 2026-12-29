@@ -16,11 +16,16 @@ object InstallId {
         store.getString("install_id") ?: UUID.randomUUID().toString().also { store.putString("install_id", it) }
 }
 
-/** The grown-ups' PIN on this phone. */
-fun parentPin(ctx: Context): ParentPin = ctx.applicationContext.let { app ->
+/** The PIN that opens the teacher's desk. */
+fun deskPin(ctx: Context): ParentPin = ParentPin.ofDesk(teacherPin(ctx), parentPin(ctx))
+fun teacherPin(ctx: Context): ParentPin = pinAt(ctx, ParentPin.TEACHER)
+fun parentPin(ctx: Context): ParentPin = pinAt(ctx, ParentPin.PARENT)
+
+private fun pinAt(ctx: Context, place: String): ParentPin = ctx.applicationContext.let { app ->
     ParentPin(
         SharedPrefsStore(app), now = { System.currentTimeMillis() }, upMs = { android.os.SystemClock.elapsedRealtime() },
         // Counted by Android 7 and newer. Before that only the clock is left.
         start = { android.provider.Settings.Global.getInt(app.contentResolver, "boot_count", 0) },
+        place = place,
     )
 }

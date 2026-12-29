@@ -26,8 +26,8 @@ Why A is strict about voice:
 | What | Leaves the phone? | Where |
 |---|---|---|
 | Lessons, maths quiz and AI Maths Teacher by voice | Only after a parent switched it on. The phone's own recogniser comes first (Android 12 and later) | `SpeechRecognizerManager.listen`, `OnlineVoice` |
-| AI Maths Teacher, question | Yes: text, language, last sum, random installation number | `MathTeacherApi.ask`; `backend/math_teacher` |
-| The same, to OpenAI | Only if the server has a key: question, language and sum, without the installation number | `backend/math_teacher/app/llm.py` |
+| AI Maths Teacher, question | Only after a parent switched it on: text, language, last sum, random installation number | `MathTeacherApi.ask`; `backend/math_teacher` |
+| The same, to OpenAI | Only if the server has a key: numbers and sum words of the question, language and sum. Names and other words are taken out before | `sum_words` in `backend/math_teacher/app/words.py` |
 | Voice test | Only after a parent switched it on | `VoiceQuizViewModel`, `OnlineVoice` |
 | Kannada word said aloud | No. Listened to in memory by a model in the app | `KannadaListener`; ONNX Runtime 1.22.0 asks for no permission |
 | Reading aloud | Can, if the phone's chosen voice is an online one | `TtsManager` |
