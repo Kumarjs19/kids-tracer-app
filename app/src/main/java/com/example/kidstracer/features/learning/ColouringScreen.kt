@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 
 package com.example.kidstracer.features.learning
 
@@ -29,6 +29,9 @@ import com.example.kidstracer.ui.PrimaryActionButton
 import com.example.kidstracer.ui.SoftCard
 import com.example.kidstracer.ui.counted
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.selection.selectable
@@ -70,6 +73,9 @@ fun ColouringScreen(onBack: () -> Unit) {
     fun tellKey() { key?.let { voice.say((if (game == ColourGame.SUMS) "Work out the sum, then find its colour. " else "Find the shape, then find its colour. ") + it.aloud) } }
     LaunchedEffect(key, voice.ready) { tellKey() }
 
+    val tellAt = remember { BringIntoViewRequester() }
+    LaunchedEffect(note, done) { if (note.isNotEmpty() || done) tellAt.bringIntoView() }
+
     fun tap(i: Int) {
         if (key != null && key.colours[i] != crayon) { note = key.tell(i); voice.say(note); return }
         colours = colours.toMutableList().also { it[i] = if (key == null && it[i] == crayon) null else crayon }
@@ -97,6 +103,14 @@ fun ColouringScreen(onBack: () -> Unit) {
             }
         }
         if (key != null && voice.ready) OutlinedButton(onClick = ::tellKey) { Text("🔊 Hear it") }
+        // Above the picture, where the child is looking. The space stays the same, so that the picture does not jump under the finger.
+        Column(Modifier.fillMaxWidth().heightIn(min = 100.dp).bringIntoViewRequester(tellAt), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            if (done) {
+                MascotFeedback("Everything has its colour. Well done!", cheer = true)
+                PrimaryActionButton("Next picture", { pictureNo = (pictureNo + 1) % Colouring.PICTURES.size; seed = System.currentTimeMillis() }, Modifier.fillMaxWidth())
+            } else if (note.isNotEmpty()) MascotFeedback(note, thinking = true)
+            else Text(if (key == null) "Pick a colour, then tap a part. Tap it again to make it white." else "Find the colour in the list, then tap the part.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        }
         Canvas(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White)
                 .semantics {
@@ -114,10 +128,10 @@ fun ColouringScreen(onBack: () -> Unit) {
             // The sums go on top, each where its part can be seen.
             if (key != null) picture.regions.forEachIndexed { i, r ->
                 if (key.labels[i].isEmpty() || colours[i] != null) return@forEachIndexed
-                val at = labels[i]
+                val l = labels[i]; val rows = if (l.stacked) key.labels[i].map { it.toString() } else listOf(key.labels[i])
                 drawIntoCanvas {
-                    val paint = android.graphics.Paint().apply { isAntiAlias = true; textAlign = android.graphics.Paint.Align.CENTER; color = 0xFF35445D.toInt(); textSize = (if (r.radius in .1f..6f) 4.4f else 5.4f) * k; typeface = android.graphics.Typeface.DEFAULT_BOLD }
-                    it.nativeCanvas.drawText(key.labels[i], at.x * k, at.y * k + paint.textSize * .35f, paint)
+                    val paint = android.graphics.Paint().apply { isAntiAlias = true; textAlign = android.graphics.Paint.Align.CENTER; color = 0xFF35445D.toInt(); textSize = l.size * k; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+                    rows.forEachIndexed { n, t -> it.nativeCanvas.drawText(t, l.at.x * k, l.at.y * k + paint.textSize * (.35f + (n - (rows.size - 1) / 2f) * .9f), paint) }
                 }
             }
         }
@@ -126,13 +140,6 @@ fun ColouringScreen(onBack: () -> Unit) {
                 Box(Modifier.size(52.dp).clip(CircleShape).background(ink(c)).border(if (c == crayon) 5.dp else 1.dp, KidsColors.slate, CircleShape).selectable(c == crayon, role = Role.RadioButton) { crayon = c }.semantics { contentDescription = c.label })
             }
         }
-        if (done) {
-            MascotFeedback("Everything has its colour. Well done!", cheer = true)
-            PrimaryActionButton("Next picture", { pictureNo = (pictureNo + 1) % Colouring.PICTURES.size; seed = System.currentTimeMillis() }, Modifier.fillMaxWidth())
-        } else {
-            if (note.isNotEmpty()) MascotFeedback(note, thinking = true)
-            Text(if (key == null) "Pick a colour, then tap a part. Tap it again to make it white." else "Find the colour in the list, then tap the part.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            OutlinedButton(onClick = { if (key == null) { colours = List(picture.regions.size) { null }; book.save(learner, picture, colours) } else seed = System.currentTimeMillis() }) { Text("Start again") }
-        }
+        if (!done) OutlinedButton(onClick = { if (key == null) { colours = List(picture.regions.size) { null }; book.save(learner, picture, colours) } else seed = System.currentTimeMillis() }) { Text("Start again") }
     }
 }

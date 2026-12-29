@@ -3,6 +3,8 @@ package com.example.kidstracer.features.learning
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.random.Random
 
@@ -26,6 +28,9 @@ data class Region(val kind: ShapeKind, val corners: List<Pt>, val radius: Float 
     }
 }
 
+/** [size] is the height of the writing, on the square of 100 by 100. */
+data class SumLabel(val at: Pt, val size: Float, val stacked: Boolean)
+
 /** [regions] go from back to front. */
 data class ColourPicture(val id: String, val title: String, val regions: List<Region>) {
     /** The part under a finger. A small part also counts when the finger is just beside it. */
@@ -33,17 +38,28 @@ data class ColourPicture(val id: String, val title: String, val regions: List<Re
         ?: regions.indices.lastOrNull { regions[it].radius in SMALL && hypot(p.x - regions[it].middle.x, p.y - regions[it].middle.y) <= regions[it].radius + 2.5f }
         ?: regions.indices.lastOrNull { regions[it].holds(p) }
 
-    /** Where the sum of a part can be written: the place inside it that is furthest from its edge and from the parts in front of it. */
-    fun labelAt(i: Int): Pt {
-        val spots = (0..50).flatMap { x -> (0..50).map { y -> Pt(x * 2f, y * 2f) } }.toMutableList().also { it += regions[i].middle }
-        fun mine(p: Pt) = at(p) == i
-        // The text is wider than it is high.
-        fun room(p: Pt): Int = (1..10).takeWhile { r -> listOf(-1f to 0f, 1f to 0f, 0f to -.5f, 0f to .5f, -1f to -.5f, 1f to -.5f, -1f to .5f, 1f to .5f).all { (dx, dy) -> mine(Pt(p.x + dx * r, p.y + dy * r)) } }.size
-        val m = regions[i].middle
-        return spots.filter(::mine).maxWithOrNull(compareBy({ room(it) }, { -hypot(it.x - m.x, it.y - m.y) })) ?: m
+    /** The part that is seen at a place: the front one. */
+    private fun seen(p: Pt): Int? = regions.indices.lastOrNull { regions[it].holds(p) }
+
+    /**
+     * Where the sum of a part can be written, and how big, so that it stays inside its part. In a narrow part its three signs stand one
+     * below the other. Of the places with room for the biggest writing it takes the one nearest to the middle.
+     */
+    fun labelAt(i: Int): SumLabel {
+        val mine = BooleanArray(101 * 101) { seen(Pt(it % 101f, (it / 101).toFloat())) == i }; val m = regions[i].middle
+        fun fits(x: Float, y: Float, w: Float, h: Float): Boolean {
+            for (gy in floor(y - h).toInt()..ceil(y + h).toInt()) for (gx in floor(x - w).toInt()..ceil(x + w).toInt()) if (gx !in 0..100 || gy !in 0..100 || !mine[gy * 101 + gx]) return false
+            return true
+        }
+        val spots = (0..100).flatMap { x -> (0..100).map { y -> Pt(x.toFloat(), y.toFloat()) } }.filter { mine[it.y.toInt() * 101 + it.x.toInt()] }.sortedBy { hypot(it.x - m.x, it.y - m.y) }
+        // Half as wide and as high as the writing.
+        fun find(stacked: Boolean) = SIZES.firstNotNullOfOrNull { z -> spots.firstOrNull { fits(it.x, it.y, z * if (stacked) .36f else .92f, z * if (stacked) 1.3f else .4f) }?.let { SumLabel(it, z, stacked) } }
+        val flat = find(false); if (flat != null && flat.size >= 4.2f) return flat
+        val high = find(true)
+        return listOfNotNull(flat, high).maxByOrNull { it.size } ?: SumLabel(spots.firstOrNull() ?: m, SIZES.last(), false)
     }
 
-    private companion object { val SMALL = .1f..6f }
+    private companion object { val SMALL = .1f..6f; val SIZES = listOf(5.4f, 5f, 4.6f, 4.2f, 3.8f, 3.4f, 3f, 2.6f) }
 }
 
 /** FREE is only for fun. The others have a key, and a wrong colour is explained, never counted. */

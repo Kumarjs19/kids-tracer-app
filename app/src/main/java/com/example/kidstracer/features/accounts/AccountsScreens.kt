@@ -31,7 +31,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import com.example.kidstracer.features.learning.CraftBook
 import com.example.kidstracer.features.learning.CraftReview
+import com.example.kidstracer.features.learning.craftsWaiting
 import com.example.kidstracer.features.learning.PlansTab
 import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.progress.PinGate
@@ -280,16 +284,14 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
-        val pending = subs.count { !it.reviewed }
-        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(if (pending > 0) "Review ($pending)" else "Review") })
-            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Assign") })
-            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Students") })
-            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Plans") })
-            Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text("Insights") })
-        }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val pending = subs.count { !it.reviewed } + remember(version, students) { craftsWaiting(CraftBook(SharedPrefsStore(ctx)), students) }
+        val tabs = listOf(if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans", "Insights")
+        // All five fit side by side, unless the writing on this phone is set to large.
+        if (LocalDensity.current.fontScale > 1.15f) ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) } }
+        else TabRow(selectedTabIndex = tab) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }) { Text(t, Modifier.heightIn(min = 48.dp).wrapContentHeight(), fontSize = 13.sp, textAlign = TextAlign.Center) } } }
         when (tab) {
-            0 -> { ReviewList(subs, students, classes.assignments()) { reviewing = it }; CraftReview(students) }
+            0 -> ReviewList(subs, students, classes.assignments(), pending, { waiting -> CraftReview(students, waiting, version) { version++ } }) { reviewing = it }
             1 -> {
                 Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("＋  New assignment") }
                 val all = classes.assignments()
@@ -384,20 +386,22 @@ private fun AssignDialog(
 }
 
 @Composable
-private fun ReviewList(subs: List<Submission>, students: List<Student>, assignments: List<ClassAssignment>, onOpen: (String) -> Unit) {
-    if (subs.isEmpty()) {
+private fun ReviewList(subs: List<Submission>, students: List<Student>, assignments: List<ClassAssignment>, pending: Int, crafts: @Composable (waiting: Boolean) -> Unit, onOpen: (String) -> Unit) {
+    if (subs.isEmpty() && pending == 0) {
         Text("Nothing submitted yet. When a student finishes an assignment it shows up here with automatic feedback.")
+        crafts(false)
         return
     }
     fun name(s: Submission) = students.firstOrNull { it.id == s.studentId }?.name ?: "Removed student"
     fun title(s: Submission) = assignments.firstOrNull { it.id == s.assignmentId }?.spec?.title ?: "Deleted assignment"
     val (todo, done) = subs.sortedByDescending { it.submittedMs }.partition { !it.reviewed }
-    if (todo.isNotEmpty()) Text("Waiting for review", style = MaterialTheme.typography.titleMedium)
+    if (pending > 0) Text("Waiting for review", style = MaterialTheme.typography.titleMedium)
     todo.forEach { s ->
         OutlinedButton(onClick = { onOpen(s.id) }, Modifier.fillMaxWidth()) {
             Text("${name(s)} · ${title(s)} · ${if (s.paper.isEmpty()) "${s.score}/100" else "worksheet page"}\n${whenText(s.submittedMs)}")
         }
     }
+    crafts(true)
     if (done.isNotEmpty()) Text("Reviewed", style = MaterialTheme.typography.titleMedium)
     if (subs.size >= ClassRepository.MAX_SUBMISSIONS * 9 / 10) Text("This phone keeps ${ClassRepository.MAX_SUBMISSIONS} pieces of work. After that the oldest checked ones are removed, and then older tries that a child has sent again.", style = MaterialTheme.typography.bodySmall)
     done.forEach { s ->
@@ -405,6 +409,7 @@ private fun ReviewList(subs: List<Submission>, students: List<Student>, assignme
             Text("${name(s)} · ${title(s)} · ${if (s.marked) "${s.finalScore}/100" else "worksheet page"} ${stars(s.teacherStars)}\n${datesOf(s)}")
         }
     }
+    crafts(false)
 }
 
 @Composable

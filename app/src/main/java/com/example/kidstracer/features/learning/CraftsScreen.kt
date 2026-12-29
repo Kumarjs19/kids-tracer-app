@@ -43,6 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import java.text.DateFormat
@@ -156,16 +158,17 @@ fun CraftsScreen(onBack: () -> Unit) {
     } }
 }
 
-/** For the teacher desk: finished projects of every child on this phone. */
+/** Projects that no grown-up has looked at yet. */
+fun craftsWaiting(book: CraftBook, students: List<Student>): Int = students.sumOf { s -> book.of(s.id).values.count { it.stars == 0 } }
+
+/** For the teacher desk: finished projects of every child on this phone, either the ones that wait or the ones that were looked at. */
 @Composable
-fun CraftReview(students: List<Student>) {
+fun CraftReview(students: List<Student>, waiting: Boolean, version: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
     val book = remember { CraftBook(SharedPrefsStore(context)) }
     val crafts = rememberCrafts()
-    var version by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf<Pair<Student, Craft>?>(null) }
-    val all = remember(version, students, crafts) { students.flatMap { s -> book.of(s.id).mapNotNull { (id, w) -> crafts.firstOrNull { it.id == id }?.let { Triple(s, it, w) } } }.sortedWith(compareBy({ it.third.stars > 0 }, { -it.third.madeMs })) }
-    if (all.isNotEmpty()) Text("Craft projects", style = MaterialTheme.typography.titleMedium)
+    val all = remember(version, students, crafts) { students.flatMap { s -> book.of(s.id).mapNotNull { (id, w) -> crafts.firstOrNull { it.id == id }?.let { Triple(s, it, w) } } }.filter { (it.third.stars == 0) == waiting }.sortedByDescending { it.third.madeMs } }
     all.forEach { (s, c, w) -> OutlinedButton(onClick = { open = s to c }, Modifier.fillMaxWidth()) { Text("${s.name} · ${c.title} · ${if (w.stars > 0) "⭐".repeat(w.stars) else "not looked at yet"}\nMade ${day(w.madeMs)}") } }
     open?.let { (s, c) ->
         val w = book.of(s.id)[c.id]
@@ -173,13 +176,13 @@ fun CraftReview(students: List<Student>) {
         var comment by remember(s, c) { mutableStateOf(w?.comment.orEmpty()) }
         if (w != null) AlertDialog(
             onDismissRequest = { open = null }, title = { Text("${s.name}: ${c.title}") },
-            confirmButton = { TextButton(enabled = stars > 0, onClick = { book.check(s.id, c.id, stars, comment, System.currentTimeMillis()); open = null; version++ }) { Text("Save") } },
+            confirmButton = { TextButton(enabled = stars > 0, onClick = { book.check(s.id, c.id, stars, comment, System.currentTimeMillis()); open = null; onChanged() }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { open = null }) { Text("Cancel") } },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (w.photo) CraftPhoto(craftPhotos(context).file(s.id, c.id), w.madeMs) else Text("Made without a photo.")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (1..3).forEach { n -> FilterChip(selected = stars == n, onClick = { stars = n }, label = { Text("⭐".repeat(n)) }) } }
-                    OutlinedTextField(comment, { comment = it.take(200) }, label = { Text("A kind word (optional)") })
+                    OutlinedTextField(comment, { comment = it.take(200) }, label = { Text("A kind word (optional)") }, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done))
                 }
             },
         )

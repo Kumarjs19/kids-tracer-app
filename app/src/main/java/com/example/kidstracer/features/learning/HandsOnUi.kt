@@ -97,7 +97,7 @@ internal fun MeasuredBars(bars: List<Int>) = Column(Modifier.fillMaxWidth(), ver
 @Composable
 private fun Parts(
     id: String, count: Int, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (part: Int, right: Boolean, helped: Boolean) -> Unit, onNext: () -> Unit,
-    ask: (Int) -> String, speak: (Int) -> String = ask, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
+    ask: (Int) -> String, speak: (Int) -> String = ask, /** Parts that were done before, in an earlier sitting. */ before: Int = 0, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
 ) {
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id, at) { mutableStateOf(false) }
@@ -108,7 +108,7 @@ private fun Parts(
     LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(speak(at)) }
     Column(Modifier.fillMaxWidth().enters("$id $at"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(ask(at), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text("${at + 1} of $count", style = MaterialTheme.typography.bodyMedium)
+        Text("${before + at + 1} of ${before + count}", style = MaterialTheme.typography.bodyMedium)
         if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
         key(id, at) {
             one(at, solved, { say -> if (!missed) onResult(at, true, helped); solved = true; note = say; voice.say("Yes! $say") },
@@ -249,8 +249,8 @@ private fun ShapeView(s: TurnedShape, modifier: Modifier) = Canvas(modifier) {
 
 /** Short questions one after another, each with a few answers. For clocks and for letters that work together. */
 @Composable
-internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
-    Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }) { at, solved, right, wrong ->
+internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, before: Int = 0, onNext: () -> Unit) =
+    Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }, before) { at, solved, right, wrong ->
         val q = tasks[at]
         var missed by rememberSaveable { mutableStateOf(setOf<Int>()) }
         q.figure?.let { FigureView(it) }

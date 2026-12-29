@@ -89,7 +89,7 @@ fun WordLadderScreen(onBack: () -> Unit) {
             val tasks = remember(seed) { ladder.tasks(place, seed, start) }
             val now = tasks.drop(skip)
             // Each answer is kept at once, so that a round can go on after the app was closed.
-            ChoiceParts("words $seed $skip", now.map { it.question }, { now[it].question.hint }, voice, {}, { _, right, helped -> answers += if (right && !helped) "a" else "n"; book.keepOpen(learner, OpenRound(seed, start, answers)) }) { finish(tasks) }
+            ChoiceParts("words $seed $skip", now.map { it.question }, { now[it].question.hint }, voice, {}, { _, right, helped -> answers += if (right && !helped) "a" else "n"; book.keepOpen(learner, OpenRound(seed, start, answers)) }, before = skip) { finish(tasks) }
         } else {
             LaunchedEffect(seed, voice.ready) { voice.say("Well done! You read six words.") }
             MascotFeedback("You read ${WordLadder.ROUND} words!", cheer = true)

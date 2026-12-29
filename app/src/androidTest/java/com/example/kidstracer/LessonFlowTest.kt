@@ -414,7 +414,7 @@ class LessonFlowTest {
         val tries = ladder.levels[0].words.flatMap { listOf(it.word, it.emoji) + it.parts }.distinct()
         tap("Letters, words, stories"); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
         for (n in 1..WordLadder.ROUND) {
-            waitFor(if (n < 3) "$n of 6" else "${n - 2} of 4"); if (n in listOf(1, 2, 3)) picture("word$n")
+            waitFor("$n of 6"); if (n in listOf(1, 2, 3)) picture("word$n")
             for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) { ui.onNode(m).performScrollTo().performClick(); ui.waitForIdle() } }
             if (n < WordLadder.ROUND) tap("Next one") else tap("Next", exact = true)
             // Left after two words: the other four wait.
@@ -426,15 +426,16 @@ class LessonFlowTest {
         val page = ui.onNode(hasContentDescription("House to colour")).performScrollTo()
         page.performTouchInput { click(Offset(width * .4f, height * .22f)) }; ui.waitForIdle()
         assertEquals("the roof", listOf(ShapeKind.TRIANGLE), ColourBook(store).of(child(), Colouring.PICTURES[0]).withIndex().filter { it.value != null }.map { Colouring.PICTURES[0].regions[it.index].kind })
-        picture("colour"); tap("By sum"); tap("Rocket"); picture("sums"); back()
+        picture("colour"); tap("By sum"); tap("Rocket"); picture("sums"); tap("House"); picture("sumhouse"); tap("Boat"); picture("sumboat"); tap("Robot"); picture("sumrobot"); back()
 
         tap("Make something"); picture("crafts"); tap("Paper plate sun"); waitFor("You need"); picture("craft")
         tap("1.  Colour the paper plate yellow."); assertEquals(setOf(0), CraftBook(store).ticks(child(), "sun_mask")); tap("I made it, without a photo"); waitFor("You made it on"); back(); back()
 
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        waitFor("Review (1)"); waitFor("Waiting for review"); picture("review")
         tap("Paper plate sun"); tapInDialog("⭐⭐"); tapInDialog("Save"); assertEquals(2, CraftBook(store).of(child()).getValue("sun_mask").stars)
-        tap("Plans", exact = true); tap("Grade 1", exact = true); picture("plans"); assertEquals(Grade.ONE.journeys, PlanBook(store).of(child())!!.journeys); back()
+        tap("Plans", exact = true); tap("Grade 2", exact = true); tap("Grade 1", exact = true); waitFor("The plan Grade 2 was replaced."); tap("Undo", exact = true); assertEquals("Grade 2", PlanBook(store).of(child())!!.name); tap("Grade 1", exact = true); picture("plans"); assertEquals(Grade.ONE.journeys, PlanBook(store).of(child())!!.journeys); back()
         tap("All lessons"); waitFor("My plan: Grade 1"); waitFor("More to explore"); picture("myplan")
         ui.onNode(hasText("Big ideas (extra)", substring = true) and hasClickAction()).performScrollTo().performClick()
         tap("One square, four parts", exact = true); waitFor("Whole square: 5 × 5 = 25"); picture("square"); tap("Next", exact = true); picture("square1"); back()

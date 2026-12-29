@@ -147,7 +147,11 @@ class MoreToDoTest {
                 else -> fail()
             }
         }
-        for (p in Colouring.PICTURES) for (i in p.regions.indices) { assertEquals("${p.id} ${p.regions[i]}", i, p.at(p.labelAt(i))) }
+        for (p in Colouring.PICTURES) for (i in p.regions.indices) {
+            val l = p.labelAt(i); val w = l.size * if (l.stacked) .3f else .85f; val h = l.size * if (l.stacked) 1.2f else .35f
+            assertTrue("${p.id} $i: big enough to read", l.size >= 3.4f)
+            for ((x, y) in listOf(0f to 0f, -w to -h, w to -h, -w to h, w to h)) assertEquals("${p.id} $i: the sum stays inside", i, p.regions.indices.last { p.regions[it].holds(Pt(l.at.x + x, l.at.y + y)) })
+        }
     }
 
     @Test fun aColourKeyIsAlwaysTrue() {
