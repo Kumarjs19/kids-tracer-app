@@ -148,7 +148,7 @@ class QuizSession(val config: QuizConfig, private val gen: QuestionGenerator = Q
             QuizSession(QuizConfig(ops.filter { n[0] and (1 shl it.ordinal) != 0 }.toSet(), Level.values()[n[1]], n[2])).apply {
                 index = n[3]; tries = n[4]; current = Question(n[5], ops[n[6]], n[7])
                 ops.forEach { correctBy[it] = n[8 + it.ordinal]; totalBy[it] = n[8 + ops.size + it.ordinal] }
-            }.takeUnless { it.finished }
+            }.takeUnless { it.finished || it.index < 0 || it.tries < 0 }
         }.getOrNull()
     }
 }
