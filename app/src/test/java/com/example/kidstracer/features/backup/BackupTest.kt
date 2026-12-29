@@ -89,6 +89,44 @@ class BackupTest {
         val once = phone.m.toMap(); phone.restore(good); assertEquals("a second time changes nothing", once, phone.m)
     }
 
+    /** Removing a child takes the name off every assignment. A restore puts it back, also on assignments that stayed on the phone. */
+    @Test fun aRemovedChildGetsTheAssignmentsBack() {
+        val phone = MemoryStore(); val a = child(phone, "Asha", "aaaaaaaa"); val b = child(phone, "Ravi", "bbbbbbbb"); var n = 0
+        val desk = ClassRepository(phone, now = { clock++ }, newId = { "work${n++}" })
+        val both = desk.assign(spec, "", listOf(a, b), "")!!; val hers = desk.assign(spec, "", listOf(a), "")!!; val grade = desk.assign(spec, "Grade 1", emptyList(), "")!!
+        fun seen(id: String) = ProgressRepository(phone).students().first { it.id == id }.let { s -> desk.assignments().filter { it.appliesTo(s) }.map { it.id }.toSet() }
+        val good = backup(phone); val before = desk.assignments().map { it.copy(studentIds = it.studentIds.sorted()) }
+        desk.removeStudent(a); ProgressRepository(phone).deleteStudent(a)
+        val later = desk.assign(spec, "", listOf(b), "")!!
+        phone.restore(good)
+        assertEquals(setOf(both.id, hers.id, grade.id), seen(a)); assertEquals(setOf(both.id, grade.id, later.id), seen(b))
+        assertEquals(before, desk.assignments().filter { it.id != later.id }.map { it.copy(studentIds = it.studentIds.sorted()) })
+        // Who has never left the phone keeps what the teacher has decided since the backup.
+        phone.putString("class_assignments_v1", ClassRepository.encodeAssignments(desk.assignments().map { if (it.id == both.id) it.copy(studentIds = listOf(b)) else it }))
+        phone.restore(good); assertEquals(setOf(hers.id, grade.id), seen(a))
+    }
+
+    /** The battery runs out before the first, the second or the third file is written. The phone has the children from before or from after, and a second try brings all. */
+    @Test fun aRestoreThatStopsHalfwayCanBeDoneAgain() {
+        val old = MemoryStore(); val a = child(old, "Asha", "aaaaaaaa"); work(old, a, 2); val good = backup(old)
+        for (stopAt in 0..2) {
+            val aside = SetAside(File(folder, "aside$stopAt")); val main = MemoryStore(); val copy = MemoryStore(); val pages = MemoryStore()
+            fun start() = KeptStore(main, SplitStore(copy, mapOf("saved_work_v1" to pages)), aside) { clock++ }
+            val phone = start(); val b = "bbbbbbbb"; ProgressRepository(phone, newId = { b }).let { it.saveProfile(it.current().id, "Ravi", "Grade 1", "", "") }
+            work(phone, b); val his = phone.all()
+            listOf(copy, pages, main)[stopAt].stop = true
+            assertTrue("stops", runCatching { phone.change(Restore.plan(phone.all(), null, good.content)!!.changes, wait = true) }.isFailure)
+            listOf(copy, pages, main).forEach { it.stop = false }
+            val again = start()
+            assertEquals("stopped at $stopAt: the child on the phone is still there", listOf("Ravi"), ProgressRepository(again).students().map { it.name })
+            assertEquals(his.filterKeys { b in it }, again.all().filterKeys { b in it }); assertEquals(1, ClassRepository(again).submissions().size)
+            again.change(Restore.plan(again.all(), null, good.content)!!.changes, wait = true)
+            assertEquals(listOf("Ravi", "Asha"), ProgressRepository(again).students().map { it.name })
+            assertEquals(of(old, a), again.all().filterKeys { a in it }); assertEquals(his.filterKeys { b in it }, again.all().filterKeys { b in it })
+            assertEquals(2, ProgressRepository(again).records(a).size); assertTrue(aside.notes().isEmpty())
+        }
+    }
+
     /** Older versions kept the unfinished sheets of all children in one list. */
     @Test fun sheetsInTheOldSharedListComeBackToo() {
         fun MemoryStore.asBefore() = apply {

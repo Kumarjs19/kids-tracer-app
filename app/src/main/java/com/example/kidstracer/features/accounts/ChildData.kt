@@ -73,6 +73,6 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         SentenceBook(store).forget(studentId)
         KannadaBook(store).forget(studentId)
         LessonAttempts(store).forget(studentId)
-        WritingBook(store).forget(studentId)
+        WritingBook(store).clearPractice(studentId)
     }
 }

@@ -91,26 +91,32 @@ fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
     if (open) {
         var students by remember { mutableStateOf(repo.students()) }
         var name by remember { mutableStateOf("") }
+        fun add() {
+            if (name.isNotBlank() && repo.addStudent(name) != null) { current = repo.current(); students = repo.students(); name = ""; onChanged() }
+        }
         AlertDialog(
             onDismissRequest = { open = false },
             confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
             title = { Text("Who is practising?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    students.forEach { s ->
-                        TextButton(onClick = {
-                            repo.select(s.id); current = repo.current(); open = false; onChanged()
-                        }) { Text(if (s.id == current.id) "✓  ${s.name}" else s.name) }
-                    }
-                    OutlinedTextField(
-                        value = name, onValueChange = { name = it.take(24) },
-                        label = { Text("Add a child") }, singleLine = true,
-                    )
-                    TextButton(enabled = name.isNotBlank(), onClick = {
-                        if (repo.addStudent(name) != null) {
-                            current = repo.current(); students = repo.students(); name = ""; onChanged()
+                    // Many children scroll here, so that the field below stays in view. "Add" stands next to it, and so does "Done" of the keyboard, which covers what is lower.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                        students.forEach { s ->
+                            TextButton(onClick = {
+                                repo.select(s.id); current = repo.current(); open = false; onChanged()
+                            }) { Text(if (s.id == current.id) "✓  ${s.name}" else s.name) }
                         }
-                    }) { Text("＋ Add") }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = name, onValueChange = { name = it.take(24) }, modifier = Modifier.weight(1f),
+                            label = { Text("Add a child") }, singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { add() }),
+                        )
+                        TextButton(enabled = name.isNotBlank(), onClick = ::add) { Text("＋ Add") }
+                    }
                 }
             },
         )
@@ -382,7 +388,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
         }
     }
-    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels and growth checks for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
+    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels, writing scores and growth checks for this child will be deleted. Stickers, the child's own writing and submitted assignments stay.",
         onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",

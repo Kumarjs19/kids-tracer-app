@@ -165,6 +165,24 @@ class KeptStore(private val main: WholeStore, private val copy: WholeStore, val 
     }
 }
 
+/**
+ * The second copy. Values with whole pages of writing in them go to files of their own, because Android writes the whole file
+ * again for every change, also when it is only one answer in a lesson. [big] holds the start of such keys.
+ */
+class SplitStore(private val rest: WholeStore, private val big: Map<String, WholeStore>) : WholeStore {
+    private fun at(key: String) = big.entries.firstOrNull { key.startsWith(it.key) }?.value ?: rest
+    override fun getString(key: String) = at(key).getString(key)
+    override fun putString(key: String, value: String) = at(key).putString(key, value)
+    override fun getInt(key: String, default: Int) = at(key).getInt(key, default)
+    override fun putInt(key: String, value: Int) = at(key).putInt(key, value)
+    override fun getLong(key: String, default: Long) = at(key).getLong(key, default)
+    override fun putLong(key: String, value: Long) = at(key).putLong(key, value)
+    override fun remove(key: String) = at(key).remove(key)
+    override fun all(): Map<String, Any> = big.values.toSet().fold(rest.all()) { m, s -> m + s.all() }
+    override fun change(changes: Map<String, Any?>, wait: Boolean): Boolean =
+        changes.entries.groupBy { at(it.key) }.map { (s, e) -> s.change(e.associate { it.key to it.value }, wait) }.all { it }
+}
+
 /** Reads the entries of a list one by one, so that a cut or broken one does not take the others with it. */
 object JsonRows {
     fun readable(json: String): List<JSONObject> {

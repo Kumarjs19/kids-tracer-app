@@ -63,6 +63,9 @@ class WritingBook(
 
     fun forget(learner: String) = store.remove(key(learner))
 
+    /** Steps and scores go. The child's own first and latest writing stays. */
+    fun clearPractice(learner: String) { val ink = read(learner).optJSONObject("ink"); if (ink == null) forget(learner) else store.putString(key(learner), JSONObject().put("ink", ink).toString()) }
+
     private fun part(o: JSONObject, name: String) = o.optJSONObject(name) ?: JSONObject().also { o.put(name, it) }
     private fun read(learner: String): JSONObject = store.getString(key(learner))?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
     private fun change(learner: String, how: (JSONObject) -> Unit) { val o = read(learner); how(o); store.putString(key(learner), o.toString()) }
