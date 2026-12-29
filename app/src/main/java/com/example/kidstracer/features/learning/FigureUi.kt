@@ -57,11 +57,11 @@ internal fun FigureView(f: Figure) {
             Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
         } }
         if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            f.names.withIndex().chunked(if (f.names.size > 7) 3 else 2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
+            f.names.withIndex().chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
                 Text("${i + 1}. $n", Modifier.weight(1f).background(CHIPS[i % CHIPS.size], RoundedCornerShape(12.dp)).padding(8.dp), fontSize = 15.sp, maxLines = 1)
             }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
         }
-        f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 36).dp)) { month(p) } }
+        f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
@@ -216,7 +216,7 @@ private val CHIPS = listOf(Color(0xFFFFE9A8), Color(0xFFCDEFCB), Color(0xFFC9E6F
 
 /** A month with the names of the days on top. The marked day has a ring. */
 private fun DrawScope.month(p: MonthPage) {
-    val w = size.width / 7; val h = 36.dp.toPx(); val round = CornerRadius(14.dp.toPx())
+    val w = size.width / 7; val h = 30.dp.toPx(); val round = CornerRadius(14.dp.toPx())
     drawRoundRect(Color.White, size = size, cornerRadius = round); drawRoundRect(Color(0xFFE57373), size = Size(size.width, h), cornerRadius = round)
     write(p.month, Offset(size.width / 2, h / 2), 20.dp.toPx())
     CalendarTasks.DAYS.forEachIndexed { i, d -> write(d.take(3), Offset((i + .5f) * w, h * 1.5f), 13.dp.toPx()) }
