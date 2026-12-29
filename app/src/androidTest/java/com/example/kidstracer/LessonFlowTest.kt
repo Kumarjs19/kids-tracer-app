@@ -145,7 +145,9 @@ class LessonFlowTest {
             .flatMap { n -> n.config[SemanticsProperties.Text].map { it.text } }
         throw AssertionError("Never saw ${m.description}. On screen: $seen", e)
     }
-    private fun waitFor(text: String) = await(hasText(text, substring = true))
+    /** The spaces inside a sum are of the kind that never breaks at the end of a line. */
+    private fun says(text: String) = SemanticsMatcher("the page says '$text'") { n -> n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { text in it.text.replace('\u00A0', ' ') } }
+    private fun waitFor(text: String) = await(hasText(text, substring = true) or says(text))
     private fun tap(text: String, exact: Boolean = false) {
         val m = hasText(text, substring = !exact) and hasClickAction()
         await(m)

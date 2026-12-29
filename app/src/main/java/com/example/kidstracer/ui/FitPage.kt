@@ -74,9 +74,10 @@ fun FitPage(
     var room by remember { mutableIntStateOf(0) }
     val high = pageHeight()
     val sideways = high < 480.dp && LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
-    // What is drawn smaller still answers to a finger as if it had its full size.
+    // What is drawn smaller still answers to a finger as if it had its full size. The scale is read only when it is asked for: a new
+    // object for each scale would compose the whole page again while the buttons below it are changing, and an old button stayed there.
     val touch = LocalViewConfiguration.current
-    val roomy = remember(touch, scale) { object : ViewConfiguration by touch { override val minimumTouchTargetSize get() = touch.minimumTouchTargetSize / scale } }
+    val roomy = remember(touch) { object : ViewConfiguration by touch { override val minimumTouchTargetSize get() = touch.minimumTouchTargetSize / scale } }
 
     @Composable fun Rest(m: Modifier) {
         CompositionLocalProvider(LocalFoot provides foot, LocalViewConfiguration provides roomy) {
@@ -97,22 +98,27 @@ fun FitPage(
             )
         }
     }
-    @Composable fun Below(m: Modifier) {
-        if (foot.said.isNotEmpty() || foot.buttons.isNotEmpty()) InPage {
-            Column(m.background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
-                // Long words of Tutu never push the button off the screen.
-                if (foot.said.isNotEmpty()) Column(Modifier.heightIn(max = high * if (sideways) 0.55f else if (high < 700.dp) 0.24f else 0.3f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { foot.said.forEach { it() } }
-                foot.buttons.forEach { it() }
-            }
-        }
-    }
     if (sideways) CompositionLocalProvider(LocalLayoutDirection provides if (Comfort.leftHanded) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         // Only the two sides change places. Inside them everything still goes from left to right.
         Row(modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Rest(Modifier.weight(1f).fillMaxHeight()); Below(Modifier.width(230.dp).fillMaxHeight()) }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Rest(Modifier.weight(1f).fillMaxHeight()); Below(foot, high, sideways, Modifier.width(230.dp).fillMaxHeight()) }
         }
     }
-    else Column(modifier.fillMaxSize()) { Rest(Modifier.weight(1f).fillMaxWidth()); Below(Modifier.fillMaxWidth()) }
+    else Column(modifier.fillMaxSize()) { Rest(Modifier.weight(1f).fillMaxWidth()); Below(foot, high, sideways, Modifier.fillMaxWidth()) }
+}
+
+/** The foot itself. The lists are read here and each entry has its own place, so that a new button never takes over an old one. */
+@Composable
+private fun Below(foot: Foot, high: Dp, sideways: Boolean, m: Modifier) {
+    val said = foot.said.toList(); val buttons = foot.buttons.toList()
+    if (said.isEmpty() && buttons.isEmpty()) return
+    InPage {
+        Column(m.background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
+            // Long words of Tutu never push the button off the screen.
+            if (said.isNotEmpty()) Column(Modifier.heightIn(max = high * if (sideways) 0.55f else if (high < 700.dp) 0.24f else 0.3f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { said.forEach { key(it) { it() } } }
+            buttons.forEach { key(it) { it() } }
+        }
+    }
 }
 
 /** The answers of one question, next to each other when they are short. [button] draws answer number n. */
