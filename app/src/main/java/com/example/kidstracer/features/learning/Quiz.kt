@@ -3,7 +3,12 @@ package com.example.kidstracer.features.learning
 import kotlin.random.Random
 
 /** One question of a [Quiz]. [text] is a sentence, with ___ where a word is missing. [because] is said after an answer and teaches the fact. */
-data class QuizCard(val emoji: String, val ask: String, val text: String, val right: String, val wrong: List<String>, val because: String, /** The line of the tale that answers it. */ val line: Int = -1)
+data class QuizCard(val emoji: String, val ask: String, val text: String, val right: String, val wrong: List<String>, val because: String, /** The line of the tale that answers it. */ val line: Int = -1,
+    /** Rows of things that were counted, and whether they are drawn as counting marks instead of pictures. */
+    val chart: List<ChartRow> = emptyList(), val tally: Boolean = false)
+
+/** [count] things of one kind in a chart. */
+data class ChartRow(val emoji: String, val name: String, val count: Int)
 
 /** A small collection of facts or words: what is taught first, and more questions than one lesson asks, so that the next time is different. */
 data class Quiz(
@@ -40,6 +45,7 @@ object Quizzes {
             explanation = c.because, praise = c.because, speak = listOf(c.ask, said(q, c), choice).filter { it.isNotEmpty() }.joinToString(" "),
             // "A" and "an" are too short to be heard well.
             canSay = !q.sameSound && words.all { it.length > 2 }, said = if (words == options) emptyList() else words,
+            figure = if (c.chart.isEmpty()) null else Figure(chart = c.chart, tally = c.tally, spoken = (if (c.tally) "Counting marks for " else "A picture chart with ") + c.chart.joinToString(", ") { it.name }),
         )
     }
 
@@ -56,6 +62,7 @@ object Quizzes {
         for (c in q.cards) {
             if (c.wrong.isEmpty() || (c.wrong + c.right).map { it.lowercase() }.toSet().size != c.wrong.size + 1) add("$id: \"${c.ask} ${c.text}\" needs different answers")
             if (c.because.isBlank() || c.emoji.isBlank()) add("$id: \"${c.ask} ${c.text}\" needs a reason and a picture")
+            if (c.chart.isNotEmpty() && (c.chart.size !in 2..4 || c.chart.any { it.count !in 1..(if (c.tally) 12 else 6) })) add("$id: \"${c.ask}\" has a chart that does not fit on a small screen")
             for (s in listOf(c.ask, c.text, c.because)) ARTICLE.find(s)?.let { add("$id: \"${it.value}\" needs the other one of a and an") }
             if (c.text.isEmpty() && Regex("[a-z]+").findAll(c.ask.lowercase()).any { it.value == c.right.lowercase() }) add("$id: \"${c.ask}\" gives the answer away")
             // A child soon learns to pick the longest answer without reading it.

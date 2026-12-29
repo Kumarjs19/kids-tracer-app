@@ -153,14 +153,16 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             if (scene != null) SceneBox(scene, 170.dp) { TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp).size(96.dp), playful = true) }
             Text("Hello, ${student.name}! 👋", style = MaterialTheme.typography.headlineSmall)
             Text("What would you like to learn today?")
-            val dueItems = due.mapNotNull { r -> content.journeys.firstNotNullOfOrNull { j -> j.items.firstOrNull { it.id == r.itemId }?.let { j to it } } }
+            // Each subject asks only for its own lessons again. On the page of all lessons they stand together.
+            val here = content.paths.firstOrNull { it.id == path }?.journeys
+            val dueItems = due.mapNotNull { r -> content.journeys.firstNotNullOfOrNull { j -> j.items.firstOrNull { it.id == r.itemId }?.let { j to it } } }.filter { (j, _) -> here == null || j.id in here }
             if (dueItems.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("⏰ Time to remember!", style = MaterialTheme.typography.titleMedium)
                         Text("These are ready to practise again:", style = MaterialTheme.typography.bodySmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            dueItems.take(6).forEach { (j, due1) ->
+                            dueItems.take(if (here == null) 6 else 4).forEach { (j, due1) ->
                                 AssistChip(onClick = { journeyId = j.id; itemId = due1.id; revision = true }, label = { Text(due1.name, fontSize = 20.sp) })
                             }
                         }
@@ -354,7 +356,7 @@ private fun LessonScreen(
                 } else {
                     val spec = remember(item.id) { AssignmentSpec(title = item.symbol, input = item.symbol, repeats = 1, showNameLine = false) }
                     Box(Modifier.weight(1f)) {
-                        TracingScreen(spec = spec, library = library, onBack = onExit, saveProgress = false, onDone = { all -> change(attempt.copy(traced = all).next()) })
+                        TracingScreen(spec = spec, library = library, onBack = onExit, saveProgress = false, onDone = { all -> change(attempt.copy(traced = all).next()) }, framed = true)
                     }
                 }
             }

@@ -87,6 +87,8 @@ data class Figure(
     val names: List<String> = emptyList(), val page: MonthPage? = null, val spot: BallSpot? = null, val cut: Cut? = null,
     /** Sums or signs in big writing, one below the other. */
     val lines: List<String> = emptyList(),
+    /** A picture chart, or the same rows as counting marks. */
+    val chart: List<ChartRow> = emptyList(), val tally: Boolean = false,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )

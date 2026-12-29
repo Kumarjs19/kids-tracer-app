@@ -73,6 +73,14 @@ internal fun FigureView(f: Figure) {
         }
         f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
         if (f.lines.isNotEmpty() && f.plates == null) Column(horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
+        if (f.chart.isNotEmpty()) Column(Modifier.widthIn(max = 380.dp).background(Color.White, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) { f.chart.forEach { r ->
+            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text((if (f.tally) r.emoji + " " else "") + r.name, Modifier.width(if (f.tally) 136.dp else 92.dp), fontSize = 16.sp, maxLines = 1, color = LINE)
+                if (f.tally) Canvas(Modifier.weight(1f).height(32.dp)) { tally(r.count) }
+                // Every picture has its own box of the same width, so that the rows can be compared.
+                else Row(Modifier.weight(1f)) { repeat(6) { n -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (n < r.count) Text(r.emoji, fontSize = 22.sp, lineHeight = 30.sp) } } }
+            }
+        } }
         f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
@@ -85,6 +93,16 @@ internal fun FigureView(f: Figure) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Spacer(Modifier.width(220.dp)); Text("?", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = DOT) }
             }
         }
+    }
+}
+
+/** Four lines and one across them for each five. */
+private fun DrawScope.tally(count: Int) {
+    val step = 9.dp.toPx(); val wide = 3.5.dp.toPx(); val between = 14.dp.toPx(); val bundle = 3 * step + between
+    for (b in 0 until count / 5 + 1) {
+        val n = minOf(4, count - b * 5); val left = wide + b * bundle + b * step * .6f
+        repeat(maxOf(n, 0)) { i -> drawLine(LINE, Offset(left + i * step, 0f), Offset(left + i * step, size.height), wide, StrokeCap.Round) }
+        if (count - b * 5 >= 5) drawLine(DOT, Offset(left - step * .5f, size.height * .85f), Offset(left + 3.5f * step, size.height * .15f), wide, StrokeCap.Round)
     }
 }
 
