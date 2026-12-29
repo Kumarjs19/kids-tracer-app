@@ -123,7 +123,8 @@ fun PinGate(onUnlocked: () -> Unit, onBack: () -> Unit) {
     var resetWait by remember { mutableStateOf(pin.resetWaitMs()) }
     var entry by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    // At the top, so that the buttons stay under the finger when the keyboard slides in.
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("🔒 Teacher / parent area", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         if (!adult) {
