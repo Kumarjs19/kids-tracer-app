@@ -199,7 +199,7 @@ class LessonFlowTest {
         openLesson("Letters to reading", "A")
         tap("Next", exact = true)
         waitFor("Skip tracing")
-        tap("Back")
+        tap("Stop")
         waitFor("See it, say it, trace it")          // the list of letters
         assertEquals(StepKind.TRACE, saved().kind)
         assertTrue(MasteryTracker(store).all(child()).isEmpty())
