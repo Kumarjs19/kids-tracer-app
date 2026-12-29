@@ -442,7 +442,12 @@ class LessonFlowTest {
         tap("Shapes", exact = true); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
         tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); back()
         tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
-        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
+        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join")
+        ShapeTasks.ask(ShapeGoal.JOIN, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0].let { q ->
+            ui.onNode(hasContentDescription(q.figure!!.spoken)).performClick(); ui.waitForIdle(); picture("pushed")
+            tap(q.options[q.answerIndex], exact = true); ui.waitForIdle(); picture("joined")
+        }
+        back()
         val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
         val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
         tap("Reading", exact = true); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")

@@ -1,7 +1,20 @@
 package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
+import com.example.kidstracer.ui.Comfort
+import kotlinx.coroutines.launch
+import kotlin.math.hypot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,10 +49,61 @@ private val DOT = Color(0xFFE65100)
 
 private fun path(points: List<Offset>) = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }; close() }
 
+/**
+ * Pieces that the child pushes together with a finger or a tap. When the question is answered they become one shape, a folded shape
+ * really folds, and a dot walks round a shape whose sides were counted. With the calm setting the end is shown at once.
+ */
+@Composable
+private fun MovingShapes(f: Figure, solved: Boolean) {
+    val go = rememberCoroutineScope(); val push = remember(f) { Animatable(0f) }; val show = remember(f) { Animatable(0f) }; val still = Comfort.calm
+    suspend fun Animatable<Float, AnimationVector1D>.to(end: Float, ms: Int) { if (still) snapTo(end) else animateTo(end, tween(ms)) }
+    LaunchedEffect(f, solved) { if (solved) { if (f.push != null) push.to(1f, 700); show.to(1f, if (f.push != null) 500 else if (f.fold != null) 1600 else 450 * f.shapes[0].size) } }
+    fun toggle() { go.launch { push.to(if (push.targetValue < .5f) 1f else 0f, 500) } }
+    val hands = if (f.push == null || solved) Modifier else Modifier
+        .pointerInput(f) { detectTapGestures { toggle() } }
+        .pointerInput(f) {
+            // Each piece goes where the finger pushes it, and the other one comes to meet it. Let go halfway, and they finish by themselves.
+            var way = 1f
+            detectDragGestures(
+                onDragStart = { at -> val a = f.shapes[0]; val b = f.shapes[1]; fun near(s: List<Pt>) = hypot(s.map { it.x }.average() - at.x / size.width, s.map { it.y }.average() - at.y / size.height); way = if (near(a) <= near(b)) 1f else -1f },
+                onDragEnd = { go.launch { push.to(if (push.value > .5f) 1f else 0f, 250) } }, onDragCancel = { go.launch { push.to(if (push.value > .5f) 1f else 0f, 250) } },
+            ) { change, by ->
+                change.consume()
+                val far = hypot(f.push.x, f.push.y); val along = (by.x * f.push.x + by.y * f.push.y) / far / size.width * way
+                go.launch { push.snapTo((push.value + along / (far * 3)).coerceIn(0f, 1f)) }
+            }
+        }
+    Canvas(Modifier.size(190.dp).then(hands).clearAndSetSemantics { contentDescription = f.spoken; if (f.push != null && !solved) onClick("Push the pieces together") { toggle(); true } }) {
+        val edge = Stroke(4.dp.toPx(), join = StrokeJoin.Round)
+        fun draw(s: List<Pt>, fill: Int, alpha: Float = 1f) { if (s.size > 2) { val p = path(s.map { Offset(it.x * size.width, it.y * size.height) }); drawPath(p, Brush.verticalGradient(FILLS[fill % 2]), alpha); drawPath(p, LINE, alpha, edge) } }
+        val fold = f.fold
+        when {
+            f.push != null -> {
+                f.shapes.indices.forEach { draw(ShapeMoves.pushed(f, it, push.value), it) }
+                if (show.value > 0f) draw(f.whole, 0, show.value)
+            }
+            fold != null -> {
+                val (stays, moves) = ShapeMoves.halves(f.shapes[0], fold.first, fold.second)
+                draw(f.shapes[0], 0, .25f); draw(stays, 0); draw(ShapeMoves.folded(moves, fold.first, fold.second, show.value), 1, .85f)
+            }
+            else -> {
+                f.shapes.forEachIndexed { i, s -> draw(s, i) }
+                if (f.shapes.size == 1) {
+                    val s = f.shapes[0]; val done = (show.value * s.size).toInt().coerceAtMost(s.size); fun at(p: Pt) = Offset(p.x * size.width, p.y * size.height); val now = at(ShapeMoves.walk(s, show.value))
+                    for (i in 0 until done) drawLine(DOT, at(s[i]), at(s[(i + 1) % s.size]), 6.dp.toPx(), StrokeCap.Round)
+                    if (done < s.size) drawLine(DOT, at(s[done]), now, 6.dp.toPx(), StrokeCap.Round)
+                    drawCircle(DOT, 8.dp.toPx(), now)
+                }
+            }
+        }
+    }
+}
+
 /** The picture of a geometry or algebra question. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FigureView(f: Figure) {
+internal fun FigureView(f: Figure, /** The answer is found: now the picture may show it. */ solved: Boolean = false) {
+    if (f.shapes.isNotEmpty() && (f.push != null || solved)) { MovingShapes(f, solved); return }
     Box(Modifier.clearAndSetSemantics { contentDescription = f.spoken }, contentAlignment = Alignment.Center) {
         if (f.shapes.isNotEmpty()) Canvas(Modifier.size(190.dp)) {
             f.shapes.forEachIndexed { i, s ->
