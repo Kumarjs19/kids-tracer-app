@@ -175,7 +175,7 @@ jobs:
 
   screen-tests:
     needs: screen-half
-    if: always()
+    if: ${{ !cancelled() }}   # a run that a newer push stopped is not a failure
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
