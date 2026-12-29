@@ -227,7 +227,7 @@ class WordsAndPlanTest {
             val qs = ShapeTasks.ask(task, Random(seed)); assertEquals(3, qs.size)
             for (q in qs) {
                 assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.answerIndex in q.options.indices); val said = q.options[q.answerIndex]
-                if (task !in listOf(ShapeGoal.CLUES, ShapeGoal.BIGGER, ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM)) assertNotNull(q.figure)
+                if (task !in listOf(ShapeGoal.CLUES, ShapeGoal.BIGGER, ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM, ShapeGoal.SIGN_FIT)) assertNotNull(q.figure)
                 assertEquals("three answers", if (task in listOf(ShapeGoal.FOLD, ShapeGoal.FAIR)) 2 else 3, q.options.size)
                 val right = said.toIntOrNull()
                 when (task) {
@@ -274,6 +274,12 @@ class WordsAndPlanTest {
                     ShapeGoal.FAIR -> q.figure!!.cut!!.let { c -> assertEquals(if (c.shares.toSet().size == 1) "Yes" else "No", said); assertEquals(1f, c.shares.sum(), .001f); assertEquals(c.parts, c.shares.size) }
                     ShapeGoal.PART_NAME -> q.figure!!.cut!!.let { c -> assertTrue(c.fair); assertEquals(mapOf(2 to 1 to "one half", 4 to 1 to "one quarter", 4 to 3 to "three quarters")[c.parts to c.coloured], said) }
                     ShapeGoal.PART_OF -> q.figure!!.plates!!.let { assertEquals(it.loose, it.count * right!!); assertEquals(if ("half" in q.prompt) 2 else 4, it.count) }
+                    ShapeGoal.WHOLE -> q.figure!!.plates!!.let { assertEquals(it.each * if ("half" in q.prompt) 2 else 4, right) }
+                    ShapeGoal.DOUBLE -> { assertEquals(q.figure!!.tens.sum(), right); assertEquals(2 * q.prompt.filter { it.isDigit() }.toInt(), right) }
+                    ShapeGoal.TURN -> q.options.map { o -> Regex("\\d+").findAll(o).fold(1) { n, m -> n * m.value.toInt() } }.let { n -> val all = q.figure!!.plates!!.let { it.count * it.each }; assertEquals("only one has as many", 1, n.count { it == all }); assertEquals(all, n[q.answerIndex]) }
+                    ShapeGoal.LEFT_OVER -> q.figure!!.plates!!.let { assertEquals(it.loose % it.count, right) }
+                    ShapeGoal.MISSING -> { val (a, c) = Regex("\\d+").findAll(q.stimulus).map { it.value.toInt() }.toList(); assertEquals(c - a, right); assertEquals(a, q.figure!!.plates!!.loose) }
+                    ShapeGoal.SIGN_FIT -> { val n = q.stimulus.drop(4).toInt(); val fits = q.options.filter { if (q.stimulus[2] == '>') it.toInt() > n else it.toInt() < n }; assertEquals(listOf(said), fits); assertTrue(right!! > 0) }
                     else -> throw AssertionError("$task is not checked")
                 }
             }

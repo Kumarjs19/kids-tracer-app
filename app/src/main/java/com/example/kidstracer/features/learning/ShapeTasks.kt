@@ -22,7 +22,11 @@ enum class ShapeGoal(val step: StepKind) {
     /** Zero, and the signs for more, less and the same. */
     ZERO(StepKind.GROUPS), SIGNS(StepKind.SIGNS), SIGN_SUM(StepKind.SIGNS),
     /** Halves and quarters: fair cuts, their names, and a part of a heap. */
-    FAIR(StepKind.PARTS), PART_NAME(StepKind.PARTS), PART_OF(StepKind.PARTS),
+    FAIR(StepKind.PARTS), PART_NAME(StepKind.PARTS), PART_OF(StepKind.PARTS), WHOLE(StepKind.PARTS),
+    /** More with equal groups: doubles, turning the groups round, and what is left over. */
+    DOUBLE(StepKind.GROUPS), TURN(StepKind.GROUPS), LEFT_OVER(StepKind.GROUPS),
+    /** A number that is missing in a sum, and a number that fits a sign. */
+    MISSING(StepKind.SIGNS), SIGN_FIT(StepKind.SIGNS),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -214,6 +218,38 @@ object ShapeTasks {
             numbers(StepKind.PARTS, "What is $name of $all?", each, (listOf(all - n, if (n == 4) 2 * each else each + 1, each + 1, each + 2, all).filter { it != each && it > 0 }.distinct().take(2) + each).sorted(), plates(Plates(n, 0, all)),
                 "Share the $all dots on the $n plates, one by one. How many does one plate get?", "$n plates get $each each, so $name of $all is $each.")
         }
+        ShapeGoal.WHOLE -> ((2..6).shuffled(rnd).take(2).map { 2 to it } + (4 to 2 + rnd.nextInt(2))).map { (n, each) ->
+            val name = if (n == 2) "One half" else "One quarter"; val all = n * each
+            // The part itself with one or two more is the usual mistake.
+            numbers(StepKind.PARTS, "$name of a heap is $each. How many are in the whole heap?", all, (listOf(each + n, 2 * each, all + 1, all - 1).filter { it != all && it > each }.distinct().take(2) + all).sorted(), plates(Plates(1, each)),
+                "The whole heap has $n parts like this one: ${(1..n).joinToString(", ") { "${it * each}" }}.", "$n times $each is $all, so the whole heap is $all.")
+        }
+        ShapeGoal.DOUBLE -> (2..9).shuffled(rnd).take(PARTS).map { n ->
+            numbers(StepKind.GROUPS, "What is double $n?", 2 * n, listOf(n + 2, 2 * n, 2 * n + 1).distinct().let { if (it.size == 3) it else listOf(2 * n - 1, 2 * n, 2 * n + 1) }.sorted(), twice(n),
+                "Double means the same number twice. Count the blue cubes, then keep counting on the green ones.", "$n and $n make ${2 * n}.", "$n + $n")
+        }
+        ShapeGoal.TURN -> (2..5).flatMap { a -> (2..5).map { a to it } }.filter { it.first != it.second }.shuffled(rnd).take(PARTS).map { (c, e) ->
+            fun say(a: Int, b: Int) = "$a plates with $b each"
+            val o = listOf(say(e, c), say(c, e + 1), say(e, e)).shuffled(rnd)
+            Question(StepKind.GROUPS, "Which has just as many dots as this?", "", o, o.indexOf(say(e, c)), hint = "", canSay = false, explanation = "Here are ${c * e} dots. Count on by the number on one plate and find out which is ${c * e} too.",
+                praise = "$c × $e and $e × $c are both ${c * e}. You can turn it round.", figure = plates(Plates(c, e)))
+        }
+        ShapeGoal.LEFT_OVER -> (2..4).shuffled(rnd).map { c ->
+            val each = 1 + rnd.nextInt(3); val left = 1 + rnd.nextInt(c - 1); val all = c * each + left
+            numbers(StepKind.GROUPS, "Share $all dots fairly on $c plates. How many are left over?", left, (listOf(each, 0, left + 1, left + 2).filter { it != left }.distinct().take(2) + left).sorted(), plates(Plates(c, 0, all)),
+                "Go round and give one to every plate. Stop when there are not enough for all of them.", "Each plate gets $each. That uses ${c * each}, so $left ${if (left == 1) "is" else "are"} left over.")
+        }
+        ShapeGoal.MISSING -> (2..5).flatMap { a -> (1..5).map { a to it } }.filter { it.first != it.second }.shuffled(rnd).distinctBy { it.second }.take(PARTS).map { (a, b) ->
+            // Adding both numbers that can be seen is the usual mistake.
+            numbers(StepKind.SIGNS, "Which number is missing?", b, listOf(b, a + b, if (b == 1) 2 else b - 1).distinct().let { if (it.size == 3) it else it + (a + b + 1) }.sorted(), plates(Plates(0, 0, a)),
+                "Start with the $a dots. How many more do you need to get to ${a + b}?", "$a and $b make ${a + b}.", "$a + ? = ${a + b}", "$a and how many more make ${a + b}?")
+        }
+        ShapeGoal.SIGN_FIT -> (4..15).shuffled(rnd).take(PARTS).mapIndexed { i, n ->
+            // The number itself is always offered, because it is neither more nor less.
+            val more = if (i < 2) i == 0 else rnd.nextBoolean(); val right = if (more) n + 1 + rnd.nextInt(4) else n - 1 - rnd.nextInt(3); val other = if (more) n - 1 - rnd.nextInt(3) else n + 1 + rnd.nextInt(4)
+            numbers(StepKind.SIGNS, "Which number can stand in the gap?", right, listOf(right, n, other).sorted(), null,
+                "The wide side of the sign looks at the bigger number. Is $n the bigger or the smaller one here?", "$right is ${if (more) "more" else "less"} than $n.", "? ${if (more) ">" else "<"} $n")
+        }.shuffled(rnd)
         ShapeGoal.SHADOW -> listOf(Shadows(1, 3, 1), Shadows(1, 2, 2), Shadows(1, 3, 2), Shadows(2, 4, 2), Shadows(1, 2, 3), Shadows(2, 4, 1)).shuffled(rnd).take(PARTS).map { s ->
             // The length of the shadow itself is always offered, unless it is the right answer.
             val long = s.tree * s.times
@@ -287,7 +323,8 @@ object ShapeTasks {
     }
 
     private fun tens(vararg n: Int) = Figure(tens = n.toList(), spoken = n.joinToString(", and ") { "${it / 10} ${if (it / 10 == 1) "bar" else "bars"} of ten with ${it % 10} single ${if (it % 10 == 1) "cube" else "cubes"}" })
-    private fun plates(p: Plates) = Figure(plates = p, spoken = if (p.each > 0) "${p.count} plates with ${p.each} dots each" else if (p.count == 0) "${p.loose} dots" else "${p.loose} dots and ${p.count} empty plates")
+    private fun twice(n: Int) = Figure(tens = listOf(n, n), spoken = "$n blue cubes and $n green cubes")
+    private fun plates(p: Plates) = Figure(plates = p, spoken = if (p.each > 0) "${if (p.count == 1) "1 plate" else "${p.count} plates"} with ${p.each} dots each" else if (p.count == 0) "${p.loose} dots" else "${p.loose} dots and ${p.count} empty plates")
 
     /** What the lesson shows before it asks. These are the numbers in the lesson's own words. */
     fun example(task: ShapeGoal): Figure? = when (task) {
@@ -319,6 +356,12 @@ object ShapeTasks {
         ShapeGoal.FAIR -> cut(Cut(true, 2))
         ShapeGoal.PART_NAME -> cut(Cut(true, 4, 1))
         ShapeGoal.PART_OF -> plates(Plates(2, 3))
+        ShapeGoal.WHOLE -> plates(Plates(2, 4))
+        ShapeGoal.DOUBLE -> twice(4)
+        ShapeGoal.TURN -> plates(Plates(2, 5))
+        ShapeGoal.LEFT_OVER -> plates(Plates(3, 2, 1))
+        ShapeGoal.MISSING -> Figure(plates = Plates(0, 0, 3), lines = listOf("3 + ? = 5"), spoken = "3 dots. 3 and how many more make 5?")
+        ShapeGoal.SIGN_FIT -> Figure(lines = listOf("? > 6"), spoken = "A gap, the sign for more than, and 6")
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.example(task)
     }
 

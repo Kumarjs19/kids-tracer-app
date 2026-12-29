@@ -8035,6 +8035,36 @@
       "hint": "How many times do you see the same number? That number comes first.",
       "shapes": "TIMES"
      }
+    },
+    {
+     "id": "group:double",
+     "symbol": "Doubles",
+     "emoji": "👟",
+     "hands": {
+      "teach": "Double means the same number twice. Here are 4 blue cubes and 4 green cubes. Double 4 is 8.",
+      "hint": "Say the number twice and put both together.",
+      "shapes": "DOUBLE"
+     }
+    },
+    {
+     "id": "group:turn",
+     "symbol": "Turn it round",
+     "emoji": "🔁",
+     "hands": {
+      "teach": "2 plates with 5 dots each are 10 dots. 5 plates with 2 dots each are 10 dots too. 2 × 5 is the same as 5 × 2.",
+      "hint": "Change the two numbers round. How many plates are there now, and how many dots on each?",
+      "shapes": "TURN"
+     }
+    },
+    {
+     "id": "group:left",
+     "symbol": "What is left over?",
+     "emoji": "🍬",
+     "hands": {
+      "teach": "7 dots and 3 plates. Every plate gets 2. Then 1 dot is left. It is not enough for all 3 plates, so it is left over.",
+      "hint": "Give one to every plate, again and again. What is left at the end?",
+      "shapes": "LEFT_OVER"
+     }
     }
    ]
   },
@@ -14224,6 +14254,26 @@
       "hint": "Work out the sum first. Say the number softly. Then compare it.",
       "shapes": "SIGN_SUM"
      }
+    },
+    {
+     "id": "zero:gap",
+     "symbol": "The missing number",
+     "emoji": "🔎",
+     "hands": {
+      "teach": "3 and something make 5. Start with 3 and count on to 5: 4, 5. That is 2 more. So the missing number is 2.",
+      "hint": "Start with the number you see. Count on to the number at the end. How many steps was that?",
+      "shapes": "MISSING"
+     }
+    },
+    {
+     "id": "zero:fit",
+     "symbol": "Which number fits?",
+     "emoji": "🐊",
+     "hands": {
+      "teach": "The wide side of the sign looks at the gap. So the number in the gap has to be more than 6. 7 fits, and 10 fits. 6 does not fit, because it is not more than 6.",
+      "hint": "Look at the wide side of the sign first. That is where the bigger number goes.",
+      "shapes": "SIGN_FIT"
+     }
     }
    ],
    "trace_prefix": ""
@@ -14267,6 +14317,16 @@
       "teach": "Half of 6 dots: share them on 2 plates. Every plate gets 3. So half of 6 is 3.",
       "hint": "For a half use 2 plates. For a quarter use 4 plates. Put one dot on each, again and again.",
       "shapes": "PART_OF"
+     }
+    },
+    {
+     "id": "part:whole",
+     "symbol": "From a part to the whole",
+     "emoji": "🧩",
+     "hands": {
+      "teach": "One half of a heap is 4 dots. The other half has 4 dots too. So the whole heap has 8 dots.",
+      "hint": "For a half, take the part twice. For a quarter, take it four times.",
+      "shapes": "WHOLE"
      }
     }
    ],
