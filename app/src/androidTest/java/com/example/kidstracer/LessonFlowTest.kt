@@ -78,6 +78,8 @@ import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
 import com.example.kidstracer.features.learning.Kannada
+import com.example.kidstracer.features.learning.KannadaHeard
+import com.example.kidstracer.features.learning.KannadaListener
 import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.SentenceBuilder
@@ -593,6 +595,16 @@ class LessonFlowTest {
         waitFor("Well done!"); tap("Next", exact = true)
     }
 
+    /** The real model on the device, with a word from a computer voice. A child's voice is harder. */
+    @Test fun aSpokenKannadaWordIsHeard() {
+        val b = InstrumentationRegistry.getInstrumentation().context.assets.open("akasha.wav").readBytes()
+        val pcm = java.nio.ByteBuffer.wrap(b, 44, b.size - 44).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        val quiet = 4800; val sound = FloatArray(pcm.remaining() + 2 * quiet).also { for (i in 0 until pcm.remaining()) it[quiet + i] = pcm[i] / 32768f }
+        val ear = KannadaListener(context); val t = System.currentTimeMillis()
+        val right = ear.judge(sound, "ಆಕಾಶ"); Log.i("KTPIC", "HEARD $right after ${System.currentTimeMillis() - t} ms, loading included")
+        assertEquals(KannadaHeard.Yes("ಆಕಾಶ"), right); assertTrue("${ear.judge(sound, "ಮಳೆ")}", ear.judge(sound, "ಮಳೆ") is KannadaHeard.NotYet)
+    }
+
     @Test fun aKannadaLessonIsMetWrittenAndAsked() {
         val kannada = Kannada.parse(context.assets.open("kannada.json").bufferedReader().readText()); val set = kannada.sets[0]
         tap("Letters, words, numbers"); tap("Vowels 1")
@@ -668,7 +680,8 @@ class LessonFlowTest {
         val j = content.journey("animal_life")!!; val i = j.items[1]
         openLesson(j.title, i.symbol); tap("Next", exact = true)
         val q = Quizzes.ask(i.quiz!!, Random(saved().seed * 31 + StepKind.QUIZ.ordinal))[0]
-        waitFor(q.prompt); picture("smallask"); tap(q.options[(q.answerIndex + 1) % q.options.size], exact = true); waitFor("Good try!"); ui.waitForIdle(); picture("smallwrong")
+        waitFor(q.prompt); picture("smallask"); ui.onNode(hasText("✕ Stop")).fetchSemanticsNode().let { assertTrue("the page starts at the top: ${it.boundsInRoot}", it.boundsInRoot.top < 60 * m.density) }
+         tap(q.options[(q.answerIndex + 1) % q.options.size], exact = true); waitFor("Good try!"); ui.waitForIdle(); picture("smallwrong")
         tap(q.options[q.answerIndex], exact = true); waitFor(q.praise); inView("Next one"); picture("smallright")
     }
 

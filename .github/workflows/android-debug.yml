@@ -86,6 +86,8 @@ jobs:
 
   screen-tests:
     runs-on: ubuntu-latest
+    env:
+      SCREEN_TESTS: 1
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,2 @@
+akasha.wav is the Kannada word for sky, spoken by the computer voice indic-tiny-tts-kannada (male voice, CC-BY-4.0, by Sulabh Katiyar,
+trained on the Rasa dataset by AI4Bharat, CC-BY-4.0), resampled to 16 kHz. It is only used by the tests and is not part of the app.

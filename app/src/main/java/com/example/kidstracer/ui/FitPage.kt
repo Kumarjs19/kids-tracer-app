@@ -68,7 +68,8 @@ fun FitPage(
                         val wide = (c.maxWidth / s).roundToInt()
                         val p = m.measure(Constraints(minWidth = wide, maxWidth = wide))
                         scale = fitter.next(p.height, room, s)
-                        layout(c.maxWidth, ceil(p.height * s).toInt()) { p.placeWithLayer(0, 0) { scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 0f) } }
+                        // Never less high than the room: Android would put the page in the middle of it, and the way back would jump up and down.
+                        layout(c.maxWidth, maxOf(ceil(p.height * s).toInt(), c.minHeight)) { p.placeWithLayer(0, 0) { scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 0f) } }
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(gap), content = content,

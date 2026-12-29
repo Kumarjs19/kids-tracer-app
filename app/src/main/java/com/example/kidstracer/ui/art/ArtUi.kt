@@ -106,7 +106,8 @@ fun TutuOwl(mood: Owl.Mood, modifier: Modifier = Modifier, playful: Boolean = fa
     // Right: two hops. Not right yet: the head goes from side to side, and then it thinks along.
     val sway = remember { Animatable(0f) }
     LaunchedEffect(mood, news) {
-        sway.snapTo(0f)
+        // What it was still doing about the answer before is over.
+        played = null; sway.snapTo(0f)
         if (mood == Owl.Mood.CHEER) repeat(2) { hop.animateTo(-.13f, tween(150)); hop.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)) }
         if (mood == Owl.Mood.OOPS) { for (a in listOf(-9f, 8f, -5f, 0f)) sway.animateTo(a, tween(170)); delay(3500); played = Owl.Mood.THINK; delay(2500); played = null }
     }

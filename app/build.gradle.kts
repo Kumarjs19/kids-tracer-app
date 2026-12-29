@@ -20,6 +20,8 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        // Phones, and 64-bit emulators. The emulator of the screen tests is a 32-bit PC.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") + if (System.getenv("SCREEN_TESTS") != null) listOf("x86") else emptyList() }
     }
 
     buildTypes {
@@ -67,6 +69,8 @@ android {
 dependencies {
     // Android Core
     implementation("androidx.core:core-ktx:1.12.0")
+    // Runs the small speech model that hears Kannada words on the phone itself.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
     implementation("androidx.activity:activity-compose:1.8.0")
 

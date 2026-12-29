@@ -168,6 +168,7 @@ private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Uni
         if (item.kind == KnKind.LETTER && item.inside) Text("Look for ${item.symbol} inside the word.", style = MaterialTheme.typography.bodyMedium)
     }
     if (voice.kannadaReady && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Say it slowly") }
+    if (SayKannada.canHear(item.word)) SayItInKannada(id, item.word, voice)
     PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
 }
 
