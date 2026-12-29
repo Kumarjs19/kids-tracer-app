@@ -53,6 +53,7 @@ import com.example.kidstracer.ui.enters
 import kotlin.random.Random
 
 private const val PRACTICE = "practice"
+private const val FAMILIES = "families"
 
 /** All Kannada lessons, and one lesson at a time. See [Kannada]. */
 @Composable
@@ -73,6 +74,12 @@ fun KannadaScreen(onBack: () -> Unit) {
 
     if (kannada == null) Column(Modifier.padding(16.dp)) { TextButton(onClick = onBack) { Text("‹ Back") }; Text("The Kannada lessons could not be loaded.") }
     else if (open == null) KannadaList(kannada, marks, voice, onBack, ::start)
+    else if (open == FAMILIES) KannadaFamiliesScreen(KannadaFamilies.letters.filter { KannadaFamilies.id(it) in marks }.toSet(), voice, onBack = { voice.stopSpeaking(); open = null }) { letter, right, asked ->
+        val old = book.of(learner); val id = KannadaFamilies.id(letter)
+        book.save(learner, Kannada.after(old, listOf(id), listOf(id to (right * 2 > asked)), System.currentTimeMillis()))
+        ProgressRepository(store).record(Activity.LESSON, id, right, asked, learner)
+        done++
+    }
     else {
         androidx.activity.compose.BackHandler { voice.stopSpeaking(); open = null }
         // The pages are made once from what was known at the start, also after the phone was turned.
@@ -95,7 +102,7 @@ private fun KannadaList(kannada: Kannada, marks: Map<String, KnMark>, voice: Les
     Column(Modifier.fillMaxSize().verticalScroll(remember { ScrollState(0) }).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("‹ Back") }
         Text("Kannada  ಕನ್ನಡ", style = MaterialTheme.typography.headlineMedium)
-        Text("${marks.values.count { it.known }} of ${kannada.items.size} known", style = MaterialTheme.typography.bodyMedium)
+        Text("${kannada.items.count { marks[it.id]?.known == true }} of ${kannada.items.size} known", style = MaterialTheme.typography.bodyMedium)
         if (voice.started && !voice.kannadaReady) MascotFeedback("No Kannada voice on this phone yet. Ask a grown-up: Settings, Text-to-speech, Kannada.")
         if (due.isNotEmpty()) ChunkyButton({ onOpen(PRACTICE) }, Modifier.fillMaxWidth(), face = Color(0xFFFFE9A8), edge = Color(0xFFD9BE6A)) {
             Column(Modifier.fillMaxWidth()) {
@@ -113,6 +120,17 @@ private fun KannadaList(kannada: Kannada, marks: Map<String, KnMark>, voice: Les
                         Text(s.english + if (s == next) "  ·  next" else "", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
                     }
                     Text(if (known == s.items.size) "⭐" else if (met) "$known of ${s.items.size}" else "", color = KidsColors.slate)
+                }
+            }
+            // Once the signs have been met, every letter can take all of them.
+            if (s.id == "signs-4") ChunkyButton({ onOpen(FAMILIES) }, Modifier.fillMaxWidth(), face = Color(0xFFD6E8FF), edge = Color(0xFF9DBCE0)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("ಗುಣಿತಾಕ್ಷರ", fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
+                        Text("Letter families", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
+                    }
+                    val seen = KannadaFamilies.letters.count { KannadaFamilies.id(it) in marks }
+                    if (seen > 0) Text("$seen of ${KannadaFamilies.letters.size}", color = KidsColors.slate)
                 }
             }
         }

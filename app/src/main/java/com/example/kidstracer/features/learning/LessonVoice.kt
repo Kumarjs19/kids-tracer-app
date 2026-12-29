@@ -67,6 +67,9 @@ class LessonVoice(context: Context) {
         tts.speak(sumsSaid(text), lang, if (slow) SLOW else NORMAL, onDone = onDone)
     }
 
+    /** Whether this very text can be heard: as a clip of the app, or with the phone's Kannada voice. */
+    fun canSayKannada(kannada: String): Boolean = clips.has(kannada) || kannadaReady && phoneKannada
+
     /** Says [english] and then [kannada], each with its own voice. A part without a voice, or without words, is left out. */
     fun sayKannada(english: String, kannada: String, slow: Boolean = false) {
         stopSpeaking()
