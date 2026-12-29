@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.features.worksheet.ui.detectDrawOrPinch
 import com.example.kidstracer.ui.Text
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.TextPainter
@@ -12,7 +13,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -188,7 +188,7 @@ private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Un
         Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(24.dp)).clipToBounds()
             .onSizeChanged { paper = it }
             .semantics { contentDescription = "Writing space for ${item.symbol}" }
-            .pointerInput(id) { detectDragGestures(onDragStart = { now = listOf(it) }, onDragEnd = { strokes += now; now = emptyList() }, onDragCancel = { strokes += now; now = emptyList() }) { c, _ -> c.consume(); now = now + c.position } },
+            .pointerInput(id) { detectDrawOrPinch({ now = listOf(it) }, { now = now + it }, { strokes += now; now = emptyList() }, { now = emptyList() }, { _, _, _ -> }) },
         contentAlignment = Alignment.Center,
     ) {
         Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1, onTextLayout = { letter = it })

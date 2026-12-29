@@ -117,19 +117,18 @@ private fun ReadForAMinute(form: GrowthForm, onDone: (Int) -> Unit) {
     var took by rememberSaveable { mutableLongStateOf(0L) }
     // The places of the words that were not read right.
     var missed by rememberSaveable { mutableStateOf("") }
-    var left by remember { mutableIntStateOf(60) }
     val out = missed.split(',').mapNotNull { it.toIntOrNull() }.toSet()
     val running = from > 0L && took == 0L
     val timeUp = took >= GrowthCheck.MINUTE_MS
     LaunchedEffect(running) {
         while (running) {
             val ms = SystemClock.elapsedRealtime() - from
-            left = ((GrowthCheck.MINUTE_MS - ms + 999) / 1000).toInt().coerceAtLeast(0)
             if (ms >= GrowthCheck.MINUTE_MS) { took = GrowthCheck.MINUTE_MS; break }
             delay(200)
         }
     }
-    Top(GrowthPart.READING, if (running) "  ·  $left s" else "")
+    // No clock on the page: the child should read calmly, not fast.
+    Top(GrowthPart.READING, "")
     Text(when {
         from == 0L -> "Tap Start when your child begins to read. Tap each word that goes wrong. Wait 3 seconds before you say a word for them, and tap it too."
         timeUp -> "Time is up. Tap the last word that your child read."

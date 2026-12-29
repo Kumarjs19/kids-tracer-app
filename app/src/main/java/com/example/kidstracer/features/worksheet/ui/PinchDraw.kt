@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -12,20 +11,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.example.kidstracer.features.worksheet.engine.Hand
+import com.example.kidstracer.features.worksheet.engine.HandAct
+import com.example.kidstracer.features.worksheet.engine.Touch
 
 /**
- * One finger draws. Two or more fingers only zoom and pan, and never leave a mark.
- *
- * - A stroke starts only after the finger has moved past the touch slop, so a pinch that begins with one finger
- *   landing a moment early does not start drawing.
- * - If a second finger lands during a stroke, the stroke is cancelled with [onDrawCancel] (the caller discards it),
- *   and the gesture stays a pinch until every finger is lifted, so a lifted finger cannot suddenly start drawing.
- * - A quick tap that did not draw or pinch, followed by another within 350 ms, is a double tap ([onDoubleTap]).
+ * One finger or a pen draws, two fingers zoom and slide, and a hand that rests on the glass is ignored. [Hand] has the rules.
  *
  * Positions are in this element's own coordinates. The element must not itself be zoomed (zoom the content inside it),
  * otherwise the fingers' coordinates would shift while pinching.
@@ -38,49 +35,27 @@ suspend fun PointerInputScope.detectDrawOrPinch(
     onPinch: (centroid: Offset, pan: Offset, zoom: Float) -> Unit,
     onDoubleTap: () -> Unit = {},
 ) {
-    var lastTapAt = 0L
-    var lastTapPos = Offset.Zero
+    val hand = Hand(viewConfiguration.touchSlop)
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        val slop = viewConfiguration.touchSlop
-        var started = false
-        var pinching = false
-        var lastUp = down.uptimeMillis
-        var lastPos = down.position
-        do {
-            val event = awaitPointerEvent()
-            lastUp = event.changes.first().uptimeMillis
+        var event = awaitPointerEvent()
+        while (true) {
             val pressed = event.changes.filter { it.pressed }
-            if (pressed.size >= 2) {
-                if (started) { onDrawCancel(); started = false }
-                pinching = true
-                val zoom = event.calculateZoom()
-                val pan = event.calculatePan()
-                val centroid = event.calculateCentroid(useCurrent = true)
-                if (zoom != 1f || pan != Offset.Zero) onPinch(centroid, pan, zoom)
-                event.changes.forEach { if (it.positionChanged()) it.consume() }
-            } else if (!pinching && pressed.size == 1) {
-                val ch = pressed[0]
-                lastPos = ch.position
-                if (!started) {
-                    if ((ch.position - down.position).getDistance() > slop) {
-                        started = true
-                        onDrawStart(down.position)
-                        onDraw(ch.position)
-                        ch.consume()
+            hand.on(event.changes.first().uptimeMillis, pressed.map { Touch(it.id.value, it.position.x, it.position.y, it.type == PointerType.Stylus) }).forEach { a ->
+                when (a) {
+                    is HandAct.Start -> onDrawStart(Offset(a.x, a.y))
+                    is HandAct.Draw -> onDraw(Offset(a.x, a.y))
+                    HandAct.End -> onDrawEnd()
+                    HandAct.Cancel -> onDrawCancel()
+                    HandAct.DoubleTap -> onDoubleTap()
+                    HandAct.Pinch -> {
+                        val zoom = event.calculateZoom(); val pan = event.calculatePan()
+                        if (zoom != 1f || pan != Offset.Zero) onPinch(event.calculateCentroid(useCurrent = true), pan, zoom)
                     }
-                } else if (ch.positionChanged()) {
-                    onDraw(ch.position)
-                    ch.consume()
                 }
             }
-        } while (event.changes.any { it.pressed })
-        if (started) onDrawEnd()
-        else if (!pinching && lastUp - down.uptimeMillis < 300L) {
-            if (lastUp - lastTapAt < 350L && (lastPos - lastTapPos).getDistance() < slop * 6) {
-                lastTapAt = 0L
-                onDoubleTap()
-            } else { lastTapAt = lastUp; lastTapPos = lastPos }
+            if (hand.busy) event.changes.forEach { if (it.positionChanged()) it.consume() }
+            if (pressed.isEmpty()) break
+            event = awaitPointerEvent()
         }
     }
 }
