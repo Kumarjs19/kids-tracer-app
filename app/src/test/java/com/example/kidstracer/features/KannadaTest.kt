@@ -82,4 +82,21 @@ class KannadaTest {
         l.filter { it.options.isNotEmpty() }.zipWithNext().forEach { (p, q) -> assertNotEquals(p.item.id, q.item.id) }
         assertNull(kannada.next(kannada.items.associate { it.id to KnMark() }))
     }
+
+    /** Every form is checked against the letters and signs of the lessons and against Unicode's own names. */
+    @Test fun aFamilyIsTheLetterWithEverySign() {
+        assertEquals(kannada.items.filter { it.kind == KnKind.LETTER && it.symbol.length == 1 && it.symbol[0] >= 'ಕ' && it.symbol !in listOf("ಙ", "ಞ") }.map { it.symbol }, KannadaFamilies.letters)
+        val ka = KannadaFamilies.of("ಕ"); assertEquals("ಕ ಕಾ ಕಿ ಕೀ ಕು ಕೂ ಕೃ ಕೆ ಕೇ ಕೈ ಕೊ ಕೋ ಕೌ ಕಂ ಕಃ".split(" "), ka.map { it.symbol }); assertEquals("ka", ka[0].roman); assertEquals("koo", ka[11].roman)
+        val vowel = mapOf("aa" to "AA", "i" to "I", "ii" to "II", "u" to "U", "uu" to "UU", "ru" to "VOCALIC R", "e" to "E", "ee" to "EE", "ai" to "AI", "o" to "O", "oo" to "OO", "au" to "AU")
+        for (l in KannadaFamilies.letters) {
+            val f = KannadaFamilies.of(l); assertEquals(15, f.map { it.symbol }.distinct().size)
+            f.drop(1).dropLast(2).forEach { m -> assertEquals("KANNADA VOWEL SIGN ${vowel[m.roman.removePrefix(f[0].roman.dropLast(1))]}", Character.getName(m.sign.single().code)) }
+            repeat(5) { seed ->
+                val q = KannadaFamilies.questions(l, Random(seed)); assertEquals(KannadaFamilies.ASKED, q.map { it.member }.distinct().size)
+                q.forEach { assertEquals(3, it.options.distinct().size); assertTrue(it.member.symbol in it.options) }
+            }
+        }
+        // The lessons write the same letters in the same way.
+        kannada.items.filter { it.kind == KnKind.SIGN }.forEach { i -> assertTrue(i.symbol, KannadaFamilies.of(i.symbol.take(1)).any { it.symbol == i.symbol }) }
+    }
 }

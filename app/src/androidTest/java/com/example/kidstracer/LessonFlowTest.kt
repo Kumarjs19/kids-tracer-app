@@ -600,6 +600,21 @@ class LessonFlowTest {
         assertTrue("room to write", inView(hasContentDescription("Lines to write on"), "The page").let { it.height * 6 > it.width }); inView(hasText("I'm done"), "The button"); turn(false)
     }
 
+    @Test fun aKannadaLetterMeetsAllItsSigns() {
+        tap("Kannada", exact = true); tap("Letter families"); ui.waitForIdle(); picture("families")
+        ui.onNode(hasContentDescription("Family of ಕ") and hasClickAction()).performClick(); waitFor("The family of ಕ")
+        ui.onNode(hasContentDescription("ಕೀ") and hasClickAction()).performClick(); waitFor("kii"); picture("family"); tap("Put them together")
+        repeat(6) { n ->
+            waitFor("${n + 1} of 6"); if (n == 0) picture("familyask")
+            // Only the right answer brings the button to go on.
+            val answers = ui.onAllNodes(hasClickAction() and SemanticsMatcher("one letter with its sign") { node -> node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString("") { it.text }.let { it.length == 2 && it[0] == 'ಕ' } })
+            val go = hasText(if (n < 5) "Next one" else "Finish") and hasClickAction()
+            for (i in 0..2) { if (ui.onAllNodes(go).fetchSemanticsNodes().isNotEmpty()) break; answers[i].performClick(); ui.waitForIdle() }
+            press(go)
+        }
+        await(hasContentDescription("Family of ಕ, done")); back(); waitFor("1 of ${com.example.kidstracer.features.learning.KannadaFamilies.letters.size}")
+    }
+
     @Test fun eachSubjectAsksForItsOwnLessonsAgain() {
         listOf("letter:A", "number:3").forEach { MasteryTracker(store) { MasteryTracker.DAY_MS }.apply(child(), LessonOutcome(it, listOf(true, true), 0, true)) }
         app.recreate(); tap("Reading", exact = true); waitFor("Time to remember!")
