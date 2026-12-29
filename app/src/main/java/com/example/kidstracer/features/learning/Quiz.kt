@@ -58,6 +58,8 @@ object Quizzes {
             if (c.because.isBlank() || c.emoji.isBlank()) add("$id: \"${c.ask} ${c.text}\" needs a reason and a picture")
             for (s in listOf(c.ask, c.text, c.because)) ARTICLE.find(s)?.let { add("$id: \"${it.value}\" needs the other one of a and an") }
             if (c.text.isEmpty() && Regex("[a-z]+").findAll(c.ask.lowercase()).any { it.value == c.right.lowercase() }) add("$id: \"${c.ask}\" gives the answer away")
+            // A child soon learns to pick the longest answer without reading it.
+            if (c.right.length > 12 && c.right.length > 1.6 * (c.wrong.maxOfOrNull { it.length } ?: 0)) add("$id: \"${c.right}\" stands out, because it is much longer than the others")
         }
     }
 }

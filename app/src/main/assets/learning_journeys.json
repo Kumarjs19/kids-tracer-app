@@ -262,10 +262,13 @@
     "my_body",
     "animal_life",
     "safe_and_well",
+    "talk_and_team",
     "our_india",
     "fruits_and_seeds",
     "weather_and_seasons",
     "made_of",
+    "light_sound_air",
+    "step_by_step",
     "try_and_see"
    ]
   },
@@ -8592,8 +8595,8 @@
         "ask": "How does a frog catch a fly?",
         "right": "with its sticky tongue",
         "wrong": [
-         "with its feet",
-         "with its ears"
+         "with its wet back feet",
+         "with its round ears"
         ],
         "because": "A frog shoots out its long, sticky tongue."
        },
@@ -8612,8 +8615,8 @@
         "ask": "How does a butterfly drink from a flower?",
         "right": "through a long, thin tube",
         "wrong": [
-         "with a spoon",
-         "with big teeth"
+         "with a small, flat spoon",
+         "with its big, sharp teeth"
         ],
         "because": "Its mouth is like a straw. It sucks up sweet juice called nectar."
        },
@@ -8642,8 +8645,8 @@
         "ask": "How does a giraffe reach the leaves on a tall tree?",
         "right": "with its long neck and tongue",
         "wrong": [
-         "with its tail",
-         "with a trunk"
+         "with its short, thin tail",
+         "with a trunk like an elephant"
         ],
         "because": "Its long neck reaches up, and its long tongue pulls the leaves off."
        },
@@ -8662,8 +8665,8 @@
         "ask": "How does a squirrel open a nut?",
         "right": "with its strong front teeth",
         "wrong": [
-         "with its tail",
-         "with a beak"
+         "with its big, soft tail",
+         "with a long, thin beak"
         ],
         "because": "Its front teeth bite through the hard shell."
        },
@@ -9195,8 +9198,8 @@
         "ask": "What is the big seed of an avocado called?",
         "right": "a pit, or a stone",
         "wrong": [
-         "a pip",
-         "a kernel"
+         "a leaf, or a stem",
+         "a grain of rice"
         ],
         "because": "An avocado has a pit. We can say stone too."
        },
@@ -9417,8 +9420,8 @@
         "ask": "What can a flower turn into?",
         "right": "a fruit with seeds",
         "wrong": [
-         "a root",
-         "a leaf"
+         "a root in the ground",
+         "a big, green leaf"
         ],
         "because": "When the flower is finished, a fruit with seeds can grow."
        },
@@ -9871,8 +9874,8 @@
         "text": "I hit the ball with a bat.",
         "right": "for hitting a ball",
         "wrong": [
-         "an animal",
-         "a shoe"
+         "an animal that flies",
+         "a shoe for running"
         ],
         "because": "This bat is for cricket. The other bat flies at night."
        },
@@ -10003,8 +10006,8 @@
         "text": "I drink a glass of milk.",
         "right": "a cup you can see through",
         "wrong": [
-         "a window",
-         "a bowl of rice"
+         "a window in the wall",
+         "a bowl of hot rice"
         ],
         "because": "We drink from a glass. Windows are made of glass too."
        },
@@ -10014,8 +10017,8 @@
         "text": "I got a letter from Grandma.",
         "right": "a message on paper",
         "wrong": [
-         "a, b or c",
-         "a small box"
+         "a, b, c and so on",
+         "a small, square box"
         ],
         "because": "This letter comes by post. a, b and c are letters too."
        }
@@ -10562,8 +10565,8 @@
         "ask": "What do we use to roll dough flat?",
         "right": "a rolling pin",
         "wrong": [
-         "a whisk",
-         "a ladle"
+         "a small whisk",
+         "a soup ladle"
         ],
         "because": "We roll the pin over the dough, for a chapati or a roti."
        },
@@ -10612,8 +10615,8 @@
         "ask": "What do we use to find out how much milk we need?",
         "right": "a measuring cup",
         "wrong": [
-         "a grater",
-         "tongs"
+         "a cheese grater",
+         "a pair of tongs"
         ],
         "because": "A measuring cup has lines with numbers."
        }
@@ -11617,8 +11620,8 @@
         "ask": "How did the mango come down?",
         "right": "the monkey shook the branch",
         "wrong": [
-         "Anu climbed up",
-         "the wind blew"
+         "Anu climbed up and got it",
+         "the wind blew it down"
         ],
         "because": "The monkey shook the branch, and the mango fell.",
         "line": 4
@@ -12046,8 +12049,8 @@
         "ask": "What did Kabir do at the end?",
         "right": "he let her fly the kite",
         "wrong": [
-         "he ran home",
-         "he cried"
+         "he ran home with the kite",
+         "he sat down and cried"
         ],
         "because": "He let the old lady fly the kite too.",
         "line": 4
@@ -12703,8 +12706,8 @@
         "ask": "What should be on your plate?",
         "right": "many different foods",
         "wrong": [
-         "only sweets",
-         "only chips"
+         "only sweets and cake",
+         "only chips and cola"
         ],
         "because": "Different foods help the body in different ways."
        },
@@ -12925,8 +12928,8 @@
         "ask": "Which of these can a baby not do yet?",
         "right": "ride a bicycle",
         "wrong": [
-         "sleep",
-         "cry"
+         "sleep all night",
+         "cry and smile"
         ],
         "because": "Riding needs strong legs and good balance. That comes later."
        },
@@ -12935,8 +12938,8 @@
         "ask": "What can we use to see how tall you are?",
         "right": "a measuring tape",
         "wrong": [
-         "a clock",
-         "a spoon"
+         "an alarm clock",
+         "a wooden spoon"
         ],
         "because": "A tape shows how long or how tall something is."
        },
@@ -13160,8 +13163,8 @@
         "ask": "A window upstairs is open. What do you do?",
         "right": "keep away from it",
         "wrong": [
-         "lean out",
-         "climb up"
+         "lean out and wave",
+         "climb on the frame"
         ],
         "because": "A fall from a window can hurt you badly."
        },
@@ -13170,8 +13173,8 @@
         "ask": "A bottle has cleaning water in it. Who may use it?",
         "right": "only a grown-up",
         "wrong": [
-         "any child",
-         "the baby"
+         "any thirsty child",
+         "the little baby"
         ],
         "because": "Things for cleaning can burn the skin or make you ill."
        }
@@ -13266,8 +13269,8 @@
         "ask": "Your ball rolls onto the road. What do you do?",
         "right": "stop and call a grown-up",
         "wrong": [
-         "run after it",
-         "kick it back"
+         "run after it very fast",
+         "kick it back over the road"
         ],
         "because": "A driver may not see you. A ball can wait."
        },
@@ -13332,8 +13335,8 @@
         "ask": "Someone tells you to keep a secret that makes you feel bad. What do you do?",
         "right": "tell a grown-up you trust",
         "wrong": [
-         "keep it",
-         "forget it"
+         "keep it and stay sad",
+         "promise to tell nobody"
         ],
         "because": "You may always tell. It is not your fault."
        },
@@ -13342,8 +13345,8 @@
         "ask": "You do not want a hug. What can you do?",
         "right": "say no, thank you",
         "wrong": [
-         "cry alone",
-         "say sorry"
+         "let them hug me",
+         "hide and feel bad"
         ],
         "because": "It is your body. You may say no, also to people you know."
        },
@@ -13352,8 +13355,8 @@
         "ask": "A game asks for your name and where you live. What do you do?",
         "right": "ask your parents first",
         "wrong": [
-         "type it in",
-         "send a photo"
+         "type in all of it",
+         "send a photo of home"
         ],
         "because": "Our name and address are private."
        },
@@ -13534,8 +13537,8 @@
         "ask": "Who can help you when you are lost?",
         "right": "a police officer",
         "wrong": [
-         "a cat",
-         "nobody"
+         "a cat on the wall",
+         "nobody in the world"
         ],
         "because": "Police officers help people find each other."
        },
@@ -13554,8 +13557,8 @@
         "ask": "Somebody you do not know says: come into my car. What do you do?",
         "right": "say no and go to your grown-up",
         "wrong": [
-         "get in quickly",
-         "ask for sweets"
+         "get in, because it rains",
+         "ask for sweets and get in"
         ],
         "because": "Never go away with anybody without asking your grown-up."
        },
@@ -13564,8 +13567,8 @@
         "ask": "A helper asks who you are. What do you say?",
         "right": "your full name",
         "wrong": [
-         "a joke",
-         "nothing"
+         "a funny joke",
+         "nothing at all"
         ],
         "because": "With your name the helper can find your family."
        },
@@ -13670,8 +13673,8 @@
         "ask": "You are in the lake and hear thunder. What now?",
         "right": "get out of the water",
         "wrong": [
-         "swim further",
-         "dive down"
+         "swim further away",
+         "dive down very deep"
         ],
         "because": "Lightning can strike water."
        },
@@ -13991,8 +13994,8 @@
         "ask": "Where in India does snow fall in winter?",
         "right": "high in the mountains",
         "wrong": [
-         "on the beach",
-         "in the desert"
+         "on the beach in Goa",
+         "in the desert sand"
         ],
         "because": "It snows high up in the Himalayas."
        },
@@ -14037,8 +14040,8 @@
         "ask": "What are clouds made of?",
         "right": "tiny drops of water",
         "wrong": [
-         "cotton",
-         "smoke"
+         "soft white cotton",
+         "smoke from a fire"
         ],
         "because": "Tiny drops of water and bits of ice float in a cloud."
        },
@@ -14289,8 +14292,8 @@
         "ask": "Why does the moon seem to change its shape?",
         "right": "we see more or less of its bright side",
         "wrong": [
-         "someone cuts it",
-         "it melts"
+         "someone cuts off a piece each night",
+         "it melts in the sun and grows back"
         ],
         "because": "The moon stays round. We only see the part with sunlight on it."
        },
@@ -14923,8 +14926,8 @@
         "ask": "You pull at a sock and let go. What does it do?",
         "right": "it goes back to its shape",
         "wrong": [
-         "it breaks",
-         "it sings"
+         "it breaks into two parts",
+         "it stays long for ever"
         ],
         "because": "A sock stretches, so it fits your foot."
        },
@@ -15552,8 +15555,8 @@
         "ask": "Your friend has a festival that you do not have. What can you say?",
         "right": "I wish you a happy day",
         "wrong": [
-         "that is silly",
-         "go away"
+         "that is a silly festival",
+         "go away, I do not like it"
         ],
         "because": "We can be glad with each other."
        }
@@ -15830,8 +15833,8 @@
         "ask": "The king cobra is a very long snake. What do you do when you see a snake?",
         "right": "keep still and move away slowly",
         "wrong": [
-         "touch it",
-         "throw a stone"
+         "touch it with one finger",
+         "throw a stone and shout"
         ],
         "because": "Leave a snake alone and tell a grown-up."
        },
@@ -15840,8 +15843,8 @@
         "ask": "Why are there parks where nobody may hunt?",
         "right": "to keep wild animals safe",
         "wrong": [
-         "to grow rice",
-         "to park cars"
+         "to grow rice and wheat",
+         "to park cars and buses"
         ],
         "because": "There the animals have food, water and rest."
        }
@@ -15886,8 +15889,8 @@
         "ask": "What is a tabla?",
         "right": "a pair of drums",
         "wrong": [
-         "a sweet",
-         "a boat"
+         "a sweet with nuts",
+         "a boat with sails"
         ],
         "because": "It is played with fingers and hands."
        },
@@ -15906,8 +15909,8 @@
         "ask": "What do the dancers of Yakshagana wear?",
         "right": "big, bright costumes",
         "wrong": [
-         "raincoats",
-         "school bags"
+         "plain, grey raincoats",
+         "small school bags"
         ],
         "because": "They tell old stories with dance, drums and words."
        },
@@ -15936,8 +15939,8 @@
         "ask": "What is a veena?",
         "right": "an instrument with strings",
         "wrong": [
-         "a drum",
-         "a hat"
+         "a drum with two sides",
+         "a hat with a feather"
         ],
         "because": "The player plucks the strings with the fingers."
        }
@@ -16589,6 +16592,1823 @@
          "13"
         ],
         "because": "First find what he has read. 7 + 7 = 14, then 20 − 14 = 6."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "light_sound_air",
+   "title": "Light, sound, air and planets",
+   "emoji": "🔭",
+   "blurb": "Why we see and hear, what air does, and where the planets are.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "phys:light",
+     "symbol": "Light and dark",
+     "emoji": "💡",
+     "quiz": {
+      "teach": "We need light to see. Some things make their own light. Other things only shine when light falls on them.",
+      "hint": "Would you still see it in a room with no light at all?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌞",
+        "text": "The sun makes light."
+       },
+       {
+        "emoji": "🕯️",
+        "text": "A candle makes light."
+       },
+       {
+        "emoji": "👓",
+        "text": "Glass lets light through."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🕯️",
+        "ask": "Which of these makes its own light?",
+        "right": "a candle",
+        "wrong": [
+         "a spoon",
+         "a book"
+        ],
+        "because": "The flame gives light. A spoon can only shine back the light of a lamp."
+       },
+       {
+        "emoji": "🔦",
+        "ask": "It is dark under the bed. What helps you to find your ball?",
+        "right": "a torch",
+        "wrong": [
+         "a drum",
+         "a pillow"
+        ],
+        "because": "A torch sends light where you point it."
+       },
+       {
+        "emoji": "🪟",
+        "ask": "Light goes through one of these. Which one?",
+        "right": "clear glass",
+        "wrong": [
+         "a brick",
+         "a wooden door"
+        ],
+        "because": "Clear glass lets the light in."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "Why is there shade under a tree?",
+        "right": "the leaves stop the light",
+        "wrong": [
+         "the tree makes dark",
+         "the grass drinks the light"
+        ],
+        "because": "Shade is where the sunlight does not get to."
+       },
+       {
+        "emoji": "👁️",
+        "ask": "Your eyes are open, but you see nothing. What is missing?",
+        "right": "light",
+        "wrong": [
+         "water",
+         "sound"
+        ],
+        "because": "We only see when light comes into our eyes."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Where does the light of the moon come from?",
+        "right": "from the sun",
+        "wrong": [
+         "from a fire on the moon",
+         "from street lamps"
+        ],
+        "because": "Sunlight falls on the moon, and the moon sends some of it to us."
+       },
+       {
+        "emoji": "🚲",
+        "ask": "Why does a bicycle need a lamp at night?",
+        "right": "to see and to be seen",
+        "wrong": [
+         "to go much faster",
+         "to keep the hands warm"
+        ],
+        "because": "The rider sees the road, and others see the rider."
+       }
+      ]
+     }
+    },
+    {
+     "id": "phys:sound",
+     "symbol": "How do we hear sounds?",
+     "emoji": "🔊",
+     "quiz": {
+      "teach": "A sound starts when something shakes very fast. The shaking goes through the air to our ears.",
+      "hint": "What is shaking? Is the sound loud or soft, high or low?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🥁",
+        "text": "The skin of the drum shakes."
+       },
+       {
+        "emoji": "🎸",
+        "text": "The strings shake."
+       },
+       {
+        "emoji": "👂",
+        "text": "Our ears catch the sound."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥁",
+        "ask": "You hit a drum. Which part shakes and makes the sound?",
+        "right": "the skin of the drum",
+        "wrong": [
+         "the floor",
+         "your ear ring"
+        ],
+        "because": "Put a few grains of rice on a drum and you can see them jump."
+       },
+       {
+        "emoji": "🎸",
+        "ask": "What makes the sound of a guitar?",
+        "right": "strings that shake",
+        "wrong": [
+         "water that runs",
+         "a light that blinks"
+        ],
+        "because": "When you hold the strings still, the sound stops."
+       },
+       {
+        "emoji": "👂",
+        "ask": "Which part of the body do we hear with?",
+        "right": "the ears",
+        "wrong": [
+         "the nose",
+         "the elbows"
+        ],
+        "because": "Sounds go into the ear, and the brain tells us what they are."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Which animal makes a very loud sound?",
+        "right": "an elephant",
+        "wrong": [
+         "an ant",
+         "a butterfly"
+        ],
+        "because": "An elephant can be heard from far away."
+       },
+       {
+        "emoji": "🤫",
+        "ask": "The baby sleeps. How do we talk?",
+        "right": "softly",
+        "wrong": [
+         "loudly",
+         "with a trumpet"
+        ],
+        "because": "A soft sound does not wake the baby."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "Which sound is high?",
+        "right": "the peep of a small bird",
+        "wrong": [
+         "the roar of a lion",
+         "far thunder"
+        ],
+        "because": "High and low are not the same as loud and soft."
+       },
+       {
+        "emoji": "🎧",
+        "ask": "Why should music in headphones not be very loud?",
+        "right": "it can hurt our ears",
+        "wrong": [
+         "it makes us short",
+         "it eats the music"
+        ],
+        "because": "Loud sound for a long time harms the ears for good."
+       },
+       {
+        "emoji": "🚶",
+        "ask": "The music gets softer and softer as you walk. Why?",
+        "right": "you are going away from it",
+        "wrong": [
+         "your ears fall asleep",
+         "it gets colder"
+        ],
+        "because": "Sound gets weaker on a long way."
+       }
+      ]
+     }
+    },
+    {
+     "id": "phys:air",
+     "symbol": "Air is all around us",
+     "emoji": "🎈",
+     "quiz": {
+      "teach": "We cannot see air, but it is everywhere. We breathe it, and it can fill a balloon and move a boat.",
+      "hint": "What would happen if there were no air?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🎈",
+        "text": "Air fills a balloon."
+       },
+       {
+        "emoji": "⛵",
+        "text": "Wind pushes the sail."
+       },
+       {
+        "emoji": "🐟",
+        "text": "Fish use the air in water."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎈",
+        "ask": "What do you blow into a balloon?",
+        "right": "air",
+        "wrong": [
+         "milk",
+         "sand"
+        ],
+        "because": "The air pushes the rubber out on all sides."
+       },
+       {
+        "emoji": "💨",
+        "ask": "What do we call air that moves?",
+        "right": "wind",
+        "wrong": [
+         "ice",
+         "dust"
+        ],
+        "because": "We cannot see wind, but we feel it and see the leaves move."
+       },
+       {
+        "emoji": "⛵",
+        "ask": "What pushes a sailing boat over the water?",
+        "right": "the wind",
+        "wrong": [
+         "the moon",
+         "the fish"
+        ],
+        "because": "The sail catches the moving air."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "You have run fast. Why do you breathe more?",
+        "right": "my body needs more air",
+        "wrong": [
+         "my shoes are tight",
+         "it is Monday"
+        ],
+        "because": "When muscles work hard, they need more oxygen from the air."
+       },
+       {
+        "emoji": "🐟",
+        "ask": "How does a fish breathe under water?",
+        "right": "with its gills",
+        "wrong": [
+         "with its tail",
+         "with a straw"
+        ],
+        "because": "The gills take oxygen out of the water."
+       },
+       {
+        "emoji": "🪁",
+        "ask": "What does a kite need to fly?",
+        "right": "wind",
+        "wrong": [
+         "rain",
+         "a lamp"
+        ],
+        "because": "The moving air lifts the kite."
+       },
+       {
+        "emoji": "🥤",
+        "ask": "An empty cup looks empty. What is inside?",
+        "right": "air",
+        "wrong": [
+         "nothing at all",
+         "light water"
+        ],
+        "because": "Push it upside down into water, and the air keeps the water out."
+       },
+       {
+        "emoji": "🚀",
+        "ask": "Why do astronauts take air along?",
+        "right": "in space there is no air",
+        "wrong": [
+         "they like to have balloons",
+         "it is too loud out there"
+        ],
+        "because": "They breathe the air from their ship or their suit."
+       }
+      ]
+     }
+    },
+    {
+     "id": "phys:push",
+     "symbol": "Push, pull and roll",
+     "emoji": "🛷",
+     "quiz": {
+      "teach": "A push or a pull can make a thing start, stop, or go another way. Wheels and ramps make work easier.",
+      "hint": "Does it move away from you or towards you?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🛷",
+        "text": "Pull it to you."
+       },
+       {
+        "emoji": "🚪",
+        "text": "Push it away from you."
+       },
+       {
+        "emoji": "🚲",
+        "text": "Wheels roll easily."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🛷",
+        "ask": "You drag a sledge behind you with a rope. What do you do?",
+        "right": "I pull",
+        "wrong": [
+         "I push",
+         "I blow"
+        ],
+        "because": "The sledge comes after you, so it is a pull."
+       },
+       {
+        "emoji": "⚽",
+        "ask": "What does your foot do to a ball when you kick it?",
+        "right": "it pushes the ball",
+        "wrong": [
+         "it pulls the ball",
+         "it melts the ball"
+        ],
+        "because": "The push sends the ball away from you."
+       },
+       {
+        "emoji": "📦",
+        "ask": "The box is heavy. What makes it easier to move?",
+        "right": "a cart with wheels",
+        "wrong": [
+         "more things in the box",
+         "a wet floor"
+        ],
+        "because": "Wheels roll, so less push is needed."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "You let go of an apple. Where does it go?",
+        "right": "down to the ground",
+        "wrong": [
+         "up to the sky",
+         "it stays in the air"
+        ],
+        "because": "The Earth pulls everything towards it. This pull is called gravity."
+       },
+       {
+        "emoji": "🚗",
+        "ask": "A toy car runs on grass and on a smooth floor. Where does it stop first?",
+        "right": "on the grass",
+        "wrong": [
+         "on the smooth floor",
+         "it never stops"
+        ],
+        "because": "Rough ground rubs more and slows the wheels."
+       },
+       {
+        "emoji": "🚲",
+        "ask": "How do you stop a bicycle?",
+        "right": "I use the brakes",
+        "wrong": [
+         "I ring the bell",
+         "I close my eyes"
+        ],
+        "because": "The brakes rub on the wheel or its disc until it stands still."
+       },
+       {
+        "emoji": "🪜",
+        "ask": "Which way up is easier with a pram?",
+        "right": "a ramp",
+        "wrong": [
+         "a ladder",
+         "a wall"
+        ],
+        "because": "On a ramp we go up a little at a time."
+       },
+       {
+        "emoji": "🛝",
+        "ask": "Why do you go down a slide?",
+        "right": "the Earth pulls me down",
+        "wrong": [
+         "the slide pushes me up",
+         "my shirt pulls me"
+        ],
+        "because": "It is the same pull that lets an apple fall."
+       }
+      ]
+     }
+    },
+    {
+     "id": "phys:plant",
+     "symbol": "How a plant lives",
+     "emoji": "🌱",
+     "quiz": {
+      "teach": "A plant has roots, a stem and leaves, and each part has its own work. It needs water, light and air.",
+      "hint": "Is that part in the ground, or does it stand in the light?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌱",
+        "text": "Roots drink water."
+       },
+       {
+        "emoji": "🌿",
+        "text": "Leaves make food in the light."
+       },
+       {
+        "emoji": "🌸",
+        "text": "Flowers make seeds."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌱",
+        "ask": "Which part of a plant takes up water from the ground?",
+        "right": "the roots",
+        "wrong": [
+         "the flower",
+         "the fruit"
+        ],
+        "because": "Roots also hold the plant in the earth."
+       },
+       {
+        "emoji": "🌿",
+        "ask": "What do green leaves need to make food for the plant?",
+        "right": "sunlight",
+        "wrong": [
+         "salt",
+         "sugar from us"
+        ],
+        "because": "With light, water and air the leaves make sugar."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "What carries the water up to the leaves?",
+        "right": "the stem",
+        "wrong": [
+         "the bee",
+         "the petals"
+        ],
+        "because": "The stem works like many thin straws."
+       },
+       {
+        "emoji": "🐝",
+        "ask": "Why are bees good for flowers?",
+        "right": "they carry pollen along",
+        "wrong": [
+         "they paint the petals",
+         "they water the roots"
+        ],
+        "because": "After that, a flower can make seeds and fruit."
+       },
+       {
+        "emoji": "🌵",
+        "ask": "Why can a cactus live in the desert?",
+        "right": "it keeps water in its thick stem",
+        "wrong": [
+         "it does not need water",
+         "it walks to the river"
+        ],
+        "because": "A cactus drinks a lot when it rains and saves it."
+       },
+       {
+        "emoji": "🪟",
+        "ask": "A plant stands near the window. Which way does it grow?",
+        "right": "to the light",
+        "wrong": [
+         "away from the light",
+         "into the floor"
+        ],
+        "because": "Turn the pot, and after some days the plant bends back."
+       },
+       {
+        "emoji": "🥕",
+        "ask": "A carrot is one part of its plant. Which part?",
+        "right": "the root",
+        "wrong": [
+         "the leaf",
+         "the flower"
+        ],
+        "because": "The plant keeps food in the thick root."
+       },
+       {
+        "emoji": "🌰",
+        "ask": "What does a seed need first to start growing?",
+        "right": "water",
+        "wrong": [
+         "a song",
+         "paint"
+        ],
+        "because": "Water makes the seed swell and open."
+       }
+      ]
+     }
+    },
+    {
+     "id": "phys:planets",
+     "symbol": "The Sun and its planets",
+     "emoji": "🪐",
+     "quiz": {
+      "teach": "Eight planets go round the Sun. We live on the third one, the Earth.",
+      "hint": "Think of the Sun in the middle, and the planets going round it.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌞",
+        "text": "The Sun is in the middle."
+       },
+       {
+        "emoji": "🌍",
+        "text": "Earth is our planet."
+       },
+       {
+        "emoji": "🪐",
+        "text": "Saturn has big rings."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪐",
+        "ask": "Which planet is famous for its big rings?",
+        "right": "Saturn",
+        "wrong": [
+         "Earth",
+         "Mars"
+        ],
+        "because": "The rings are made of many pieces of ice and rock."
+       },
+       {
+        "emoji": "🌍",
+        "ask": "Which planet do we live on?",
+        "right": "Earth",
+        "wrong": [
+         "Jupiter",
+         "Venus"
+        ],
+        "because": "It has air, water and the right warmth for us."
+       },
+       {
+        "emoji": "🌞",
+        "ask": "What do all eight planets go round?",
+        "right": "the Sun",
+        "wrong": [
+         "the Moon",
+         "the Earth"
+        ],
+        "because": "The Sun is much bigger than all of them."
+       },
+       {
+        "emoji": "🔴",
+        "ask": "Which planet is called the red planet?",
+        "right": "Mars",
+        "wrong": [
+         "Neptune",
+         "Saturn"
+        ],
+        "because": "There is rust in its dust, and that makes it red."
+       },
+       {
+        "emoji": "🔢",
+        "ask": "How many planets go round our Sun?",
+        "right": "eight",
+        "wrong": [
+         "three",
+         "twenty"
+        ],
+        "because": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune."
+       },
+       {
+        "emoji": "⏳",
+        "ask": "How long does the Earth need for one trip round the Sun?",
+        "right": "one year",
+        "wrong": [
+         "one day",
+         "one week"
+        ],
+        "because": "So on every birthday you have gone round the Sun once more."
+       },
+       {
+        "emoji": "🔭",
+        "ask": "What helps us to see planets that are far away?",
+        "right": "a telescope",
+        "wrong": [
+         "a spoon",
+         "a drum"
+        ],
+        "because": "Never look at the Sun with it. That harms the eyes for good."
+       },
+       {
+        "emoji": "🚀",
+        "ask": "Which land sent Chandrayaan-3 to the Moon in 2023?",
+        "right": "India",
+        "wrong": [
+         "Brazil",
+         "Egypt"
+        ],
+        "because": "It landed near the south pole of the Moon on 23 August 2023."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "step_by_step",
+   "title": "Think like a computer",
+   "emoji": "🤖",
+   "blurb": "Steps in order, loops, rules and finding mistakes. No screen tricks, just thinking.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "code:order",
+     "symbol": "First, next, last",
+     "emoji": "🪥",
+     "quiz": {
+      "teach": "A computer does one step after the other. So the steps must stand in the right order.",
+      "hint": "Do it in your head. What has to be done before?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🪥",
+        "text": "First: paste on the brush."
+       },
+       {
+        "emoji": "🦷",
+        "text": "Next: brush the teeth."
+       },
+       {
+        "emoji": "💧",
+        "text": "Last: rinse."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧦",
+        "ask": "You put on shoes and socks. What comes first?",
+        "right": "the socks",
+        "wrong": [
+         "the shoes",
+         "both at once"
+        ],
+        "because": "Socks do not fit over shoes."
+       },
+       {
+        "emoji": "🌱",
+        "ask": "Dig a hole, put in the seed, and then what?",
+        "right": "cover it and water it",
+        "wrong": [
+         "eat the fruit",
+         "dig the seed out"
+        ],
+        "because": "The fruit comes much later."
+       },
+       {
+        "emoji": "🍵",
+        "ask": "Boil the water, put in the tea leaves, and what comes last?",
+        "right": "pour it into the cup",
+        "wrong": [
+         "light the stove",
+         "fill the pot"
+        ],
+        "because": "We pour when the tea is ready."
+       },
+       {
+        "emoji": "✉️",
+        "ask": "What do you do before you close the envelope?",
+        "right": "put the letter in",
+        "wrong": [
+         "post it",
+         "wait for the answer"
+        ],
+        "because": "A closed envelope without a letter is no use."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "Three steps: 1 take bread, 2 spread butter, 3 eat. You do step 3 before step 2. What do you get?",
+        "right": "dry bread",
+        "wrong": [
+         "more butter",
+         "no bread at all"
+        ],
+        "because": "The same steps in another order give something else."
+       },
+       {
+        "emoji": "🛁",
+        "ask": "What is the first step of a bath?",
+        "right": "fill in the water",
+        "wrong": [
+         "dry yourself",
+         "get out"
+        ],
+        "because": "The next steps need the water."
+       },
+       {
+        "emoji": "🤖",
+        "ask": "A list of steps for a computer has a name. What is it?",
+        "right": "a program",
+        "wrong": [
+         "a poem",
+         "a holiday"
+        ],
+        "because": "People who write programs are called programmers."
+       }
+      ]
+     }
+    },
+    {
+     "id": "code:robot",
+     "symbol": "Move the robot",
+     "emoji": "🤖",
+     "quiz": {
+      "teach": "A robot does just what we tell it. One step means one square. To turn means to look another way and stay on the square.",
+      "hint": "Put a finger on the table and move it step by step.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🤖",
+        "text": "The robot waits for you."
+       },
+       {
+        "emoji": "👉",
+        "text": "“2 steps right.”"
+       },
+       {
+        "emoji": "🛑",
+        "text": "“Stop.”"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🤖",
+        "ask": "The robot goes 2 steps right and then 3 steps right. How many steps is that?",
+        "right": "5 steps right",
+        "wrong": [
+         "1 step right",
+         "6 steps right"
+        ],
+        "because": "Both ways go right, so we add them."
+       },
+       {
+        "emoji": "🤖",
+        "ask": "The robot goes 4 steps right and then 4 steps left. Where is it?",
+        "right": "where it started",
+        "wrong": [
+         "8 steps right",
+         "4 steps left"
+        ],
+        "because": "The way back is as long as the way there."
+       },
+       {
+        "emoji": "🏠",
+        "ask": "The house is 6 squares ahead. The robot has gone 4. What do you tell it?",
+        "right": "2 steps ahead",
+        "wrong": [
+         "4 steps ahead",
+         "6 steps ahead"
+        ],
+        "because": "4 and 2 more make 6."
+       },
+       {
+        "emoji": "⬆️",
+        "ask": "The robot looks up and makes a half turn. Which way does it look now?",
+        "right": "down",
+        "wrong": [
+         "up",
+         "right"
+        ],
+        "because": "Two quarter turns make a half turn, and a half turn looks back."
+       },
+       {
+        "emoji": "👉",
+        "ask": "The robot goes 5 steps right and 2 steps left. How far from the start is it?",
+        "right": "3 steps",
+        "wrong": [
+         "7 steps",
+         "2 steps"
+        ],
+        "because": "It goes back 2 of the 5 steps."
+       },
+       {
+        "emoji": "🪨",
+        "ask": "A rock is in the way. What is a good plan?",
+        "right": "go round it",
+        "wrong": [
+         "go on into it",
+         "switch off the light"
+        ],
+        "because": "The robot does not know about the rock. We must tell it."
+       },
+       {
+        "emoji": "🔁",
+        "ask": "The robot makes 4 quarter turns to the right. Which way does it look?",
+        "right": "the same way as before",
+        "wrong": [
+         "just the other way",
+         "to the left side"
+        ],
+        "because": "Four quarter turns make a whole turn."
+       }
+      ]
+     }
+    },
+    {
+     "id": "code:repeat",
+     "symbol": "Again and again",
+     "emoji": "🔁",
+     "quiz": {
+      "teach": "When the same steps come again and again, we say them once and tell how many times. That is called a loop.",
+      "hint": "What is the small part that comes again?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👏",
+        "text": "Clap, clap, clap, clap."
+       },
+       {
+        "emoji": "🔁",
+        "text": "“4 times: clap.”"
+       },
+       {
+        "emoji": "🥁",
+        "text": "The same, but shorter."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👏",
+        "ask": "“3 times: clap, stamp.” How many claps do you hear?",
+        "right": "3",
+        "wrong": [
+         "1",
+         "6"
+        ],
+        "because": "The clap comes once in each round."
+       },
+       {
+        "emoji": "🥁",
+        "ask": "“2 times: tap, tap, rest.” How many taps are there?",
+        "right": "4",
+        "wrong": [
+         "2",
+         "6"
+        ],
+        "because": "Two taps in each round, and two rounds."
+       },
+       {
+        "emoji": "🟦",
+        "ask": "To draw a square: “line, turn” again and again. How many times?",
+        "right": "4 times",
+        "wrong": [
+         "3 times",
+         "5 times"
+        ],
+        "because": "A square has 4 sides."
+       },
+       {
+        "emoji": "🔺",
+        "ask": "To draw a triangle: “line, turn” again and again. How many times?",
+        "right": "3 times",
+        "wrong": [
+         "4 times",
+         "2 times"
+        ],
+        "because": "A triangle has 3 sides."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "“5 times: add a petal.” How many petals has the flower?",
+        "right": "5",
+        "wrong": [
+         "1",
+         "10"
+        ],
+        "because": "One new petal in each round."
+       },
+       {
+        "emoji": "🪜",
+        "ask": "“Until you are at the top: climb one rung.” When do you stop?",
+        "right": "at the top",
+        "wrong": [
+         "after one rung",
+         "never"
+        ],
+        "because": "The loop looks each time if you are there."
+       },
+       {
+        "emoji": "🔴",
+        "ask": "Red, blue, red, blue. Which part is repeated?",
+        "right": "red, blue",
+        "wrong": [
+         "red, red",
+         "blue, blue"
+        ],
+        "because": "Say “red, blue” again and again, and you get the whole row."
+       }
+      ]
+     }
+    },
+    {
+     "id": "code:if",
+     "symbol": "If this, then that",
+     "emoji": "🚦",
+     "quiz": {
+      "teach": "A computer can look first and then choose. IF it rains, THEN take an umbrella, or ELSE take a cap.",
+      "hint": "Is the IF part true? If it is, do the THEN part.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🚦",
+        "text": "IF the light is red, THEN stop."
+       },
+       {
+        "emoji": "🌧️",
+        "text": "IF it rains, THEN umbrella."
+       },
+       {
+        "emoji": "🔋",
+        "text": "IF it is empty, THEN charge."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🚦",
+        "ask": "“If the light is red, stand still.” The light is red. What do you do?",
+        "right": "I do not move",
+        "wrong": [
+         "I run across",
+         "I walk slowly"
+        ],
+        "because": "The IF part is true, so we do the THEN part."
+       },
+       {
+        "emoji": "☀️",
+        "ask": "“If it rains, take the umbrella, or else take the cap.” The sun shines. What do you take?",
+        "right": "the cap",
+        "wrong": [
+         "the umbrella",
+         "both"
+        ],
+        "because": "It does not rain, so we go to the ELSE part."
+       },
+       {
+        "emoji": "🎮",
+        "ask": "“If you find a star, you get 1 point.” You find 3 stars. How many points are they?",
+        "right": "3",
+        "wrong": [
+         "1",
+         "0"
+        ],
+        "because": "The rule works each time you find a star."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "“If it is a fruit, put it in the basket.” What goes in?",
+        "right": "the apple",
+        "wrong": [
+         "the sock",
+         "the spoon"
+        ],
+        "because": "Only the apple is a fruit."
+       },
+       {
+        "emoji": "🔢",
+        "ask": "“If the number is bigger than 10, clap.” When do you clap?",
+        "right": "at 12",
+        "wrong": [
+         "at 8",
+         "at 10"
+        ],
+        "because": "10 is not bigger than 10."
+       },
+       {
+        "emoji": "🔴",
+        "ask": "“If it is red AND round, take it.” What do you take?",
+        "right": "a red ball",
+        "wrong": [
+         "a red book",
+         "a blue ball"
+        ],
+        "because": "Both parts must be true."
+       },
+       {
+        "emoji": "🔋",
+        "ask": "The tablet says: “If the battery is low, tell the child.” The battery is full. What does it do?",
+        "right": "nothing",
+        "wrong": [
+         "it tells the child",
+         "it turns off"
+        ],
+        "because": "The IF part is not true."
+       }
+      ]
+     }
+    },
+    {
+     "id": "code:bug",
+     "symbol": "Find the mistake",
+     "emoji": "🐞",
+     "quiz": {
+      "teach": "A mistake in a program is called a bug. We look at it step by step, find it, and mend it. Everybody makes bugs.",
+      "hint": "Do the steps one by one. Where does it go wrong?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐞",
+        "text": "A bug is a mistake."
+       },
+       {
+        "emoji": "🔍",
+        "text": "Look at each step."
+       },
+       {
+        "emoji": "✅",
+        "text": "Mend it and try again."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🔢",
+        "ask": "The computer counts: 1, 2, 3, 5, 6. What is wrong?",
+        "right": "4 is missing",
+        "wrong": [
+         "6 is too much",
+         "1 is wrong"
+        ],
+        "because": "After 3 comes 4."
+       },
+       {
+        "emoji": "🍳",
+        "ask": "The plan says: eat the egg, boil the egg, peel the egg. Which step stands in the wrong place?",
+        "right": "eat the egg",
+        "wrong": [
+         "no step",
+         "all the eggs"
+        ],
+        "because": "Eating comes last."
+       },
+       {
+        "emoji": "🟦",
+        "ask": "The program should draw a square, but it draws 3 lines. What do you change?",
+        "right": "4 lines, not 3",
+        "wrong": [
+         "2 lines, not 3",
+         "another colour"
+        ],
+        "because": "A square has 4 sides."
+       },
+       {
+        "emoji": "🔴",
+        "ask": "Red, blue, red, blue, red, red. Which one is the bug?",
+        "right": "the last one",
+        "wrong": [
+         "the first one",
+         "the second one"
+        ],
+        "because": "After red comes blue."
+       },
+       {
+        "emoji": "🤖",
+        "ask": "The cup is on the left. The robot was told to go right, and did. Who made the mistake?",
+        "right": "the one who told it",
+        "wrong": [
+         "the cup",
+         "the left side"
+        ],
+        "because": "A robot does what it is told. So we mend the step."
+       },
+       {
+        "emoji": "➕",
+        "ask": "The computer says 2 + 3 = 6. Its rule says “times”. What should the rule say?",
+        "right": "plus",
+        "wrong": [
+         "minus",
+         "nothing"
+        ],
+        "because": "2 times 3 is 6, but 2 plus 3 is 5."
+       },
+       {
+        "emoji": "😔",
+        "ask": "Your program does not work the first time. What is a good thing to do?",
+        "right": "look for the bug and try again",
+        "wrong": [
+         "give up and never come back",
+         "hide it so that nobody sees"
+        ],
+        "because": "Even grown-up programmers mend bugs every day."
+       }
+      ]
+     }
+    },
+    {
+     "id": "code:smart",
+     "symbol": "Computers and AI",
+     "emoji": "💻",
+     "quiz": {
+      "teach": "Computers are fast, but people make them and tell them what to do. AI is a program that has learned from many examples. It can be wrong.",
+      "hint": "Can a machine do it, or do we need a person?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👆",
+        "text": "We tell it something."
+       },
+       {
+        "emoji": "💻",
+        "text": "It works on it."
+       },
+       {
+        "emoji": "🖨️",
+        "text": "It shows the answer."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "💻",
+        "ask": "Who tells a computer what to do?",
+        "right": "people",
+        "wrong": [
+         "the wind",
+         "nobody"
+        ],
+        "because": "People write the programs."
+       },
+       {
+        "emoji": "📷",
+        "ask": "A program has seen thousands of cat pictures. What can it learn?",
+        "right": "to find cats in new pictures",
+        "wrong": [
+         "to be a cat and catch mice",
+         "to feed a cat every day"
+        ],
+        "because": "AI learns from many examples."
+       },
+       {
+        "emoji": "🤔",
+        "ask": "An AI tells you something odd. What do you do?",
+        "right": "ask a grown-up or look in a book",
+        "wrong": [
+         "believe it, for it is a computer",
+         "shout at it until it is right"
+        ],
+        "because": "AI can be wrong and still sound sure."
+       },
+       {
+        "emoji": "🔒",
+        "ask": "A program asks for your name and address. What do you do?",
+        "right": "ask my parents first",
+        "wrong": [
+         "type it in",
+         "tell it the neighbour’s"
+        ],
+        "because": "Our name and address are private."
+       },
+       {
+        "emoji": "🤗",
+        "ask": "You are sad. Who can really feel with you?",
+        "right": "a friend",
+        "wrong": [
+         "a robot",
+         "a calculator"
+        ],
+        "because": "A robot can say kind words, but it does not feel them."
+       },
+       {
+        "emoji": "🧮",
+        "ask": "What is a computer very good at?",
+        "right": "counting fast",
+        "wrong": [
+         "smelling flowers",
+         "having friends"
+        ],
+        "because": "It can do millions of sums while you blink."
+       },
+       {
+        "emoji": "😴",
+        "ask": "You have looked at the screen for a while. What is good now?",
+        "right": "play and move",
+        "wrong": [
+         "sit closer",
+         "one more hour"
+        ],
+        "because": "Eyes and body need a rest from the screen."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "talk_and_team",
+   "title": "Speak up and work together",
+   "emoji": "🎤",
+   "blurb": "Kind words, speaking, listening, teams and good choices.",
+   "steps": [
+    "MEET",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "talk:hello",
+     "symbol": "Hello, please and thank you",
+     "emoji": "👋",
+     "quiz": {
+      "teach": "Kind words make it easy to be together. We look at people, greet them, and say please, thank you and sorry.",
+      "hint": "Which words would make you glad?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👋",
+        "text": "Hello! Namaste!"
+       },
+       {
+        "emoji": "🙏",
+        "text": "Please. Thank you."
+       },
+       {
+        "emoji": "🤝",
+        "text": "Sorry. Let us be friends."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👋",
+        "ask": "Your teacher comes in. What do you say?",
+        "right": "good morning",
+        "wrong": [
+         "go away",
+         "nothing at all"
+        ],
+        "because": "A greeting shows that you are glad to see somebody."
+       },
+       {
+        "emoji": "🎁",
+        "ask": "Grandmother gives you a gift. What do you say?",
+        "right": "thank you",
+        "wrong": [
+         "is that all",
+         "give me more"
+        ],
+        "because": "She thought of you."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "You would like some milk. How do you ask?",
+        "right": "may I have some milk, please",
+        "wrong": [
+         "milk, now",
+         "why is there no milk"
+        ],
+        "because": "With “please” we ask, and do not order."
+       },
+       {
+        "emoji": "😮",
+        "ask": "You bump into a boy by mistake. What do you say?",
+        "right": "sorry, are you all right",
+        "wrong": [
+         "you were in my way",
+         "ha ha"
+        ],
+        "because": "It was not on purpose, but it may still hurt."
+       },
+       {
+        "emoji": "🗣️",
+        "ask": "Two grown-ups are talking. You want to say something. What do you do?",
+        "right": "wait, or say excuse me",
+        "wrong": [
+         "shout over them",
+         "pull their hair"
+        ],
+        "because": "If there is danger, call out at once."
+       },
+       {
+        "emoji": "🚪",
+        "ask": "You want to go into your sister’s room. What do you do first?",
+        "right": "knock",
+        "wrong": [
+         "kick the door",
+         "turn off her light"
+        ],
+        "because": "Everybody likes to be asked."
+       },
+       {
+        "emoji": "📱",
+        "ask": "You answer the phone. What is a good way to start?",
+        "right": "hello, who is calling, please",
+        "wrong": [
+         "what do you want from me now",
+         "this is a banana, not a phone"
+        ],
+        "because": "Do not tell a stranger that you are alone. Give the phone to a grown-up."
+       }
+      ]
+     }
+    },
+    {
+     "id": "talk:speak",
+     "symbol": "Speak so that all can hear",
+     "emoji": "🎤",
+     "quiz": {
+      "teach": "When we speak to a group, we stand well, look at the people, and speak slowly and clearly. It is fine to feel shy.",
+      "hint": "Would the friend in the last row hear and understand it?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🙋",
+        "text": "Stand up well."
+       },
+       {
+        "emoji": "👀",
+        "text": "Look at the people."
+       },
+       {
+        "emoji": "🗣️",
+        "text": "Speak slowly and clearly."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🎤",
+        "ask": "You tell the class about your pet. How do you speak?",
+        "right": "slowly and clearly",
+        "wrong": [
+         "very fast",
+         "into my hands"
+        ],
+        "because": "Then all can follow you."
+       },
+       {
+        "emoji": "👀",
+        "ask": "Where do you look when you speak to the class?",
+        "right": "at the children",
+        "wrong": [
+         "at my shoes",
+         "out of the window"
+        ],
+        "because": "Your voice goes where you look, and they feel you talk to them."
+       },
+       {
+        "emoji": "😮",
+        "ask": "Your tummy tickles before you speak. What helps?",
+        "right": "one slow, deep breath",
+        "wrong": [
+         "running away",
+         "holding my breath"
+        ],
+        "because": "Many grown-ups feel this too."
+       },
+       {
+        "emoji": "🐶",
+        "ask": "You tell about your dog. What is a good first sentence?",
+        "right": "this is Moti, my dog",
+        "wrong": [
+         "and then he did it",
+         "I do not know"
+        ],
+        "because": "The others need to know first what it is about."
+       },
+       {
+        "emoji": "📖",
+        "ask": "You forgot a word. What can you do?",
+        "right": "stop, think, and go on",
+        "wrong": [
+         "cry and sit down",
+         "start to shout"
+        ],
+        "because": "A short rest is no problem. Nobody minds."
+       },
+       {
+        "emoji": "👏",
+        "ask": "Your friend has spoken to the class. What do you do?",
+        "right": "clap and say what I liked",
+        "wrong": [
+         "yawn",
+         "laugh at a mistake"
+        ],
+        "because": "It takes courage to speak to a group."
+       },
+       {
+        "emoji": "🙋",
+        "ask": "You did not understand the teacher. What do you do?",
+        "right": "raise my hand and ask",
+        "wrong": [
+         "stay silent and worry",
+         "copy from a friend"
+        ],
+        "because": "Others often have the same question."
+       }
+      ]
+     }
+    },
+    {
+     "id": "talk:listen",
+     "symbol": "Listen well",
+     "emoji": "👂",
+     "quiz": {
+      "teach": "To listen means to be quiet, look at the speaker, and think about what they say.",
+      "hint": "How would you know that somebody is listening to you?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👂",
+        "text": "Ears open."
+       },
+       {
+        "emoji": "👀",
+        "text": "Eyes on the speaker."
+       },
+       {
+        "emoji": "🤐",
+        "text": "Mouth at rest."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👂",
+        "ask": "Your friend tells a story. How do you show that you listen?",
+        "right": "I look at my friend",
+        "wrong": [
+         "I walk away",
+         "I talk to others"
+        ],
+        "because": "Then your friend knows that the story matters to you."
+       },
+       {
+        "emoji": "🤔",
+        "ask": "You want to be sure what your friend said. What can you ask?",
+        "right": "did you mean this",
+        "wrong": [
+         "why do you talk",
+         "are you done yet"
+        ],
+        "because": "A question helps both of you."
+       },
+       {
+        "emoji": "✋",
+        "ask": "Somebody is speaking, and you have a good idea. What do you do?",
+        "right": "wait for my turn",
+        "wrong": [
+         "call it out",
+         "push them"
+        ],
+        "because": "We hear only one voice well at a time."
+       },
+       {
+        "emoji": "📢",
+        "ask": "The teacher says: “Take your red book and open page 5.” What do you take?",
+        "right": "the red book",
+        "wrong": [
+         "the blue book",
+         "the lunch box"
+        ],
+        "because": "Two things were said: which book, and which page."
+       },
+       {
+        "emoji": "😢",
+        "ask": "A friend tells you something sad. What helps?",
+        "right": "listen and stay with them",
+        "wrong": [
+         "make a joke of it",
+         "tell the whole class"
+        ],
+        "because": "Often it is enough that someone listens. If someone is hurt, tell a grown-up."
+       },
+       {
+        "emoji": "📺",
+        "ask": "Father speaks to you while the television is on. What do you do?",
+        "right": "turn it off or look at him",
+        "wrong": [
+         "make it louder",
+         "nod and not listen"
+        ],
+        "because": "We cannot listen well to two things at once."
+       },
+       {
+        "emoji": "🤝",
+        "ask": "You and your friend think differently. What is good?",
+        "right": "hear both sides",
+        "wrong": [
+         "only the loud one speaks",
+         "nobody speaks again"
+        ],
+        "because": "Friends do not have to think the same."
+       }
+      ]
+     }
+    },
+    {
+     "id": "talk:team",
+     "symbol": "Better together",
+     "emoji": "🧩",
+     "quiz": {
+      "teach": "In a team everybody helps, and everybody has a turn. We share the work and are glad together.",
+      "hint": "What would make it fair for all?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧩",
+        "text": "Each one adds a piece."
+       },
+       {
+        "emoji": "🔁",
+        "text": "Take turns."
+       },
+       {
+        "emoji": "🏆",
+        "text": "We did it together."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧩",
+        "ask": "Four children do one puzzle. What is a good way?",
+        "right": "everybody looks for pieces",
+        "wrong": [
+         "one does it, three look on",
+         "each one hides a piece"
+        ],
+        "because": "Many eyes find more."
+       },
+       {
+        "emoji": "🛝",
+        "ask": "Many children wait at the slide. What is fair?",
+        "right": "take turns",
+        "wrong": [
+         "the biggest goes first",
+         "push to the front"
+        ],
+        "because": "With turns everybody can slide."
+       },
+       {
+        "emoji": "🏏",
+        "ask": "A boy in your team drops the ball. What do you say?",
+        "right": "good try, next time",
+        "wrong": [
+         "you lost it for us",
+         "go home"
+        ],
+        "because": "Everybody drops a ball some day."
+       },
+       {
+        "emoji": "🖍️",
+        "ask": "There is one red crayon and two of you need it. What can you do?",
+        "right": "use it one after the other",
+        "wrong": [
+         "break it in two and fight",
+         "take it and run"
+        ],
+        "because": "You can colour something else while you wait."
+       },
+       {
+        "emoji": "🙋",
+        "ask": "A new girl stands alone in the playground. What do you do?",
+        "right": "ask her to play with us",
+        "wrong": [
+         "point at her and laugh",
+         "look away and play on"
+        ],
+        "because": "It is hard to be new. One friendly word helps."
+       },
+       {
+        "emoji": "🧹",
+        "ask": "The team has finished painting. The table is dirty. Who cleans it?",
+        "right": "all of us together",
+        "wrong": [
+         "the smallest one",
+         "nobody"
+        ],
+        "because": "Together it is quick."
+       },
+       {
+        "emoji": "🥈",
+        "ask": "The other team has won. What do you say to them?",
+        "right": "well played",
+        "wrong": [
+         "you cheated",
+         "we never play again"
+        ],
+        "because": "A game is fun when we can win and lose kindly."
+       }
+      ]
+     }
+    },
+    {
+     "id": "talk:choose",
+     "symbol": "Think, then choose",
+     "emoji": "🤔",
+     "quiz": {
+      "teach": "Before we choose, we stop and think: what may happen next? Is it safe? Is it kind?",
+      "hint": "Stop. Think of two ways. Then pick the better one.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🛑",
+        "text": "Stop."
+       },
+       {
+        "emoji": "🤔",
+        "text": "Think: what may happen?"
+       },
+       {
+        "emoji": "✅",
+        "text": "Choose."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪙",
+        "ask": "You find a purse at school. What do you do?",
+        "right": "take it to the teacher",
+        "wrong": [
+         "keep it in my school bag",
+         "throw it over the wall"
+        ],
+        "because": "Somebody is looking for it."
+       },
+       {
+        "emoji": "⏰",
+        "ask": "You have homework, and you want to play. What is a good plan?",
+        "right": "homework first, then play",
+        "wrong": [
+         "never do it",
+         "do it at midnight"
+        ],
+        "because": "Then you can play without having to think of it."
+       },
+       {
+        "emoji": "😤",
+        "ask": "You are very angry. What helps before you speak?",
+        "right": "count to ten",
+        "wrong": [
+         "hit something",
+         "shout at once"
+        ],
+        "because": "The anger gets smaller while you count."
+       },
+       {
+        "emoji": "🍭",
+        "ask": "You have two sweets. Your brother has none. What is kind?",
+        "right": "give him one",
+        "wrong": [
+         "eat both quickly",
+         "show them and laugh"
+        ],
+        "because": "Shared joy is good for both."
+       },
+       {
+        "emoji": "🏺",
+        "ask": "You broke a pot by mistake. What do you do?",
+        "right": "tell it, and help to clean",
+        "wrong": [
+         "say that the cat did it",
+         "hide the pieces in a box"
+        ],
+        "because": "It takes courage to tell the truth. Leave the sharp pieces to a grown-up."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "Dark clouds are in the sky, and you go to a friend. What is wise?",
+        "right": "take an umbrella",
+        "wrong": [
+         "wear paper shoes",
+         "leave the windows open"
+        ],
+        "because": "We think of what may come next."
+       },
+       {
+        "emoji": "🤫",
+        "ask": "An older child says: “Do this, and tell nobody.” It feels wrong. What do you do?",
+        "right": "say no and tell a grown-up",
+        "wrong": [
+         "do it and feel bad all day",
+         "keep the secret for ever"
+        ],
+        "because": "A secret that feels bad is not one to keep."
+       }
+      ]
+     }
+    },
+    {
+     "id": "talk:try",
+     "symbol": "I can’t do it yet",
+     "emoji": "🌱",
+     "quiz": {
+      "teach": "Nobody can do everything at once. When we practise, we get better. A mistake shows us what to try next.",
+      "hint": "What would you say to a friend who finds it hard?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌱",
+        "text": "A seed needs time."
+       },
+       {
+        "emoji": "🚲",
+        "text": "First we fall, then we ride."
+       },
+       {
+        "emoji": "💪",
+        "text": "Practice makes us better."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🚲",
+        "ask": "You fell off the bicycle. What do you do next?",
+        "right": "try again, with help",
+        "wrong": [
+         "never ride again",
+         "kick the bicycle"
+        ],
+        "because": "Nearly everybody falls while they learn."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "“I can’t write this letter.” Which little word makes it better?",
+        "right": "yet",
+        "wrong": [
+         "never",
+         "ever"
+        ],
+        "because": "“I can’t do it yet” means that you are still learning."
+       },
+       {
+        "emoji": "🎨",
+        "ask": "Your friend’s picture is better than yours. What can you think?",
+        "right": "I can learn from it",
+        "wrong": [
+         "I am bad",
+         "I will tear it"
+        ],
+        "because": "Look how it was done, and try it in your own way."
+       },
+       {
+        "emoji": "🧩",
+        "ask": "The puzzle is hard. What helps?",
+        "right": "start with a small part",
+        "wrong": [
+         "throw it into the corner",
+         "close my eyes and wait"
+        ],
+        "because": "A big job is made of small steps."
+       },
+       {
+        "emoji": "🎵",
+        "ask": "How do people learn to play a song well?",
+        "right": "they practise a little each day",
+        "wrong": [
+         "they wait until they are old",
+         "they play it once and stop"
+        ],
+        "because": "A little every day works better than a lot on one day."
+       },
+       {
+        "emoji": "🙋",
+        "ask": "You have tried three times, and it does not work. What is clever?",
+        "right": "ask for help",
+        "wrong": [
+         "say nothing",
+         "be cross with myself"
+        ],
+        "because": "Asking is a part of learning."
+       },
+       {
+        "emoji": "🌟",
+        "ask": "What can you be proud of?",
+        "right": "that I kept trying",
+        "wrong": [
+         "that others failed",
+         "that I gave up"
+        ],
+        "because": "To keep trying is up to you, every time."
        }
       ]
      }

@@ -13,7 +13,7 @@ class QuizAndCalendarTest {
     private val quizzes = content.journeys.flatMap { j -> j.items.mapNotNull { i -> i.quiz?.let { Triple(j, i, it) } } }
 
     @Test fun everyCollectionAsksFairQuestions() {
-        assertEquals(76, quizzes.size)
+        assertEquals(94, quizzes.size)
         for ((j, i, z) in quizzes) {
             assertEquals(listOf(StepKind.MEET, StepKind.QUIZ), QuestionFactory.lessonSteps(j, i))
             assertEquals(z.skill, Skill.of(StepKind.QUIZ, i, false))

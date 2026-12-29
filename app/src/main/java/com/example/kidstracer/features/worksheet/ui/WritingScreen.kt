@@ -125,13 +125,15 @@ private fun Stages(done: Set<String>, due: List<Char>, onBack: () -> Unit, onWor
 private fun Steps(stage: WritingStage, done: Set<String>, onBack: () -> Unit, onStep: (WritingStep) -> Unit) = FitPage(gap = 8.dp) {
     TextButton(onClick = onBack) { Text("‹ Back") }
     Text("${stage.emoji}  ${stage.title}", style = MaterialTheme.typography.headlineSmall)
-    val all = WritingPath.of(stage); val columns = if (all.size > 12) 3 else if (all.all { it.title.length <= 14 }) 2 else 1
+    val all = WritingPath.of(stage); val columns = if (all.size > 12) 3 else if (all.size > 6 || all.all { it.title.length <= 14 }) 2 else 1
     all.chunked(columns).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { s ->
                 val did = s.id in done
-                ChunkyButton({ onStep(s) }, Modifier.weight(1f).semantics { contentDescription = s.title + if (did) ", done" else "" }, face = if (did) Color(0xFFDFF5DC) else Color.White) {
-                    Text(s.title, fontSize = if (columns == 3) 20.sp else 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = KidsColors.slate)
+                ChunkyButton({ onStep(s) }, Modifier.weight(1f).semantics { contentDescription = s.title + if (did) ", done" else "" }, face = if (did) Color(0xFFDFF5DC) else Color.White, side = if (s.picture.isEmpty()) 16.dp else 4.dp) {
+                    // Steps with a picture are too long to write out in three columns: the picture, and what to write for it.
+                    val short = s.picture + "\n" + when { s.kind == WritingStep.Kind.OWN -> "sentence"; s.input.length == 1 -> "letter"; else -> "word" }
+                    Text(if (s.picture.isEmpty()) s.title else short, fontSize = if (columns == 3) 20.sp else 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = KidsColors.slate)
                 }
             }
             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }

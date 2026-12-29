@@ -154,6 +154,13 @@ class LessonFlowTest {
         press(m)
     }
 
+    /** Turns the phone and waits until the new page is really there. Before that, a tap goes to the old page and is lost. */
+    private fun turn(sideways: Boolean) {
+        app.onActivity { it.requestedOrientation = if (sideways) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        ui.waitUntil(10_000) { var there = false; runCatching { app.onActivity { there = (it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) == sideways && it.hasWindowFocus() } }; there }
+        ui.waitForIdle()
+    }
+
     /** The big button stands below the page, where nothing scrolls. */
     private fun press(m: SemanticsMatcher) { runCatching { ui.onNode(m).performScrollTo() }; ui.onNode(m).performClick(); ui.waitForIdle() }
 
@@ -181,11 +188,11 @@ class LessonFlowTest {
         picture("home"); tap("For grown-ups"); tap("Calm screen"); tap("Left-handed"); picture("comfort")
         com.example.kidstracer.ui.Comfort.run { assertTrue(calm && leftHanded); app.recreate(); assertTrue(calm && leftHanded) }
         openLesson("Numbers to maths", "3")
-        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); tap("Next", exact = true)
+        turn(sideways = true); tap("Next", exact = true)
         val answer = ui.onNode(hasText("3") and hasClickAction()); answer.performClick(); ui.waitForIdle(); picture("lefthand")
         val next = ui.onNode(hasText("Next") and hasClickAction()).fetchSemanticsNode().boundsInRoot
         assertTrue("$next", next.right < ui.onRoot().fetchSemanticsNode().size.width / 2)
-        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }; ui.waitForIdle()
+        turn(sideways = false)
     }
 
     @Test fun backInTracingLeavesTheLessonAndSkipMovesOn() {
@@ -471,7 +478,7 @@ class LessonFlowTest {
     @Test fun storiesByEarTheBodyTheWeatherAndEqualParts() {
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
         tap("All lessons")
-        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5))) {
+        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5), "light_sound_air" to listOf(5), "step_by_step" to listOf(1), "talk_and_team" to listOf(0))) {
             val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
         }
     }
@@ -570,13 +577,32 @@ class LessonFlowTest {
         tap("Sentences"); picture("sentences"); tap("The cat sat.", exact = true); waitFor("Follow the grey letters"); picture("linetrace")
         tap("Skip tracing"); waitFor("Now write it yourself"); write(.1f); write(.3f); picture("linewrite"); tap("I'm done"); waitFor("Is there a space"); picture("linelook")
         tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
-        back(); waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
+        back(); waitFor("1 of 10"); tap("On your own"); picture("ownsteps"); ui.onAllNodes(hasContentDescription("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
         tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
         back(); tap("Write again:  g  a"); waitFor("Practise again")
     }
 
+    /** Android asks for a few pages at a time and may ask again without a new layout. */
+    @Test fun aWorksheetPrintsAndPrintsAgainAndSaysWhichPages() {
+        val letters = StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText())
+        val adapter = com.example.kidstracer.features.worksheet.ui.SheetPrintAdapter(context, AssignmentSpec(title = "Letters", input = "A-Z"), letters)
+        val all = arrayOf(android.print.PageRange.ALL_PAGES)
+        for (paper in listOf(android.print.PrintAttributes.MediaSize.ISO_A4, android.print.PrintAttributes.MediaSize.NA_LETTER.asLandscape())) {
+            val pages = adapter.layOut(android.print.PrintAttributes.Builder().setMediaSize(paper).setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                .setResolution(android.print.PrintAttributes.Resolution("r", "r", 300, 300)).build()).pages.size
+            assertTrue("$pages pages", pages > 2)
+            for ((asked, count) in listOf(all to pages, arrayOf(android.print.PageRange(1, 1)) to 1, all to pages)) {
+                val file = java.io.File(context.cacheDir, "print.pdf")
+                val said = file.outputStream().use { adapter.write(asked, it) }!!
+                assertEquals(count, said.size); if (count == 1) assertEquals(1, said.single().start)
+                PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)).use { assertEquals(count, it.pageCount) }
+            }
+        }
+    }
+
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
         val classes = ClassRepository(store)
+        if (android.os.Build.VERSION.SDK_INT >= 33) InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, "android.permission.POST_NOTIFICATIONS")
         classes.assign(AssignmentSpec(title = "Joined words for Grade 1 on Monday", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
         app.recreate(); tap("My assignments"); waitFor("hen dog"); picture("assignment")
         tap("Write on the worksheet")
@@ -584,6 +610,11 @@ class LessonFlowTest {
         ui.waitForIdle(); picture("paper")
         ui.onNode(hasText("Send to teacher", substring = true) and hasClickAction()).performClick(); tapInDialog("Send"); tapInDialog("OK")
         val page = classes.submissions().single(); assertEquals(1, page.paper.sumOf { it.size }); assertFalse(page.marked)
+        // The phone really shows the news, and not on a locked screen.
+        val notices = context.getSystemService(android.app.NotificationManager::class.java)
+        ui.waitUntil(10_000) { notices.activeNotifications.any { it.notification.extras.getString("android.title") == "Work was sent" } }
+        val notice = notices.activeNotifications.first { it.notification.extras.getString("android.title") == "Work was sent" }.notification
+        assertTrue(notice.extras.getString("android.text").orEmpty().contains("Joined words for Grade 1 on Monday")); assertEquals(android.app.Notification.VISIBILITY_PRIVATE, notice.visibility)
         tap("See my work"); waitFor("This is what you wrote."); picture("mypage"); back()
 
         val words = CompositeGlyphLibrary(StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()),
@@ -773,8 +804,8 @@ class LessonFlowTest {
             waitFor("Tap the first word.")
             val s = all.first { l -> l.split(' ').all { w -> shown(hasText(w)) } }; val words = s.split(' ')
             if (n == 0) { (words.drop(1) + words[0]).forEach { tap(it, exact = true) }; waitFor("Which word has a big letter?"); picture("sentence")
-                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); waitFor("Tap the first word."); picture("sideways")
-                app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; ui.waitForIdle(); waitFor("Tap the first word.") }
+                turn(sideways = true); waitFor("Tap the first word."); picture("sideways")
+                turn(sideways = false); waitFor("Tap the first word.") }
             words.forEach { tap(it, exact = true) }
             ui.waitUntil(10_000) { shown(hasText(s, substring = true)) }; if (n == 0) picture("built"); tap("Next", exact = true)
         }

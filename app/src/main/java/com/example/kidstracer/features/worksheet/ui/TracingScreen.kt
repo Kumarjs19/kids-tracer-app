@@ -184,7 +184,7 @@ fun TracingScreen(
             if (joined) CursiveGlyphs.readable(item) else buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx && item.length > 1) "[$t]" else t); append(' ') } },
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
+        if (rounds > 1) Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
         if (resume != null) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
         library.cueFor(item[0]).takeIf { item.length <= 2 && !joined }?.let {
             PictureCues.emoji(library.plain(item[0]))?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
@@ -243,11 +243,12 @@ fun TracingScreen(
             Spacer(Modifier.height(8.dp))
             if (done) {
                 Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
-                Text("Look at your own line. Did it stay on the letter?", style = MaterialTheme.typography.bodyMedium)
                 Button(
                     onClick = { advance(skipped = false) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
+                // Below the button, so that the button is on the screen of a small phone too.
+                Text("Look at your own line. Did it stay on the letter?", style = MaterialTheme.typography.bodyMedium)
             } else {
                 if (tick >= 0 && progress.wrongWay) {
                     Text("Other way! Start at the red dot and follow the arrow.", style = MaterialTheme.typography.titleMedium)
