@@ -3,7 +3,7 @@
 Checked against the code on 29 December 2026. Google's definitions: [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469). *Collected* means sent off the phone by the app or a library in it. *Shared* also covers giving data to another app on the same phone. The policy text is in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
 ## Two decisions change the answers
-1. **May speech go online?** (Kumar is deciding.) Today it can, so column A is the honest one.
+1. **May speech go online?** It is off until a parent switches it on behind the PIN. Because it can be switched on, column A stays the honest one.
 2. **Does the first version have a maths server?** Today the release build has only a placeholder address, so the AI Maths Teacher cannot answer.
 
 | | A: as the app is now, with a maths server | B: speech only on the phone, no maths server |
@@ -25,12 +25,10 @@ Why A is strict about voice:
 
 | What | Leaves the phone? | Where |
 |---|---|---|
-| Lessons by voice | Can. The phone's own recogniser is tried first (Android 12 and later), then the speech app with a wish to stay offline | `SpeechRecognizerManager.listen`, `LessonVoice` (`preferOffline = true`) |
-| Maths quiz by voice | Can. No wish to stay offline | `ArithmeticQuizViewModel` (`preferOffline = false`) |
-| AI Maths Teacher, voice | Can. No wish to stay offline | `MathTeacherViewModel` (`preferOffline = false`) |
+| Lessons, maths quiz and AI Maths Teacher by voice | Only after a parent switched it on. The phone's own recogniser comes first (Android 12 and later) | `SpeechRecognizerManager.listen`, `OnlineVoice` |
 | AI Maths Teacher, question | Yes: text, language, last sum, random installation number | `MathTeacherApi.ask`; `backend/math_teacher` |
 | The same, to OpenAI | Only if the server has a key: question, language and sum, without the installation number | `backend/math_teacher/app/llm.py` |
-| Voice test | Can. A switch asks for offline | `VoiceQuizViewModel` |
+| Voice test | Only after a parent switched it on | `VoiceQuizViewModel`, `OnlineVoice` |
 | Kannada word said aloud | No. Listened to in memory by a model in the app | `KannadaListener`; ONNX Runtime 1.22.0 asks for no permission |
 | Reading aloud | Can, if the phone's chosen voice is an online one | `TtsManager` |
 | Name, grade, school, e-mail, results, writing, drawings, photos | Only by Share or Print | `SharedPrefsStore`, `CraftPhotos`, `WorkPdf`, `SheetPrintAdapter` |
@@ -45,6 +43,5 @@ Why A is strict about voice:
 ## Open before release
 - [ ] The two decisions above.
 - [ ] A grown-up step before a child first uses the microphone. Today a child can tap the button and answer Android's question alone. India's rules on a parent's consent need a lawyer's reading.
-- [ ] The app's own words about privacy. The parent dashboard already says that speech may use the internet, but the maths quiz and the AI Maths Teacher do not say it where a child or parent starts them.
 - [ ] Name, address, e-mail and a public web page for the policy, and a link to it inside the app.
 - [ ] If the maths server is used: who runs it, where, what its web server writes down (internet addresses), and an agreement with OpenAI that fits children's data.
