@@ -36,6 +36,8 @@ import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.learning.LessonFiles
+import com.example.kidstracer.features.backup.BackupButton
+import com.example.kidstracer.features.backup.DataNotes
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.Evidence
@@ -174,6 +176,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
     val ctx = LocalContext.current
     val repo = rememberProgressRepository()
     var version by remember { mutableIntStateOf(0) }
+    var restored by remember { mutableIntStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val student = remember(version) { repo.current() }
@@ -192,9 +195,10 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Spacer(Modifier.weight(1f))
-            StudentChip(repo, onChanged = { version++ })
+            key(restored) { StudentChip(repo, onChanged = { version++ }) }
         }
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        DataNotes()
 
         val now = System.currentTimeMillis()
         val board = remember(version) { ClassRepository(SharedPrefsStore(ctx)).let { WorkBoard.of(student, it.assignments(), it.submissions(), now) } }
@@ -361,6 +365,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Switch(checked = logOn, onCheckedChange = { voiceLog.enabled = it; logOn = it })
             Text("Keep what the maths quiz hears, as text, to study mishearings. Shared by all children on this phone.", style = MaterialTheme.typography.bodySmall)
         }
+        BackupButton(Modifier.fillMaxWidth()) { version++; restored++ }
         Button(onClick = onRecordSounds, modifier = Modifier.fillMaxWidth()) { Text("🎙 Record letter sounds") }
         OutlinedButton(onClick = onVoiceTest) { Text("🎤 Voice test (pilot)") }
         Text("Progress stays on this phone. When a child answers by voice, the phone\u0027s own speech service may use the internet to understand it.", style = MaterialTheme.typography.bodySmall)
