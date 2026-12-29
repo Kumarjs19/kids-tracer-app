@@ -9,6 +9,8 @@ import androidx.compose.animation.*
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import com.example.kidstracer.ui.*
@@ -63,11 +65,13 @@ private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMET
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The same on every Android version: the app's own colour behind the bars, with dark signs on it.
+        SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)).let { enableEdgeToEdge(it, it) }
         // Copies of papers that were shared a day ago or longer.
         if (savedInstanceState == null) kotlin.concurrent.thread { runCatching { WorkPdf.clear(applicationContext, WorkPdf.KEEP_MS) } }
         setContent {
             KidsTheme {
-                Surface(color = MaterialTheme.colorScheme.background) {
+                Surface(color = MaterialTheme.colorScheme.background) { InsideTheBars {
                     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
                     var startJourney by rememberSaveable { mutableStateOf<String?>(null) }
                     var startItem by rememberSaveable { mutableStateOf<String?>(null) }
@@ -130,7 +134,7 @@ class MainActivity : ComponentActivity() {
                         Screen.START_CHECK -> StartCheckScreen(onBack = ::back)
                         Screen.STICKERS -> StickerBookScreen(onBack = ::back)
                     } } }
-                }
+                } }
             }
         }
     }

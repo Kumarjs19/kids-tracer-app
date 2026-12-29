@@ -9,7 +9,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
@@ -144,7 +143,7 @@ fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: 
 @Composable
 fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boolean, wrong: Boolean, modifier: Modifier = Modifier) {
     // On a small phone all the answers have to fit under the question.
-    val short = LocalConfiguration.current.screenHeightDp < 700
+    val short = pageHeight() < 700.dp
     val jump = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
     LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
