@@ -35,6 +35,8 @@ import com.example.kidstracer.features.common.GrownUpGate
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.HomeActivities
 import com.example.kidstracer.features.learning.HomeBook
+import com.example.kidstracer.features.learning.Kannada
+import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.NextUp
@@ -186,6 +188,15 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             shelf.toPractise?.let { Text("To try with any book: ${it.tip}", style = MaterialTheme.typography.bodyMedium) }
             Text("The next story gets harder after one that was read and understood alone, and easier after two that were too hard. The levels are the app's own and are not a school grade.", style = MaterialTheme.typography.bodySmall)
         }
+        val kannada = remember { runCatching { Kannada.parse(ctx.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+        val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
+        if (kannada != null && inKannada.isNotEmpty()) {
+            Section("Kannada")
+            Text("Met ${inKannada.size} of ${kannada.items.size}, and knows ${inKannada.values.count { it.known }} of them. Known means right at the first try on two different days.")
+            val hard = kannada.items.filter { i -> inKannada[i.id]?.let { it.missed > 0 && !it.known } == true }.sortedByDescending { inKannada.getValue(it.id).missed }.take(6)
+            if (hard.isNotEmpty()) Text("To practise together: " + hard.joinToString("   ") { "${it.symbol} (${it.word}, ${it.english})" })
+            Text("Writing is not marked, because the app has no checked stroke order for Kannada. Please show your child how you write each letter.", style = MaterialTheme.typography.bodySmall)
+        }
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
         val proved = remember(version) { CheckUpBook(SharedPrefsStore(ctx)).history(student.id) }
         if (proved.isNotEmpty()) {
@@ -234,7 +245,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
                 starts[p.id]?.let(content::journey)?.let { Text("${p.title}: the starting check pointed to \"${it.title}\". Easier lessons stay open.", style = MaterialTheme.typography.bodySmall) }
             }
         }
-        (content?.waitingForReview().orEmpty() + "Stories just for me").let {
+        (content?.waitingForReview().orEmpty() + "Stories just for me" + "Kannada").let {
             Text("Not yet approved by a teacher: ${it.joinToString(", ")}.", style = MaterialTheme.typography.bodySmall)
         }
         if (summary.totalSessions == 0) {

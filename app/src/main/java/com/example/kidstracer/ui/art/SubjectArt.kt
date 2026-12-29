@@ -5,7 +5,7 @@ import kotlin.math.sin
 
 /** One picture for each way into the app, on a square of 100 by 100. Drawn, because emoji look different on every phone. */
 object SubjectArt {
-    enum class Topic { READING, MATHS, SCIENCE, SHAPES, WRITING, CREATIVITY }
+    enum class Topic { READING, MATHS, SCIENCE, SHAPES, WRITING, CREATIVITY, KANNADA }
 
     private const val INK = 0x35445D
     private const val WHITE = 0xFFFFFF
@@ -20,6 +20,8 @@ object SubjectArt {
     private const val PLUM = 0xB98AE8
     private const val PLUM_DARK = 0x9462C9
     private const val PAGE_SHADE = 0xF1E4CC
+
+    private const val FIRST_LETTER = "M 49.5 58.2 Q 55.7 58.2 59.9 57.0 Q 64.2 55.8 66.4 53.0 Q 68.6 50.2 68.6 45.4 Q 68.6 43.6 68.1 42.0 Q 67.6 40.5 66.6 39.5 Q 65.6 38.5 64.0 38.5 Q 62.9 38.5 62.1 39.2 Q 61.3 39.9 61.3 41.4 Q 61.3 42.5 61.9 43.4 Q 62.5 44.4 63.4 45.0 Q 64.3 45.6 65.4 46.0 L 65.4 53.2 L 47.3 53.2 L 47.3 45.5 L 54.9 45.5 Q 54.2 44.7 53.6 43.8 Q 53.0 43.0 52.7 41.9 Q 52.4 40.8 52.4 39.6 Q 52.4 37.2 53.5 35.2 Q 54.7 33.2 57.1 32.0 Q 59.6 30.8 63.7 30.8 Q 68.7 30.8 72.1 32.8 Q 75.5 34.8 77.3 38.2 Q 79.0 41.6 79.0 45.6 Q 79.0 53.2 75.4 58.0 Q 71.8 62.8 65.2 65.0 Q 58.6 67.2 49.4 67.2 Q 39.9 67.2 33.6 64.6 Q 27.3 62.0 24.2 57.3 Q 21.0 52.7 21.0 46.5 Q 21.0 41.5 23.0 38.0 Q 25.0 34.5 28.6 32.6 Q 32.1 30.8 36.6 30.8 Q 40.2 30.8 42.6 32.2 Q 45.1 33.6 46.4 35.9 Q 47.7 38.3 47.7 41.3 Q 47.7 44.7 46.3 46.9 Q 44.8 49.2 42.2 50.3 Q 39.5 51.5 35.8 51.5 Q 33.5 51.5 31.5 50.7 Q 29.5 50.0 27.9 48.9 Q 26.3 47.8 25.4 46.9 L 26.9 39.7 Q 27.4 40.6 28.4 41.6 Q 29.3 42.7 30.6 43.5 Q 32.0 44.3 33.9 44.3 Q 36.4 44.3 37.7 43.3 Q 38.9 42.4 38.9 40.9 Q 38.9 39.5 38.2 38.8 Q 37.4 38.1 36.2 38.1 Q 33.8 38.1 32.3 40.2 Q 30.8 42.3 30.8 46.4 L 30.8 47.5 Q 30.8 49.3 31.7 51.2 Q 32.7 53.1 34.8 54.7 Q 37.0 56.3 40.6 57.2 Q 44.2 58.2 49.5 58.2 L 49.5 58.2"
 
     fun draw(topic: Topic): List<Mark> = Drawing().apply {
         oval(50f, 92f, 34f, 4.5f, 0xE9DFCC)
@@ -39,6 +41,14 @@ object SubjectArt {
                 path("M 20.5 65 Q 22 59 28 60 Q 35 62 32 69 Q 29 75 20.5 81 L 35 81", WHITE, 4.8f)
                 path("M 61 62 Q 71 57 74 64 Q 74 70 66.5 70.5 Q 76 71 75 77.5 Q 72 85 60.5 80", WHITE, 4.8f)
                 path("M 80 22 L 80 36 M 73 29 L 87 29", PLUM, 5f)
+            }
+            Topic.KANNADA -> {
+                // A slate with the first letter, ಅ. Its shape comes from Noto Sans Kannada (SIL Open Font License).
+                path("M 12 16 Q 12 10 18 10 L 82 10 Q 88 10 88 16 L 88 82 Q 88 88 82 88 L 18 88 Q 12 88 12 82 L 12 16", SUN_DARK)
+                path("M 12 16 Q 12 10 18 10 L 82 10 Q 88 10 88 16 L 88 78 Q 88 84 82 84 L 18 84 Q 12 84 12 78 L 12 16", SUN)
+                path("M 19 21 Q 19 17 23 17 L 77 17 Q 81 17 81 21 L 81 73 Q 81 77 77 77 L 23 77 Q 19 77 19 73 L 19 21", INK)
+                path(FIRST_LETTER, WHITE)
+                path("M 66 81 L 88 70", WHITE, 6f); star(17f, 14f, 9f, CORAL, CORAL_DARK)
             }
             Topic.SCIENCE -> {
                 path("M 40 14 L 40 40 L 17 78 Q 12 90 25 90 L 75 90 Q 88 90 83 78 L 60 40 L 60 14", 0xDDF1FC)

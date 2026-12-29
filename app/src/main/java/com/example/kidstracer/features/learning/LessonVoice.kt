@@ -20,7 +20,7 @@ import com.example.kidstracer.features.voice.data.TtsManager
  *
  * Privacy: the microphone is open only while a child has tapped the mic button and a result is awaited, offline
  * recognition is preferred, and neither audio nor the heard words are stored.
- * Only English is wired up, because the learning content is English. Kannada voice needs reviewed Kannada content first.
+ * The lessons speak English. [sayKannada] adds Kannada where the phone has a Kannada voice.
  */
 class LessonVoice(context: Context) {
     private val tts = TtsManager(context)
@@ -36,6 +36,12 @@ class LessonVoice(context: Context) {
     /** True once a voice that can speak English is ready. */
     var ready by mutableStateOf(false)
         private set
+    /** True when this phone can speak Kannada too. */
+    var kannadaReady by mutableStateOf(false)
+        private set
+    /** True once the phone has answered which voices it has. */
+    var started by mutableStateOf(false)
+        private set
     var listening by mutableStateOf(false)
         private set
     /** The child (or parent) can switch the voice off; the written lesson still works. */
@@ -43,13 +49,22 @@ class LessonVoice(context: Context) {
     val canListen: Boolean = stt.isAvailable()
 
     init {
-        tts.init { ok -> ready = ok && tts.isLanguageAvailable(lang) }
+        tts.init { ok -> ready = ok && tts.isLanguageAvailable(lang); kannadaReady = ok && tts.isLanguageAvailable(PilotLanguage.KANNADA); started = true }
     }
 
     fun say(text: String, slow: Boolean = false, onDone: () -> Unit = {}) {
         quieten()
         if (!ready || !soundOn || text.isBlank()) return
         tts.speak(text, lang, if (slow) SLOW else NORMAL, onDone = onDone)
+    }
+
+    /** Says [english] and then [kannada], each with its own voice. A part without a voice, or without words, is left out. */
+    fun sayKannada(english: String, kannada: String, slow: Boolean = false) {
+        stopSpeaking()
+        if (!soundOn) return
+        val mine = turn
+        fun second() { if (mine == turn && kannadaReady && kannada.isNotBlank()) tts.speak(kannada, PilotLanguage.KANNADA, if (slow) SLOW else NORMAL) }
+        if (ready && english.isNotBlank()) tts.speak(english, lang, NORMAL) { second() } else second()
     }
 
     /** The line being read aloud and which word of it is spoken now. Null when nothing is. */

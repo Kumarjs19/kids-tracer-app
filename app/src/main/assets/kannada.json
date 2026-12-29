@@ -1,0 +1,1020 @@
+{
+ "review": "DRAFT",
+ "sets": [
+  {
+   "id": "vowels-1",
+   "title": "ಅ ಆ ಇ ಈ",
+   "english": "Vowels 1",
+   "items": [
+    {
+     "id": "kn:vowels-1:ಅ",
+     "kind": "LETTER",
+     "symbol": "ಅ",
+     "say": "ಅ",
+     "word": "ಅಳಿಲು",
+     "roman": "alilu",
+     "english": "squirrel",
+     "emoji": "🐿️"
+    },
+    {
+     "id": "kn:vowels-1:ಆ",
+     "kind": "LETTER",
+     "symbol": "ಆ",
+     "say": "ಆ",
+     "word": "ಆನೆ",
+     "roman": "aane",
+     "english": "elephant",
+     "emoji": "🐘"
+    },
+    {
+     "id": "kn:vowels-1:ಇ",
+     "kind": "LETTER",
+     "symbol": "ಇ",
+     "say": "ಇ",
+     "word": "ಇಲಿ",
+     "roman": "ili",
+     "english": "mouse",
+     "emoji": "🐭"
+    },
+    {
+     "id": "kn:vowels-1:ಈ",
+     "kind": "LETTER",
+     "symbol": "ಈ",
+     "say": "ಈ",
+     "word": "ಈಜು",
+     "roman": "iiju",
+     "english": "swimming",
+     "emoji": "🏊"
+    }
+   ]
+  },
+  {
+   "id": "vowels-2",
+   "title": "ಉ ಊ ಋ ಎ",
+   "english": "Vowels 2",
+   "items": [
+    {
+     "id": "kn:vowels-2:ಉ",
+     "kind": "LETTER",
+     "symbol": "ಉ",
+     "say": "ಉ",
+     "word": "ಉಂಗುರ",
+     "roman": "ungura",
+     "english": "ring",
+     "emoji": "💍"
+    },
+    {
+     "id": "kn:vowels-2:ಊ",
+     "kind": "LETTER",
+     "symbol": "ಊ",
+     "say": "ಊ",
+     "word": "ಊಟ",
+     "roman": "uuta",
+     "english": "meal",
+     "emoji": "🍛"
+    },
+    {
+     "id": "kn:vowels-2:ಋ",
+     "kind": "LETTER",
+     "symbol": "ಋ",
+     "say": "ಋ",
+     "word": "ಋಷಿ",
+     "roman": "rushi",
+     "english": "sage",
+     "emoji": "🧘"
+    },
+    {
+     "id": "kn:vowels-2:ಎ",
+     "kind": "LETTER",
+     "symbol": "ಎ",
+     "say": "ಎ",
+     "word": "ಎಲೆ",
+     "roman": "ele",
+     "english": "leaf",
+     "emoji": "🍃"
+    }
+   ]
+  },
+  {
+   "id": "vowels-3",
+   "title": "ಏ ಐ ಒ",
+   "english": "Vowels 3",
+   "items": [
+    {
+     "id": "kn:vowels-3:ಏ",
+     "kind": "LETTER",
+     "symbol": "ಏ",
+     "say": "ಏ",
+     "word": "ಏಡಿ",
+     "roman": "eedi",
+     "english": "crab",
+     "emoji": "🦀"
+    },
+    {
+     "id": "kn:vowels-3:ಐ",
+     "kind": "LETTER",
+     "symbol": "ಐ",
+     "say": "ಐ",
+     "word": "ಐದು",
+     "roman": "aidu",
+     "english": "five",
+     "emoji": "🖐️"
+    },
+    {
+     "id": "kn:vowels-3:ಒ",
+     "kind": "LETTER",
+     "symbol": "ಒ",
+     "say": "ಒ",
+     "word": "ಒಂಟೆ",
+     "roman": "onte",
+     "english": "camel",
+     "emoji": "🐪"
+    }
+   ]
+  },
+  {
+   "id": "vowels-4",
+   "title": "ಓ ಔ ಅಂ",
+   "english": "Vowels 4",
+   "items": [
+    {
+     "id": "kn:vowels-4:ಓ",
+     "kind": "LETTER",
+     "symbol": "ಓ",
+     "say": "ಓ",
+     "word": "ಓಟ",
+     "roman": "oota",
+     "english": "running",
+     "emoji": "🏃"
+    },
+    {
+     "id": "kn:vowels-4:ಔ",
+     "kind": "LETTER",
+     "symbol": "ಔ",
+     "say": "ಔ",
+     "word": "ಔಷಧ",
+     "roman": "aushadha",
+     "english": "medicine",
+     "emoji": "💊"
+    },
+    {
+     "id": "kn:vowels-4:ಅಂ",
+     "kind": "LETTER",
+     "symbol": "ಅಂ",
+     "say": "ಅಂ",
+     "word": "ಅಂಗಿ",
+     "roman": "angi",
+     "english": "shirt",
+     "emoji": "👕"
+    }
+   ]
+  },
+  {
+   "id": "ka",
+   "title": "ಕ ಖ ಗ ಘ",
+   "english": "Consonants 1",
+   "items": [
+    {
+     "id": "kn:ka:ಕ",
+     "kind": "LETTER",
+     "symbol": "ಕ",
+     "say": "ಕ",
+     "word": "ಕಪ್ಪೆ",
+     "roman": "kappe",
+     "english": "frog",
+     "emoji": "🐸"
+    },
+    {
+     "id": "kn:ka:ಖ",
+     "kind": "LETTER",
+     "symbol": "ಖ",
+     "say": "ಖ",
+     "word": "ಖಡ್ಗ",
+     "roman": "khadga",
+     "english": "sword",
+     "emoji": "🗡️"
+    },
+    {
+     "id": "kn:ka:ಗ",
+     "kind": "LETTER",
+     "symbol": "ಗ",
+     "say": "ಗ",
+     "word": "ಗಡಿಯಾರ",
+     "roman": "gadiyaara",
+     "english": "clock",
+     "emoji": "⏰"
+    },
+    {
+     "id": "kn:ka:ಘ",
+     "kind": "LETTER",
+     "symbol": "ಘ",
+     "say": "ಘ",
+     "word": "ಘಂಟೆ",
+     "roman": "ghante",
+     "english": "bell",
+     "emoji": "🔔"
+    }
+   ]
+  },
+  {
+   "id": "cha",
+   "title": "ಚ ಛ ಜ ಝ",
+   "english": "Consonants 2",
+   "items": [
+    {
+     "id": "kn:cha:ಚ",
+     "kind": "LETTER",
+     "symbol": "ಚ",
+     "say": "ಚ",
+     "word": "ಚಂದ್ರ",
+     "roman": "chandra",
+     "english": "moon",
+     "emoji": "🌙"
+    },
+    {
+     "id": "kn:cha:ಛ",
+     "kind": "LETTER",
+     "symbol": "ಛ",
+     "say": "ಛ",
+     "word": "ಛತ್ರಿ",
+     "roman": "chhatri",
+     "english": "umbrella",
+     "emoji": "☂️"
+    },
+    {
+     "id": "kn:cha:ಜ",
+     "kind": "LETTER",
+     "symbol": "ಜ",
+     "say": "ಜ",
+     "word": "ಜಿಂಕೆ",
+     "roman": "jinke",
+     "english": "deer",
+     "emoji": "🦌"
+    },
+    {
+     "id": "kn:cha:ಝ",
+     "kind": "LETTER",
+     "symbol": "ಝ",
+     "say": "ಝ",
+     "word": "ಝರಿ",
+     "roman": "jhari",
+     "english": "stream",
+     "emoji": "🏞️"
+    }
+   ]
+  },
+  {
+   "id": "tta",
+   "title": "ಟ ಠ ಡ ಢ ಣ",
+   "english": "Consonants 3",
+   "items": [
+    {
+     "id": "kn:tta:ಟ",
+     "kind": "LETTER",
+     "symbol": "ಟ",
+     "say": "ಟ",
+     "word": "ಟೋಪಿ",
+     "roman": "toopi",
+     "english": "cap",
+     "emoji": "🧢"
+    },
+    {
+     "id": "kn:tta:ಠ",
+     "kind": "LETTER",
+     "symbol": "ಠ",
+     "say": "ಠ",
+     "word": "ಪಾಠ",
+     "roman": "paatha",
+     "english": "lesson",
+     "emoji": "📝",
+     "inside": true
+    },
+    {
+     "id": "kn:tta:ಡ",
+     "kind": "LETTER",
+     "symbol": "ಡ",
+     "say": "ಡ",
+     "word": "ಡಬ್ಬಿ",
+     "roman": "dabbi",
+     "english": "box",
+     "emoji": "📦"
+    },
+    {
+     "id": "kn:tta:ಢ",
+     "kind": "LETTER",
+     "symbol": "ಢ",
+     "say": "ಢ",
+     "word": "ಢಕ್ಕೆ",
+     "roman": "dhakke",
+     "english": "drum",
+     "emoji": "🥁"
+    },
+    {
+     "id": "kn:tta:ಣ",
+     "kind": "LETTER",
+     "symbol": "ಣ",
+     "say": "ಣ",
+     "word": "ಹಣ",
+     "roman": "hana",
+     "english": "money",
+     "emoji": "💰",
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "ta",
+   "title": "ತ ಥ ದ ಧ ನ",
+   "english": "Consonants 4",
+   "items": [
+    {
+     "id": "kn:ta:ತ",
+     "kind": "LETTER",
+     "symbol": "ತ",
+     "say": "ತ",
+     "word": "ತಟ್ಟೆ",
+     "roman": "tatte",
+     "english": "plate",
+     "emoji": "🍽️"
+    },
+    {
+     "id": "kn:ta:ಥ",
+     "kind": "LETTER",
+     "symbol": "ಥ",
+     "say": "ಥ",
+     "word": "ಕಥೆ",
+     "roman": "kathe",
+     "english": "story",
+     "emoji": "📖",
+     "inside": true
+    },
+    {
+     "id": "kn:ta:ದ",
+     "kind": "LETTER",
+     "symbol": "ದ",
+     "say": "ದ",
+     "word": "ದೋಣಿ",
+     "roman": "dooni",
+     "english": "boat",
+     "emoji": "⛵"
+    },
+    {
+     "id": "kn:ta:ಧ",
+     "kind": "LETTER",
+     "symbol": "ಧ",
+     "say": "ಧ",
+     "word": "ಧ್ವಜ",
+     "roman": "dhvaja",
+     "english": "flag",
+     "emoji": "🚩"
+    },
+    {
+     "id": "kn:ta:ನ",
+     "kind": "LETTER",
+     "symbol": "ನ",
+     "say": "ನ",
+     "word": "ನಾಯಿ",
+     "roman": "naayi",
+     "english": "dog",
+     "emoji": "🐶"
+    }
+   ]
+  },
+  {
+   "id": "pa",
+   "title": "ಪ ಫ ಬ ಭ ಮ",
+   "english": "Consonants 5",
+   "items": [
+    {
+     "id": "kn:pa:ಪ",
+     "kind": "LETTER",
+     "symbol": "ಪ",
+     "say": "ಪ",
+     "word": "ಪುಸ್ತಕ",
+     "roman": "pustaka",
+     "english": "book",
+     "emoji": "📕"
+    },
+    {
+     "id": "kn:pa:ಫ",
+     "kind": "LETTER",
+     "symbol": "ಫ",
+     "say": "ಫ",
+     "word": "ಫಲ",
+     "roman": "phala",
+     "english": "fruit",
+     "emoji": "🍇"
+    },
+    {
+     "id": "kn:pa:ಬ",
+     "kind": "LETTER",
+     "symbol": "ಬ",
+     "say": "ಬ",
+     "word": "ಬಾಳೆಹಣ್ಣು",
+     "roman": "baalehannu",
+     "english": "banana",
+     "emoji": "🍌"
+    },
+    {
+     "id": "kn:pa:ಭ",
+     "kind": "LETTER",
+     "symbol": "ಭ",
+     "say": "ಭ",
+     "word": "ಭೂಮಿ",
+     "roman": "bhuumi",
+     "english": "earth",
+     "emoji": "🌍"
+    },
+    {
+     "id": "kn:pa:ಮ",
+     "kind": "LETTER",
+     "symbol": "ಮ",
+     "say": "ಮ",
+     "word": "ಮರ",
+     "roman": "mara",
+     "english": "tree",
+     "emoji": "🌳"
+    }
+   ]
+  },
+  {
+   "id": "ya",
+   "title": "ಯ ರ ಲ ವ",
+   "english": "Consonants 6",
+   "items": [
+    {
+     "id": "kn:ya:ಯ",
+     "kind": "LETTER",
+     "symbol": "ಯ",
+     "say": "ಯ",
+     "word": "ಯಂತ್ರ",
+     "roman": "yantra",
+     "english": "machine",
+     "emoji": "⚙️"
+    },
+    {
+     "id": "kn:ya:ರ",
+     "kind": "LETTER",
+     "symbol": "ರ",
+     "say": "ರ",
+     "word": "ರೈಲು",
+     "roman": "railu",
+     "english": "train",
+     "emoji": "🚆"
+    },
+    {
+     "id": "kn:ya:ಲ",
+     "kind": "LETTER",
+     "symbol": "ಲ",
+     "say": "ಲ",
+     "word": "ಲೋಟ",
+     "roman": "loota",
+     "english": "glass",
+     "emoji": "🥛"
+    },
+    {
+     "id": "kn:ya:ವ",
+     "kind": "LETTER",
+     "symbol": "ವ",
+     "say": "ವ",
+     "word": "ವಿಮಾನ",
+     "roman": "vimaana",
+     "english": "aeroplane",
+     "emoji": "✈️"
+    }
+   ]
+  },
+  {
+   "id": "sha",
+   "title": "ಶ ಷ ಸ ಹ ಳ",
+   "english": "Consonants 7",
+   "items": [
+    {
+     "id": "kn:sha:ಶ",
+     "kind": "LETTER",
+     "symbol": "ಶ",
+     "say": "ಶ",
+     "word": "ಶಂಖ",
+     "roman": "shankha",
+     "english": "conch",
+     "emoji": "🐚"
+    },
+    {
+     "id": "kn:sha:ಷ",
+     "kind": "LETTER",
+     "symbol": "ಷ",
+     "say": "ಷ",
+     "word": "ಋಷಿ",
+     "roman": "rushi",
+     "english": "sage",
+     "emoji": "🧘",
+     "inside": true
+    },
+    {
+     "id": "kn:sha:ಸ",
+     "kind": "LETTER",
+     "symbol": "ಸ",
+     "say": "ಸ",
+     "word": "ಸೂರ್ಯ",
+     "roman": "suurya",
+     "english": "sun",
+     "emoji": "☀️"
+    },
+    {
+     "id": "kn:sha:ಹ",
+     "kind": "LETTER",
+     "symbol": "ಹ",
+     "say": "ಹ",
+     "word": "ಹಕ್ಕಿ",
+     "roman": "hakki",
+     "english": "bird",
+     "emoji": "🐦"
+    },
+    {
+     "id": "kn:sha:ಳ",
+     "kind": "LETTER",
+     "symbol": "ಳ",
+     "say": "ಳ",
+     "word": "ಮಳೆ",
+     "roman": "male",
+     "english": "rain",
+     "emoji": "🌧️",
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "words-1",
+   "title": "ಮೊದಲ ಪದಗಳು",
+   "english": "First words",
+   "items": [
+    {
+     "id": "kn:words-1:ಮರ",
+     "kind": "WORD",
+     "symbol": "ಮರ",
+     "say": "ಮರ",
+     "word": "ಮರ",
+     "roman": "mara",
+     "english": "tree",
+     "emoji": "🌳"
+    },
+    {
+     "id": "kn:words-1:ದನ",
+     "kind": "WORD",
+     "symbol": "ದನ",
+     "say": "ದನ",
+     "word": "ದನ",
+     "roman": "dana",
+     "english": "cow",
+     "emoji": "🐄"
+    },
+    {
+     "id": "kn:words-1:ಊಟ",
+     "kind": "WORD",
+     "symbol": "ಊಟ",
+     "say": "ಊಟ",
+     "word": "ಊಟ",
+     "roman": "uuta",
+     "english": "meal",
+     "emoji": "🍛"
+    },
+    {
+     "id": "kn:words-1:ಹಣ",
+     "kind": "WORD",
+     "symbol": "ಹಣ",
+     "say": "ಹಣ",
+     "word": "ಹಣ",
+     "roman": "hana",
+     "english": "money",
+     "emoji": "💰"
+    }
+   ]
+  },
+  {
+   "id": "words-2",
+   "title": "ಇನ್ನಷ್ಟು ಪದಗಳು",
+   "english": "More words",
+   "items": [
+    {
+     "id": "kn:words-2:ನಗರ",
+     "kind": "WORD",
+     "symbol": "ನಗರ",
+     "say": "ನಗರ",
+     "word": "ನಗರ",
+     "roman": "nagara",
+     "english": "city",
+     "emoji": "🏙️"
+    },
+    {
+     "id": "kn:words-2:ರಸ",
+     "kind": "WORD",
+     "symbol": "ರಸ",
+     "say": "ರಸ",
+     "word": "ರಸ",
+     "roman": "rasa",
+     "english": "juice",
+     "emoji": "🥤"
+    },
+    {
+     "id": "kn:words-2:ಓಟ",
+     "kind": "WORD",
+     "symbol": "ಓಟ",
+     "say": "ಓಟ",
+     "word": "ಓಟ",
+     "roman": "oota",
+     "english": "running",
+     "emoji": "🏃"
+    },
+    {
+     "id": "kn:words-2:ಫಲ",
+     "kind": "WORD",
+     "symbol": "ಫಲ",
+     "say": "ಫಲ",
+     "word": "ಫಲ",
+     "roman": "phala",
+     "english": "fruit",
+     "emoji": "🍇"
+    }
+   ]
+  },
+  {
+   "id": "signs-1",
+   "title": "ಾ ಿ ು",
+   "english": "Vowel signs 1",
+   "items": [
+    {
+     "id": "kn:signs-1:ಬಾ",
+     "kind": "SIGN",
+     "symbol": "ಬಾ",
+     "say": "ಬಾ",
+     "sign": "ಾ",
+     "word": "ಬಾಗಿಲು",
+     "roman": "baagilu",
+     "english": "door",
+     "emoji": "🚪"
+    },
+    {
+     "id": "kn:signs-1:ಕಿ",
+     "kind": "SIGN",
+     "symbol": "ಕಿ",
+     "say": "ಕಿ",
+     "sign": "ಿ",
+     "word": "ಕಿವಿ",
+     "roman": "kivi",
+     "english": "ear",
+     "emoji": "👂"
+    },
+    {
+     "id": "kn:signs-1:ಹು",
+     "kind": "SIGN",
+     "symbol": "ಹು",
+     "say": "ಹು",
+     "sign": "ು",
+     "word": "ಹುಲಿ",
+     "roman": "huli",
+     "english": "tiger",
+     "emoji": "🐯"
+    }
+   ]
+  },
+  {
+   "id": "signs-2",
+   "title": "ೀ ೂ ೆ",
+   "english": "Vowel signs 2",
+   "items": [
+    {
+     "id": "kn:signs-2:ಮೀ",
+     "kind": "SIGN",
+     "symbol": "ಮೀ",
+     "say": "ಮೀ",
+     "sign": "ೀ",
+     "word": "ಮೀನು",
+     "roman": "miinu",
+     "english": "fish",
+     "emoji": "🐟"
+    },
+    {
+     "id": "kn:signs-2:ಮೂ",
+     "kind": "SIGN",
+     "symbol": "ಮೂ",
+     "say": "ಮೂ",
+     "sign": "ೂ",
+     "word": "ಮೂಗು",
+     "roman": "muugu",
+     "english": "nose",
+     "emoji": "👃"
+    },
+    {
+     "id": "kn:signs-2:ನೆ",
+     "kind": "SIGN",
+     "symbol": "ನೆ",
+     "say": "ನೆ",
+     "sign": "ೆ",
+     "word": "ಮನೆ",
+     "roman": "mane",
+     "english": "house",
+     "emoji": "🏠",
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "signs-3",
+   "title": "ೇ ೊ ೋ",
+   "english": "Vowel signs 3",
+   "items": [
+    {
+     "id": "kn:signs-3:ಮೇ",
+     "kind": "SIGN",
+     "symbol": "ಮೇ",
+     "say": "ಮೇ",
+     "sign": "ೇ",
+     "word": "ಮೇಕೆ",
+     "roman": "meeke",
+     "english": "goat",
+     "emoji": "🐐"
+    },
+    {
+     "id": "kn:signs-3:ಮೊ",
+     "kind": "SIGN",
+     "symbol": "ಮೊ",
+     "say": "ಮೊ",
+     "sign": "ೊ",
+     "word": "ಮೊಲ",
+     "roman": "mola",
+     "english": "rabbit",
+     "emoji": "🐰"
+    },
+    {
+     "id": "kn:signs-3:ಕೋ",
+     "kind": "SIGN",
+     "symbol": "ಕೋ",
+     "say": "ಕೋ",
+     "sign": "ೋ",
+     "word": "ಕೋಳಿ",
+     "roman": "kooli",
+     "english": "hen",
+     "emoji": "🐔"
+    }
+   ]
+  },
+  {
+   "id": "signs-4",
+   "title": "ೈ ೌ",
+   "english": "Vowel signs 4",
+   "items": [
+    {
+     "id": "kn:signs-4:ಕೈ",
+     "kind": "SIGN",
+     "symbol": "ಕೈ",
+     "say": "ಕೈ",
+     "sign": "ೈ",
+     "word": "ಕೈ",
+     "roman": "kai",
+     "english": "hand",
+     "emoji": "✋"
+    },
+    {
+     "id": "kn:signs-4:ರೈ",
+     "kind": "SIGN",
+     "symbol": "ರೈ",
+     "say": "ರೈ",
+     "sign": "ೈ",
+     "word": "ರೈಲು",
+     "roman": "railu",
+     "english": "train",
+     "emoji": "🚆"
+    },
+    {
+     "id": "kn:signs-4:ಸೌ",
+     "kind": "SIGN",
+     "symbol": "ಸೌ",
+     "say": "ಸೌ",
+     "sign": "ೌ",
+     "word": "ಸೌತೆಕಾಯಿ",
+     "roman": "sautekaayi",
+     "english": "cucumber",
+     "emoji": "🥒"
+    }
+   ]
+  },
+  {
+   "id": "words-3",
+   "title": "ಪ್ರಾಣಿಗಳು",
+   "english": "Animals",
+   "items": [
+    {
+     "id": "kn:words-3:ಆನೆ",
+     "kind": "WORD",
+     "symbol": "ಆನೆ",
+     "say": "ಆನೆ",
+     "word": "ಆನೆ",
+     "roman": "aane",
+     "english": "elephant",
+     "emoji": "🐘"
+    },
+    {
+     "id": "kn:words-3:ಕುರಿ",
+     "kind": "WORD",
+     "symbol": "ಕುರಿ",
+     "say": "ಕುರಿ",
+     "word": "ಕುರಿ",
+     "roman": "kuri",
+     "english": "sheep",
+     "emoji": "🐑"
+    },
+    {
+     "id": "kn:words-3:ಕೋತಿ",
+     "kind": "WORD",
+     "symbol": "ಕೋತಿ",
+     "say": "ಕೋತಿ",
+     "word": "ಕೋತಿ",
+     "roman": "kooti",
+     "english": "monkey",
+     "emoji": "🐒"
+    },
+    {
+     "id": "kn:words-3:ಮೊಸಳೆ",
+     "kind": "WORD",
+     "symbol": "ಮೊಸಳೆ",
+     "say": "ಮೊಸಳೆ",
+     "word": "ಮೊಸಳೆ",
+     "roman": "mosale",
+     "english": "crocodile",
+     "emoji": "🐊"
+    }
+   ]
+  },
+  {
+   "id": "words-4",
+   "title": "ಮನೆಯಲ್ಲಿ",
+   "english": "At home",
+   "items": [
+    {
+     "id": "kn:words-4:ನೀರು",
+     "kind": "WORD",
+     "symbol": "ನೀರು",
+     "say": "ನೀರು",
+     "word": "ನೀರು",
+     "roman": "niiru",
+     "english": "water",
+     "emoji": "💧"
+    },
+    {
+     "id": "kn:words-4:ಚೀಲ",
+     "kind": "WORD",
+     "symbol": "ಚೀಲ",
+     "say": "ಚೀಲ",
+     "word": "ಚೀಲ",
+     "roman": "chiila",
+     "english": "bag",
+     "emoji": "👜"
+    },
+    {
+     "id": "kn:words-4:ಹೂವು",
+     "kind": "WORD",
+     "symbol": "ಹೂವು",
+     "say": "ಹೂವು",
+     "word": "ಹೂವು",
+     "roman": "huuvu",
+     "english": "flower",
+     "emoji": "🌸"
+    },
+    {
+     "id": "kn:words-4:ಸೇಬು",
+     "kind": "WORD",
+     "symbol": "ಸೇಬು",
+     "say": "ಸೇಬು",
+     "word": "ಸೇಬು",
+     "roman": "seebu",
+     "english": "apple",
+     "emoji": "🍎"
+    }
+   ]
+  },
+  {
+   "id": "numbers-1",
+   "title": "೧ ೨ ೩ ೪ ೫",
+   "english": "Numbers 1",
+   "items": [
+    {
+     "id": "kn:numbers-1:೧",
+     "kind": "NUMBER",
+     "symbol": "೧",
+     "say": "ಒಂದು",
+     "word": "ಒಂದು",
+     "roman": "ondu",
+     "english": "one",
+     "emoji": "🍎",
+     "count": 1
+    },
+    {
+     "id": "kn:numbers-1:೨",
+     "kind": "NUMBER",
+     "symbol": "೨",
+     "say": "ಎರಡು",
+     "word": "ಎರಡು",
+     "roman": "eradu",
+     "english": "two",
+     "emoji": "🍎",
+     "count": 2
+    },
+    {
+     "id": "kn:numbers-1:೩",
+     "kind": "NUMBER",
+     "symbol": "೩",
+     "say": "ಮೂರು",
+     "word": "ಮೂರು",
+     "roman": "muuru",
+     "english": "three",
+     "emoji": "🍎",
+     "count": 3
+    },
+    {
+     "id": "kn:numbers-1:೪",
+     "kind": "NUMBER",
+     "symbol": "೪",
+     "say": "ನಾಲ್ಕು",
+     "word": "ನಾಲ್ಕು",
+     "roman": "naalku",
+     "english": "four",
+     "emoji": "🍎",
+     "count": 4
+    },
+    {
+     "id": "kn:numbers-1:೫",
+     "kind": "NUMBER",
+     "symbol": "೫",
+     "say": "ಐದು",
+     "word": "ಐದು",
+     "roman": "aidu",
+     "english": "five",
+     "emoji": "🍎",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": "numbers-2",
+   "title": "೬ ೭ ೮ ೯ ೧೦",
+   "english": "Numbers 2",
+   "items": [
+    {
+     "id": "kn:numbers-2:೬",
+     "kind": "NUMBER",
+     "symbol": "೬",
+     "say": "ಆರು",
+     "word": "ಆರು",
+     "roman": "aaru",
+     "english": "six",
+     "emoji": "🍎",
+     "count": 6
+    },
+    {
+     "id": "kn:numbers-2:೭",
+     "kind": "NUMBER",
+     "symbol": "೭",
+     "say": "ಏಳು",
+     "word": "ಏಳು",
+     "roman": "eelu",
+     "english": "seven",
+     "emoji": "🍎",
+     "count": 7
+    },
+    {
+     "id": "kn:numbers-2:೮",
+     "kind": "NUMBER",
+     "symbol": "೮",
+     "say": "ಎಂಟು",
+     "word": "ಎಂಟು",
+     "roman": "entu",
+     "english": "eight",
+     "emoji": "🍎",
+     "count": 8
+    },
+    {
+     "id": "kn:numbers-2:೯",
+     "kind": "NUMBER",
+     "symbol": "೯",
+     "say": "ಒಂಬತ್ತು",
+     "word": "ಒಂಬತ್ತು",
+     "roman": "ombattu",
+     "english": "nine",
+     "emoji": "🍎",
+     "count": 9
+    },
+    {
+     "id": "kn:numbers-2:೧೦",
+     "kind": "NUMBER",
+     "symbol": "೧೦",
+     "say": "ಹತ್ತು",
+     "word": "ಹತ್ತು",
+     "roman": "hattu",
+     "english": "ten",
+     "emoji": "🍎",
+     "count": 10
+    }
+   ]
+  }
+ ]
+}

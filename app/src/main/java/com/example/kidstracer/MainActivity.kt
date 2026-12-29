@@ -36,6 +36,7 @@ import com.example.kidstracer.features.learning.NextUp
 import com.example.kidstracer.features.learning.NextUpCard
 import com.example.kidstracer.features.learning.RecordSoundsScreen
 import com.example.kidstracer.features.learning.StartCheckScreen
+import com.example.kidstracer.features.learning.KannadaScreen
 import com.example.kidstracer.features.learning.StoryShelfScreen
 import com.example.kidstracer.features.learning.StickerBookScreen
 import com.example.kidstracer.features.sketch.FreeTraceScreen
@@ -44,7 +45,7 @@ import com.example.kidstracer.features.progress.rememberProgressRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF }
+private enum class Screen { HOME, VOICE_QUIZ, MATH_TEACHER, WORKSHEETS, ARITHMETIC, ABACUS, DASHBOARD, MY_WORK, TEACHER_DESK, FREE_TRACE, LEARN, STICKERS, RECORD_SOUNDS, START_CHECK, CHECK_UP, SHELF, KANNADA }
 
 /**
  * TEMPORARY entry point while the real app navigation does not exist yet.
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
                         Screen.HOME -> Home(
                             onLearn = { path -> startPath = path; startJourney = null; startItem = null; startRevision = false; open(Screen.LEARN) },
                             onStart = { startPath = null; startJourney = it.journey.id; startItem = it.item.id; startRevision = it.revision; open(Screen.LEARN) },
+                            onKannada = { open(Screen.KANNADA) },
                             onStickers = { open(Screen.STICKERS) },
                             onCheck = { open(Screen.START_CHECK) },
                             onCheckUp = { open(Screen.CHECK_UP) },
@@ -105,6 +107,7 @@ class MainActivity : ComponentActivity() {
                         Screen.TEACHER_DESK -> TeacherDeskScreen(onBack = ::back)
                         Screen.FREE_TRACE -> FreeTraceScreen(onBack = ::back)
                         Screen.LEARN -> LearnScreen(onBack = ::back, startJourney = startJourney, startItem = startItem, startRevision = startRevision, path = startPath, onCheck = { open(Screen.START_CHECK) }, onShelf = { open(Screen.SHELF) })
+                        Screen.KANNADA -> KannadaScreen(onBack = ::back)
                         Screen.SHELF -> StoryShelfScreen(onBack = ::back)
                         Screen.CHECK_UP -> CheckUpScreen(onBack = ::back)
                         Screen.START_CHECK -> StartCheckScreen(onBack = ::back)
@@ -121,6 +124,7 @@ private fun Home(
     /** With the id of a path, or null for every lesson. */
     onLearn: (String?) -> Unit,
     onStart: (NextUp.Pick) -> Unit,
+    onKannada: () -> Unit,
     onStickers: () -> Unit,
     onCheck: () -> Unit,
     onCheckUp: () -> Unit,
@@ -163,6 +167,7 @@ private fun Home(
             PictureCard(SubjectArt.Topic.WRITING, "Writing", "Trace & practise", Color(0xFFF6E3C5), Modifier.weight(1f).fillMaxHeight(), onWorksheets)
             PictureCard(SubjectArt.Topic.CREATIVITY, "Drawing", "Trace a picture", Color(0xFFE5D4F8), Modifier.weight(1f).fillMaxHeight(), onFreeTrace)
         }
+        PictureCard(SubjectArt.Topic.KANNADA, "Kannada  ಕನ್ನಡ", "Letters, words, numbers", Color(0xFFF9D3DF), Modifier.fillMaxWidth(), onKannada)
         SoftCard(onClick = { onLearn(null) }) { Text("📖  All lessons", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onMyWork) { Text("📚  My assignments", style = MaterialTheme.typography.titleMedium) }
         SoftCard(onClick = onArithmetic) { Text("🎤  Maths quiz by voice", style = MaterialTheme.typography.titleMedium) }

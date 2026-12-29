@@ -1,0 +1,241 @@
+package com.example.kidstracer.features.learning
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
+import com.example.kidstracer.features.progress.Activity
+import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.ChunkyButton
+import com.example.kidstracer.ui.KidsColors
+import com.example.kidstracer.ui.LessonStageIndicator
+import com.example.kidstracer.ui.MascotFeedback
+import com.example.kidstracer.ui.PrimaryActionButton
+import com.example.kidstracer.ui.enters
+import kotlin.random.Random
+
+private const val PRACTICE = "practice"
+
+/** All Kannada lessons, and one lesson at a time. See [Kannada]. */
+@Composable
+fun KannadaScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val kannada = remember { runCatching { Kannada.parse(context.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val store = remember { SharedPrefsStore(context) }
+    val learner = remember { ProgressRepository(store).current().id }
+    val book = remember { KannadaBook(store) }
+    val voice = rememberLessonVoice()
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var seed by rememberSaveable { mutableLongStateOf(0L) }
+    var startedMs by rememberSaveable { mutableLongStateOf(0L) }
+    var done by remember { mutableIntStateOf(0) }
+    val marks = remember(done, open) { book.of(learner) }
+
+    fun start(id: String) { startedMs = System.currentTimeMillis(); seed = startedMs; open = id }
+
+    if (kannada == null) Column(Modifier.padding(16.dp)) { TextButton(onClick = onBack) { Text("‹ Back") }; Text("The Kannada lessons could not be loaded.") }
+    else if (open == null) KannadaList(kannada, marks, voice, onBack, ::start)
+    else {
+        androidx.activity.compose.BackHandler { voice.stopSpeaking(); open = null }
+        // The pages are made once from what was known at the start, also after the phone was turned.
+        val pages = remember(open, seed) {
+            val before = book.of(learner); val due = kannada.due(before, startedMs)
+            kannada.sets.firstOrNull { it.id == open }?.let { kannada.lesson(it, due, Random(seed)) } ?: kannada.practice(due, Random(seed))
+        }
+        KannadaLesson("$open $seed", kannada.sets.firstOrNull { it.id == open }?.english ?: "Practise again", pages, voice, onBack = { voice.stopSpeaking(); open = null }) { proofs ->
+            book.save(learner, Kannada.after(book.of(learner), pages.map { it.item.id }, proofs, System.currentTimeMillis()))
+            ProgressRepository(store).record(Activity.LESSON, "kn:$open", proofs.count { it.second }, proofs.size, learner)
+            done++
+        }
+    }
+}
+
+@Composable
+private fun KannadaList(kannada: Kannada, marks: Map<String, KnMark>, voice: LessonVoice, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    val next = kannada.next(marks)
+    val due = kannada.due(marks, System.currentTimeMillis())
+    Column(Modifier.fillMaxSize().verticalScroll(remember { ScrollState(0) }).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Back") }
+        Text("Kannada  ಕನ್ನಡ", style = MaterialTheme.typography.headlineMedium)
+        Text("${marks.values.count { it.known }} of ${kannada.items.size} known", style = MaterialTheme.typography.bodyMedium)
+        if (voice.started && !voice.kannadaReady) MascotFeedback("This phone has no Kannada voice yet. A grown-up can add it: Settings, Text-to-speech, Install voice data, Kannada. The lessons work without it too.")
+        if (due.isNotEmpty()) ChunkyButton({ onOpen(PRACTICE) }, Modifier.fillMaxWidth(), face = Color(0xFFFFE9A8), edge = Color(0xFFD9BE6A)) {
+            Column(Modifier.fillMaxWidth()) {
+                Text("🔁  Practise again", style = MaterialTheme.typography.titleLarge, color = KidsColors.slate)
+                Text(due.take(Kannada.PRACTICE).joinToString("   ") { it.symbol }, style = MaterialTheme.typography.titleMedium, color = KidsColors.slate)
+            }
+        }
+        kannada.sets.forEach { s ->
+            val known = s.items.count { marks[it.id]?.known == true }
+            val met = s.items.all { it.id in marks }
+            ChunkyButton({ onOpen(s.id) }, Modifier.fillMaxWidth(), face = if (s == next) Color(0xFFDFF5DC) else Color.White) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.title, fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
+                        Text(s.english + if (s == next) "  ·  next" else "", style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate)
+                    }
+                    Text(if (known == s.items.size) "⭐" else if (met) "$known of ${s.items.size}" else "", color = KidsColors.slate)
+                }
+            }
+        }
+        Text("Draft lessons: a Kannada teacher has not checked them yet.", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice: LessonVoice, onBack: () -> Unit, onDone: (List<Pair<String, Boolean>>) -> Unit) {
+    var step by rememberSaveable(id) { mutableIntStateOf(0) }
+    // What was shown at the first try, one entry for each page that proved something: "3+" or "3-".
+    var proofs by rememberSaveable(id) { mutableStateOf(listOf<String>()) }
+    fun result() = proofs.map { pages[it.dropLast(1).toInt()].item.id to it.endsWith("+") }
+    fun next() { voice.stopSpeaking(); step++; if (step == pages.size) onDone(result()) }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(remember(id, step) { ScrollState(0) }).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onBack) { Text("‹ Back") }
+            if (step < pages.size) LessonStageIndicator(pages.map { it.step.name.lowercase() }, step, Modifier.weight(1f))
+        }
+        Column(Modifier.fillMaxWidth().enters("$id $step"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (step >= pages.size) {
+                val r = result(); val hard = r.filter { !it.second }.map { it.first }.distinct()
+                LaunchedEffect(id) { voice.say("Well done!") }
+                Confetti(true)
+                MascotFeedback("$title: done!", cheer = true)
+                if (r.isNotEmpty()) Text("${r.count { it.second }} of ${r.size} right at the first try")
+                if (hard.isNotEmpty()) Text("We will practise these again: " + hard.joinToString("   ") { h -> pages.first { it.item.id == h }.item.symbol }, textAlign = TextAlign.Center)
+                PrimaryActionButton("Back to the lessons", onBack, Modifier.fillMaxWidth())
+            } else {
+                val p = pages[step]
+                when (p.step) {
+                    KnStep.MEET -> Meet("$id $step", p.item, voice, ::next)
+                    KnStep.WRITE -> Write("$id $step", p.item, voice, ::next)
+                    else -> Ask("$id $step", p, voice, onFirst = { right -> proofs = proofs + "$step${if (right) "+" else "-"}" }, ::next)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
+    fun tell(slow: Boolean = false) = voice.sayKannada("", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
+    LaunchedEffect(id, voice.kannadaReady) { tell() }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (item.kind != KnKind.WORD) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
+        Text(if (item.kind == KnKind.NUMBER) apples(item.count) else item.emoji, fontSize = if (item.kind == KnKind.NUMBER) 34.sp else 72.sp, lineHeight = if (item.kind == KnKind.NUMBER) 44.sp else 88.sp, textAlign = TextAlign.Center)
+        Text(item.word, fontSize = 40.sp, lineHeight = 60.sp, color = KidsColors.slate)
+        Text("${item.roman}  ·  ${item.english}", style = MaterialTheme.typography.titleMedium)
+        if (item.kind == KnKind.SIGN) Text("${item.symbol.removeSuffix(item.sign)}  +  ◌${item.sign}  =  ${item.symbol}", fontSize = 28.sp, lineHeight = 44.sp, color = KidsColors.slate)
+        if (item.kind == KnKind.LETTER && item.inside) Text("Look for ${item.symbol} inside the word.", style = MaterialTheme.typography.bodyMedium)
+    }
+    if (voice.kannadaReady && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Say it slowly") }
+    PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+}
+
+/** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada. */
+@Composable
+private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
+    val strokes = remember(id) { mutableStateListOf<List<Offset>>() }
+    var now by remember(id) { mutableStateOf(listOf<Offset>()) }
+    LaunchedEffect(id, voice.kannadaReady) { voice.sayKannada("Write over the letter with your finger.", item.say) }
+    Text(if (item.kind == KnKind.NUMBER) "Write over the number" else "Write over the letter", style = MaterialTheme.typography.titleLarge)
+    Box(
+        Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(24.dp)).clipToBounds()
+            .semantics { contentDescription = "Writing space for ${item.symbol}" }
+            .pointerInput(id) { detectDragGestures(onDragStart = { now = listOf(it) }, onDragEnd = { strokes += now; now = emptyList() }, onDragCancel = { strokes += now; now = emptyList() }) { c, _ -> c.consume(); now = now + c.position } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1)
+        Canvas(Modifier.fillMaxSize()) {
+            (strokes + listOf(now)).filter { it.isNotEmpty() }.forEach { l ->
+                val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) } }
+                drawPath(path, KidsColors.coral, style = Stroke(12.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+    }
+    OutlinedButton(onClick = { strokes.clear() }, enabled = strokes.isNotEmpty()) { Text("Try again") }
+    PrimaryActionButton(if (strokes.isEmpty()) "Skip writing" else "Next", onNext, Modifier.fillMaxWidth())
+}
+
+/** Without a Kannada voice the listening page only shows the letter to find again, and that is not counted as knowing it. */
+@Composable
+private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) -> Unit, onNext: () -> Unit) {
+    var wrong by rememberSaveable(id) { mutableStateOf(listOf<Int>()) }
+    var solved by rememberSaveable(id) { mutableStateOf(false) }
+    val item = p.item
+    val heard = voice.kannadaReady && voice.soundOn
+    val listen = p.step == KnStep.LISTEN
+    val read = p.step == KnStep.PICTURE && item.kind == KnKind.WORD
+    val thing = when (item.kind) { KnKind.WORD -> "word"; KnKind.NUMBER -> "number"; else -> "letter" }
+    val ask = when {
+        listen -> if (heard) "Listen. Which $thing is it?" else "Find the same $thing."
+        read -> "Read the word. Which picture goes with it?"
+        item.kind == KnKind.NUMBER -> "How many apples?"
+        else -> "Which letter is missing?"
+    }
+    // The answer is only spoken when hearing it is the question, or together with the picture of the whole word.
+    fun tell(slow: Boolean = false) = voice.sayKannada(ask, if (listen) item.say else if (item.kind == KnKind.LETTER || item.kind == KnKind.SIGN) item.word else "", slow)
+    LaunchedEffect(id, voice.kannadaReady, voice.ready) { if (!solved) tell() }
+
+    Text(ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        when {
+            listen -> Text(if (heard && !solved) "👂" else item.symbol, fontSize = 72.sp, lineHeight = 108.sp, color = KidsColors.slate)
+            read -> Text(item.word, fontSize = 64.sp, lineHeight = 96.sp, color = KidsColors.slate)
+            item.kind == KnKind.NUMBER -> Text(apples(item.count), fontSize = 38.sp, lineHeight = 50.sp, textAlign = TextAlign.Center)
+            else -> {
+                Text(item.emoji, fontSize = 64.sp, lineHeight = 80.sp)
+                Text(if (solved) item.word else item.gap, fontSize = 48.sp, lineHeight = 72.sp, color = KidsColors.slate)
+                Text("${item.roman}  ·  ${item.english}", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    if (heard && (listen || !read && item.kind != KnKind.NUMBER)) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
+    p.options.forEachIndexed { i, o ->
+        key(id, i) {
+            AnswerButton(o, {
+                if (!solved && i !in wrong) {
+                    if (wrong.isEmpty() && (heard || !listen)) onFirst(o == p.right)
+                    if (o == p.right) { solved = true; voice.sayKannada("Yes!", if (listen) item.say else item.word) } else { wrong = wrong + i; tell(slow = true) }
+                }
+            }, enabled = !solved && i !in wrong, right = solved && o == p.right, wrong = i in wrong)
+        }
+    }
+    if (solved) {
+        MascotFeedback((if (wrong.isEmpty()) "⭐ Yes! " else "✔ That's it! ") + "${item.word}: ${item.english}", cheer = true)
+        PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
+    } else if (wrong.isNotEmpty()) MascotFeedback("Good try! Look again at the others.", thinking = true)
+}
+
+/** Five in a row, so that a bigger number can be seen as five and some more. */
+private fun apples(n: Int) = List(n) { "🍎" }.chunked(5).joinToString("\n") { it.joinToString(" ") }

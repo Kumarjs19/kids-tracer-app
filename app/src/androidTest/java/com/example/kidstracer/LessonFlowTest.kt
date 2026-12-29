@@ -41,6 +41,8 @@ import com.example.kidstracer.features.learning.Placement
 import com.example.kidstracer.features.learning.QuestionFactory
 import com.example.kidstracer.features.learning.Skill
 import com.example.kidstracer.features.learning.SortingQuestions
+import com.example.kidstracer.features.learning.Kannada
+import com.example.kidstracer.features.learning.KannadaBook
 import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.ShelfPlace
 import com.example.kidstracer.features.learning.StepKind
@@ -365,7 +367,31 @@ class LessonFlowTest {
         tap("Watch the story"); picture("story")
         ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
         waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }
-        tap("Watch the story"); tap("What happens next?"); picture("storm")
+        tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
+        tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
+        back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
+    }
+
+    @Test fun aKannadaLessonIsMetWrittenAndAsked() {
+        val kannada = Kannada.parse(context.assets.open("kannada.json").bufferedReader().readText()); val set = kannada.sets[0]
+        tap("Letters, words, numbers"); tap("Vowels 1")
+        set.items.forEach { waitFor("${it.roman}  ·  ${it.english}"); tap("Next", exact = true); waitFor("Write over the letter"); tap("Skip writing") }
+        // The test phone has no Kannada voice, so the first round shows the letter and counts for nothing.
+        repeat(4) {
+            waitFor("Find the same letter."); val i = set.items.first { i -> shown(hasText(i.symbol, substring = false) and !hasClickAction()) }
+            tap(i.symbol, exact = true); tap("Next", exact = true)
+        }
+        var missed = ""
+        repeat(4) { n ->
+            waitFor("Which letter is missing?"); val i = set.items.first { i -> shown(hasText(i.gap)) }
+            if (n == 0) { missed = i.id; val w = set.items.first { o -> o != i && shown(hasText(o.symbol) and hasClickAction()) }; tap(w.symbol, exact = true); waitFor("Good try!") }
+            tap(i.symbol, exact = true); waitFor(i.word); tap("Next", exact = true)
+        }
+        waitFor("3 of 4 right at the first try")
+        val marks = KannadaBook(store).of(child())
+        assertEquals(4, marks.size); assertEquals(0, marks.getValue(missed).box); assertEquals(1, marks.getValue(missed).missed); assertEquals(3, marks.values.count { it.box == 1 })
+        tap("Back to the lessons"); waitFor("Practise again"); waitFor("Vowels 2  ·  next")
+        back(); waitFor("Today's plan")
     }
 
     @Test fun storiesFollowTheReader() {
