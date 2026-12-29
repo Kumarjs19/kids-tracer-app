@@ -177,9 +177,8 @@ private fun DrawScope.plates(p: Plates) {
         val inRow = if (i / 3 < rows - 1) 3 else p.count - (rows - 1) * 3
         val c = Offset(size.width / 2 + (i % 3 - (inRow - 1) / 2f) * 100.dp.toPx(), 48.dp.toPx() + i / 3 * 100.dp.toPx())
         drawCircle(Color.White, r, c); drawCircle(Color(0xFFB0BEC5), r, c, style = Stroke(3.dp.toPx())); drawCircle(Color(0xFFE3E8EC), r * .78f, c, style = Stroke(1.5.dp.toPx()))
-        val d = 13.dp.toPx()
-        when (p.each) { 0 -> emptyList(); 2 -> listOf(-1 to 0, 1 to 0); 3 -> listOf(0 to -1, -1 to 1, 1 to 1); 4 -> listOf(-1 to -1, 1 to -1, -1 to 1, 1 to 1); else -> listOf(-1 to -1, 1 to -1, 0 to 0, -1 to 1, 1 to 1) }
-            .forEach { (x, y) -> dot(c + Offset(x * d * if (p.each == 5) 1.3f else 1f, y * d * if (p.each == 5) 1.3f else 1f)) }
+        val d = (if (p.each < 5) 13 else 20).dp.toPx()
+        plateDots(p.each).forEach { (x, y) -> dot(c + Offset(x * d, y * d)) }
     }
 }
 
