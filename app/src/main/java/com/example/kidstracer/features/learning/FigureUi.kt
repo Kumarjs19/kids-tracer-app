@@ -64,6 +64,7 @@ internal fun FigureView(f: Figure) {
                 }
             }
             if (p.count > 0) Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
+            f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) }
         } }
         if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             f.names.withIndex().chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
@@ -71,7 +72,7 @@ internal fun FigureView(f: Figure) {
             }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
         }
         f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
-        if (f.lines.isNotEmpty()) Column(Modifier.padding(top = if (f.plates != null) 40.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
+        if (f.lines.isNotEmpty() && f.plates == null) Column(horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
         f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }

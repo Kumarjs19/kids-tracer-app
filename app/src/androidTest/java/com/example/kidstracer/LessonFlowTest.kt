@@ -453,7 +453,7 @@ class LessonFlowTest {
         tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true); waitFor("lesson done!"); picture("done")
         repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
         repeat(3) { if (!shown(hasText("Today's plan"))) back() }
-        tap("My garden"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
+        tap("Garden ("); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
     }
 
     /** One lesson played to the end with only right answers. */
