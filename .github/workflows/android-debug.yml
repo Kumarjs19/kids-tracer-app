@@ -49,14 +49,27 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
-      - name: Check that the kept key signed the APK
+      # The cache is kept per branch, so push builds of an older branch can hold another key than the one on main,
+      # which pull request builds use. A phone takes an update only from one key, so only that key's APK is offered.
+      - name: Check that this APK can update the installed app
+        id: update
+        env:
+          TESTERS_KEY: 21df35e1b320aa14971bde21061663430c064c96f0ac48c1793a78fae9143a30
         run: |
           apk=$($(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/.*SHA-256 digest: //p' | head -1)
-          key=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
-          echo "APK signed by $apk, kept key is $key"
-          test -n "$apk" && test "$apk" = "$key"
+          echo "APK signed by $apk, testers have $TESTERS_KEY"
+          test -n "$apk"
+          if [ "$apk" = "$TESTERS_KEY" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::The signing key changed. Testers would have to uninstall and lose progress, so no APK is offered."
+            exit 1
+          else
+            echo "::notice::This push build has another key. Take the APK from the pull request build."
+          fi
 
       - name: Upload APK
+        if: steps.update.outputs.same == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: kids-tracer-debug-apk
