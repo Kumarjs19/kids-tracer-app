@@ -121,17 +121,18 @@ class ProgressRepository(
         const val MAX_STUDENTS = 40
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         const val MAX_RECORDS = 5000
-        private const val K_STUDENTS = "students_v1"
-        private const val K_CURRENT = "current_student"
-        private const val K_RECORDS = "records_v1"
+        internal const val K_STUDENTS = "students_v1"
+        internal const val K_CURRENT = "current_student"
+        internal const val K_RECORDS = "records_v1"
 
         fun encodeStudents(l: List<Student>): String = JSONArray().also { a ->
             l.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name).put("g", it.grade).put("sc", it.school).put("em", it.email)) }
         }.toString()
 
-        fun decodeStudents(json: String?): List<Student> = safeArray(json) { o ->
-            Student(o.getString("id"), o.getString("name"), o.optString("g", ""), o.optString("sc", ""), o.optString("em", ""))
-        }
+        fun decodeStudents(json: String?): List<Student> = safeArray(json, ::student)
+
+        /** Fails when the entry is broken. */
+        internal fun student(o: JSONObject) = Student(o.getString("id"), o.getString("name"), o.optString("g", ""), o.optString("sc", ""), o.optString("em", ""))
 
         fun encodeRecords(l: List<Record>): String = JSONArray().also { a ->
             l.forEach {
@@ -140,13 +141,14 @@ class ProgressRepository(
             }
         }.toString()
 
-        fun decodeRecords(json: String?): List<Record> = safeArray(json) { o ->
-            Record(
-                timestampMs = o.getLong("t"), studentId = o.getString("s"),
-                activity = Activity.valueOf(o.getString("a")), key = o.getString("k"),
-                correct = o.getInt("c"), total = o.getInt("n"),
-            )
-        }
+        fun decodeRecords(json: String?): List<Record> = safeArray(json, ::readRecord)
+
+        /** Fails when the entry is broken. */
+        internal fun readRecord(o: JSONObject) = Record(
+            timestampMs = o.getLong("t"), studentId = o.getString("s"),
+            activity = Activity.valueOf(o.getString("a")), key = o.getString("k"),
+            correct = o.getInt("c"), total = o.getInt("n"),
+        )
 
         private fun <T> safeArray(json: String?, f: (JSONObject) -> T): List<T> {
             if (json.isNullOrBlank()) return emptyList()

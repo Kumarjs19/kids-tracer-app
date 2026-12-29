@@ -152,17 +152,6 @@ class ClassRepository(
         return sub
     }
 
-    /**
-     * Makes room by dropping the oldest work that was checked, then older tries that the same child has sent again since. The newest try
-     * of a child is never dropped while it waits for the teacher, so what is kept can only grow to one page for each child and assignment.
-     */
-    private fun fit(all: List<Submission>): List<Submission> {
-        val newest = all.groupBy { it.assignmentId to it.studentId }.values.map { it.last().id }.toSet()
-        val old = (all.filter { it.reviewed }.sortedBy { it.submittedMs } + all.filter { !it.reviewed && it.id !in newest }.sortedBy { it.submittedMs })
-            .take((all.size - MAX_SUBMISSIONS).coerceAtLeast(0)).map { it.id }.toSet()
-        return all.filter { it.id !in old }
-    }
-
     /** [score] is the teacher's own mark 0..100, or -1 to keep the automatic score. */
     fun review(submissionId: String, comment: String, stars: Int, score: Int = -1) {
         store.putString(K_SUBS, encodeSubmissions(submissions().map {
@@ -186,8 +175,19 @@ class ClassRepository(
         const val MAX_SUBMISSIONS = 120
         /** Letters in one comment. The PDF shows all of them. */
         const val COMMENT_MAX = 2000
-        private const val K_ASSIGN = "class_assignments_v1"
-        private const val K_SUBS = "class_submissions_v1"
+        internal const val K_ASSIGN = "class_assignments_v1"
+        internal const val K_SUBS = "class_submissions_v1"
+
+        /**
+         * Makes room by dropping the oldest work that was checked, then older tries that the same child has sent again since. The newest try
+         * of a child is never dropped while it waits for the teacher, so what is kept can only grow to one page for each child and assignment.
+         */
+        internal fun fit(all: List<Submission>): List<Submission> {
+            val newest = all.groupBy { it.assignmentId to it.studentId }.values.map { it.last().id }.toSet()
+            val old = (all.filter { it.reviewed }.sortedBy { it.submittedMs } + all.filter { !it.reviewed && it.id !in newest }.sortedBy { it.submittedMs })
+                .take((all.size - MAX_SUBMISSIONS).coerceAtLeast(0)).map { it.id }.toSet()
+            return all.filter { it.id !in old }
+        }
 
         /** Turns the rule-based result and the child's finger paths into the compact form stored with a submission. */
         /** [letters] is more than one for a joined word, whose long line needs more points to keep its shape. */
@@ -210,9 +210,12 @@ class ClassRepository(
             }
         }.toString()
 
-        fun decodeAssignments(json: String?): List<ClassAssignment> = safe(json) { o ->
+        fun decodeAssignments(json: String?): List<ClassAssignment> = safe(json, ::assignment)
+
+        /** Fails when the entry is broken. */
+        internal fun assignment(o: JSONObject): ClassAssignment {
             val ids = o.getJSONArray("students").let { arr -> (0 until arr.length()).map { arr.getString(it) } }
-            ClassAssignment(
+            return ClassAssignment(
                 o.getString("id"), AssignmentStore.decode(o.getString("spec")).first(),
                 o.optString("grade", ""), ids, o.getLong("t"), o.optString("note", ""),
                 o.optLong("due", 0L), runCatching { RevealMode.valueOf(o.optString("rv", "INSTANT")) }.getOrDefault(RevealMode.INSTANT),
@@ -228,9 +231,12 @@ class ClassRepository(
             }
         }.toString()
 
-        fun decodeSubmissions(json: String?): List<Submission> = safe(json) { o ->
+        fun decodeSubmissions(json: String?): List<Submission> = safe(json, ::submission)
+
+        /** Fails when the entry is broken. */
+        internal fun submission(o: JSONObject): Submission {
             val ia = o.getJSONArray("items")
-            Submission(
+            return Submission(
                 o.getString("id"), o.getString("a"), o.getString("s"), o.getLong("t"),
                 (0 until ia.length()).map { decodeItem(ia.getJSONObject(it)) },
                 o.optBoolean("r", false), o.optString("c", ""), o.optInt("ts", 0), o.optInt("tm", -1),
