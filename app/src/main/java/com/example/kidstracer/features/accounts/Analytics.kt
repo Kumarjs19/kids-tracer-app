@@ -32,7 +32,7 @@ object Analytics {
         val subs = submissions.filter { it.studentId == student.id }.sortedBy { it.submittedMs }
         // Only the latest submission per assignment counts towards averages.
         val latest = subs.groupBy { it.assignmentId }.values.map { it.last() }.sortedBy { it.submittedMs }
-        val scores = latest.map { it.finalScore }
+        val scores = latest.filter { it.marked }.map { it.finalScore }
         val half = scores.size / 2
         val trend = if (scores.size < 2) 0 else
             (scores.drop(half).average() - scores.take(half).average()).roundToInt()

@@ -136,3 +136,32 @@ def _homophone_is_number(raw: list[str], i: int) -> bool:
     prev_w = raw[i - 1] if i > 0 else ""
     next_w = raw[i + 1] if i + 1 < len(raw) else ""
     return prev_w in cues or next_w in cues
+
+
+# Words that a sum or a word problem is made of. Nothing else is passed on to the AI provider.
+SUM_WORDS = frozenset("""
+    a an the is are was were am and or of in on at by with into from out up down off to for too it they them he she his her there
+    we you have has had got get gets give gives gave given take takes took taken put puts add adds added plus minus times x
+    more less fewer than left over remain remains remaining away lose loses lost find finds found buy buys bought sell sells sold
+    eat eats ate eaten break breaks broke fly flies flew come comes came go goes went leave leaves share shares shared split
+    divide divides divided multiply multiplied subtract subtracted sum total altogether together all both each every equally same
+    how many much what which when if then now after before first second next last again double twice triple
+    half pair pairs group groups row rows box boxes bag bags plate plates basket baskets pack packs set sets piece pieces
+    rupee rupees day days week weeks hour hours minute minutes year years old equal equals makes make need needs
+    big bigger small smaller number numbers count hundred thousand
+""".split())
+# Beginnings of Kannada words, because endings are joined to them.
+KN_SUM_STEMS = ("ಕೂಡ", "ಕಳೆ", "ಗುಣ", "ಭಾಗ", "ಎಷ್ಟ", "ಉಳಿ", "ಇದೆ", "ಇವೆ", "ಇದ್ದ", "ಕೊಟ್ಟ", "ತಿಂದ", "ಒಟ್ಟ", "ಹೆಚ್ಚ", "ಕಡಿಮೆ", "ಮತ್ತ", "ಬಳಿ", "ಹಂಚ", "ಪ್ರತಿ", "ಸಮ")
+
+
+def sum_words(text: str) -> str:
+    """The question with every other word replaced by "…", so that a name or a place never leaves this server."""
+    def keep(token: str) -> bool:
+        t = token.lower()
+        if not t.isascii():
+            return t.startswith(KN_SUM_STEMS) or any(t.startswith(stem) for stem, _ in KN_STEMS)
+        return not t.isalpha() or t in SUM_WORDS or t in EN_UNITS or t in EN_TENS or t in EN_HOMOPHONES
+    # Long numbers can be a phone number.
+    pieces = [t for tok in TOKEN_RE.findall(to_ascii_digits(text)) for t in _split_fused(tok)]
+    out = [t if keep(t) and "'" not in t and not (t.isdigit() and len(t) > 4) else "…" for t in pieces]
+    return " ".join(t for i, t in enumerate(out) if t != "…" or i == 0 or out[i - 1] != "…")

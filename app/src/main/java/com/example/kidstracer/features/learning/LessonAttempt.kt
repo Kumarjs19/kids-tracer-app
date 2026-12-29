@@ -41,7 +41,13 @@ enum class Skill(val label: String) {
     /** Whole words only, so not the same as [SOUNDS]. */
     TEAMS("Reads two letters as one sound"),
     TIME_MONEY("Tells the time and pays with coins"),
-    ALGEBRA("Finds the number a shape stands for");
+    ALGEBRA("Finds the number a shape stands for"),
+    WORDS("Knows what words mean"),
+    GRAMMAR("Puts words together the right way"),
+    CALENDAR("Knows days, months and the calendar"),
+    /** Heard only: the words are never shown. Not the same as [STORIES], which are read. */
+    TALES("Understands a story by listening"),
+    FRACTIONS("Knows halves and quarters");
 
     companion object {
         /**
@@ -64,6 +70,13 @@ enum class Skill(val label: String) {
             StepKind.TRUTH -> NO_PICTURES
             StepKind.GEOMETRY -> SHAPES
             StepKind.ALGEBRA -> ALGEBRA
+            StepKind.TENS_ONES -> TENS
+            StepKind.GROUPS -> CALCULATING
+            StepKind.QUIZ -> item.quiz?.skill
+            StepKind.CALENDAR -> CALENDAR
+            StepKind.WHERE -> GRAMMAR
+            StepKind.SIGNS -> COMPARING
+            StepKind.PARTS -> FRACTIONS
             StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
             StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES

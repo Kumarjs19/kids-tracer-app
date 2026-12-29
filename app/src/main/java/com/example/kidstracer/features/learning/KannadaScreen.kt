@@ -1,10 +1,18 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.features.worksheet.ui.detectDrawOrPinch
+import com.example.kidstracer.ui.Text
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.text.TextPainter
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -33,11 +41,14 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.Activity
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
+import com.example.kidstracer.ui.FitPage
 import com.example.kidstracer.ui.ChunkyButton
 import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
+import com.example.kidstracer.ui.art.PrizeScene
 import com.example.kidstracer.ui.enters
 import kotlin.random.Random
 
@@ -47,7 +58,7 @@ private const val PRACTICE = "practice"
 @Composable
 fun KannadaScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val kannada = remember { runCatching { Kannada.parse(context.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val kannada = remember { LessonFiles.kannada(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val book = remember { KannadaBook(store) }
@@ -117,10 +128,7 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
     fun result() = proofs.map { pages[it.dropLast(1).toInt()].item.id to it.endsWith("+") }
     fun next() { voice.stopSpeaking(); step++; if (step == pages.size) onDone(result()) }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(remember(id, step) { ScrollState(0) }).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    FitPage(scroll = remember(id, step) { ScrollState(0) }, gap = 14.dp, align = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             if (step < pages.size) LessonStageIndicator(pages.map { it.step.name.lowercase() }, step, Modifier.weight(1f))
@@ -129,8 +137,8 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
             if (step >= pages.size) {
                 val r = result(); val hard = r.filter { !it.second }.map { it.first }.distinct()
                 LaunchedEffect(id) { voice.say("Well done!") }
-                Confetti(true)
-                MascotFeedback("$title: done!", cheer = true)
+                PrizeScene { Confetti(true) }
+                Text("$title: done!", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 if (r.isNotEmpty()) Text("${r.count { it.second }} of ${r.size} right at the first try")
                 if (hard.isNotEmpty()) Text("We will practise these again: " + hard.joinToString("   ") { h -> pages.first { it.item.id == h }.item.symbol }, textAlign = TextAlign.Center)
                 PrimaryActionButton("Back to the lessons", onBack, Modifier.fillMaxWidth())
@@ -148,43 +156,70 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
 
 @Composable
 private fun Meet(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
-    fun tell(slow: Boolean = false) = voice.sayKannada("", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
+    fun tell(slow: Boolean = false) = voice.sayKannada(if (item.kind == KnKind.NAME && item.english.all { it.code < 0x80 }) item.english else "", if (item.say == item.word) item.say else "${item.say}. ${item.word}", slow)
     LaunchedEffect(id, voice.kannadaReady) { tell() }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (item.kind != KnKind.WORD) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
+        if (!item.whole) Text(item.symbol, fontSize = 110.sp, lineHeight = 160.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate)
         Text(if (item.kind == KnKind.NUMBER) apples(item.count) else item.emoji, fontSize = if (item.kind == KnKind.NUMBER) 34.sp else 72.sp, lineHeight = if (item.kind == KnKind.NUMBER) 44.sp else 88.sp, textAlign = TextAlign.Center)
         if (!item.rare) Text(item.word, fontSize = 40.sp, lineHeight = 60.sp, color = KidsColors.slate)
         Text("${item.roman}  ·  ${item.english}", style = MaterialTheme.typography.titleMedium)
+        if (item.clue.isNotEmpty() && item.clue != item.english) Text(item.clue, fontSize = 22.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
         if (item.kind == KnKind.SIGN) Text("${item.symbol.removeSuffix(item.sign)}  +  ◌${item.sign}  =  ${item.symbol}", fontSize = 28.sp, lineHeight = 44.sp, color = KidsColors.slate)
         if (item.kind == KnKind.LETTER && item.inside) Text("Look for ${item.symbol} inside the word.", style = MaterialTheme.typography.bodyMedium)
     }
     if (voice.kannadaReady && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Say it slowly") }
+    if (SayKannada.canHear(item.word)) SayItInKannada(id, item.word, voice)
     PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
 }
 
-/** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada. */
+/** The child writes over the letter. Nothing is scored, because the app has no checked stroke order for Kannada, but only real writing gets "Next". See [WriteOver]. */
 @Composable
 private fun Write(id: String, item: KnItem, voice: LessonVoice, onNext: () -> Unit) {
+    // Measured from the middle of the paper, where the letter stands. On a low screen the paper changes its size when Tutu speaks, and the writing has to stay on the letter.
     val strokes = remember(id) { mutableStateListOf<List<Offset>>() }
     var now by remember(id) { mutableStateOf(listOf<Offset>()) }
+    var paper by remember { mutableStateOf(IntSize.Zero) }
+    var letter by remember(id) { mutableStateOf<TextLayoutResult?>(null) }
+    val middle = Offset(paper.width / 2f, paper.height / 2f)
+    val centre by rememberUpdatedState(middle)
+    val rule = remember(paper, letter) { letter?.takeIf { paper.width > 0 && paper.height > 0 }?.let { writeOver(it, paper) } }
+    val lines = strokes.toList()
+    val written = remember(lines, rule) { rule?.done(lines.map { l -> l.map { Spot((it.x + middle.x) / paper.width, (it.y + middle.y) / paper.height) } }) == true }
     LaunchedEffect(id, voice.kannadaReady) { voice.sayKannada("Write over the letter with your finger.", item.say) }
     Text(if (item.kind == KnKind.NUMBER) "Write over the number" else "Write over the letter", style = MaterialTheme.typography.titleLarge)
     Box(
         Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, KidsColors.whiteEdge, RoundedCornerShape(24.dp)).clipToBounds()
+            .onSizeChanged { paper = it }
             .semantics { contentDescription = "Writing space for ${item.symbol}" }
-            .pointerInput(id) { detectDragGestures(onDragStart = { now = listOf(it) }, onDragEnd = { strokes += now; now = emptyList() }, onDragCancel = { strokes += now; now = emptyList() }) { c, _ -> c.consume(); now = now + c.position } },
+            .pointerInput(id) { detectDrawOrPinch({ now = listOf(it - centre) }, { now = now + (it - centre) }, { strokes += now; now = emptyList() }, { now = emptyList() }, { _, _, _ -> }) },
         contentAlignment = Alignment.Center,
     ) {
-        Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1)
+        Text(item.symbol, fontSize = if (item.symbol.length > 1) 150.sp else 210.sp, color = Color(0xFFDCE6F2), maxLines = 1, onTextLayout = { letter = it })
         Canvas(Modifier.fillMaxSize()) {
             (strokes + listOf(now)).filter { it.isNotEmpty() }.forEach { l ->
-                val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) } }
+                val path = Path().apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) }; translate(middle) }
                 drawPath(path, KidsColors.coral, style = Stroke(12.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
     }
     OutlinedButton(onClick = { strokes.clear() }, enabled = strokes.isNotEmpty()) { Text("Try again") }
-    PrimaryActionButton(if (strokes.isEmpty()) "Skip writing" else "Next", onNext, Modifier.fillMaxWidth())
+    PrimaryActionButton(if (written) "Next" else "Skip writing", onNext, Modifier.fillMaxWidth())
+    // Below the buttons, so that nothing moves away from the finger.
+    if (written) MascotFeedback("⭐ Well done!", cheer = true)
+    else if (strokes.isNotEmpty()) MascotFeedback("Keep going! Write over all of the grey ${if (item.kind == KnKind.NUMBER) "number" else "letter"}. To start again, tap Try again.", thinking = true, comeIntoView = false)
+}
+
+/** Draws the grey letter small, exactly where it stands on the paper, to learn which spots belong to it. */
+private fun writeOver(letter: TextLayoutResult, paper: IntSize): WriteOver {
+    val n = WriteOver.SIZE
+    val image = ImageBitmap(n, n)
+    Canvas(image).apply {
+        scale(n / paper.width.toFloat(), n / paper.height.toFloat())
+        translate((paper.width - letter.size.width) / 2f, (paper.height - letter.size.height) / 2f)
+        TextPainter.paint(this, letter)
+    }
+    val pixels = image.toPixelMap()
+    return WriteOver(n, BooleanArray(n * n) { pixels[it % n, it / n].alpha > 0.4f })
 }
 
 /** Without a Kannada voice the listening page only shows the letter to find again, and that is not counted as knowing it. */
@@ -196,16 +231,19 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
     val heard = voice.kannadaReady && voice.soundOn
     val listen = p.step == KnStep.LISTEN
     val read = p.step == KnStep.PICTURE && item.kind == KnKind.WORD
-    val thing = when (item.kind) { KnKind.WORD -> "word"; KnKind.NUMBER -> "number"; else -> "letter" }
+    val thing = when (item.kind) { KnKind.WORD, KnKind.NAME -> "word"; KnKind.NUMBER -> "number"; else -> "letter" }
     val ask = when {
         listen -> if (heard) "Listen. Which $thing is it?" else "Find the same $thing."
         read -> "Read the word. Which picture goes with it?"
         item.kind == KnKind.NUMBER -> "How many apples?"
+        item.kind == KnKind.NAME -> "Which word fits?"
         item.rare -> "Which letter is this?"
         else -> "Which letter is missing?"
     }
     // The answer is only spoken when hearing it is the question, or together with the picture of the whole word.
-    fun tell(slow: Boolean = false) = voice.sayKannada(ask, if (listen) item.say else if (item.kind == KnKind.LETTER || item.kind == KnKind.SIGN) item.word else "", slow)
+    // The clue of a day or month is said too, for a child who does not read English yet.
+    val clue = if (item.kind == KnKind.NAME && !listen) item.clueSaid else null
+    fun tell(slow: Boolean = false) = if (clue != null) voice.sayKannada("$ask ${clue.first}", clue.second, slow) else voice.sayKannada(ask, if (listen) item.say else if (item.kind == KnKind.LETTER || item.kind == KnKind.SIGN) item.word else "", slow)
     LaunchedEffect(id, voice.kannadaReady, voice.ready) { if (!solved) tell() }
 
     Text(ask, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
@@ -214,6 +252,7 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             listen -> Text(if (heard && !solved) "👂" else item.symbol, fontSize = 72.sp, lineHeight = 108.sp, color = KidsColors.slate)
             read -> Text(item.word, fontSize = 64.sp, lineHeight = 96.sp, color = KidsColors.slate)
             item.kind == KnKind.NUMBER -> Text(apples(item.count), fontSize = 38.sp, lineHeight = 50.sp, textAlign = TextAlign.Center)
+            item.kind == KnKind.NAME -> Text(item.clue, fontSize = if (item.clue.length > 45) 22.sp else 34.sp, lineHeight = if (item.clue.length > 45) 32.sp else 52.sp, textAlign = TextAlign.Center, color = KidsColors.slate)
             item.rare -> Text(if (solved) item.symbol else item.roman, fontSize = 56.sp, lineHeight = 84.sp, color = KidsColors.slate)
             else -> {
                 Text(item.emoji, fontSize = 64.sp, lineHeight = 80.sp)
@@ -222,15 +261,16 @@ private fun Ask(id: String, p: KnPage, voice: LessonVoice, onFirst: (Boolean) ->
             }
         }
     }
-    if (heard && (listen || !read && item.kind != KnKind.NUMBER)) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
-    p.options.forEachIndexed { i, o ->
+    if (heard && (listen || !read && item.kind != KnKind.NUMBER) || clue?.second == "" && voice.ready && voice.soundOn) OutlinedButton(onClick = { tell(slow = true) }) { Text("🔊 Hear it again") }
+    Answers(p.options) { i, m ->
         key(id, i) {
+            val o = p.options[i]
             AnswerButton(o, {
                 if (!solved && i !in wrong) {
                     if (wrong.isEmpty() && (heard || !listen)) onFirst(o == p.right)
                     if (o == p.right) { solved = true; voice.sayKannada("Yes!", if (listen) item.say else item.word) } else { wrong = wrong + i; tell(slow = true) }
                 }
-            }, enabled = !solved && i !in wrong, right = solved && o == p.right, wrong = i in wrong)
+            }, enabled = !solved && i !in wrong, right = solved && o == p.right, wrong = i in wrong, modifier = m)
         }
     }
     if (solved) {

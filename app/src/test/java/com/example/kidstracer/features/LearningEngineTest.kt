@@ -84,7 +84,7 @@ class LearningEngineTest {
     }
 
     @Test fun contentIsValid() {
-        assertEquals(31, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
+        assertEquals(51, content.journeys.size); assertEquals(emptyList<String>(), content.problems())
         for (j in content.journeys) {
             assertTrue(j.steps.contains(StepKind.MEET) && (j.steps.contains(StepKind.TRACE) || j.items.all { it.isWide || it.blend.size > 3 }))
             assertEquals("ids must be unique", j.items.size, j.items.map { it.id }.toSet().size)
@@ -549,6 +549,28 @@ class LearningEngineTest {
         for (i in 1..30) { t = i.toLong(); w.savePaper("kid", spec.copy(input = "n$i"), listOf(listOf(stroke(1L)))) }
         assertEquals(SavedWork.MAX, w.list("kid").size)
         assertEquals("n30", w.list("kid").first().spec.input)
+        for (i in 31..60) { t = i.toLong(); w.savePosition("kid", spec.copy(workId = "a$i"), TracePosition(0, 0, 1)) }
+        assertEquals("tracing makes room too", SavedWork.MAX, w.list("kid").size); assertEquals(TracePosition(0, 0, 1), w.loadPosition("kid", spec.copy(workId = "a60")))
+    }
+
+    @Test fun eachChildKeepsTheirOwnSheetsAndOldOnesAreFound() {
+        val s = Mem(); var t = 1L; val w = SavedWork(s) { t }
+        w.savePaper("a", spec, listOf(listOf(stroke(1L)))); w.savePosition("b", spec, TracePosition(1, 1, 1))
+        // As an older version kept it: the sheets of all children in one list.
+        val old = org.json.JSONArray(listOf("a", "b").flatMap { k -> org.json.JSONArray(s.getString("saved_work_v1_$k")).let { l -> List(l.length()) { l.get(it) } } }).toString()
+        val m = Mem(); m.putString("saved_work_v1", old); val v = SavedWork(m) { t }
+        assertEquals(1, v.loadPaper("a", spec)!!.size); assertEquals(TracePosition(1, 1, 1), v.loadPosition("b", spec))
+        for (i in 1..25) { t = 10L + i; v.savePaper("b", spec.copy(input = "n$i"), listOf(listOf(stroke(1L)))) }
+        assertEquals(SavedWork.MAX, v.list("b").size); assertEquals("the other child's sheet stays", 1, v.list("a").size)
+        v.forget("b"); assertTrue(v.list("b").isEmpty()); assertEquals(1, v.list("a").size)
+        v.forget("a"); assertNull(m.getString("saved_work_v1")); assertNull(m.getString("saved_work_v1_a"))
+    }
+
+    @Test fun pagesWrittenInTheBackgroundAreNeverReadTooEarly() {
+        val w = SavedWork(Mem()); val other = spec.copy(input = "B")
+        for (n in 1..40) w.savePaperSoon("kid", spec, listOf(List(n) { stroke(it.toLong()) }))
+        w.savePaperSoon("kid", other, listOf(listOf(stroke(1L)))); assertEquals(40, w.loadPaper("kid", spec)!![0].size); assertEquals(1, w.loadPaper("kid", other)!![0].size)
+        w.savePaperSoon("kid", spec, listOf(listOf(stroke(1L)))); w.clear("kid", spec); assertNull(w.loadPaper("kid", spec))
     }
 
     @Test fun savedWorkSurvivesCorruption() {

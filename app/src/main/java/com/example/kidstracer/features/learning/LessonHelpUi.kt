@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -98,7 +99,7 @@ internal fun SideBySideCard(s: SideBySide) {
             val number = line.label.toIntOrNull() != null
             Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$title ${line.label}" }, verticalAlignment = Alignment.CenterVertically) {
                 Text(if (number) "$title ${line.label}" else title, style = MaterialTheme.typography.bodyMedium, color = KidsColors.slate, modifier = Modifier.width(96.dp))
-                Text(buildAnnotatedString {
+                androidx.compose.material3.Text(buildAnnotatedString {
                     for ((part, differs) in line.parts)
                         if (differs) withStyle(SpanStyle(color = KidsColors.encourage, fontWeight = FontWeight.Bold, textDecoration = if (number) null else TextDecoration.Underline)) { append(part) }
                         else append(part)

@@ -83,7 +83,7 @@ object NextUp {
     /** Not going well: no clean lesson since the last mistake, and several mistakes or hints so far. */
     fun isHard(r: ItemRecord): Boolean = r.level <= Mastery.PRACTISING && r.streak == 0 && r.attempts - r.correct + r.hintsUsed >= 3
 
-    fun pick(content: Content, records: Map<String, ItemRecord>, now: Long, starts: Map<String, String> = emptyMap()): Pick? {
+    fun pick(content: Content, records: Map<String, ItemRecord>, now: Long, starts: Map<String, String> = emptyMap(), /** The lessons of the child's plan. New things come from here first, and then from everywhere. */ plan: Set<String> = emptySet()): Pick? {
         val places = content.journeys.flatMap { j -> j.items.map { it.id to (j to it) } }.toMap()
         // 1. Something ready to be remembered again. When it keeps going wrong, first something it is built from.
         records.values.filter { it.dueMs in 1..now && it.itemId in places }.minByOrNull { it.dueMs }?.let { r ->
@@ -101,15 +101,15 @@ object NextUp {
         // In a circle, so a third path is not forgotten.
         val after = paths.indexOf(last).let { n -> paths.drop(n + 1) + paths.take(n.coerceAtLeast(0)) }
         val order = if (last == null) paths else if (swap) after + last else listOf(last) + after
-        for (p in order) {
+        for (only in if (plan.isEmpty()) listOf(null) else listOf(plan, null)) for (p in order) {
             val from = p.journeys.indexOf(starts[p.id]).coerceAtLeast(0)
             // What the check showed to be known comes last, not never.
             val ids = p.journeys.drop(from) + p.journeys.take(from)
             val current = seen.firstOrNull { it.id in ids.take(p.journeys.size - from) }?.id
-            for (id in listOfNotNull(current) + ids) {
+            for (id in (listOfNotNull(current) + ids).filter { only == null || it in only }) {
                 val j = content.journey(id) ?: continue
                 j.items.firstOrNull { it.id !in records }?.let { i ->
-                    val why = if (swap && p != last) "Let's do some ${p.title.lowercase()} now." else if (seen.isEmpty() && p.id in starts) "Your starting place." else "Something new."
+                    val why = if (swap && p != last) "Let's do some ${p.title.lowercase()} now." else if (seen.isEmpty() && p.id in starts) "Your starting place." else if (only != null) "From your plan." else "Something new."
                     return Pick(j, i, false, why)
                 }
             }

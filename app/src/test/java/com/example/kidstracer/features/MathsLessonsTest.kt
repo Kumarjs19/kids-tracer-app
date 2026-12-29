@@ -150,7 +150,7 @@ class MathsLessonsTest {
         assertEquals(Skill.MATHS_PICTURES, Skill.of(StepKind.SHOW, i, false)); assertEquals(Skill.MATHS_STORIES, Skill.of(StepKind.PROBLEM, i, false))
         assertEquals(Skill.CALCULATING, Skill.of(StepKind.SUM, i, false)); assertEquals(Skill.CALCULATING, Skill.of(StepKind.MISSING, i, false))
         assertEquals(Skill.TENS, Skill.of(StepKind.ABACUS, teens.items[0], false)); assertEquals(Skill.COMPARING, Skill.of(StepKind.COMPARE, teens.items[0], false))
-        for (j in content.journeys) for (s in j.steps - StepKind.MEET - StepKind.TRACE - StepKind.STORY - StepKind.PREDICT) assertNotEquals("$s maps to a skill", null, Skill.of(s, j.items[0], false))
+        for (j in content.journeys) for (i in j.items) for (s in QuestionFactory.lessonSteps(j, i) - StepKind.MEET - StepKind.TRACE - StepKind.STORY - StepKind.PREDICT) assertNotEquals("${i.id}: $s maps to a skill", null, Skill.of(s, i, false))
         assertTrue("pictures come before signs", sums.steps.indexOf(StepKind.SHOW) < sums.steps.indexOf(StepKind.SUM))
     }
 

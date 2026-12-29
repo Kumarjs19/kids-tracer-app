@@ -1,10 +1,16 @@
 name: Android debug build
 
+# Feature branches are checked through their pull request. Checking the push as well ran every test twice.
 on:
   push:
-    branches: [ "feature/**", "main" ]
+    branches: [ "main" ]
   pull_request:
   workflow_dispatch:
+
+# A newer push makes the older run of the same pull request pointless.
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -26,7 +32,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.2.1   # AGP 8.1.0 needs Gradle 8.0+
+          gradle-version: 8.11.1   # Android Gradle plugin 8.10 needs Gradle 8.11.1 or later
 
       # Android only installs an update signed with the same key. Without this every build has a new key,
       # and testers must uninstall, which deletes the child's progress. This is a test key, never a release key.
@@ -43,20 +49,34 @@ jobs:
           keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Unit tests
-        run: gradle --no-daemon :app:testDebugUnitTest
+      - name: Unit tests and debug APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      # Fails when a build brings in something that Google Play or our own rules refuse. What is already known is listed in tools/release_check/known.txt.
+      - name: Release check
+        run: python3 tools/release_check/check.py app/build/outputs/apk/debug/app-debug.apk "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check that the kept key signed the APK
+      # The cache is kept per branch, so push builds of an older branch can hold another key than the one on main,
+      # which pull requests into main use. A phone takes an update only from one key, so only that key's APK is offered.
+      - name: Check that this APK can update the installed app
+        id: update
+        env:
+          TESTERS_KEY: 21df35e1b320aa14971bde21061663430c064c96f0ac48c1793a78fae9143a30
         run: |
           apk=$($(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/.*SHA-256 digest: //p' | head -1)
-          key=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
-          echo "APK signed by $apk, kept key is $key"
-          test -n "$apk" && test "$apk" = "$key"
+          echo "APK signed by $apk, testers have $TESTERS_KEY"
+          test -n "$apk"
+          if [ "$apk" = "$TESTERS_KEY" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_BASE_REF" = "main" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::The signing key changed. Testers would have to uninstall and lose progress, so no APK is offered."
+            exit 1
+          else
+            echo "::notice::This build has the key of another branch. Take the APK from the pull request into main."
+          fi
 
       - name: Upload APK
+        if: steps.update.outputs.same == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: kids-tracer-debug-apk
@@ -71,9 +91,21 @@ jobs:
           path: app/build/reports/tests/
           if-no-files-found: ignore
 
-  screen-tests:
+  # Every screen test runs once on Android 11 and once on Android 16, the version the app targets, each shared out over two emulators.
+  # Android 16 draws the app behind the status bar and the buttons. The job screen-tests below checks that none was left out.
+  screen-half:
     runs-on: ubuntu-latest
+    env:
+      SCREEN_TESTS: 1
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36]
+        half: [0, 1]
+        include:
+          - { api: 30, target: aosp_atd, arch: x86 }
+          - { api: 36, target: google_apis, arch: x86_64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -82,7 +114,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.2.1
+          gradle-version: 8.11.1
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -90,24 +122,91 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build before starting the emulator
         run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
-      - name: Screen tests
+      # An emulator that has already started once. It holds no app and no test data.
+      # Only the small image of Android 11: the other one would fill the space that GitHub gives for caches, which also holds the signing key.
+      - name: Keep a started emulator between runs
+        id: avd
+        if: matrix.api == 30
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images/android-30/aosp_atd/x86
+          key: avd-30-aosp_atd-x86-v1
+      - name: Start the emulator once and keep that state
+        if: matrix.api == 30 && steps.avd.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
           target: aosp_atd
           arch: x86
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: false
+          script: killall -9 crashpad_handler || true
+      - name: Screen tests
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            adb logcat -G 8M
-            gradle --no-daemon :app:connectedDebugAndroidTest
-            adb logcat -d -v raw -s KTPIC:I
+            adb logcat -G 16M
+            adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true
+            nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
+            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; killall -9 crashpad_handler; exit 1; }
+            cat /tmp/pictures.txt
+            # The emulator's crash reporter can outlive it, and then this step waits for ever.
+            killall -9 crashpad_handler || true
       - name: Upload screen test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screen-test-reports
-          path: app/build/reports/androidTests/
+          name: screen-test-reports-${{ matrix.api }}-${{ matrix.half }}
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/**/*.xml
           if-no-files-found: ignore
+
+  screen-tests:
+    needs: screen-half
+    if: ${{ !cancelled() }}   # a run that a newer push stopped is not a failure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screen-test-reports-*
+          path: reports
+      - name: Every screen test ran and passed
+        env:
+          HALVES: ${{ needs.screen-half.result }}
+        run: |
+          set -o pipefail
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, os, re, sys
+          # Skipped where the test phone has no English voice, as on Android 11 here. No other test may be skipped.
+          may_skip = {"tappingAWordOfAStoryCountsAsHelp"}
+          want = sum(len(re.findall(r"^\s*@Test\b", open(f, encoding="utf-8").read(), re.M)) for f in glob.glob("app/src/androidTest/**/*.kt", recursive=True))
+          wrong = os.environ["HALVES"] != "success"
+          for api in (30, 36):
+              ran, bad, slow, skipped = [], [], [], []
+              for f in glob.glob(f"reports/screen-test-reports-{api}-*/**/TEST-*.xml", recursive=True):
+                  for m in re.finditer(r'<testcase name="([^"]+)" classname="([^"]+)" time="([\d.]+)"\s*(/>|>(.*?)</testcase>)', open(f, encoding="utf-8").read(), re.S):
+                      ran.append((m[2], m[1])); slow.append((float(m[3]), m[1]))
+                      if m[5] and "<skipped" in m[5] and m[1] in may_skip: skipped.append(m[1])
+                      elif m[5] and re.search("<(failure|error|skipped)", m[5]): bad.append(m[1])
+              print(f"Android API {api}: {len(set(ran)) - len(skipped)} of {want} screen tests ran, {len(bad)} failed {bad or ''}, skipped for want of a voice: {skipped or 'none'}")
+              print("Slowest: " + ", ".join(f"{n} {t:.0f} s" for t, n in sorted(slow, reverse=True)[:5]) + "\n")
+              wrong = wrong or len(set(ran)) != want or len(ran) != want or bool(bad)
+          if wrong:
+              print("Not every screen test ran and passed."); sys.exit(1)
+          PY
 
   backend-tests:
     runs-on: ubuntu-latest

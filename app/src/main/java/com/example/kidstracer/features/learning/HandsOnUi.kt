@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.enters
 import com.example.kidstracer.ui.PrimaryActionButton
@@ -56,6 +58,8 @@ internal fun MeetHandsOn(h: HandsOn, title: String, voice: LessonVoice, onNext: 
         if (h.clock > 0) ClockFace(ClockTime(if (h.clock == 3) 13 else 12), Modifier.size(180.dp))
         if (h.prices != null) CoinRow(HandsOnTasks.COINS)
         h.shapes?.let { ShapeTasks.example(it) }?.let { FigureView(it) }
+        if (h.shapes == ShapeGoal.SQUARE) SquareLab()
+        if (h.shapes == ShapeGoal.RAMP) RampLab()
         if (h.turned) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(0, 40, 200).forEach { ShapeView(TurnedShape(ShapeKind.TRIANGLE, it, it % 3, 0.9f), Modifier.size(84.dp)) }
         }
@@ -94,7 +98,7 @@ internal fun MeasuredBars(bars: List<Int>) = Column(Modifier.fillMaxWidth(), ver
 @Composable
 private fun Parts(
     id: String, count: Int, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (part: Int, right: Boolean, helped: Boolean) -> Unit, onNext: () -> Unit,
-    ask: (Int) -> String, speak: (Int) -> String = ask, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
+    ask: (Int) -> String, speak: (Int) -> String = ask, /** Parts that were done before, in an earlier sitting. */ before: Int = 0, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
 ) {
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id, at) { mutableStateOf(false) }
@@ -105,8 +109,10 @@ private fun Parts(
     LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(speak(at)) }
     Column(Modifier.fillMaxWidth().enters("$id $at"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(ask(at), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text("${at + 1} of $count", style = MaterialTheme.typography.bodyMedium)
-        if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("${before + at + 1} of ${before + count}", style = MaterialTheme.typography.bodyMedium)
+            if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
+        }
         key(id, at) {
             one(at, solved, { say -> if (!missed) onResult(at, true, helped); solved = true; note = say; voice.say("Yes! $say") },
                 { say -> if (!missed) onResult(at, false, helped); missed = true; note = say; voice.say("Good try! $say") })
@@ -138,7 +144,7 @@ internal fun MeetTeams(teams: List<LetterTeam>, title: String, voice: LessonVoic
             ) {
                 Text(t.letters, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = LINE)
                 Text(t.example.emoji, fontSize = 36.sp)
-                Text(buildAnnotatedString {
+                androidx.compose.material3.Text(buildAnnotatedString {
                     t.example.parts.forEach { p -> if (p == t.letters) withStyle(SpanStyle(color = LINE, fontWeight = FontWeight.Bold)) { append(p) } else append(p) }
                 }, fontSize = 36.sp)
             }
@@ -246,16 +252,22 @@ private fun ShapeView(s: TurnedShape, modifier: Modifier) = Canvas(modifier) {
 
 /** Short questions one after another, each with a few answers. For clocks and for letters that work together. */
 @Composable
-internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
-    Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }) { at, solved, right, wrong ->
+internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, before: Int = 0, onNext: () -> Unit) =
+    Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }, before) { at, solved, right, wrong ->
         val q = tasks[at]
         var missed by rememberSaveable { mutableStateOf(setOf<Int>()) }
         q.figure?.let { FigureView(it) }
         q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
-        if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
-        q.options.forEachIndexed { i, o ->
-            AnswerButton(o, { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } },
-                enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed)
+        // A sentence below its picture is read, so it is smaller than a picture or a sum.
+        if (q.kind == StepKind.QUIZ) q.stimulus.split("\n").let { l ->
+            Text(l[0], fontSize = 72.sp, lineHeight = 84.sp)
+            if (l.size > 1) Text(l[1], fontSize = 28.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        } else if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
+        fun pick(i: Int) { if (!solved && i !in missed) { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } } }
+        SpeakAnswer("$id $at", q, voice, enabled = !solved, onPick = ::pick)
+        Answers(q.options) { i, m ->
+            AnswerButton(q.options[i], { pick(i) },
+                enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed, modifier = m)
         }
     }
 

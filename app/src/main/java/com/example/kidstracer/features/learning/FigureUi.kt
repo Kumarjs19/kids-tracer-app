@@ -1,8 +1,10 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -33,6 +37,7 @@ private val DOT = Color(0xFFE65100)
 private fun path(points: List<Offset>) = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }; close() }
 
 /** The picture of a geometry or algebra question. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FigureView(f: Figure) {
     Box(Modifier.clearAndSetSemantics { contentDescription = f.spoken }, contentAlignment = Alignment.Center) {
@@ -44,6 +49,32 @@ internal fun FigureView(f: Figure) {
             f.fold?.let { (a, b) -> drawLine(DOT, Offset(a.x * size.width, a.y * size.height), Offset(b.x * size.width, b.y * size.height), 4.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 9.dp.toPx()))) }
             if (f.fold == null && f.shapes.size == 1) f.shapes[0][0].let { drawCircle(DOT, 8.dp.toPx(), Offset(it.x * size.width, it.y * size.height)) }
         }
+        f.area?.let { a -> Canvas(Modifier.size(minOf(260, a.cols.sum() * 44).dp, (minOf(260, a.cols.sum() * 44) * a.rows.sum() / a.cols.sum()).dp)) { area(a) } }
+        if (f.ramps.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { f.ramps.forEachIndexed { i, r -> Canvas(Modifier.size((r.along * 40).dp, (r.up * 40).dp)) { ramp(r, i) } } }
+        f.shadows?.let { s -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { shadows(s) } }
+        // Side by side, so that the answers and what is said about them fit on the page.
+        if (f.tens.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { f.tens.forEachIndexed { i, n -> Canvas(Modifier.size(((n / 10) * 20 + 60).dp, 122.dp)) { tens(n, i) } } }
+        f.plates?.let { p -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) {
+                // One short row stands in the middle. Longer heaps start at the left, so that the rows can be compared.
+                val left = if (p.loose < LOOSE) (LOOSE - p.loose) / 2f else 0f
+                repeat(p.loose) { i ->
+                    val c = Offset((i % LOOSE + .5f + left) * size.width / LOOSE, (i / LOOSE * 26 + 13).dp.toPx()); val r = 11.dp.toPx()
+                    dot(c); if (p.gone) drawLine(LINE, Offset(c.x - r, c.y + r), Offset(c.x + r, c.y - r), 4.dp.toPx(), StrokeCap.Round)
+                }
+            }
+            if (p.count > 0) Canvas(Modifier.size(300.dp, if (p.count > 3) 196.dp else 96.dp)) { plates(p) }
+            f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) }
+        } }
+        if (f.names.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            f.names.withIndex().chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { (i, n) ->
+                Text("${i + 1}. $n", Modifier.weight(1f).background(CHIPS[i % CHIPS.size], RoundedCornerShape(12.dp)).padding(8.dp), fontSize = 15.sp, maxLines = 1)
+            }; if (row.size < 2) Spacer(Modifier.weight(1f)) } }
+        }
+        f.page?.let { p -> Canvas(Modifier.size(300.dp, ((p.rows + 2) * 30).dp)) { month(p) } }
+        if (f.lines.isNotEmpty() && f.plates == null) Column(horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
+        f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
+        f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
         f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
         f.sticks?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -54,6 +85,100 @@ internal fun FigureView(f: Figure) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Spacer(Modifier.width(220.dp)); Text("?", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = DOT) }
             }
         }
+    }
+}
+
+private val BLUE = Color(0xFF64B5F6); private val ORANGE = Color(0xFFFFB74D); private val GREEN = Color(0xFF81C784)
+
+private fun DrawScope.write(text: String, at: Offset, high: Float) = drawIntoCanvas {
+    val paint = android.graphics.Paint().apply { isAntiAlias = true; textSize = high; textAlign = android.graphics.Paint.Align.CENTER; color = 0xFF263238.toInt(); typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    it.nativeCanvas.drawText(text, at.x, at.y + high * .35f, paint)
+}
+
+/** Small squares, coloured by the part they belong to. With letters the small squares are left out, because a and b can be any number. */
+private fun DrawScope.area(a: Area) {
+    val u = size.width / a.cols.sum(); val gap = if (a.cols.size > 1) 3.dp.toPx() else 0f
+    var y = 0f
+    a.rows.forEachIndexed { r, high ->
+        var x = 0f
+        a.cols.forEachIndexed { c, wide ->
+            val fill = if (r == 0 && c == 0) BLUE else if (r == c) GREEN else ORANGE
+            drawRect(fill, Offset(x, y), Size(wide * u, high * u))
+            if (!a.letters) for (i in 0 until wide) for (j in 0 until high) drawRect(Color.White, Offset(x + i * u, y + j * u), Size(u, u), style = Stroke(1.5.dp.toPx()))
+            drawRect(LINE, Offset(x, y), Size(wide * u, high * u), style = Stroke(maxOf(gap, 2.dp.toPx())))
+            if (a.letters) write(listOf("a×a", "a×b", "b×b")[r + c], Offset(x + wide * u / 2, y + high * u / 2), minOf(minOf(wide, high) * u * .42f, 30.dp.toPx()))
+            x += wide * u
+        }
+        y += high * u
+    }
+}
+
+/** A ramp on squared paper, so that along and up can be counted. */
+private fun DrawScope.ramp(r: Ramp, n: Int) {
+    val u = size.width / r.along
+    for (i in 0..r.along) drawLine(Color(0xFFCFD8DC), Offset(i * u, 0f), Offset(i * u, size.height), 1.5.dp.toPx())
+    for (j in 0..r.up) drawLine(Color(0xFFCFD8DC), Offset(0f, j * u), Offset(size.width, j * u), 1.5.dp.toPx())
+    val p = path(listOf(Offset(0f, size.height), Offset(size.width, size.height), Offset(size.width, 0f)))
+    drawPath(p, Brush.verticalGradient(FILLS[n % 2]), alpha = .85f); drawPath(p, LINE, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+}
+
+/** The stick on the left, the tree on the right, both drawn to the same measure. The tree has no blocks to count, only a question mark. */
+private fun DrawScope.shadows(s: Shadows) {
+    val long = s.tree * s.times; val short = s.stick * s.times
+    val u = minOf(size.width / (long + short + 2.6f), size.height / (s.tree + 1.4f)); val floor = size.height - u * .8f; val thin = 3.dp.toPx()
+    drawCircle(Color(0xFFFFD54F), u * .45f, Offset(u * .5f, u * .5f))
+    fun shadow(x: Float, n: Int) {
+        for (i in 0 until n) { drawRect(Color(0xFF90A4AE), Offset(x + i * u, floor), Size(u, u * .4f)); drawRect(LINE, Offset(x + i * u, floor), Size(u, u * .4f), style = Stroke(1.5.dp.toPx())) }
+        write("$n", Offset(x + n * u / 2, floor + u * .62f), minOf(u * .42f, 20.dp.toPx()))
+    }
+    fun rays(x: Float, tall: Int, n: Int) = drawLine(Color(0xFFFFB300), Offset(x, floor - tall * u), Offset(x + n * u, floor), thin, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
+    val a = u * .8f; val b = a + short * u + u * 1.4f
+    shadow(a, short); rays(a, s.stick, short)
+    for (i in 0 until s.stick) { drawRect(Color(0xFFBC8F6A), Offset(a - u * .16f, floor - (i + 1) * u), Size(u * .32f, u)); drawRect(LINE, Offset(a - u * .16f, floor - (i + 1) * u), Size(u * .32f, u), style = Stroke(1.5.dp.toPx())) }
+    write("${s.stick}", Offset(a - u * .5f, floor - s.stick * u / 2), minOf(u * .5f, 20.dp.toPx()))
+    shadow(b, long); rays(b, s.tree, long)
+    drawRect(Color(0xFF8D6E63), Offset(b - u * .1f, floor - s.tree * u * .6f), Size(u * .2f, s.tree * u * .6f))
+    val r = s.tree * u * .34f
+    drawOval(Color(0xFF66BB6A), Offset(b - r * .8f, floor - s.tree * u), Size(r * 1.6f, s.tree * u * .72f))
+    write("?", Offset(b, floor - s.tree * u * .62f), minOf(s.tree * u * .4f, 34.dp.toPx()))
+}
+
+/** Pieces of a circle that begin at the top, or pieces of a bar from the left. */
+private fun DrawScope.cut(c: Cut) {
+    val line = Stroke(4.dp.toPx(), join = StrokeJoin.Round); val edge = 3.dp.toPx(); var from = 0f
+    val box = Size(size.width - 2 * edge, size.height - 2 * edge)
+    c.shares.forEachIndexed { i, share ->
+        val fill = if (i < c.coloured) BLUE else Color(0xFFFFF3D6)
+        if (c.round) {
+            drawArc(fill, from * 360 - 90, share * 360, true, Offset(edge, edge), box); drawArc(LINE, from * 360 - 90, share * 360, true, Offset(edge, edge), box, style = line)
+        } else {
+            val at = Offset(edge + from * box.width, edge); val part = Size(share * box.width, box.height); drawRect(fill, at, part); drawRect(LINE, at, part, style = line)
+        }
+        from += share
+    }
+}
+
+private const val LOOSE = 10
+
+private fun DrawScope.dot(at: Offset) { drawCircle(Color(0xFFFF8A65), 9.dp.toPx(), at); drawCircle(LINE, 9.dp.toPx(), at, style = Stroke(1.5.dp.toPx())) }
+
+/** Bars of ten cubes, then the single ones in two rows of up to five, so that they can be seen at once. */
+private fun DrawScope.tens(n: Int, row: Int) {
+    val u = 12.dp.toPx(); val wide = 20.dp.toPx(); val fill = if (row == 0) BLUE else GREEN; val thin = Stroke(1.dp.toPx())
+    fun cube(x: Float, y: Float) { drawRect(fill, Offset(x, y), Size(u, u)); drawRect(LINE, Offset(x, y), Size(u, u), style = thin) }
+    for (t in 0 until n / 10) for (c in 0 until 10) cube(t * wide, c * u)
+    for (i in 0 until n % 10) cube(n / 10 * wide + 6.dp.toPx() + (i / 5) * wide, (9 - i % 5) * u - (i % 5) * 4.dp.toPx())
+}
+
+/** At most three plates in a row. */
+private fun DrawScope.plates(p: Plates) {
+    val r = 44.dp.toPx(); val rows = (p.count - 1) / 3 + 1
+    for (i in 0 until p.count) {
+        val inRow = if (i / 3 < rows - 1) 3 else p.count - (rows - 1) * 3
+        val c = Offset(size.width / 2 + (i % 3 - (inRow - 1) / 2f) * 100.dp.toPx(), 48.dp.toPx() + i / 3 * 100.dp.toPx())
+        drawCircle(Color.White, r, c); drawCircle(Color(0xFFB0BEC5), r, c, style = Stroke(3.dp.toPx())); drawCircle(Color(0xFFE3E8EC), r * .78f, c, style = Stroke(1.5.dp.toPx()))
+        val d = (if (p.each < 5) 13 else 20).dp.toPx()
+        plateDots(p.each).forEach { (x, y) -> dot(c + Offset(x * d, y * d)) }
     }
 }
 
@@ -110,5 +235,43 @@ private fun DrawScope.sticks(s: Sticks, n: Int) {
             val x = x0 + i * side * 1.2f; val a = Offset(x, bottom); val b = Offset(x + side, bottom); val top = Offset(x + half, bottom - tall)
             stick(a, b); stick(b, top); stick(top, a)
         }
+    }
+}
+
+private val CHIPS = listOf(Color(0xFFFFE9A8), Color(0xFFCDEFCB), Color(0xFFC9E6FA), Color(0xFFE5D4F8))
+
+/** A month with the names of the days on top. The marked day has a ring. */
+private fun DrawScope.month(p: MonthPage) {
+    val w = size.width / 7; val h = 30.dp.toPx(); val round = CornerRadius(14.dp.toPx())
+    drawRoundRect(Color.White, size = size, cornerRadius = round); drawRoundRect(Color(0xFFE57373), size = Size(size.width, h), cornerRadius = round)
+    write(p.month, Offset(size.width / 2, h / 2), 20.dp.toPx())
+    CalendarTasks.DAYS.forEachIndexed { i, d -> write(d.take(3), Offset((i + .5f) * w, h * 1.5f), 13.dp.toPx()) }
+    drawLine(LINE, Offset(0f, h * 2), Offset(size.width, h * 2), 2.dp.toPx())
+    for (n in 1..p.days) (p.first + n - 1).let { at ->
+        val c = Offset((at % 7 + .5f) * w, (at / 7 + 2.5f) * h)
+        if (n == p.mark) { drawCircle(Color(0xFFFFE082), h * .46f, c); drawCircle(DOT, h * .46f, c, style = Stroke(3.dp.toPx())) }
+        write("$n", c, 16.dp.toPx())
+    }
+    drawRoundRect(LINE, size = size, cornerRadius = round, style = Stroke(2.dp.toPx()))
+}
+
+/** A red ball and a brown box. What is drawn last is in front. */
+private fun DrawScope.spot(s: BallSpot) {
+    val floor = size.height * .92f; val r = size.height * .15f; val side = size.height * .46f
+    val mid = size.width / 2; val high = if (s == BallSpot.UNDER) floor - r * 2.3f else floor
+    fun ball(x: Float, y: Float) { drawCircle(Color(0xFFE53935), r, Offset(x, y)); drawCircle(LINE, r, Offset(x, y), style = Stroke(3.dp.toPx())); drawCircle(Color(0x99FFFFFF), r * .25f, Offset(x - r * .35f, y - r * .4f)) }
+    fun back(x: Float) { drawRect(Color(0xFF8D5A33), Offset(x - side / 2, high - side), Size(side, side)); drawRect(LINE, Offset(x - side / 2, high - side), Size(side, side), style = Stroke(3.dp.toPx())) }
+    fun front(x: Float, open: Boolean) = (if (open) side * .55f else side).let { t -> drawRect(Color(0xFFD9A066), Offset(x - side / 2, high - t), Size(side, t)); drawRect(LINE, Offset(x - side / 2, high - t), Size(side, t), style = Stroke(3.dp.toPx())) }
+    drawLine(Color(0xFFB0BEC5), Offset(0f, floor), Offset(size.width, floor), 4.dp.toPx(), StrokeCap.Round)
+    when (s) {
+        BallSpot.IN -> { back(mid); ball(mid, high - side * .62f); front(mid, open = true) }
+        BallSpot.ON -> { front(mid, open = false); ball(mid, high - side - r) }
+        BallSpot.UNDER -> { // The box stands on two bricks.
+            for (x in listOf(mid - side * .42f, mid + side * .42f)) drawRect(LINE, Offset(x - 5.dp.toPx(), high), Size(10.dp.toPx(), floor - high)); front(mid, open = false); ball(mid, floor - r)
+        }
+        BallSpot.BEHIND -> { ball(mid + side * .28f, high - side - r * .1f); front(mid, open = false) }
+        BallSpot.FRONT -> { front(mid, open = false); ball(mid - side * .1f, floor - r + 6.dp.toPx()) }
+        BallSpot.NEXT -> { front(mid - side * .5f, open = false); ball(mid + side * .5f, floor - r) }
+        BallSpot.BETWEEN -> { front(mid - side, open = false); front(mid + side, open = false); ball(mid, floor - r) }
     }
 }

@@ -5,6 +5,8 @@ import com.example.kidstracer.features.accounts.CharResult
 import com.example.kidstracer.features.accounts.RevealMode
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.accounts.ItemResult
+import com.example.kidstracer.features.accounts.PaperPick
+import com.example.kidstracer.features.accounts.Papers
 import com.example.kidstracer.features.accounts.ReviewStatus
 import com.example.kidstracer.features.accounts.Role
 import com.example.kidstracer.features.feedback.AttemptRecorder
@@ -14,11 +16,14 @@ import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.sketch.Sketch
+import com.example.kidstracer.features.sketch.SketchStroke
 import com.example.kidstracer.features.worksheet.data.Glyph
 import com.example.kidstracer.features.worksheet.data.Pt
 import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.SavedWork
+import com.example.kidstracer.features.worksheet.engine.TracePosition
 import com.example.kidstracer.features.worksheet.engine.StrokeProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -280,5 +285,91 @@ class ProfileAndLifecycleTest {
         val rows = Analytics.classRows(listOf(anu, ravi), c.assignments(), c.submissions(), "g1")
         assertEquals("Anu", rows.first().first.name); assertEquals(-1, rows.last().second.avgScore)   // nothing submitted sorts last
         assertTrue(Analytics.classRows(listOf(anu, ravi), c.assignments(), c.submissions(), "G9").isEmpty())
+    }
+
+    @Test fun aWorksheetPageIsHandedInAsWrittenAndHasNoMarkUntilTheTeacherGivesOne() {
+        var n = 0; val st = AStore(); val c = ClassRepository(st, { 1L }, { "id${n++}" })
+        val a = c.assign(AssignmentSpec(title = "T", input = "A", dotted = true), "G1", emptyList(), "")!!
+        assertTrue(ClassRepository(st).assignments().single().spec.dotted)
+        val line = SketchStroke(listOf(Pt(1f, 2f), Pt(30f, 40f)), 0xFF1565C0L, 2.4f)
+        val sub = c.submit(a.id, "s1", emptyList(), listOf(listOf(line), emptyList()))
+        val back = ClassRepository(st).submissions().single()
+        assertEquals(2, back.paper.size); assertEquals(line.color, back.paper[0].single().color); assertEquals(30f, back.paper[0][0].points[1].x, .06f)
+        assertFalse(back.marked)
+        val anu = Student("s1", "Anu", "G1")
+        assertEquals(-1, Analytics.forStudent(anu, c.assignments(), c.submissions()).avgScore)
+        c.review(sub.id, "Neat", 3, score = 80)
+        assertTrue(c.submissions().single().marked); assertEquals(80, c.submissions().single().finalScore)
+        assertEquals(80, Analytics.forStudent(anu, c.assignments(), c.submissions()).avgScore)
+        assertTrue(c.submit(a.id, "s1", listOf(ItemResult("A", listOf(char('A', 60))))).marked)
+    }
+
+    @Test fun handingInAndCheckingBothKeepTheirTime() {
+        var t = 1000L; var n = 0; val st = AStore(); val c = ClassRepository(st, { t }, { "id${n++}" })
+        val a = c.assign(AssignmentSpec(title = "T", input = "A"), "G1", emptyList(), "")!!
+        t = 2000L; val sub = c.submit(a.id, "s1", listOf(ItemResult("A", listOf(char('A', 60)))))
+        assertEquals(0L, ClassRepository(st).submissions().single().reviewedMs)
+        t = 3000L; c.review(sub.id, "Good", 2)
+        val back = ClassRepository(st).submissions().single(); assertEquals(2000L, back.submittedMs); assertEquals(3000L, back.reviewedMs)
+        // Work that was checked by an older version has no time of checking, and still loads.
+        assertEquals(0L, ClassRepository.decodeSubmissions(ClassRepository.encodeSubmissions(listOf(back)).replace("\"rt\":3000,", "").replace(",\"rt\":3000", "")).single().reviewedMs)
+    }
+
+    @Test fun lettersTracedBeforeStoppingAreKept() {
+        val w = SavedWork(AStore()); val spec = AssignmentSpec(title = "T", input = "cat sun")
+        val done = mapOf("0:0" to char('c', 70), "0:1" to char('a', 80))
+        w.savePosition("kid", spec, TracePosition(0, 1, 2), ClassRepository.encodeResults(done))
+        assertEquals(done, ClassRepository.decodeResults(w.loadDone("kid", spec)))
+        // Two assignments may look the same. Each one keeps its own work, and so does the sheet by itself.
+        for (id in listOf("a1", "a2")) { assertEquals("", w.loadDone("kid", spec.copy(workId = id))); w.savePosition("kid", spec.copy(workId = id), TracePosition(1, 1, 0), id) }
+        assertEquals("a1", w.loadDone("kid", spec.copy(workId = "a1"))); assertEquals("a2", w.loadDone("kid", spec.copy(workId = "a2")))
+        assertEquals(setOf("", "a1", "a2"), w.list("kid").map { it.spec.workId }.toSet())
+        assertEquals("", w.loadDone("other", spec)); assertTrue(ClassRepository.decodeResults("").isEmpty())
+    }
+
+    @Test fun codesForCursiveAreNeverShown() {
+        assertEquals("cat sun", AssignmentSpec(title = "", input = "#cursive-words:cat+sun").readable)
+        assertEquals("Cat", AssignmentSpec(title = "", input = "#cursive:Cat").readable)
+        assertEquals("cursive caps", AssignmentSpec(title = "", input = "#cursive-caps").readable)
+        assertEquals("cat dog", AssignmentSpec(title = "", input = "cat dog").readable)
+    }
+
+    @Test fun aFullPhoneKeepsTheNewestAndNeverLosesUncheckedWork() {
+        var t = 0L; var n = 0; val c = ClassRepository(AStore(), { ++t }, { "id${n++}" })
+        repeat(ClassRepository.MAX_ASSIGNMENTS + 3) { c.assign(AssignmentSpec(title = "T$it", input = "A"), "G1", emptyList(), "") }
+        assertEquals("T${ClassRepository.MAX_ASSIGNMENTS + 2}", c.assignments().first().spec.title); assertEquals("T3", c.assignments().last().spec.title)
+        val a = c.assignments()[0].id; val waiting = c.submit(a, "s1", emptyList()); val checked = c.submit(a, "s1", emptyList()); c.review(checked.id, "", 2)
+        repeat(ClassRepository.MAX_SUBMISSIONS - 1) { c.submit(a, "s2", emptyList()) }
+        assertEquals(ClassRepository.MAX_SUBMISSIONS, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id }); assertTrue(c.submissions().none { it.id == checked.id })
+        c.submit(a, "s2", emptyList()); assertEquals("an older try makes room", ClassRepository.MAX_SUBMISSIONS, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id })
+        repeat(ClassRepository.MAX_SUBMISSIONS + 5) { c.submit(a, "child$it", emptyList()) }
+        assertEquals("the newest try of every child waits", ClassRepository.MAX_SUBMISSIONS + 7, c.submissions().size); assertTrue(c.submissions().any { it.id == waiting.id })
+    }
+
+    @Test fun oneBrokenEntryDoesNotTakeTheOthersWithIt() {
+        val st = AStore(); val w = SavedWork(st); val good = AssignmentSpec(title = "T", input = "cat"); val bad = AssignmentSpec(title = "T", input = "sun")
+        w.savePosition("kid", good, TracePosition(0, 1, 2)); w.savePosition("kid", bad, TracePosition(0, 0, 1))
+        st.putString("saved_work_v1_kid", st.getString("saved_work_v1_kid")!!.replace("\"pos\":[0,0,1]", "\"pos\":\"?\""))
+        assertEquals(TracePosition(0, 1, 2), w.loadPosition("kid", good)); assertEquals(null, w.loadPosition("kid", bad))
+    }
+
+    @Test fun aTeacherTakesOutTheFirstTryOfEachChild() {
+        var t = 0L; var n = 0
+        val c = ClassRepository(AStore(), { ++t }, { "s${++n}" })
+        val a = c.assign(AssignmentSpec(input = "A"), "Grade 1", emptyList(), "")!!; val b = c.assign(AssignmentSpec(input = "B"), "Grade 1", emptyList(), "")!!
+        val first = c.submit(a.id, "x", emptyList()); c.submit(b.id, "x", emptyList()); val second = c.submit(a.id, "x", emptyList()); c.submit(a.id, "y", emptyList())
+        fun ids(p: PaperPick, who: String) = p.of(c.submissions(), a.id, who).map { it.id }
+        assertEquals(listOf(first.id), ids(PaperPick.FIRST, "x")); assertEquals(listOf(second.id), ids(PaperPick.LATEST, "x"))
+        assertEquals(listOf(first.id, second.id), ids(PaperPick.ALL, "x")); assertEquals(emptyList<String>(), ids(PaperPick.FIRST, "z")); assertEquals(emptyList<String>(), ids(PaperPick.EMPTY, "x"))
+        assertEquals("Cursive words - Asha R.pdf", Papers.fileName("Cursive  words/", "Asha: R")); assertEquals("Worksheet.pdf", Papers.fileName("?", ""))
+        assertEquals("ಕನ್ನಡ.pdf", Papers.fileName("ಕನ್ನಡ", "")); assertTrue(Papers.mail("Cat", Student("x", "Asha"), PaperPick.FIRST).contains("Asha"))
+    }
+
+    @Test fun oldCopiesGoAndNewOnesStay() {
+        val dir = java.nio.file.Files.createTempDirectory("papers").toFile(); val day = 24 * 60 * 60 * 1000L; val now = 1_800_000_000_000L
+        fun copy(name: String, age: Long) = java.io.File(dir, name).also { it.mkdirs(); java.io.File(it, "a.pdf").writeText("x"); it.setLastModified(now - age) }
+        copy("older", day + 1000); copy("a day", day); copy("new", 1000); copy("clock put back", -day)
+        Papers.clear(dir, now, day); assertEquals(setOf("a day", "new", "clock put back"), dir.list()!!.toSet()); assertTrue(java.io.File(dir, "new/a.pdf").exists())
+        Papers.clear(dir, now, -1); assertEquals(0, dir.list()!!.size); dir.delete(); Papers.clear(dir, now, day)
     }
 }

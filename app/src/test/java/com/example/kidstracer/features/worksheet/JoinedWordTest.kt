@@ -129,4 +129,12 @@ class JoinedWordTest {
         val s = ProgressSummarizer.summarize(listOf(Record(0L, "child", Activity.TRACE, text("cat"), 1, 1)), 0L)
         assertEquals(listOf("cat (cursive)" to 1), s.traced)
     }
+
+    @Test fun aWordWrittenBackwardsIsNotTakenAndTheChildIsTold() {
+        for (w in listOf("hen", "dog", "cat", "sun")) {
+            val g = word(w); val p = StrokeProgress(g)
+            p.beginDrag(); StrokePath.resample(g.strokes[0].polyline, 2f).reversed().forEach { p.drag(it.x, it.y) }; p.beginDrag()
+            assertEquals(w, 0, p.strokeIndex); assertTrue(w, p.wrongWay)
+        }
+    }
 }

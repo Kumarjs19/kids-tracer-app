@@ -35,6 +35,17 @@ class DesignTokensTest {
         assertEquals(0x000000, T.blend(0xFFFFFF, 0x000000, 0.0))
     }
 
+    @Test fun starsAndWarningsCanBeSeenOnEveryTile() {
+        for (bg in T.TILES + T.WHITE + T.IVORY) for (star in listOf(T.STAR, T.STAR_TO_COME)) assertTrue("star on #${bg.toString(16)} = ${T.contrast(star, bg)}", T.contrast(star, bg) >= if (star == T.STAR || bg != 0x81C784) 4.5 else 3.0)
+        assertTrue("warning", T.contrast(T.WARNING, 0xFFF3E0) >= 4.5)
+    }
+
+    @Test fun aSumInATextStaysOnOneLine() {
+        assertEquals("The wide side looks at the bigger number. 5\u00A0>\u00A03 and 2\u00A0+\u00A03\u00A0=\u00A05.", com.example.kidstracer.ui.sumsWhole("The wide side looks at the bigger number. 5 > 3 and 2 + 3 = 5."))
+        assertEquals("5 > 3", com.example.kidstracer.ui.sumsWhole("5 > 3"))
+        assertEquals("First 6 plus 4 equals 10, then 10 minus 3 equals 7. A well-known 5 is more than 3.", com.example.kidstracer.ui.sumsSaid("First 6 + 4 = 10, then 10 − 3 = 7. A well-known 5 > 3."))
+    }
+
     @Test fun touchTargetIsLargeEnoughForChildren() { assertTrue(T.MIN_TOUCH_DP >= 48) }
 
     @Test fun effortAlwaysEarnsAStarAndHelpedLessonsStillEarnMore() {

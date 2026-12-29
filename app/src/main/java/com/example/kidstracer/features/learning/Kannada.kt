@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.random.Random
 
-enum class KnKind { LETTER, SIGN, WORD, NUMBER }
+enum class KnKind { LETTER, SIGN, WORD, NUMBER, /** A day or a month: a word that no picture can show. */ NAME }
 
 /**
  * One thing to learn in Kannada, always together with a word and a picture. [roman] writes long vowels double (aa, ii, uu, ee, oo).
@@ -14,7 +14,14 @@ enum class KnKind { LETTER, SIGN, WORD, NUMBER }
 data class KnItem(
     val id: String, val kind: KnKind, val symbol: String, val say: String, val word: String, val roman: String, val english: String, val emoji: String,
     val sign: String = "", val inside: Boolean = false, val count: Int = 0,
+    /** Says which day or month is meant, without its name. */
+    val clue: String = "",
 ) {
+    /** The clue for two voices: the English words, then the Kannada word. */
+    val clueSaid: Pair<String, String> get() = clue.indexOfFirst { it in '\u0C80'..'\u0CFF' }.let { if (it < 0) clue to "" else clue.take(it).trim() to clue.drop(it).takeWhile { c -> c in '\u0C80'..'\u0CFF' } }
+    /** Learned as a whole word, so it is not written over. */
+    val whole: Boolean get() = kind == KnKind.WORD || kind == KnKind.NAME
+
     /** A letter that few words use is learned without a word. */
     val rare: Boolean get() = kind == KnKind.LETTER && word == symbol
 
@@ -59,7 +66,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
 
     /** Meet each new thing, write it, then find it; [again] mixes in things from earlier lessons. */
     fun lesson(set: KnSet, again: List<KnItem>, random: Random): List<KnPage> {
-        val new = set.items.flatMap { i -> listOf(KnPage(KnStep.MEET, i)) + if (i.kind == KnKind.WORD) emptyList() else listOf(KnPage(KnStep.WRITE, i)) }
+        val new = set.items.flatMap { i -> listOf(KnPage(KnStep.MEET, i)) + if (i.whole) emptyList() else listOf(KnPage(KnStep.WRITE, i)) }
         return new + questions(set.items + again.filter { it !in set.items }.take(AGAIN), random)
     }
 
@@ -75,7 +82,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
         val pictures = step == KnStep.PICTURE && item.kind == KnKind.WORD
         val here = sets.indexOfFirst { item in it.items }
         // Only things that were met by then, the same set first.
-        val met = (sets[here].items + sets.take(here).reversed().flatMap { it.items }).filter { it.kind == item.kind && it.id != item.id }
+        val met = (sets[here].items + sets.take(here).asReversed().flatMap { it.items }).filter { it.kind == item.kind && it.id != item.id }
         val near = LOOK_ALIKE.firstOrNull { item.symbol in it }.orEmpty()
         val wrong = when (item.kind) {
             KnKind.SIGN -> {
@@ -96,7 +103,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
     fun problems(): List<String> = buildList {
         items.groupBy { it.id }.filter { it.value.size > 1 }.keys.forEach { add("$it is there twice") }
         sets.forEach { s ->
-            if (s.items.map { it.emoji }.distinct().size != s.items.size && s.items.none { it.kind == KnKind.NUMBER || it.rare }) add("${s.id}: two things share a picture")
+            if (s.items.map { it.emoji }.distinct().size != s.items.size && s.items.none { it.kind == KnKind.NUMBER || it.kind == KnKind.NAME || it.rare }) add("${s.id}: two things share a picture")
             s.items.forEach { i ->
                 fun bad(why: String) = add("${i.id}: $why")
                 if (listOf(i.symbol, i.word, i.say).any { t -> t.isBlank() || t.any { it !in '\u0C80'..'\u0CFF' } }) bad("not Kannada")
@@ -105,6 +112,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
                     KnKind.LETTER -> if (i.inside && i.symbol !in i.word || !i.inside && !i.word.startsWith(i.symbol)) bad("the word does not have it there")
                     KnKind.SIGN -> if (!i.symbol.endsWith(i.sign) || i.sign.length != 1 || i.symbol !in i.word || i.inside == i.word.startsWith(i.symbol)) bad("the word does not have it there")
                     KnKind.WORD -> if (i.symbol != i.word) bad("the word is written in two ways")
+                    KnKind.NAME -> if (i.symbol != i.word || i.clue.isBlank() || i.word in i.clue || i.clueSaid.first.isBlank() || i.clue.count { it in '\u0C80'..'\u0CFF' } != i.clueSaid.second.length) bad("needs one way of writing, and a clue in English that does not name it and has one Kannada word at most")
                     KnKind.NUMBER -> if (i.symbol != i.count.toString().map { '\u0CE6' + (it - '0') }.joinToString("")) bad("the number is not ${i.count}")
                 }
             }
@@ -146,7 +154,7 @@ class Kannada(val sets: List<KnSet>, val review: ContentReview) {
             return Kannada(root.getJSONArray("sets").objects().map { s ->
                 KnSet(s.getString("id"), s.getString("title"), s.getString("english"), s.getJSONArray("items").objects().map { o ->
                     KnItem(o.getString("id"), KnKind.valueOf(o.getString("kind")), o.getString("symbol"), o.getString("say"), o.getString("word"), o.getString("roman"), o.getString("english"), o.getString("emoji"),
-                        o.optString("sign", ""), o.optBoolean("inside"), o.optInt("count"))
+                        o.optString("sign", ""), o.optBoolean("inside"), o.optInt("count"), o.optString("clue"))
                 })
             }, ContentReview.valueOf(root.optString("review", "DRAFT")))
         }

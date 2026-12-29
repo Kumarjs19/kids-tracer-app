@@ -21,6 +21,9 @@ data class RowPlan(
     val caption: String?,
 )
 
+/** Who a sheet belongs to, for the lines at its top. What is empty stays a line to write on. */
+data class SheetOwner(val name: String = "", val grade: String = "", val school: String = "", val date: String = "")
+
 data class PagePlan(val rows: List<RowPlan>)
 
 data class SheetPlan(

@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.example.kidstracer.features.abacus
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -81,7 +82,7 @@ fun AbacusScreen(onBack: () -> Unit) {
         }
         Text("Abacus", fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             AbacusKind.values().forEach { k ->
                 FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) })
             }
@@ -92,7 +93,7 @@ fun AbacusScreen(onBack: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Text(if (rods == 2) "tens · ones" else "hundreds · tens · ones", style = MaterialTheme.typography.bodySmall)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             Mode.values().forEach { m ->
                 FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(m.label) })
             }

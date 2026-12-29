@@ -11,6 +11,11 @@
     "The nut is in a bag.",
     "The bag is on the bus."
    ],
+   "aloud": [
+    "The pig | has a nut.",
+    "The nut | is in a bag.",
+    "The bag | is on the bus."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -43,7 +48,8 @@
       "the sun"
      ],
      "line": 2,
-     "because": "The bag is on the bus, so it goes where the bus goes."
+     "because": "The bag is on the bus, so it goes where the bus goes.",
+     "prove": true
     }
    ],
    "show": [
@@ -61,6 +67,11 @@
     "The dog is on the bed.",
     "The bed is wet."
    ],
+   "aloud": [
+    "The dog is wet.",
+    "The dog | is on the bed.",
+    "The bed is wet."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -71,7 +82,8 @@
       "the man"
      ],
      "line": 1,
-     "because": "The dog is on the bed."
+     "because": "The dog is on the bed.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -100,6 +112,11 @@
     "The dog is wet.",
     "The dog is on the bed.",
     "The bed is wet."
+   ],
+   "order": [
+    0,
+    1,
+    2
    ]
   },
   {
@@ -112,6 +129,12 @@
     "The man has a hat.",
     "The man is not hot!"
    ],
+   "aloud": [
+    "The sun is hot.",
+    "The man is hot.",
+    "The man | has a hat.",
+    "The man | is not hot!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -122,7 +145,8 @@
       "a bag"
      ],
      "line": 2,
-     "because": "The man has a hat."
+     "because": "The man has a hat.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -152,6 +176,11 @@
     "The man is hot.",
     "The man has a hat.",
     "The hat is on the man."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -161,6 +190,11 @@
    "lines": [
     "The hen has a map.",
     "The fox has the map.",
+    "The hen is sad."
+   ],
+   "aloud": [
+    "The hen | has a map.",
+    "The fox | has the map.",
     "The hen is sad."
    ],
    "questions": [
@@ -173,7 +207,8 @@
       "the pig"
      ],
      "line": 1,
-     "because": "First the hen had it. Then the fox has it."
+     "because": "First the hen had it. Then the fox has it.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -202,6 +237,11 @@
     "The hen has a map.",
     "The fox has the map.",
     "The hen is sad."
+   ],
+   "order": [
+    0,
+    1,
+    2
    ]
   },
   {
@@ -213,6 +253,12 @@
     "The bug can hop.",
     "The bug is not in the mug.",
     "The bug is on the cat!"
+   ],
+   "aloud": [
+    "The bug | is in a mug.",
+    "The bug can hop.",
+    "The bug | is not in the mug.",
+    "The bug | is on the cat!"
    ],
    "questions": [
     {
@@ -246,7 +292,8 @@
       "in the bus"
      ],
      "line": 0,
-     "because": "The story begins with the bug in a mug."
+     "because": "The story begins with the bug in a mug.",
+     "prove": true
     }
    ],
    "show": [
@@ -254,6 +301,11 @@
     "The bug can hop.",
     "The bug is not in the mug.",
     "The bug is on the cat!"
+   ],
+   "order": [
+    0,
+    1,
+    3
    ]
   },
   {
@@ -266,6 +318,12 @@
     "The dog can not nap.",
     "The dog has the ham!"
    ],
+   "aloud": [
+    "The man has ham.",
+    "The man | has a nap.",
+    "The dog | can not nap.",
+    "The dog | has the ham!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -276,7 +334,8 @@
       "the hen"
      ],
      "line": 2,
-     "because": "The dog can not nap."
+     "because": "The dog can not nap.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -306,6 +365,11 @@
     "The man has a nap.",
     "The dog can not nap.",
     "The dog has the ham!"
+   ],
+   "order": [
+    0,
+    1,
+    3
    ]
   },
   {
@@ -319,6 +383,13 @@
     "The cap is wet.",
     "The cap is in the sun."
    ],
+   "aloud": [
+    "The cap is red.",
+    "The mug is wet.",
+    "The cap | is in the mug.",
+    "The cap is wet.",
+    "The cap | is in the sun."
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -329,7 +400,8 @@
       "in the bin"
      ],
      "line": 4,
-     "because": "The last line says that the cap is in the sun."
+     "because": "The last line says that the cap is in the sun.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -360,6 +432,11 @@
     "The cap is in the mug.",
     "The cap is wet.",
     "The red cap is in the sun."
+   ],
+   "order": [
+    2,
+    3,
+    4
    ]
   },
   {
@@ -370,6 +447,12 @@
     "The cub is sad.",
     "The cub can not nap.",
     "The man can hug the cub.",
+    "The cub can nap."
+   ],
+   "aloud": [
+    "The cub is sad.",
+    "The cub | can not nap.",
+    "The man | can hug the cub.",
     "The cub can nap."
    ],
    "questions": [
@@ -393,7 +476,8 @@
       "a hat"
      ],
      "line": 2,
-     "because": "Before the hug the cub can not nap. After the hug it can."
+     "because": "Before the hug the cub can not nap. After the hug it can.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -412,6 +496,11 @@
     "The cub can not nap.",
     "The man can hug the cub.",
     "The cub can nap."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -424,6 +513,12 @@
     "The dog can see the ham.",
     "The ham is not in my bag!"
    ],
+   "aloud": [
+    "My bag is red.",
+    "It has a map | and a ham in it.",
+    "The dog | can see the ham.",
+    "The ham | is not in my bag!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -434,7 +529,8 @@
       "a nut"
      ],
      "line": 1,
-     "because": "It has a map and a ham in it."
+     "because": "It has a map and a ham in it.",
+     "prove": true
     },
     {
      "kind": "WORD",
@@ -464,6 +560,11 @@
     "The ham is in the red bag.",
     "The dog can see the ham.",
     "The ham is not in the red bag."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -476,6 +577,13 @@
     "The hen is sad.",
     "The kid can see the sad hen.",
     "The hen has the nut!"
+   ],
+   "aloud": [
+    "The kid | has a nut.",
+    "The hen | can see the nut.",
+    "The hen is sad.",
+    "The kid can see | the sad hen.",
+    "The hen | has the nut!"
    ],
    "questions": [
     {
@@ -509,7 +617,8 @@
       "the pig"
      ],
      "line": 0,
-     "because": "The kid had the nut, and at the end the hen has it."
+     "because": "The kid had the nut, and at the end the hen has it.",
+     "prove": true
     }
    ],
    "show": [
@@ -518,6 +627,11 @@
     "The hen is sad.",
     "The kid can see the hen.",
     "The hen has the nut!"
+   ],
+   "order": [
+    0,
+    2,
+    4
    ]
   },
   {
@@ -530,6 +644,12 @@
     "He has the net.",
     "The bat is not in it!"
    ],
+   "aloud": [
+    "The man | can see a bat.",
+    "It is in a net, | and it is sad.",
+    "He has the net.",
+    "The bat | is not in it!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -540,7 +660,8 @@
       "a bin"
      ],
      "line": 1,
-     "because": "The bat is in a net."
+     "because": "The bat is in a net.",
+     "prove": true
     },
     {
      "kind": "WORD",
@@ -582,6 +703,12 @@
     "He can see my mug.",
     "My mug is on the dog!"
    ],
+   "aloud": [
+    "My cat can nap | in the sun.",
+    "My dog | is hot and sad.",
+    "He can see | my mug.",
+    "My mug | is on the dog!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -614,7 +741,8 @@
       "He is wet."
      ],
      "line": 1,
-     "because": "A cool drink helps when you are hot."
+     "because": "A cool drink helps when you are hot.",
+     "prove": true
     }
    ],
    "show": [
@@ -622,6 +750,11 @@
     "The dog is hot.",
     "The dog can see the mug.",
     "The mug is on the dog."
+   ],
+   "order": [
+    1,
+    2,
+    3
    ]
   },
   {
@@ -635,6 +768,14 @@
     "It is hot in the bus.",
     "The pig and the dog see the hot bus.",
     "The pig and the dog hop in the cab!"
+   ],
+   "aloud": [
+    "The man | has a cab.",
+    "The hen | has a bus.",
+    "The bus | is in the sun.",
+    "It is hot | in the bus.",
+    "The pig and the dog | see the hot bus.",
+    "The pig and the dog | hop in the cab!"
    ],
    "questions": [
     {
@@ -668,7 +809,8 @@
       "the cat"
      ],
      "line": 0,
-     "because": "The first line says that the man has a cab."
+     "because": "The first line says that the man has a cab.",
+     "prove": true
     }
    ],
    "show": [
@@ -689,6 +831,14 @@
     "He can run in the sun.",
     "The cap is not on the kid!",
     "The dog can see a red dot.",
+    "It is not a dot.",
+    "It is the cap!"
+   ],
+   "aloud": [
+    "The kid | has a red cap.",
+    "He can run | in the sun.",
+    "The cap | is not on the kid!",
+    "The dog can see | a red dot.",
     "It is not a dot.",
     "It is the cap!"
    ],
@@ -724,7 +874,8 @@
       "the dog"
      ],
      "line": 5,
-     "because": "The next line tells you. It is the cap."
+     "because": "The next line tells you. It is the cap.",
+     "prove": true
     }
    ],
    "show": [
@@ -734,6 +885,11 @@
     "The dog can see a red dot.",
     "The dog can see a red dot.",
     "The dog can see the red cap."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -746,6 +902,14 @@
     "The dog can hop on the tin.",
     "The cat has the ham!",
     "The dog has the tin.",
+    "The dog is sad."
+   ],
+   "aloud": [
+    "The man has ham | in a tin.",
+    "The cat and the dog | can see the tin.",
+    "The dog can hop | on the tin.",
+    "The cat | has the ham!",
+    "The dog | has the tin.",
     "The dog is sad."
    ],
    "questions": [
@@ -780,7 +944,8 @@
       "on the bed"
      ],
      "line": 0,
-     "because": "The man has ham in a tin."
+     "because": "The man has ham in a tin.",
+     "prove": true
     }
    ],
    "show": [
@@ -790,6 +955,11 @@
     "The cat has the ham!",
     "The dog has the tin.",
     "The dog is sad."
+   ],
+   "order": [
+    0,
+    2,
+    3
    ]
   },
   {
@@ -804,6 +974,14 @@
     "The man has the hat.",
     "We see a hen in it!"
    ],
+   "aloud": [
+    "We see a hat | on the bed.",
+    "The hat can hop!",
+    "My cat can see it | and run.",
+    "A hat | can not hop.",
+    "The man | has the hat.",
+    "We see a hen | in it!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -814,7 +992,8 @@
       "the hen"
      ],
      "line": 4,
-     "because": "The man has the hat."
+     "because": "The man has the hat.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -846,6 +1025,11 @@
     "The hat is on the bed.",
     "The man has the hat.",
     "The hen is in the hat."
+   ],
+   "order": [
+    1,
+    2,
+    5
    ]
   },
   {
@@ -859,6 +1043,13 @@
     "The man on the ship can see the hill.",
     "The ship is not in the storm!"
    ],
+   "aloud": [
+    "The goat | is on a hill.",
+    "She can see a ship | in a storm.",
+    "The goat has a bell. | Ring, ring!",
+    "The man on the ship | can see the hill.",
+    "The ship | is not in the storm!"
+   ],
    "questions": [
     {
      "kind": "FIND",
@@ -869,7 +1060,8 @@
       "a boat"
      ],
      "line": 2,
-     "because": "The goat has a bell."
+     "because": "The goat has a bell.",
+     "prove": true
     },
     {
      "kind": "THINK",
@@ -900,6 +1092,11 @@
     "The goat has a bell.",
     "The man is on the ship in a storm.",
     "The man is on the ship."
+   ],
+   "order": [
+    1,
+    2,
+    4
    ]
   },
   {
@@ -912,6 +1109,13 @@
     "It is not in the boot.",
     "He can see a bird in a tree.",
     "The bird can nap in the red sock!"
+   ],
+   "aloud": [
+    "The king can not see | the red sock.",
+    "It is not | in the bed.",
+    "It is not | in the boot.",
+    "He can see a bird | in a tree.",
+    "The bird can nap | in the red sock!"
    ],
    "questions": [
     {
@@ -945,7 +1149,8 @@
       "a boat"
      ],
      "line": 4,
-     "because": "The bird naps in the sock, so the sock is its bed."
+     "because": "The bird naps in the sock, so the sock is its bed.",
+     "prove": true
     }
    ],
    "show": [
@@ -954,6 +1159,11 @@
     "The king can see the boot.",
     "The king can see the bird.",
     "The bird can nap in the red sock."
+   ],
+   "order": [
+    0,
+    3,
+    4
    ]
   },
   {
@@ -968,6 +1178,14 @@
     "The fish can see the duck.",
     "The duck is on the fish!"
    ],
+   "aloud": [
+    "The duck | is in a boat.",
+    "She can see a fish | in a net.",
+    "The duck has the net. | The fish | is not in it!",
+    "A storm! | The duck | is not in the boat.",
+    "The fish | can see the duck.",
+    "The duck | is on the fish!"
+   ],
    "questions": [
     {
      "kind": "ORDER",
@@ -978,7 +1196,8 @@
       "the bird"
      ],
      "line": 1,
-     "because": "First the fish was in a net. The storm came later."
+     "because": "First the fish was in a net. The storm came later.",
+     "prove": true
     },
     {
      "kind": "FIND",
@@ -1010,6 +1229,11 @@
     "The duck is not in the boat in a storm.",
     "The fish can see the duck.",
     "The duck is on the fish."
+   ],
+   "order": [
+    1,
+    2,
+    5
    ]
   },
   {
@@ -1023,6 +1247,14 @@
     "The net is wet. The moon is not in it.",
     "She can see a cloud and a star.",
     "The moon is not in the road!"
+   ],
+   "aloud": [
+    "The road is wet. | It has rain on it.",
+    "The girl can see | the moon | in the road!",
+    "She has a net.",
+    "The net is wet. | The moon | is not in it.",
+    "She can see a cloud | and a star.",
+    "The moon | is not in the road!"
    ],
    "questions": [
     {
@@ -1045,7 +1277,8 @@
       "a goat"
      ],
      "line": 0,
-     "because": "Rain on a road is like a mirror. She saw the moon in it."
+     "because": "Rain on a road is like a mirror. She saw the moon in it.",
+     "prove": true
     },
     {
      "kind": "ORDER",
@@ -1066,6 +1299,11 @@
     "The net is wet at night.",
     "The girl can see a star at night.",
     "The girl can see the moon at night."
+   ],
+   "order": [
+    1,
+    3,
+    4
    ]
   }
  ]

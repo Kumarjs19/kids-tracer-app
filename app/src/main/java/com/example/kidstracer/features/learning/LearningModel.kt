@@ -6,7 +6,7 @@ import org.json.JSONObject
 /** How well a child knows one thing. Never speed: only understanding, independence and recall after a gap. */
 enum class Mastery(val label: String, val blurb: String) {
     INTRODUCED("Introduced", "Has seen it"),
-    PRACTISING("Practising", "Needs help"),
+    PRACTISING("Practising", "Keep practising"),
     DEVELOPING("Developing", "Right with a little help"),
     MASTERED("Mastered", "Right on their own"),
     RETAINED("Retained", "Remembered after a break"),
@@ -88,6 +88,19 @@ enum class StepKind(val label: String) {
     GEOMETRY("Look closely"),
     /** Find the number that a shape stands for. */
     ALGEBRA("Shape puzzle"),
+    /** Numbers up to 100, seen as bundles of ten and single ones. */
+    TENS_ONES("Tens and ones"),
+    /** Equal groups, which is where times and sharing begin. */
+    GROUPS("Same groups"),
+    /** Facts and words, a few questions from a bigger collection. */
+    QUIZ("Think and choose"),
+    CALENDAR("Days and months"),
+    /** Say where something is: in, on, under. */
+    WHERE("Where is it?"),
+    /** The signs for more, less and the same. */
+    SIGNS("Which sign?"),
+    /** Halves and quarters. */
+    PARTS("Equal parts"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -183,8 +196,8 @@ data class Dots(val blue: Int, val orange: Int = 0, /** How many of the last blu
 
     /** For a screen reader: what is there, never the answer. */
     val spoken: String get() = buildList {
-        if (blue > 10 && crossed == 0 && orange == 0) add("ten dots, then ${blue - 10} dots") else add("$blue blue dots")
-        if (orange > 0) add("$orange orange dots")
+        if (blue > 10 && crossed == 0 && orange == 0) add("ten dots, then ${blue - 10} dots") else add(if (blue == 1) "1 blue dot" else "$blue blue dots")
+        if (orange > 0) add(if (orange == 1) "1 orange dot" else "$orange orange dots")
         if (crossed > 0) add("$crossed of them crossed out")
         if (boxes > 0) add("in $boxes boxes")
     }.joinToString(", ")
@@ -234,6 +247,8 @@ data class LearningItem(
     val teams: List<LetterTeam> = emptyList(),
     /** The word cut where its sounds change, when that is not after every letter: sh, i, p. */
     val parts: List<String> = emptyList(),
+    /** Set when the item is a collection of facts or words. */
+    val quiz: Quiz? = null,
 ) {
     /** One box for each sound. */
     val boxes: List<String> get() = parts.ifEmpty { symbol.map { it.toString() } }
@@ -246,7 +261,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty() || hands != null || teams.isNotEmpty()
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty() || hands != null || teams.isNotEmpty() || quiz != null
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -391,6 +406,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     }
                 }
                 if (i.emoji.isBlank()) add("${i.id}: no picture")
+                i.quiz?.let { addAll(Quizzes.problems(i.id, it)) }
                 if (i.confusableWith.size != i.confusableWith.toSet().size) add("${i.id}: duplicate look-alikes")
                 if (i.symbol in i.confusableWith) add("${i.id}: lists itself as a look-alike")
                 if (i.confusableWith.any { c -> j.items.none { it.symbol == c } }) add("${i.id}: look-alike not in this journey")
@@ -411,6 +427,13 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
             o.optJSONArray("blocks")?.let { it.getInt(0)..it.getInt(1) },
             o.optJSONArray("orders")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Order(it.getString("ask"), it.optJSONArray("things")?.let(::things).orEmpty()) },
             o.optBoolean("turned"), o.optInt("clock"), o.optBoolean("later"), o.optJSONArray("prices")?.let { it.getInt(0)..it.getInt(1) }, Money.valueOf(o.optString("money", "PAY")), o.optString("shapes").takeIf { it.isNotEmpty() }?.let(ShapeGoal::valueOf))
+
+        private fun quiz(o: JSONObject) = Quiz(
+            o.getString("teach"), o.getString("hint"), Skill.valueOf(o.getString("skill")),
+            o.getJSONArray("show").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { Thing(it.getString("text"), it.getString("emoji")) },
+            o.getJSONArray("cards").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { QuizCard(it.getString("emoji"), it.getString("ask"), it.optString("text"), it.getString("right"), it.words("wrong"), it.getString("because"), it.optInt("line", -1)) },
+            o.optBoolean("same_sound"), o.words("tale"),
+        )
 
         private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))
 
@@ -476,6 +499,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                                     .map { TeamWord(it.getString(0).split("-"), it.getString(1), it.optBoolean(2, true)) })
                             },
                             hands = o.optJSONObject("hands")?.let(::hands),
+                            quiz = o.optJSONObject("quiz")?.let(::quiz),
                             truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong"), it.optString("text")) },
                             sums = o.optJSONObject("sums")?.let { s ->
                                 val kinds = s.getJSONArray("kinds").let { a -> (0 until a.length()).map { SumKind.valueOf(a.getString(it)) } }

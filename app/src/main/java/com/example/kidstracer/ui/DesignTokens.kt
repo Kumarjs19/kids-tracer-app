@@ -21,6 +21,12 @@ object DesignTokens {
     const val SUCCESS = 0x2E7D32
     const val ENCOURAGE = 0xB45309 // warm amber for "let's look again"; never red
 
+    /** Stars for what a child can do, and those still to come. Dark enough on every colour a letter's tile can have. */
+    const val STAR = 0x643500
+    const val STAR_TO_COME = 0x5F5747
+    val TILES = listOf(0xEEEEEE, 0xE3F2FD, 0xFFF3E0, 0xFFF59D, 0xC8E6C9, 0x81C784)
+    const val WARNING = 0xA63A00
+
     /** Smallest comfortable touch target for a child's primary action, in dp. */
     const val MIN_TOUCH_DP = 56
 

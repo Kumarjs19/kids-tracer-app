@@ -5,12 +5,14 @@ plugins {
 
 android {
     namespace = "com.example.kidstracer"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.kidstracer"
-        minSdk = 23
-        targetSdk = 34
+        // 24 (Android 7) is the lowest that a speech library for phones with 16 KB memory pages supports.
+        minSdk = 24
+        // Google Play asks for 36 since 31 August 2026.
+        targetSdk = 36
         // The GitHub build number, so two test builds can be told apart on a phone.
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build
@@ -20,6 +22,8 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        // Phones, and 64-bit emulators. The emulator of the screen tests is a 32-bit PC.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") + if (System.getenv("SCREEN_TESTS") != null) listOf("x86") else emptyList() }
     }
 
     buildTypes {
@@ -54,10 +58,10 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.0"
+        kotlinCompilerExtensionVersion = "1.5.15" // the one for Kotlin 1.9.25
     }
 
-    packagingOptions {
+    packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
@@ -67,6 +71,9 @@ android {
 dependencies {
     // Android Core
     implementation("androidx.core:core-ktx:1.12.0")
+    // Runs the small speech model that hears Kannada words on the phone itself.
+    // 1.21.1 is the first one made for 16 KB memory pages. The newest ones are twice as large and ask for one more permission.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
     implementation("androidx.activity:activity-compose:1.8.0")
 
@@ -87,8 +94,8 @@ dependencies {
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013") // android.jar org.json is stubbed in JVM tests
-    androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0") // older ones cannot run on Android 16
     androidTestImplementation(platform("androidx.compose:compose-bom:2023.10.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 

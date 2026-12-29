@@ -38,8 +38,8 @@ class PathwayTest {
     @Test fun theCheckEndsAtTheFirstThingThatIsNotKnown() {
         for (seed in 1L..50L) {
             assertEquals("numbers_to_maths" to 1, take(maths, "numbers_to_maths", seed))
-            for (j in maths.journeys) assertEquals(j, take(maths, j, seed).first)
-            assertEquals("knows it all", maths.journeys.last() to 12, take(maths, null, seed))
+            for (j in maths.journeys.takeWhile { it != "same_groups" }) assertEquals("the signs cannot be checked alone, so nobody skips them", if (j == "number_patterns") "zero_and_signs" else j, take(maths, j, seed).first)
+            assertEquals("tens and ones are not in the check, so nobody skips them", "tens_and_ones" to 12, take(maths, null, seed))
             assertEquals("letters_to_reading", take(reading, "letters_to_reading", seed).first)
             assertEquals("sounds cannot be checked without recordings, so they are not taken as known", "listening_games", take(reading, "blend_and_read", seed).first)
             assertEquals("who reads words does not go back to sounds", "first_sentences", take(reading, "first_sentences", seed).first)

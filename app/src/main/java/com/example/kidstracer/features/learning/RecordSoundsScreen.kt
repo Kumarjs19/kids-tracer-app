@@ -1,5 +1,7 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
+import com.example.kidstracer.ui.counted
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -76,7 +78,7 @@ private fun shareSounds(ctx: Context, files: List<File>) {
 fun RecordSoundsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val phonemes = remember {
-        runCatching { Content.parse(ctx.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }).phonemes }.getOrDefault(emptyList())
+        LessonFiles.journeys(ctx)?.phonemes.orEmpty()
             .sortedBy { p -> FIRST.indexOf(p.id).let { if (it < 0) FIRST.size else it } }
     }
     val sounds = remember { PhonemeSounds(ctx.applicationContext) }
@@ -132,7 +134,7 @@ fun RecordSoundsScreen(onBack: () -> Unit) {
                 }
                 Text(if (on) "Lessons play the sounds marked ✓ below." else "Lessons use the phone's own voice, with whole words.", style = MaterialTheme.typography.bodyMedium)
                 val waiting = here.count { !sounds.checked(it.nameWithoutExtension) }
-                if (waiting > 0) Text("$waiting recording(s) need checking below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
+                if (waiting > 0) Text("${counted(waiting, "recording")} to check below. Lessons do not use them yet.", color = MaterialTheme.colorScheme.error)
                 Text("An adult's voice only. Recordings stay on this phone unless you share them.", style = MaterialTheme.typography.bodySmall)
                 if (!micOk) Button(onClick = { ask.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow the microphone") }
                 if (ready.isNotEmpty()) OutlinedButton(onClick = { shareSounds(ctx, ready) }) { Text("📤 Share recordings (${ready.size})") }

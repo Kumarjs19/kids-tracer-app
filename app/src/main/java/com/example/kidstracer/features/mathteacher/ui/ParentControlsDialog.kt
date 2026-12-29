@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.mathteacher.ui
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +21,7 @@ fun ParentControlsDialog(
     limiter: UsageLimiter,
     api: MathTeacherApi,
     onChanged: () -> Unit,
+    onOff: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var unlocked by remember { mutableStateOf(false) }
@@ -70,7 +72,7 @@ fun ParentControlsDialog(
                         OutlinedButton(onClick = { limit = (limit + 1).coerceAtMost(UsageLimiter.MAX_LIMIT); limiter.dailyLimit = limit; onChanged() }) { Text("+1") }
                         OutlinedButton(onClick = { limit = (limit + 5).coerceAtMost(UsageLimiter.MAX_LIMIT); limiter.dailyLimit = limit; onChanged() }) { Text("+5") }
                     }
-                    Text("Set to 0 to switch the maths teacher off.", style = MaterialTheme.typography.labelMedium)
+                    OutlinedButton(onClick = onOff) { Text("Switch the Maths Teacher off") }
                     OutlinedButton(onClick = { limiter.resetToday(); onChanged() }) { Text("Reset today's count") }
                     OutlinedTextField(
                         value = url, onValueChange = { url = it; api.baseUrl = it },

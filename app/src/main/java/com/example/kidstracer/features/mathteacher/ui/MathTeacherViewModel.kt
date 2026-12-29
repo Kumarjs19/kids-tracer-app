@@ -44,7 +44,7 @@ class MathTeacherViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SharedPrefsStore(app)
 
     val limiter = UsageLimiter(store) { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
-    val pin = ParentPin(store, now = { System.currentTimeMillis() })
+    val pin = parentPin(app)
     val api = MathTeacherApi(store, InstallId.get(store))
 
     private var contextExpression: String? = null
@@ -83,13 +83,14 @@ class MathTeacherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startListening() {
         val lang = _ui.value.language
+        if (stt.waitsForGrownUp()) { fail(TeacherStrings.askGrownUp(lang), speak = false); return }
         if (!stt.isAvailable()) { fail(TeacherStrings.noRecognizer(lang), speak = false); return }
         if (!limiter.canAsk()) { fail(TeacherStrings.dailyLimit(lang), speak = true); return }
         tts.stop()
         _ui.update { it.copy(message = "") }
         stt.listen(
             lang = lang,
-            preferOffline = false,
+            preferOffline = true,
             onListening = { _ui.update { it.copy(phase = TeacherPhase.LISTENING) } },
             onResult = ::onHeard,
         )
@@ -98,6 +99,7 @@ class MathTeacherViewModel(app: Application) : AndroidViewModel(app) {
     private fun onHeard(h: SpeechRecognizerManager.Heard) {
         val lang = _ui.value.language
         val text = h.alternatives.firstOrNull()?.trim().orEmpty()
+        if (stt.needsGrownUp(h)) { fail(TeacherStrings.askGrownUp(lang), speak = false); return }
         if (h.errorCode != null || text.isEmpty()) {
             // SpeechRecognizer.ERROR_NO_MATCH / ERROR_SPEECH_TIMEOUT are normal for small children.
             val quiet = h.errorCode == SpeechRecognizer.ERROR_NO_MATCH ||

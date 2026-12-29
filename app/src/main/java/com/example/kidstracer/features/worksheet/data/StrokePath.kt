@@ -9,22 +9,22 @@ data class Pt(val x: Float, val y: Float)
 sealed class Segment {
     /** Where this piece of the path ends. */
     abstract val to: Pt
-    abstract fun moved(dx: Float): Segment
+    abstract fun moved(dx: Float, dy: Float = 0f): Segment
 
     data class MoveTo(val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = MoveTo(p.right(dx))
+        override fun moved(dx: Float, dy: Float) = MoveTo(p.by(dx, dy))
     }
     data class LineTo(val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = LineTo(p.right(dx))
+        override fun moved(dx: Float, dy: Float) = LineTo(p.by(dx, dy))
     }
     data class CubicTo(val c1: Pt, val c2: Pt, val p: Pt) : Segment() {
         override val to get() = p
-        override fun moved(dx: Float) = CubicTo(c1.right(dx), c2.right(dx), p.right(dx))
+        override fun moved(dx: Float, dy: Float) = CubicTo(c1.by(dx, dy), c2.by(dx, dy), p.by(dx, dy))
     }
 
-    protected fun Pt.right(dx: Float) = Pt(x + dx, y)
+    protected fun Pt.by(dx: Float, dy: Float) = Pt(x + dx, y + dy)
 }
 
 /** Target-agnostic drawing surface so one path can feed android.graphics.Path and Compose Path. */
@@ -130,6 +130,17 @@ object StrokePath {
         }
         if (out.last() != poly.last()) out += poly.last()
         return out
+    }
+
+    /** The point [far] units along [poly] after the point nearest to [from], or its end if that comes sooner, and the way the line goes there. */
+    fun ahead(poly: List<Pt>, from: Pt, far: Float): Pair<Pt, Pt>? {
+        val line = resample(poly, 1f)
+        if (line.size < 8) return null   // a dot goes nowhere
+        val at = line.indices.minByOrNull { hypot(line[it].x - from.x, line[it].y - from.y) } ?: return null
+        val tip = minOf(at + far.toInt(), line.lastIndex)
+        val a = line[maxOf(0, tip - 4)]; val b = line[minOf(line.lastIndex, tip + 2)]
+        val len = hypot(b.x - a.x, b.y - a.y)
+        return if (tip <= at || len < 1f) null else line[tip] to Pt((b.x - a.x) / len, (b.y - a.y) / len)
     }
 
     fun angleDeg(from: Pt, to: Pt): Float =

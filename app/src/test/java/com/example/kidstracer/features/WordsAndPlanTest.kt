@@ -221,12 +221,19 @@ class WordsAndPlanTest {
         assertEquals(Skill.TIME_MONEY, Skill.of(StepKind.PAY, hands.items[0], false))
     }
 
+    @Test fun aPlateShowsAsManyDotsAsItSays() {
+        for (n in 0..9) assertEquals(n, plateDots(n).toSet().size)
+        for (g in ShapeGoal.values()) for (seed in 1..100) for (q in ShapeTasks.ask(g, Random(seed))) q.figure?.plates?.let { assertEquals("$g ${q.prompt}", it.each, plateDots(it.each).toSet().size) }
+    }
+
     @Test fun shapeQuestionsHaveOneRightAnswer() {
-        for (task in ShapeGoal.values()) for (seed in 1..80) {
+        // Days, months and places are checked in QuizAndCalendarTest.
+        for (task in ShapeGoal.values().filter { it.step !in listOf(StepKind.CALENDAR, StepKind.WHERE) }) for (seed in 1..80) {
             val qs = ShapeTasks.ask(task, Random(seed)); assertEquals(3, qs.size)
             for (q in qs) {
                 assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.answerIndex in q.options.indices); val said = q.options[q.answerIndex]
-                if (task != ShapeGoal.CLUES) assertNotNull(q.figure)
+                if (task !in listOf(ShapeGoal.CLUES, ShapeGoal.BIGGER, ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM, ShapeGoal.SIGN_FIT)) assertNotNull(q.figure)
+                assertEquals("three answers", if (task in listOf(ShapeGoal.FOLD, ShapeGoal.FAIR)) 2 else 3, q.options.size)
                 val right = said.toIntOrNull()
                 when (task) {
                     ShapeGoal.SIDES -> assertEquals(q.figure!!.shapes[0].size, right)
@@ -238,6 +245,47 @@ class WordsAndPlanTest {
                     ShapeGoal.STICKS -> q.figure!!.sticks!!.let { s -> val c = (0..3).map { s.count(s.from + it) }; assertEquals(c[3], right); assertEquals(c[1] - c[0], c[3] - c[2]) }
                     ShapeGoal.JOIN -> if (said == "a square") assertFalse("a square is a rectangle too", "a rectangle" in q.options)
                     ShapeGoal.FOLD -> assertEquals(listOf("Yes", "No"), q.options)
+                    ShapeGoal.ROWS, ShapeGoal.CUT -> assertEquals(q.figure!!.area!!.total, right)
+                    ShapeGoal.SQUARE -> q.figure!!.area!!.let { f ->
+                        val (a, b) = f.cols; assertEquals(f.cols, f.rows); assertEquals("(a + b)² = a² + b² + 2ab", (a + b) * (a + b), a * a + b * b + 2 * a * b)
+                        if ("whole big" in q.prompt) { assertEquals(f.total, right); assertTrue("a² + b² alone is the usual mistake", "${a * a + b * b}" in q.options) }
+                        else if (right != null) assertEquals(f.total - a * a - b * b, right) else assertEquals("a×a + b×b + a×b + a×b", said)
+                    }
+                    ShapeGoal.RAMP -> q.figure!!.ramps.let { r ->
+                        if (r.size == 2) assertEquals(if (r[0].up * r[1].along > r[1].up * r[0].along) "The blue ramp" else "The yellow ramp", said)
+                        else assertEquals(Regex("after (\\d)").find(q.prompt)!!.groupValues[1].toInt() * r[0].up, right)
+                    }
+                    ShapeGoal.READ_TENS -> { assertEquals(q.figure!!.tens.single(), right); assertTrue("the number turned round", "${right!! % 10 * 10 + right / 10}" in q.options) }
+                    ShapeGoal.TEN_MORE -> assertEquals(q.figure!!.tens.single() + if ("more" in q.prompt) 10 else -10, right)
+                    ShapeGoal.BIGGER -> assertEquals(q.options.maxOf { it.toInt() }, right)
+                    ShapeGoal.ADD_TENS, ShapeGoal.NEW_TEN, ShapeGoal.ADD_BOTH -> {
+                        val (a, b) = q.figure!!.tens; assertEquals("$a + $b = ?", q.stimulus); assertEquals(a + b, right); assertTrue(right!! <= 100)
+                        assertEquals("a new ten is made", task != ShapeGoal.ADD_TENS, a % 10 + b % 10 >= 10)
+                    }
+                    ShapeGoal.OPEN_TEN -> { val (a, b) = Regex("\\d+").findAll(q.stimulus).map { it.value.toInt() }.toList(); assertEquals(a - b, right); assertTrue("a ten is opened", b > a % 10); assertEquals(a, q.figure!!.tens.single()) }
+                    ShapeGoal.PLATES -> q.figure!!.plates!!.let { assertEquals(it.count * it.each, right) }
+                    ShapeGoal.SHARE_OUT -> q.figure!!.plates!!.let { assertEquals(it.loose, it.count * right!!); assertEquals(0, it.each) }
+                    ShapeGoal.TIMES -> q.figure!!.plates!!.let { assertEquals("${it.count} × ${it.each}", said); assertEquals(List(it.count) { _ -> "${it.each}" }.joinToString(" + "), q.stimulus) }
+                    ShapeGoal.SHADOW -> q.figure!!.shadows!!.let { s -> assertEquals("the same for both", s.tree * s.stick * s.times, right!! * (s.stick * s.times)); assertTrue(q.explanation.isNotEmpty()) }
+                    ShapeGoal.ZERO -> {
+                        val (a, b) = Regex("\\d+").findAll(q.stimulus).map { it.value.toInt() }.toList(); assertEquals(if ("+" in q.stimulus) a + b else a - b, right)
+                        assertEquals(a, q.figure!!.plates!!.loose); assertTrue("zero is always offered", "0" in q.options)
+                    }
+                    ShapeGoal.SIGNS, ShapeGoal.SIGN_SUM -> {
+                        val (l, r) = q.stimulus.split(" ? ").map { side -> side.split(" + ").sumOf { it.toInt() } }
+                        assertEquals(if (l > r) '>' else if (l < r) '<' else '=', said[0]); assertTrue(q.praise.endsWith("${q.stimulus.replace("?", "${said[0]}")}."))
+                        assertFalse("the voice does not tell", said.drop(2) in q.speak.substringBefore(". More")); assertEquals(3, qs.map { it.answerIndex }.toSet().size)
+                    }
+                    ShapeGoal.FAIR -> q.figure!!.cut!!.let { c -> assertEquals(if (c.shares.toSet().size == 1) "Yes" else "No", said); assertEquals(1f, c.shares.sum(), .001f); assertEquals(c.parts, c.shares.size) }
+                    ShapeGoal.PART_NAME -> q.figure!!.cut!!.let { c -> assertTrue(c.fair); assertEquals(mapOf(2 to 1 to "one half", 4 to 1 to "one quarter", 4 to 3 to "three quarters")[c.parts to c.coloured], said) }
+                    ShapeGoal.PART_OF -> q.figure!!.plates!!.let { assertEquals(it.loose, it.count * right!!); assertEquals(if ("half" in q.prompt) 2 else 4, it.count) }
+                    ShapeGoal.WHOLE -> q.figure!!.plates!!.let { assertEquals(it.each * if ("half" in q.prompt) 2 else 4, right) }
+                    ShapeGoal.DOUBLE -> { assertEquals(q.figure!!.tens.sum(), right); assertEquals(2 * q.prompt.filter { it.isDigit() }.toInt(), right) }
+                    ShapeGoal.TURN -> q.options.map { o -> Regex("\\d+").findAll(o).fold(1) { n, m -> n * m.value.toInt() } }.let { n -> val all = q.figure!!.plates!!.let { it.count * it.each }; assertEquals("only one has as many", 1, n.count { it == all }); assertEquals(all, n[q.answerIndex]) }
+                    ShapeGoal.LEFT_OVER -> q.figure!!.plates!!.let { assertEquals(it.loose % it.count, right) }
+                    ShapeGoal.MISSING -> { val (a, c) = Regex("\\d+").findAll(q.stimulus).map { it.value.toInt() }.toList(); assertEquals(c - a, right); assertEquals(a, q.figure!!.plates!!.loose) }
+                    ShapeGoal.SIGN_FIT -> { val n = q.stimulus.drop(4).toInt(); val fits = q.options.filter { if (q.stimulus[2] == '>') it.toInt() > n else it.toInt() < n }; assertEquals(listOf(said), fits); assertTrue(right!! > 0) }
+                    else -> throw AssertionError("$task is not checked")
                 }
             }
             if (task == ShapeGoal.FOLD) assertEquals("both answers are needed", 2, qs.map { it.answerIndex }.toSet().size)
@@ -259,10 +307,10 @@ class WordsAndPlanTest {
             val all = i.teams.flatMap { it.words }
             val h = LetterTeams.hear(i.teams, seed, Random(seed)); assertEquals("each team once", i.teams.map { it.letters }.toSet(), h.map { it.options[it.answerIndex] }.toSet())
             // A gap can turn a harmless word into a rude one.
-            assertTrue(h.none { it.stimulus.substringAfter("\n") in listOf("f__k", "sh__t") })
+            assertTrue(h.none { it.stimulus.substringAfter("\n") in listOf("f_k", "sh_t") })
             for (q in h) {
                 val w = all.single { it.emoji == q.stimulus.substringBefore("\n") }
-                assertEquals(w.word, q.stimulus.substringAfter("\n").replace("__", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)
+                assertEquals(w.word, q.stimulus.substringAfter("\n").replace("_", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)
             }
             val r = LetterTeams.read(i.teams, seed, Random(seed)); val words = LetterTeams.toRead(i.teams, seed)
             assertEquals(words.map { it.symbol }, r.map { it.stimulus }); assertTrue(r.size >= 2)
@@ -283,7 +331,7 @@ class WordsAndPlanTest {
         val w = content.journey("new_words_alone")!!.items[0]
         val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
         assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
-        for (h in hands.items + content.journey("clock_and_coins")!!.items + content.journey("geometry")!!.items + content.journey("shape_algebra")!!.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
+        for (h in hands.items + content.journey("clock_and_coins")!!.items + content.journey("geometry")!!.items + content.journey("shape_algebra")!!.items + content.journey("tens_and_ones")!!.items + content.journey("same_groups")!!.items + content.journey("days_and_months")!!.items.filter { it.hands != null }) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
             val line = LessonDetail.of(content, listOf(a.copy(itemId = h.id, steps = listOf(s), answers = listOf(StepAnswer(s, null, true, part = 2))))).single().lines.single()
             assertFalse("says what was asked", line.startsWith(s.label)); assertTrue(line.endsWith(": right alone"))
         }

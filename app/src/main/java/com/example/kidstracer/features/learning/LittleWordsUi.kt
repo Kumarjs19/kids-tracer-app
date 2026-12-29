@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -114,7 +115,7 @@ internal fun ChangeCard(key: String, changes: List<WordChange>, voice: LessonVoi
                     Button(onClick = { pick(t) }, enabled = t !in wrong, modifier = Modifier.size(80.dp), contentPadding = PaddingValues(0.dp)) { Text("$t", fontSize = 36.sp) }
                 }
             }
-            if (wrong.isNotEmpty()) MascotFeedback("Good try! Listen to the ${c.part} of the word again.")
+            if (wrong.isNotEmpty()) MascotFeedback("Good try! Listen to the ${c.part} of the word again.", thinking = true)
             TextButton(onClick = { if (!showHint) onHint(); showHint = true }) { Text("💡 Hint") }
             if (showHint) Text("Say ${c.from.symbol}, then say the new word. Which sound is new at the ${c.part}?", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }

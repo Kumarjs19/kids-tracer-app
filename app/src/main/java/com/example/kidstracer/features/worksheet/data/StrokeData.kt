@@ -23,8 +23,13 @@ class Glyph(
 ) {
     private val xs: Pair<Float, Float> by lazy {
         val all = strokes.flatMap { it.polyline }
-        all.minOf { it.x } to all.maxOf { it.x }
+        // Only the space between two words has no strokes.
+        if (all.isEmpty()) 0f to SignGlyphs.SPACE else all.minOf { it.x } to all.maxOf { it.x }
     }
+
+    /** The highest and lowest point of the ink. A joined word can reach above 0, and tails go below 100. */
+    val minY: Float by lazy { if (strokes.isEmpty()) 0f else strokes.minOf { s -> s.polyline.minOf { it.y } } }
+    val maxY: Float by lazy { if (strokes.isEmpty()) 0f else strokes.maxOf { s -> s.polyline.maxOf { it.y } } }
 
     /** Ink extent along x in stroke units. */
     val minX: Float get() = xs.first

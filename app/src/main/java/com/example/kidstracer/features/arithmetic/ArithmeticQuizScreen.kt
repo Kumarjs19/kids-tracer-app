@@ -2,6 +2,9 @@
 
 package com.example.kidstracer.features.arithmetic
 
+import com.example.kidstracer.ui.Text
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.content.pm.PackageManager
@@ -93,7 +96,9 @@ private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
     }
     Spacer(Modifier.height(8.dp))
     Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("▶  Start quiz", fontSize = 20.sp) }
-    Text("The app asks aloud. Answer by tapping the mic and speaking, or by typing.", style = MaterialTheme.typography.bodySmall)
+    Text(
+        if (vm.micWaitsForGrownUp) "The app asks aloud. Answer by typing. A grown-up can switch on speaking in the Parent dashboard."
+        else "The app asks aloud. Answer by tapping the mic and speaking, or by typing.", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -103,8 +108,9 @@ private fun Running(s: ArithmeticUi, vm: ArithmeticQuizViewModel, micGranted: Bo
     Text("Question ${s.index + 1} of ${s.count}", style = MaterialTheme.typography.bodySmall)
     Text("${q.a} ${q.op.symbol} ${q.b} = ?", fontSize = 48.sp, fontWeight = FontWeight.Bold)
     Text(if (s.typed.isEmpty()) "—" else s.typed, fontSize = 36.sp)
-    if (s.heard.isNotEmpty()) Text("Heard: ${s.heard}", style = MaterialTheme.typography.bodySmall)
-    if (s.message.isNotEmpty()) Text(s.message, style = MaterialTheme.typography.titleMedium)
+    // These lines keep their place when empty, so that the keys below never move away from a finger.
+    Text(if (s.heard.isEmpty()) "" else "Heard: ${s.heard}", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(s.message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minLines = 2)
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(onClick = vm::speakQuestion, modifier = Modifier.weight(1f).height(52.dp)) { Text("🔊 Again") }

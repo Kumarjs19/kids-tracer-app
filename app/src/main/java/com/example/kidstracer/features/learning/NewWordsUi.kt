@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.ui.AnswerButton
+import com.example.kidstracer.ui.Answers
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
 
@@ -85,8 +87,9 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
         }
         if (!solved && w.parts.isNotEmpty()) Text("Two letters in one box make one sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (!solved && w.blend.any { voice.canPlay(listOf(it)) }) Text("Stuck? Tap a letter to hear its sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        q.options.forEachIndexed { i, o ->
-            key(id, at, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong) }
+        SpeakAnswer("$id $at", q, voice, enabled = !solved, onPick = ::pick)
+        Answers(q.options) { i, m ->
+            key(id, at, i) { AnswerButton(q.options[i], { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong, modifier = m) }
         }
         var showHint by remember(id, at) { mutableStateOf(false) }
         if (!solved) {

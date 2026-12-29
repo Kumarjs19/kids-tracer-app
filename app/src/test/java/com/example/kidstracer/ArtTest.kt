@@ -3,6 +3,7 @@ package com.example.kidstracer
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.ui.DesignTokens
+import com.example.kidstracer.ui.art.Light
 import com.example.kidstracer.ui.art.Owl
 import com.example.kidstracer.ui.art.Scenery
 import com.example.kidstracer.ui.art.StoryArt
@@ -36,7 +37,10 @@ class ArtTest {
             val first = StrokePath.flatten(Scenery.draw(place).first().path)
             assertTrue(first.minOf { it.x } == 0f && first.maxOf { it.x } == 100f && first.maxOf { it.y } == 60f)
         }
-        assertTrue(DesignTokens.contrast(DesignTokens.SLATE, Scenery.Place.HOME.sky) >= 4.5)
+        for (light in Light.values()) assertTrue("$light", DesignTokens.contrast(if (light.dark) 0xFFFFFF else DesignTokens.SLATE, Scenery.skyTop(Scenery.Place.HOME, light)) >= 4.5)
+        assertEquals(listOf(Light.NIGHT, Light.DAY, Light.DAY, Light.EVENING, Light.NIGHT), listOf(5, 6, 16, 18, 19).map(Light::at))
+        // What stands beside a trail stays in its square.
+        for (p in Scenery.Prop.values()) for (q in Scenery.prop(p).flatMap { StrokePath.flatten(it.path) }) assertTrue("$p $q", q.x in -1f..41f && q.y in -1f..41f)
         assertTrue(DesignTokens.contrast(DesignTokens.SLATE, 0xFFFFFF) >= 4.5)
     }
 

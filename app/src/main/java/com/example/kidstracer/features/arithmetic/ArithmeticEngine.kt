@@ -125,6 +125,10 @@ class QuizSession(val config: QuizConfig, private val gen: QuestionGenerator = Q
         if (!finished) current = gen.next(config.ops, config.level, current)
     }
 
+    /** Where the quiz stands, as numbers, so that it goes on when the phone closes the app in the middle. */
+    fun save(): IntArray = intArrayOf(config.ops.sumOf { 1 shl it.ordinal }, config.level.ordinal, config.questions, index, tries, current.a, current.op.ordinal, current.b) +
+        Op.values().map { correctBy.getValue(it) } + Op.values().map { totalBy.getValue(it) }
+
     fun scores(): List<OpScore> =
         Op.values().filter { totalBy.getValue(it) > 0 }.map { OpScore(it, correctBy.getValue(it), totalBy.getValue(it)) }
 
@@ -135,7 +139,18 @@ class QuizSession(val config: QuizConfig, private val gen: QuestionGenerator = Q
         return when { pct >= 0.9f -> 3; pct >= 0.6f -> 2; else -> 1 }
     }
 
-    companion object { const val MAX_TRIES = 2 }
+    companion object {
+        const val MAX_TRIES = 2
+
+        /** Null when [n] is not a quiz that can go on. */
+        fun of(n: IntArray?): QuizSession? = runCatching {
+            val ops = Op.values(); if (n == null || n.size != 8 + 2 * ops.size) return null
+            QuizSession(QuizConfig(ops.filter { n[0] and (1 shl it.ordinal) != 0 }.toSet(), Level.values()[n[1]], n[2])).apply {
+                index = n[3]; tries = n[4]; current = Question(n[5], ops[n[6]], n[7])
+                ops.forEach { correctBy[it] = n[8 + it.ordinal]; totalBy[it] = n[8 + ops.size + it.ordinal] }
+            }.takeUnless { it.finished }
+        }.getOrNull()
+    }
 }
 
 /** What the speaker says. Numbers above 20 are spoken as digits so the voice reads them itself. */

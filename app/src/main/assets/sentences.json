@@ -1,0 +1,10 @@
+{
+ "id": "sentences",
+ "review": "DRAFT",
+ "levels": [
+  ["The dog is wet.", "The bed is wet.", "The man is hot.", "The hen is sad.", "The bug can hop.", "The cap is red.", "The cub can nap.", "The mug is wet.", "The cub is sad.", "The bus is hot."],
+  ["The pig has a nut.", "The man has a hat.", "The hen has a map.", "The fox has the map.", "The cub can not nap.", "The man has a nap.", "The dog has the tin.", "The hen has a bus.", "The man has a cab.", "The cat has the ham."],
+  ["The nut is in a bag.", "The bag is on the bus.", "The dog is on the bed.", "The bug is in a mug.", "The bug is on the cat.", "The cap is in the mug.", "The dog can see the ham.", "The hen can see the nut.", "The hat is on the bed.", "The hen is in the hat.", "The bus is in the sun."],
+  ["The cat can nap in the sun.", "The kid can run in the sun.", "The dog can see a red dot.", "The goat is on a hill.", "The duck is in a boat.", "The fish is in the net.", "The bird can nap in the red sock.", "The goat can see a ship in a storm."]
+ ]
+}

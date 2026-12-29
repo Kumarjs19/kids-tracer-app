@@ -8,24 +8,29 @@ import kotlin.math.roundToInt
 
 /** Records the child's finger paths (in stroke units) while tracing one letter. */
 class AttemptRecorder(private val now: () -> Long = { System.currentTimeMillis() }) {
-    private val done = mutableListOf<List<Pt>>()
+    private val done = mutableListOf<Pair<Int, List<Pt>>>()
     private var cur: MutableList<Pt>? = null
+    private var curStroke = 0
     private var startedAt = 0L
 
-    fun begin() { end(); cur = mutableListOf(); if (startedAt == 0L) startedAt = now() }
+    /** [stroke] is the stroke of the letter that the child is at. */
+    fun begin(stroke: Int = 0) { end(); curStroke = stroke; cur = mutableListOf(); if (startedAt == 0L) startedAt = now() }
     fun add(x: Float, y: Float) { cur?.add(Pt(x, y)) }
-    fun end() { cur?.let { if (it.size >= 2) done += it }; cur = null }
+    fun end() { cur?.let { if (it.size >= 2) done += curStroke to it }; cur = null }
 
-    /** Forget the most recent drag (used by Undo). */
     /** Forgets the drag in progress (it became a pinch) without touching earlier strokes. */
     fun cancelCurrent() { cur = null }
 
+    /** Forget the most recent drag, such as a scribble. */
     fun discardLast() { end(); if (done.isNotEmpty()) done.removeAt(done.lastIndex) }
+
+    /** Forget every drag of [stroke] and of the strokes after it (used by Undo). */
+    fun dropFrom(stroke: Int) { cur = null; done.removeAll { it.first >= stroke } }
 
     /** Forget everything (used by Erase). */
     fun clear() { cur = null; done.clear(); startedAt = 0L }
 
-    fun drags(): List<List<Pt>> { end(); return done.toList() }
+    fun drags(): List<List<Pt>> { end(); return done.map { it.second } }
     fun elapsedMs(): Long = if (startedAt == 0L) 0L else now() - startedAt
 }
 
@@ -107,13 +112,16 @@ object StrokeAnalyzer {
         }
         val direction = if (drags == 0) 0f else 1f - (wrongDir.toFloat() / drags).coerceAtMost(1f)
 
-        // Start point: did each stroke begin near its red dot?
-        val startOk = attempt.drags.indices.count { i -> dist(attempt.drags[i].first(), guides[aim[i]].first()) <= START_TOL }
-        val start = if (drags == 0) 0f else startOk.toFloat() / drags
+        // A child who lifts the finger half way and goes on is still drawing the same stroke.
+        val begins = aim.indices.filter { i -> i == 0 || aim[i] != aim[i - 1] }
 
-        // Order: the n-th drag should be aimed at the n-th guide stroke.
-        val orderOk = aim.indices.count { i -> aim[i] == i }
-        val order = (orderOk.toFloat() / maxOf(expected, drags)).coerceIn(0f, 1f)
+        // Start point: did each stroke begin near its red dot?
+        val startOk = begins.count { i -> dist(attempt.drags[i].first(), guides[aim[i]].first()) <= START_TOL }
+        val start = if (drags == 0) 0f else startOk.toFloat() / begins.size
+
+        // Order: the n-th stroke should be aimed at the n-th guide stroke.
+        val orderOk = begins.indices.count { n -> aim[begins[n]] == n }
+        val order = (orderOk.toFloat() / maxOf(expected, begins.size)).coerceIn(0f, 1f)
 
         // Path similarity looks both ways: the finger stayed near the letter, and the letter was covered.
         val path = 0.5f * accuracy + 0.5f * coverage
@@ -127,7 +135,8 @@ object StrokeAnalyzer {
         val score = raw.roundToInt().coerceIn(0, 100)
         // Stars never outrun how much of the letter was actually traced.
         val byScore = when { score >= 80 -> 3; score >= 55 -> 2; else -> 1 }
-        val stars = minOf(byScore, if (coverage >= 0.85f) 3 else if (coverage >= 0.6f) 2 else 1)
+        // A stroke drawn the wrong way is a habit worth changing, so it never earns all three.
+        val stars = minOf(byScore, if (coverage >= 0.85f) 3 else if (coverage >= 0.6f) 2 else 1, if (wrongDir > 0) 2 else 3)
 
         val tips = buildList {
             if (wrongDir > 0) add("Start each stroke at the red dot and follow the arrow's direction.")
@@ -135,7 +144,7 @@ object StrokeAnalyzer {
             if (onLine < 0.65f) add("Try to stay closer to the grey letter.")
             else if (wrongDir == 0 && start < 0.7f) add("Start each stroke at the red dot.")
             if (coverage < 0.9f) add("Trace all the way to the end of each stroke.")
-            if (extra > 0) add("Draw each stroke in one go without lifting your finger.")
+            if (extra > 0) add("Next time, try each stroke in one go without lifting your finger.")
             if (missing > 0) add("Lift your finger between strokes, like in the grey letter.")
             if (wobble > 1.8f) add("Go a little slower for a smoother line.")
             if (isEmpty()) add("Lovely tracing!")

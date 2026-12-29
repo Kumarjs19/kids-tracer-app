@@ -11,15 +11,23 @@ enum class ReadingAsk(val label: String, val tip: String) {
     THINK("Works out what the story does not say", "Ask \"Why do you think so?\" and look together for the line that helps."),
     ORDER("Knows what came first and last", "After a story ask \"What happened first? And then?\""),
     WORD("Knows who \"he\", \"she\" or \"it\" is", "Stop at \"he\", \"she\" or \"it\" and ask \"Who is that?\""),
+    PROVE("Shows the line that tells the answer", "After an answer ask \"Which words told you?\" and let your child show you."),
 }
 
-/** [line] is the line of the story that holds the answer, or that it can be worked out from. */
-data class ShelfQuestion(val kind: ReadingAsk, val ask: String, val right: String, val wrong: List<String>, val line: Int, val because: String) {
+/** [line] is the line of the story that holds the answer, or that it can be worked out from. [prove] when only that line does, so that the child can be asked to find it. */
+data class ShelfQuestion(val kind: ReadingAsk, val ask: String, val right: String, val wrong: List<String>, val line: Int, val because: String, val prove: Boolean = false) {
     fun options(rnd: Random): List<String> = (wrong + right).shuffled(rnd)
 }
 
-/** [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
-data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines)
+/** [order] is three lines that can only have happened one after the other, or nothing when the story does not tell what came first.
+ * [show] says each line again in the plain words that the drawings understand: "The dog can see the mug." for "He can see my mug." */
+data class ShelfStory(val id: String, val level: Int, val title: String, val lines: List<String>, val questions: List<ShelfQuestion>, val show: List<String> = lines, val order: List<Int> = emptyList(), /** Each line in the groups of words that belong together when it is read aloud, written by hand: "My cat can nap", "in the sun." */ val aloud: List<List<String>> = lines.map { listOf(it) }) {
+    /** The three lines mixed up, and never already in order. */
+    fun mixed(rnd: Random): List<Int> = generateSequence { order.shuffled(rnd) }.first { it != order || order.size < 2 }
+
+    /** Beginning, middle and end, to tell the story again from. */
+    val parts: List<Int> get() = order.ifEmpty { listOf(0, lines.size / 2, lines.lastIndex) }
+}
 
 /** One answer, by the first pick. */
 data class ReadingAnswer(val kind: ReadingAsk, val right: Boolean, val atMs: Long)
@@ -55,7 +63,7 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
         val good = right.count { it }
         val level = story.level
         // Answers can be remembered from the last time, so a story read again within a week shows nothing new.
-        val again = place.seen[story.id]?.let { now - it < REMEMBERED_MS } ?: false
+        val again = !isNew(place, story, now)
         val tooHard = good * 2 < right.size
         val (to, hard) = when {
             tooHard && place.hard && level > LEVELS.first -> level - 1 to false
@@ -66,6 +74,17 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
         val answers = if (again) emptyList() else story.questions.zip(right) { q, r -> ReadingAnswer(q.kind, r, now) }
         return ShelfPlace(to, hard, place.seen + (story.id to now), (place.answers + answers).takeLast(KEPT))
     }
+
+    /** Putting the story in order is one more answer about what came first. It does not move the level, which is about reading alone. */
+    fun ordered(place: ShelfPlace, right: Boolean, now: Long): ShelfPlace = more(place, ReadingAsk.ORDER, right, now)
+
+    /** Finding the line that tells the answer. It does not move the level either. */
+    fun proved(place: ShelfPlace, right: Boolean, now: Long): ShelfPlace = more(place, ReadingAsk.PROVE, right, now)
+
+    private fun more(place: ShelfPlace, kind: ReadingAsk, right: Boolean, now: Long) = place.copy(answers = (place.answers + ReadingAnswer(kind, right, now)).takeLast(KEPT))
+
+    /** Whether answers about this story show something new, because it was not read within a week. */
+    fun isNew(place: ShelfPlace, story: ShelfStory, now: Long): Boolean = place.seen[story.id]?.let { now - it >= REMEMBERED_MS } ?: true
 
     /** Content defects, run by a unit test. [taught] is every word that a lesson teaches a child to read. */
     fun problems(taught: Set<String>, teams: Set<String>): List<String> = buildList {
@@ -79,6 +98,11 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             val known = if (s.level == LEVELS.last) taught + teams else taught
             if (s.level !in LEVELS || s.lines.size < 3 || s.questions.size != ASKED) add("${s.id}: needs a level, three lines and $ASKED questions")
             if (s.lines.any { it.last() !in ".!" || !it.first().isUpperCase() }) add("${s.id}: a line needs a capital and a full stop")
+            if (s.order.isNotEmpty() && (s.order.size != 3 || s.order != s.order.distinct().sorted() || s.order.any { it !in s.lines.indices } || s.order.map { s.lines[it] }.toSet().size != 3)) add("${s.id}: needs three different lines to put in order")
+            if (s.questions.count { it.prove } != 1) add("${s.id}: needs one question whose line the child finds")
+            if (s.questions.any { q -> q.prove && s.lines.count { it == s.lines.getOrNull(q.line) } != 1 }) add("${s.id}: the line to find is there twice")
+            if (s.aloud.map { it.joinToString(" ") } != s.lines) add("${s.id}: the groups to read aloud are not the words of the story")
+            s.aloud.flatten().filter { g -> g.split(' ').size !in 2..5 }.forEach { add("${s.id}: \"$it\" is too short or too long to read in one go") }
             if (s.show.size != s.lines.size) add("${s.id}: every line needs its picture")
             if (s.questions.none { it.kind != ReadingAsk.FIND }) add("${s.id}: needs a question to think about")
             for (q in s.questions) {
@@ -114,8 +138,9 @@ class StoryShelf(val stories: List<ShelfStory>, val review: ContentReview) {
             fun JSONArray.strings() = (0 until length()).map { getString(it) }
             return StoryShelf(root.getJSONArray("passages").objects().map { o ->
                 ShelfStory(o.getString("id"), o.getInt("level"), o.getString("title"), o.getJSONArray("lines").strings(), o.getJSONArray("questions").objects().map { q ->
-                    ShelfQuestion(ReadingAsk.valueOf(q.getString("kind")), q.getString("ask"), q.getString("right"), q.getJSONArray("wrong").strings(), q.getInt("line"), q.getString("because"))
-                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings())
+                    ShelfQuestion(ReadingAsk.valueOf(q.getString("kind")), q.getString("ask"), q.getString("right"), q.getJSONArray("wrong").strings(), q.getInt("line"), q.getString("because"), q.optBoolean("prove"))
+                }, o.optJSONArray("show")?.strings() ?: o.getJSONArray("lines").strings(), o.optJSONArray("order")?.let { a -> (0 until a.length()).map(a::getInt) } ?: emptyList(),
+                    o.getJSONArray("aloud").strings().map { it.split(" | ") })
             }, ContentReview.valueOf(root.optString("review", "DRAFT")))
         }
     }

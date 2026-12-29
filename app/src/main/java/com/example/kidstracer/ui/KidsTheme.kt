@@ -1,6 +1,16 @@
 package com.example.kidstracer.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
 import com.example.kidstracer.ui.art.SubjectPicture
 import com.example.kidstracer.ui.art.SubjectArt
@@ -47,6 +57,9 @@ object KidsColors {
     val slate = c(DesignTokens.SLATE)
     val coral = c(DesignTokens.CORAL)
     val success = c(DesignTokens.SUCCESS)
+    val star = c(DesignTokens.STAR)
+    val starToCome = c(DesignTokens.STAR_TO_COME)
+    val warning = c(DesignTokens.WARNING)
     val encourage = c(DesignTokens.ENCOURAGE)
     val deepCoral = Color(0xFFB5401C)
     val coralEdge = Color(0xFFD9663F)
@@ -80,7 +93,7 @@ fun KidsTheme(content: @Composable () -> Unit) {
 @Composable
 fun Modifier.enters(page: String): Modifier {
     val way = remember(page) { Animatable(1f) }
-    LaunchedEffect(page) { way.animateTo(0f, tween(280)) }
+    LaunchedEffect(page) { if (Comfort.calm) way.snapTo(0f) else way.animateTo(0f, tween(280)) }
     return graphicsLayer { translationX = way.value * size.width * 0.18f; alpha = 1f - way.value }
 }
 
@@ -88,7 +101,7 @@ fun Modifier.enters(page: String): Modifier {
 @Composable
 fun ChunkyButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, face: Color = Color.White, edge: Color = KidsColors.whiteEdge, line: Color? = null,
-    minHeight: Dp = DesignTokens.MIN_TOUCH_DP.dp, corner: Dp = 20.dp, content: @Composable BoxScope.() -> Unit,
+    minHeight: Dp = DesignTokens.MIN_TOUCH_DP.dp, corner: Dp = 20.dp, side: Dp = 16.dp, content: @Composable BoxScope.() -> Unit,
 ) {
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
@@ -99,26 +112,29 @@ fun ChunkyButton(
             .clickable(touch, null, enabled = enabled, role = Role.Button, onClick = onClick).padding(top = sink, bottom = 5.dp - sink),
         propagateMinConstraints = true,
     ) {
-        Box(Modifier.clip(shape).background(face).then(if (line != null) Modifier.border(2.dp, line, shape) else Modifier).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center, content = content)
+        Box(Modifier.clip(shape).background(face).then(if (line != null) Modifier.border(2.dp, line, shape) else Modifier).padding(horizontal = side, vertical = 10.dp), contentAlignment = Alignment.Center, content = content)
     }
 }
 
 /** The one big action on a screen. Slate text on coral (see DesignTokens for why). */
 @Composable
 fun PrimaryActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    ChunkyButton(onClick, modifier, enabled, face = if (enabled) KidsColors.coral else Color(0xFFE6DFD2), edge = if (enabled) KidsColors.coralEdge else KidsColors.whiteEdge) {
+    val foot = LocalFoot.current
+    // On a page that fits the screen it stands at the bottom edge. See [FitPage].
+    if (foot != null) Pinned(foot.buttons) { PrimaryActionButton(text, onClick, modifier, enabled) }
+    else ChunkyButton(onClick, modifier, enabled, face = if (enabled) KidsColors.coral else Color(0xFFE6DFD2), edge = if (enabled) KidsColors.coralEdge else KidsColors.whiteEdge) {
         Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = KidsColors.slate.copy(alpha = if (enabled) 1f else 0.6f))
     }
 }
 
 /** A way into the app with its own drawn picture. */
 @Composable
-fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = 26.dp) {
+fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: Color, modifier: Modifier = Modifier, /** For three next to each other on a phone. */ small: Boolean = false, onClick: () -> Unit) {
+    ChunkyButton(onClick, modifier, face = face, edge = KidsColors.edgeOf(face), corner = if (small) 20.dp else 26.dp, side = if (small) 4.dp else 16.dp) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            SubjectPicture(topic, Modifier.size(92.dp))
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
-            Text(subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
+            SubjectPicture(topic, Modifier.size(if (small) 60.dp else 92.dp))
+            Text(title, fontSize = if (small) 16.sp else 20.sp, maxLines = if (small) 1 else 2, softWrap = !small, fontWeight = FontWeight.Bold, color = KidsColors.slate, textAlign = TextAlign.Center)
+            if (subtitle.isNotEmpty()) Text(subtitle, fontSize = 13.sp, color = KidsColors.slate, textAlign = TextAlign.Center)
         }
     }
 }
@@ -129,16 +145,21 @@ fun PictureCard(topic: SubjectArt.Topic, title: String, subtitle: String, face: 
  */
 @Composable
 fun AnswerButton(text: String, onClick: () -> Unit, enabled: Boolean, right: Boolean, wrong: Boolean, modifier: Modifier = Modifier) {
+    // On a small phone all the answers have to fit under the question.
+    val short = pageHeight() < 700.dp
     val jump = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
-    LaunchedEffect(right) { if (right) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
-    LaunchedEffect(wrong) { if (wrong) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
+    LaunchedEffect(right) { if (right && !Comfort.calm) { jump.animateTo(-14f, tween(140)); jump.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) } }
+    LaunchedEffect(wrong) { if (wrong && !Comfort.calm) { for (x in listOf(-10f, 8f, -5f, 0f)) shake.animateTo(x, tween(80)) } }
     ChunkyButton(
         onClick, modifier.fillMaxWidth().offset { IntOffset(shake.value.dp.roundToPx(), jump.value.dp.roundToPx()) }, enabled,
         face = if (right) KidsColors.success else if (wrong) Color(0xFFFFE8CC) else Color.White,
         edge = if (right) Color(0xFF1B5E20) else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge,
-        line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = 64.dp,
-    ) { Text(text, fontSize = 28.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
+        line = if (right) null else if (wrong) Color(0xFFE9B97C) else KidsColors.whiteEdge, minHeight = if (short) 56.dp else 64.dp,
+    ) {
+        // A picture has to be big enough to know what it is.
+        val picture = text.length <= 8 && text.first().code > 0x2100 && text.none { it.isLetter() }
+        Text(text, fontSize = if (picture) (if (short) 34.sp else 44.sp) else if (short) 24.sp else 28.sp, lineHeight = if (picture) (if (short) 40.sp else 52.sp) else if (short) 30.sp else 34.sp, textAlign = TextAlign.Center, color = if (right) Color.White else KidsColors.slate.copy(alpha = if (enabled || wrong) 1f else 0.6f)) }
 }
 
 /** How far the lesson has come: one thick bar that fills up, and the name of the step under it. */
@@ -160,13 +181,30 @@ fun LessonStageIndicator(stages: List<String>, current: Int, modifier: Modifier 
  * Tutu the owl says something. [cheer] lifts its wings once, [thinking] is for "let's look again": never sad and never red.
  * Nothing it does blocks tapping.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false) {
+fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolean = false, thinking: Boolean = false, /** False where the page must not move, as while a child writes. */ comeIntoView: Boolean = cheer || thinking) {
+    val foot = LocalFoot.current
+    if (foot != null && comeIntoView) Pinned(foot.said) { MascotFeedback(message, modifier, cheer, thinking, comeIntoView = false) } else MascotCard(message, modifier, cheer, thinking, comeIntoView)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MascotCard(message: String, modifier: Modifier, cheer: Boolean, thinking: Boolean, comeIntoView: Boolean) {
+    // What an answer brought is often below the edge of a small phone. It comes into view with the two buttons under it.
+    val self = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val below = with(LocalDensity.current) { 132.dp.toPx() }
+    if (comeIntoView) LaunchedEffect(message, cheer) {
+        // One moment for the page to grow, or there is nothing to scroll to yet.
+        repeat(2) { withFrameNanos { } }
+        self.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
+    }
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(12.dp),
+        modifier.fillMaxWidth().bringIntoViewRequester(self).onSizeChanged { size = it }.clip(RoundedCornerShape(20.dp)).background(if (cheer) Color(0xFFDFF5DC) else if (thinking) Color(0xFFFFEFD6) else Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.THINK else Owl.Mood.HAPPY, Modifier.size(72.dp))
+        TutuOwl(if (cheer) Owl.Mood.CHEER else if (thinking) Owl.Mood.OOPS else Owl.Mood.HAPPY, Modifier.size(76.dp), news = message)
         Text(message, fontSize = 18.sp, fontWeight = if (cheer) FontWeight.Bold else FontWeight.Normal, color = KidsColors.slate, modifier = Modifier.weight(1f))
     }
 }

@@ -1,10 +1,17 @@
 package com.example.kidstracer.features.worksheet.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.kidstracer.ui.Text
+import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import com.example.kidstracer.features.worksheet.engine.WritingBook
+import com.example.kidstracer.features.worksheet.engine.WritingDemo
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import com.example.kidstracer.features.worksheet.engine.SavedWork
@@ -42,6 +49,8 @@ import com.example.kidstracer.features.worksheet.engine.Ruling
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.example.kidstracer.features.accounts.CharResult
 import com.example.kidstracer.features.accounts.ClassRepository
+import com.example.kidstracer.features.accounts.TracedWork
+import androidx.compose.ui.graphics.PathEffect
 import com.example.kidstracer.features.accounts.ItemResult
 import com.example.kidstracer.features.feedback.AttemptRecorder
 import com.example.kidstracer.features.feedback.StrokeAnalyzer
@@ -70,8 +79,12 @@ internal class ComposePathSink(private val p: Path) : PathSink {
  * With [onSubmit] set (a teacher's assignment) the finger paths of every letter are checked by
  * [StrokeAnalyzer] and handed over when the child taps "Submit to teacher".
  */
-private val INK_COLORS = listOf(Color(0xFF1565C0), Color(0xFFD32F2F), Color(0xFF2E7D32), Color(0xFF6A1B9A))
+private val INK_COLORS = listOf(Color(0xFF1565C0) to "Blue", Color(0xFFD32F2F) to "Red", Color(0xFF2E7D32) to "Green", Color(0xFF6A1B9A) to "Purple")
 
+/** One line that the child drew, while the letter was at [stroke]. */
+internal class InkLine(val points: List<Offset>, val color: Color, val stroke: Int)
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun TracingScreen(
     spec: AssignmentSpec,
@@ -85,13 +98,15 @@ fun TracingScreen(
 ) {
     val context = LocalContext.current
     val progressRepo = remember { ProgressRepository(SharedPrefsStore(context)) }
-    val items = remember(spec, library) { SheetPlanner(library).plan(spec).items }
+    val items = remember(spec, library) { // A sentence is traced word by word.
+        SheetPlanner(library).plan(spec).items.flatMap { it.split(' ') } }
     val rounds = spec.repeats.coerceIn(1, 10)
     var finished by rememberSaveable { mutableStateOf(false) }
     var skippedAny by rememberSaveable { mutableStateOf(false) }
-    val leave = { if (onDone != null) onDone(!skippedAny) else onBack() }
     val learner = remember { progressRepo.current().id }
     val saver = remember { SavedWork(SharedPrefsStore(context)) }
+    val letters = remember { WritingBook(SharedPrefsStore(context)) }
+    val leave = { if (saveProgress) saver.clear(learner, spec); if (onDone != null) onDone(!skippedAny) else onBack() }
     // Stopped half way last time? Pick up at the same letter.
     val resume = remember(spec, library) {
         if (!saveProgress) null else saver.loadPosition(learner, spec)?.takeIf { it.item in items.indices && it.char in library.shapes(items[it.item]).indices && it.round in 1..rounds }
@@ -99,13 +114,16 @@ fun TracingScreen(
     var itemIdx by rememberSaveable { mutableIntStateOf(resume?.item ?: 0) }
     var round by rememberSaveable { mutableIntStateOf(resume?.round ?: 1) }
     var charIdx by rememberSaveable { mutableIntStateOf(resume?.char ?: 0) }
-    var ink by remember { mutableStateOf(INK_COLORS[0]) }
+    var ink by remember { mutableStateOf(INK_COLORS[0].first) }
+    val results = remember { (if (saveProgress) ClassRepository.decodeResults(saver.loadDone(learner, spec)) else emptyMap()).toMutableMap() }
     LaunchedEffect(itemIdx, round, charIdx, finished) {
         if (!saveProgress) Unit
-        else if (finished) saver.clear(learner, spec) else saver.savePosition(learner, spec, TracePosition(itemIdx, round, charIdx))
+        // Kept until the child is done with it, so that neither leaving nor turning the phone loses finished words.
+        else saver.savePosition(learner, spec, TracePosition(itemIdx, round, charIdx), ClassRepository.encodeResults(results))
     }
     val recorder = remember { AttemptRecorder() }
-    val results = remember { mutableMapOf<String, CharResult>() }
+    val settings = remember { SharedPrefsStore(context) }
+    var dotted by remember { mutableStateOf(spec.dotted || settings.getInt("trace_dotted", 0) == 1) }
 
     BackHandler { onBack() }
     if (items.isEmpty()) {
@@ -132,6 +150,8 @@ fun TracingScreen(
         val old = results[key]
         // The best round counts, so practising more can only help.
         if (old == null || mine.score >= old.score) results[key] = mine
+        // Kept for every letter, so that one that was hard comes back on another day.
+        if (!skipped && !joined) letters.add(learner, glyph.ch, fb.score, fb.wrongDirection)
         recorder.clear()
     }
 
@@ -161,10 +181,10 @@ fun TracingScreen(
             Text("Item ${itemIdx + 1} of ${items.size}")
         }
         Text(
-            if (joined) CursiveGlyphs.readable(item) else buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx) "[$t]" else t); append(' ') } },
+            if (joined) CursiveGlyphs.readable(item) else buildString { item.forEachIndexed { i, c -> val t = library.label(c); append(if (i == charIdx && item.length > 1) "[$t]" else t); append(' ') } },
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
+        if (rounds > 1) Text("Round $round of $rounds", style = MaterialTheme.typography.titleMedium)
         if (resume != null) Text("Carrying on where you stopped.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
         library.cueFor(item[0]).takeIf { item.length <= 2 && !joined }?.let {
             PictureCues.emoji(library.plain(item[0]))?.takeIf { e -> EmojiSupport.canDraw(e) }?.let { e -> Text(e, fontSize = 44.sp) }
@@ -180,26 +200,46 @@ fun TracingScreen(
         key(itemIdx, round, charIdx) {
             val progress = remember { StrokeProgress(glyph) }
             val finger = remember { mutableStateListOf<Offset>() }
+            // Every line of this letter stays, so that the child can compare the whole of it with the grey one.
+            val mine = remember { mutableStateListOf<InkLine>() }
             var tick by remember { mutableIntStateOf(0) }
             val done = tick >= 0 && progress.isComplete
+            val demo = remember { WritingDemo(glyph) }
+            // Where the demonstration is, in milliseconds. Below zero when none is running.
+            var demoMs by remember { mutableLongStateOf(-1L) }
+            var demos by remember { mutableIntStateOf(0) }
+            LaunchedEffect(demos) {
+                if (demos == 0) return@LaunchedEffect
+                val from = withFrameMillis { it }
+                demoMs = 0L
+                while (demoMs in 0 until demo.totalMs) { val now = withFrameMillis { it } - from; if (demoMs >= 0) demoMs = now }
+                demoMs = -1L
+            }
             // Tools sit above the page, where they cannot be missed.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // On a narrow phone or with large text the colours move to the next line, so the words stay whole.
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                val tight = PaddingValues(horizontal = 14.dp)
                 Button(onClick = {
-                    if (progress.undo()) { recorder.discardLast(); finger.clear(); tick++ }
-                }, modifier = Modifier.weight(1f)) { Text("↶ Undo") }
+                    // The whole stroke goes, however often the finger was lifted, so that nothing of it is judged later.
+                    if (progress.undo() || mine.isNotEmpty()) { recorder.dropFrom(progress.strokeIndex); finger.clear(); mine.removeAll { it.stroke >= progress.strokeIndex }; tick++ }
+                }, contentPadding = tight) { Text("↶ Undo", maxLines = 1, softWrap = false) }
                 OutlinedButton(onClick = {
-                    progress.reset(); recorder.clear(); finger.clear(); tick++
-                }, modifier = Modifier.weight(1f)) { Text("⌫ Erase") }
-                INK_COLORS.forEach { c ->
+                    progress.reset(); recorder.clear(); finger.clear(); mine.clear(); tick++
+                }, contentPadding = tight) { Text("⌫ Erase", maxLines = 1, softWrap = false) }
+                OutlinedButton(onClick = { demoMs = -1L; demos++ }, enabled = !done && demoMs < 0, contentPadding = tight) { Text("▶ Show me", maxLines = 1, softWrap = false) }
+            }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+                INK_COLORS.forEach { (c, name) ->
                     Box(
-                        Modifier.size(36.dp).clip(CircleShape).background(c)
-                            .border(if (c == ink) 4.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape)
-                            .clickable { ink = c },
+                        Modifier.size(48.dp).clip(CircleShape).selectable(selected = c == ink, role = Role.RadioButton) { ink = c }
+                            .semantics { contentDescription = "$name ink" }
+                            .padding(4.dp).clip(CircleShape).background(c)
+                            .border(if (c == ink) 5.dp else 1.dp, if (c == ink) Color.Black else Color.Gray, CircleShape),
                     )
                 }
+                FilterChip(selected = dotted, onClick = { dotted = !dotted; settings.putInt("trace_dotted", if (dotted) 1 else 0) }, label = { Text("⋯ Dotted") })
             }
-            Spacer(Modifier.height(6.dp))
-            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, tick, ink) { tick++ }
+            GlyphTraceBox(glyph, library, spec.ruling, progress, recorder, finger, mine, tick, ink, dotted, if (demoMs < 0) null else demo.at(demoMs)) { demoMs = -1L; tick++ }
             Spacer(Modifier.height(8.dp))
             if (done) {
                 Text("⭐ Well done!", style = MaterialTheme.typography.titleLarge)
@@ -207,8 +247,12 @@ fun TracingScreen(
                     onClick = { advance(skipped = false) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(if (lastChar && lastRound && lastItem) "Finish" else "Next") }
+                // Below the button, so that the button is on the screen of a small phone too.
+                Text("Look at your own line. Did it stay on the letter?", style = MaterialTheme.typography.bodyMedium)
             } else {
-                if (tick >= 0 && progress.scribbled) {
+                if (tick >= 0 && progress.wrongWay) {
+                    Text("Other way! Start at the red dot and follow the arrow.", style = MaterialTheme.typography.titleMedium)
+                } else if (tick >= 0 && progress.scribbled) {
                     Text("Nearly! Put your finger on the red dot and follow the grey line slowly.", style = MaterialTheme.typography.titleMedium)
                 }
                 if (onDone != null) TextButton(onClick = { onDone(false) }) { Text("Skip tracing ›") }
@@ -219,10 +263,15 @@ fun TracingScreen(
             if (onSubmit != null) {
                 AlertDialog(
                     onDismissRequest = {},
-                    confirmButton = { TextButton(onClick = { onSubmit(itemResults()) }) { Text("Submit to teacher") } },
+                    confirmButton = { TextButton(onClick = { onSubmit(itemResults()); saver.clear(learner, spec) }) { Text("Submit to teacher") } },
                     dismissButton = { TextButton(onClick = onBack) { Text("Not now") } },
                     title = { Text("All finished! 🎉") },
-                    text = { Text("You traced ${items.size} item(s). Send your work to your teacher to see how you did.") },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            Text("You traced ${counted(items.size, "item")}. Send your work to your teacher to see how you did.")
+                            TracedWork(itemResults(), library, marks = false)
+                        }
+                    },
                 )
             } else AlertDialog(
                 onDismissRequest = leave,
@@ -231,7 +280,12 @@ fun TracingScreen(
                     TextButton(onClick = { SheetPrintAdapter.print(context, spec, library) }) { Text("Print worksheet") }
                 },
                 title = { Text("All finished! 🎉") },
-                text = { Text("You traced ${items.size} item(s), $rounds time(s) each. Print the worksheet to practise on paper.") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text("You traced ${counted(items.size, "item")}${if (rounds > 1) ", $rounds times each" else ""}. Print the worksheet to practise on paper.")
+                        TracedWork(itemResults(), library, marks = false)
+                    }
+                },
             )
         }
     }
@@ -245,8 +299,12 @@ private fun GlyphTraceBox(
     progress: StrokeProgress,
     recorder: AttemptRecorder,
     finger: SnapshotStateList<Offset>,
+    mine: SnapshotStateList<InkLine>,
     tick: Int,
     ink: Color,
+    dotted: Boolean,
+    /** What the demonstration has written, or null when none is running. Any touch ends it. */
+    shown: WritingDemo.Shown?,
     onChanged: () -> Unit,
 ) {
     val m = library.metrics
@@ -254,6 +312,11 @@ private fun GlyphTraceBox(
     var boxPx by remember { mutableFloatStateOf(0f) }
     // One letter has a square of 100 by 100 units. A joined word gets a wider box of the same height.
     val span = glyphSpan(glyph)
+    val edge = remember(glyph) { glyphEdge(glyph) }
+    // The free edge on the left, in units. Above and below it is [edge].
+    val edgeX = span * edge / 100f
+    val wide = 1f + 2f * edge / 100f
+    val inkNow by rememberUpdatedState(ink)
     val joined = glyph.category == JoinedWord.WORD
     val current by rememberUpdatedState(vs)
 
@@ -265,6 +328,7 @@ private fun GlyphTraceBox(
             .background(Color.White)
             .clipToBounds()
             .onSizeChanged { boxPx = it.width.toFloat() }
+            .semantics { contentDescription = "Tracing space" }
             // One finger traces; two fingers zoom and slide the letter and never leave a mark.
             .pointerInput(glyph, progress) {
                 fun local(o: Offset): Offset {
@@ -273,26 +337,30 @@ private fun GlyphTraceBox(
                     return Offset(x, y)
                 }
                 var scribblesBefore = 0
+                var wrongBefore = 0
                 var strokeBefore = 0
                 detectDrawOrPinch(
                     onDrawStart = {
-                        finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin()
-                        scribblesBefore = progress.scribbles; strokeBefore = progress.strokeIndex
+                        onChanged()
+                        finger.clear(); progress.checkpoint(); progress.beginDrag(); recorder.begin(progress.strokeIndex)
+                        scribblesBefore = progress.scribbles; wrongBefore = progress.wrongWays; strokeBefore = progress.strokeIndex
                     },
                     onDraw = { o ->
                         val p = local(o)
-                        // Stroke units -> pixels: the box is [span] units wide and 100 high.
-                        val k = size.width / span
-                        val ux = p.x / k - glyphOffsetX(glyph)
-                        val uy = p.y / k
+                        // Stroke units -> pixels: the box is [span] units wide and 100 high, with an edge around it.
+                        val k = size.width / (span * wide)
+                        val ux = p.x / k - edgeX - glyphOffsetX(glyph)
+                        val uy = p.y / k - edge
                         finger.add(p)
                         recorder.add(ux, uy)
                         if (progress.drag(ux, uy)) onChanged()
                     },
                     onDrawEnd = {
                         progress.beginDrag(); recorder.end()
-                        // A wiped scribble must not count against the careful tracing that follows it.
-                        if (progress.scribbles > scribblesBefore && progress.strokeIndex == strokeBefore) { recorder.discardLast(); finger.clear() }
+                        // A wiped scribble, or a line the wrong way, must not count against the careful tracing that follows it.
+                        if ((progress.scribbles > scribblesBefore || progress.wrongWays > wrongBefore) && progress.strokeIndex == strokeBefore) { recorder.discardLast() }
+                        else if (finger.isNotEmpty()) mine.add(InkLine(finger.toList(), inkNow, strokeBefore))
+                        finger.clear()
                         onChanged()
                     },
                     onDrawCancel = { progress.rollback(); recorder.cancelCurrent(); finger.clear(); onChanged() },
@@ -301,6 +369,18 @@ private fun GlyphTraceBox(
                         vs = ViewTransform.pinch(current, w, h, w, h, 1f, c.x, c.y, pan.x, pan.y, z, maxZoom = TRACE_MAX_ZOOM)
                     },
                     onDoubleTap = { vs = ViewState.FIT },
+                    onTap = { o ->
+                        // The dot of an i is a tap.
+                        val p = local(o)
+                        val k = size.width / (span * wide)
+                        val ux = p.x / k - edgeX - glyphOffsetX(glyph); val uy = p.y / k - edge
+                        val at = progress.strokeIndex
+                        if (progress.tap(ux, uy)) {
+                            recorder.begin(at); recorder.add(ux, uy); recorder.add(ux + .5f, uy); recorder.end()
+                            mine.add(InkLine(listOf(p, p + Offset(.5f * k, 0f)), inkNow, at))
+                        }
+                        onChanged()
+                    },
                 )
             },
     ) {
@@ -316,13 +396,14 @@ private fun GlyphTraceBox(
             },
     ) {
         tick.let { }
-        val k = size.width / span
-        fun y(u: Float) = u * k
+        val k = size.width / (span * wide)
+        val oy = edge * k
+        fun y(u: Float) = oy + u * k
         // Guide lines for the chosen ruling.
         if (ruling.grid) {
             val cell = (m.baseline - m.top) / 4f
             var gx = 0f
-            while (gx <= span) { drawLine(Color(0xFFB3D4F5), Offset(gx * k, y(m.top)), Offset(gx * k, y(m.baseline)), 1f); gx += cell }
+            while (gx <= span * wide) { drawLine(Color(0xFFB3D4F5), Offset(gx * k, y(m.top)), Offset(gx * k, y(m.baseline)), 1f); gx += cell }
             for (n in 1..3) drawLine(Color(0xFFB3D4F5), Offset(0f, y(m.top + n * cell)), Offset(size.width, y(m.top + n * cell)), 1f)
         }
         if (ruling.top) drawLine(Color(0xFFE57373), Offset(0f, y(m.top)), Offset(size.width, y(m.top)), 1.5f)
@@ -330,30 +411,45 @@ private fun GlyphTraceBox(
         if (ruling.base) drawLine(Color(0xFF1E88E5), Offset(0f, y(m.baseline)), Offset(size.width, y(m.baseline)), 3f)
         if (ruling.descender) drawLine(Color(0xFFE57373), Offset(0f, y(m.descender)), Offset(size.width, y(m.descender)), 1.5f)
 
-        val ox = glyphOffsetX(glyph) * k
+        val ox = (edgeX + glyphOffsetX(glyph)) * k
         glyph.strokes.forEachIndexed { i, st ->
             val p = Path()
-            StrokePath.emit(st.segments, ComposePathSink(p), k, k, ox, 0f)
+            StrokePath.emit(st.segments, ComposePathSink(p), k, k, ox, oy)
             val color = when {
+                // Pale at the end, so that the child's own line stands out on it.
+                progress.isComplete -> Color(0xFFCDE8CF)
                 i < progress.strokeIndex -> Color(0xFF43A047)
                 else -> Color(0xFFBDBDBD)
             }
-            drawPath(p, color, style = Stroke(width = 9f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            if (dotted && i >= progress.strokeIndex) drawPath(p, Color(0xFF8D99A6), style = Stroke(width = 3.4f * k, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(.1f, 6.5f * k))))
+            else drawPath(p, color, style = Stroke(width = 9f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         if (!progress.isComplete) {
             val st = glyph.strokes[progress.strokeIndex]
             // A word is long: show how far it has been followed, and where to put the finger to go on.
             val far = if (joined) progress.followed else emptyList()
             if (far.size > 1) {
-                val p = Path().apply { moveTo(ox + far[0].x * k, far[0].y * k); far.drop(1).forEach { lineTo(ox + it.x * k, it.y * k) } }
+                val p = Path().apply { moveTo(ox + far[0].x * k, y(far[0].y)); far.drop(1).forEach { lineTo(ox + it.x * k, y(it.y)) } }
                 drawPath(p, Color(0xFF43A047), style = Stroke(width = 9f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
             val dot = far.lastOrNull() ?: st.start
-            drawCircle(Color(0xFFD32F2F), radius = 5f * k, center = Offset(ox + dot.x * k, dot.y * k))
+            drawCircle(Color(0xFFD32F2F), radius = 5f * k, center = Offset(ox + dot.x * k, y(dot.y)))
+            // The way to go, a little further along the line. It stands out more after a line the wrong way.
+            StrokePath.ahead(st.polyline, dot, 17f)?.let { (tip, way) ->
+                val long = if (progress.wrongWay) 8f else 6f
+                fun at(along: Float, aside: Float) = Offset(ox + (tip.x + way.x * along - way.y * aside) * k, y(tip.y + way.y * along + way.x * aside))
+                val head = Path().apply { at(long, 0f).let { moveTo(it.x, it.y) }; at(-long * .6f, long * .75f).let { lineTo(it.x, it.y) }; at(-long * .6f, -long * .75f).let { lineTo(it.x, it.y) }; close() }
+                drawPath(head, Color.White, style = Stroke(width = 2.4f * k, join = StrokeJoin.Round))
+                drawPath(head, Color(0xFFD32F2F))
+            }
         }
-        if (finger.size > 1) {
-            val p = Path().apply { moveTo(finger[0].x, finger[0].y); finger.drop(1).forEach { lineTo(it.x, it.y) } }
-            drawPath(p, ink.copy(alpha = 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (shown != null) {
+            for (line in shown.lines) drawPath(smooth(line.map { Offset(ox + it.x * k, y(it.y)) } + Offset(ox + line.last().x * k, y(line.last().y))), Color(0xFFFB8C00), style = Stroke(width = 6f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val pen = Offset(ox + shown.pen.x * k, y(shown.pen.y))
+            drawCircle(Color.White, 6f * k, pen); drawCircle(Color(0xFFE65100), 4.6f * k, pen)
+        }
+        for ((line, c) in mine.map { it.points to it.color } + listOf(finger.toList() to ink)) if (line.size > 1) {
+            drawPath(smooth(line), c.copy(alpha = if (progress.isComplete) 1f else 0.75f), style = Stroke(width = 4f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
     }
@@ -369,6 +465,19 @@ private fun GlyphTraceBox(
 }
 
 private const val TRACE_MAX_ZOOM = 3f
+
+/** Free space above and below a letter, in units, so that thick lines and the red dot are never cut off. */
+private const val EDGE = 6f
+
+/** The free edge that [g] needs: more for a joined word, whose tall letters reach above the box and whose tails go below it. */
+internal fun glyphEdge(g: Glyph?): Float = if (g == null) EDGE else maxOf(EDGE, 5.5f - g.minY, g.maxY - 94.5f)
+
+/** A line through [points] without corners: it bends at each point and passes the middle between two of them. */
+internal fun smooth(points: List<Offset>): Path = Path().apply {
+    moveTo(points[0].x, points[0].y)
+    for (i in 1 until points.lastIndex) quadraticBezierTo(points[i].x, points[i].y, (points[i].x + points[i + 1].x) / 2, (points[i].y + points[i + 1].y) / 2)
+    points.last().let { lineTo(it.x, it.y) }
+}
 
 /** How many units wide the box for [g] is: 100 for a letter, more for a joined word. */
 internal fun glyphSpan(g: Glyph?): Float = if (g == null) 100f else maxOf(100f, g.maxX - g.minX + 20f)

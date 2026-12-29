@@ -74,6 +74,15 @@ class LearningModesTest {
         assertEquals(6, Question(42, Op.DIV, 7).answer)
     }
 
+    @Test fun aQuizGoesOnWhereItWasAfterThePhoneClosedTheApp() {
+        val q = QuizSession(QuizConfig(setOf(Op.ADD, Op.MUL), Level.L2, 3)); q.submit(q.current.answer); q.submit(-1)
+        val back = QuizSession.of(q.save())!!
+        assertEquals(q.current, back.current); assertEquals(1, back.index); assertEquals(q.config, back.config)
+        assertEquals("the second wrong try counts as the second", Verdict.REVEALED, back.submit(-1)); back.submit(back.current.answer)
+        assertTrue(back.finished); assertEquals(2, back.correctCount); assertEquals(3, back.scores().sumOf { it.total })
+        assertEquals(null, QuizSession.of(back.save())); assertEquals(null, QuizSession.of(null)); assertEquals(null, QuizSession.of(intArrayOf(1, 2)))
+    }
+
     @Test fun sessionScoringTwoTries() {
         val s = QuizSession(QuizConfig(setOf(Op.ADD), Level.L1, questions = 3), QuestionGenerator(Random(3)))
         // Q1 right first time

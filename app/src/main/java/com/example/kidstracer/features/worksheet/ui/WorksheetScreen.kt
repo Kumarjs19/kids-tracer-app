@@ -2,11 +2,14 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import com.example.kidstracer.ui.Text
+import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +53,8 @@ private val PRESETS = listOf(
     "Aa pairs" to "A-Z",
     "Numbers 0–9" to "0-9",
     "1 to 20" to "1-20",
+    "Sentences" to "\"I can run.\" \"The cat sat.\" \"Is it hot?\"",
+    "Sums" to "1+1=2 2+1=3 2+2=4 3+2=5 5-1=4 5-2=3",
     "Lines" to "#lines",
     "Curves & loops" to "#curves",
     "Shapes" to "#shapes",
@@ -60,14 +65,14 @@ private val PRESETS = listOf(
 
 /** Keeps the typed assignment across screen rotation and process death. */
 private val SpecSaver = listSaver<AssignmentSpec, Any>(
-    save = { listOf(it.title, it.input, it.caseMode.name, it.ruling.name, it.traceRows, it.blankRows, it.showWordCue, it.showNameLine, it.repeats) },
+    save = { listOf(it.title, it.input, it.caseMode.name, it.ruling.name, it.traceRows, it.blankRows, it.showWordCue, it.showNameLine, it.repeats, it.dotted) },
     restore = {
         AssignmentSpec(
             title = it[0] as String, input = it[1] as String,
             caseMode = CaseMode.valueOf(it[2] as String), ruling = Ruling.valueOf(it[3] as String),
             traceRows = it[4] as Int, blankRows = it[5] as Int,
             showWordCue = it[6] as Boolean, showNameLine = it[7] as Boolean,
-            repeats = it[8] as Int,
+            repeats = it[8] as Int, dotted = it[9] as Boolean,
         )
     },
 )
@@ -89,7 +94,7 @@ fun rememberStrokeLibrary(): GlyphLibrary? {
 
 /** Build any practice sheet: pick a preset or type your own letters/words/numbers. */
 @Composable
-fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null) {
+fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null, onShare: ((AssignmentSpec, GlyphLibrary) -> Unit)? = null) {
     val context = LocalContext.current
     val library = rememberStrokeLibrary()
     val store = remember { AssignmentStore(context) }
@@ -102,7 +107,9 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
     val learnerId = remember { ProgressRepository(SharedPrefsStore(context)).current().id }
     val workSaver = remember { SavedWork(SharedPrefsStore(context)) }
     // Refreshed whenever we come back from tracing or the writing page.
-    var savedWork by remember(onPaper, tracing) { mutableStateOf(workSaver.list(learnerId)) }
+    // Work on an assignment is resumed from the assignment.
+    fun ownWork() = workSaver.list(learnerId).filter { it.spec.workId.isEmpty() }
+    var savedWork by remember(onPaper, tracing) { mutableStateOf(ownWork()) }
 
     BackHandler { onBack() }
     if (library == null) {
@@ -136,7 +143,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             savedWork.take(4).forEach { e ->
                 Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                     Column(Modifier.padding(10.dp)) {
-                        Text("${e.spec.title}  ·  ${e.spec.input.removePrefix(CursiveGlyphs.WORDS).replace('+', ' ').take(20)}", style = MaterialTheme.typography.titleSmall)
+                        Text("${e.spec.title}  ·  ${e.spec.readable.take(20)}", style = MaterialTheme.typography.titleSmall)
                         Text(
                             java.text.SimpleDateFormat("d MMM, h:mm a", java.util.Locale.getDefault()).format(java.util.Date(e.updatedMs)) +
                                 (e.position?.let { "  ·  tracing: item ${it.item + 1}" } ?: ""),
@@ -145,7 +152,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (e.hasPaper) Button(onClick = { spec = e.spec; onPaper = true }) { Text("📝 Writing page") }
                             if (e.position != null) OutlinedButton(onClick = { spec = e.spec; tracing = true }) { Text("✍ Tracing") }
-                            TextButton(onClick = { workSaver.clear(learnerId, e.spec); savedWork = workSaver.list(learnerId) }) { Text("Forget") }
+                            TextButton(onClick = { workSaver.clear(learnerId, e.spec); savedWork = ownWork() }) { Text("Forget") }
                         }
                     }
                 }
@@ -207,11 +214,15 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
+        // Cursive is chosen above. Its codes mean nothing to a reader, so this only says what is on the sheet.
+        if (spec.input.startsWith("#cursive")) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("On this sheet: ${spec.readable}", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            TextButton(onClick = { spec = spec.copy(input = "", title = "Practice sheet") }) { Text("Type something else") }
+        } else OutlinedTextField(
             value = spec.input,
             onValueChange = { spec = spec.copy(input = it.take(400)) },
             label = { Text("Letters, words or numbers") },
-            supportingText = { Text("Try: A-Z   or   CAT, dog, sun   or   1-10   or   b d p q") },
+            supportingText = { Text("Try: A-Z   or   CAT, dog, sun   or   1-10   or   2+3=5   or a sentence in quotes: \"The cat sat.\"") },
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -237,10 +248,11 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         Text("On screen", style = MaterialTheme.typography.labelLarge)
         Stepper("Times to trace each item", spec.repeats, 1, 10) { spec = spec.copy(repeats = it) }
         SwitchRow("Show picture word (A for Apple)", spec.showWordCue) { spec = spec.copy(showWordCue = it) }
-        SwitchRow("Name and date line", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
+        SwitchRow("Dotted letters to trace", spec.dotted) { spec = spec.copy(dotted = it) }
+        SwitchRow("Name, class, school and date", spec.showNameLine) { spec = spec.copy(showNameLine = it) }
 
         Spacer(Modifier.height(8.dp))
-        Text("${plan.items.size} items · ${plan.pages.size} page(s)", style = MaterialTheme.typography.bodySmall)
+        Text("${counted(plan.items.size, "item")} · ${counted(plan.pages.size, "page")}", style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(enabled = page > 0, onClick = { page-- }) { Text("‹") }
             Text("Page ${page + 1} / ${plan.pages.size}")
@@ -259,6 +271,13 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                 onClick = { onAssign(spec) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) { Text("📌  Assign this to students…") }
+            Spacer(Modifier.height(8.dp))
+            // Only at the teacher desk, which has a PIN: a child does not send things out of the app.
+            OutlinedButton(
+                enabled = plan.items.isNotEmpty() && onShare != null,
+                onClick = { onShare?.invoke(spec, library) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("📤  Share this worksheet (PDF)") }
             Spacer(Modifier.height(8.dp))
         }
         Button(
@@ -291,7 +310,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
             saved.forEach { s ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { spec = s }, modifier = Modifier.weight(1f)) {
-                        Text("${s.title}  —  ${s.input.take(24)}")
+                        Text("${s.title}  —  ${s.readable.take(24)}")
                     }
                     TextButton(onClick = { store.delete(s.title); saved = store.all() }) { Text("Delete") }
                 }
@@ -334,9 +353,10 @@ private fun Stepper(label: String, value: Int, min: Int, max: Int, onChange: (In
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The words belong to the switch: a tap anywhere in the line changes it.
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
