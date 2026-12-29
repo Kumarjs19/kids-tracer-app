@@ -4,6 +4,7 @@ package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,10 +90,10 @@ fun ColouringScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Back") }
             Text("Colouring", style = MaterialTheme.typography.titleLarge)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Colouring.PICTURES.forEachIndexed { i, p -> FilterChip(selected = i == pictureNo, onClick = { pictureNo = i }, label = { Text(p.title, fontSize = 14.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ColourGame.values().forEach { g -> FilterChip(selected = g == game, onClick = { game = g; seed = System.currentTimeMillis() }, label = { Text(g.label, fontSize = 14.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
         // The list is the box of colours too, so that the colours that are needed are always in sight.
