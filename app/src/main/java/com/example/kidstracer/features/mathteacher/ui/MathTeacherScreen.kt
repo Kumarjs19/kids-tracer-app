@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.mathteacher.ui
 
+import com.example.kidstracer.ui.Text
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult

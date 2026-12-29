@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background

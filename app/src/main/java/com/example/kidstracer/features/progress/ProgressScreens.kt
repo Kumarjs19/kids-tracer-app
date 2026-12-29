@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.progress
 
+import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import android.content.Intent
 import androidx.compose.foundation.background

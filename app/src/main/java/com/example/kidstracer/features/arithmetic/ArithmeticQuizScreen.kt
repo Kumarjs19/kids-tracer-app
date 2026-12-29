@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.arithmetic
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler

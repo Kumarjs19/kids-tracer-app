@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import com.example.kidstracer.ui.Text
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

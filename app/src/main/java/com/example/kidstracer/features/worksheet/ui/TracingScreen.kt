@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.worksheet.ui
 
+import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas

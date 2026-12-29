@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.voice.ui
 
+import com.example.kidstracer.ui.Text
 import android.Manifest
 import android.content.Context
 import android.content.Intent

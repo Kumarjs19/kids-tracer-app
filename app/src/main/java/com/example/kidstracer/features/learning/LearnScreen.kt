@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideOutHorizontally
@@ -64,6 +65,7 @@ import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.AnswerButton
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.art.Owl
+import com.example.kidstracer.ui.art.PrizeScene
 import com.example.kidstracer.ui.art.SceneBox
 import com.example.kidstracer.ui.art.Scenery
 import com.example.kidstracer.ui.art.StoryArt
@@ -176,7 +178,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
             }
             if (path == null || content.paths.any { it.id == path && StartCheck.canCheck(content, it) }) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
             val trail = content.paths.firstOrNull { it.id == path }
-            if (trail != null) LessonTrail(remember(refresh, path) { Trail.of(content, trail, levels, Placement(SharedPrefsStore(context)).all(student.id)[path]) }) { journeyId = it }
+            if (trail != null) LessonTrail(place = scene ?: Scenery.Place.MATHS, stops = remember(refresh, path) { Trail.of(content, trail, levels, Placement(SharedPrefsStore(context)).all(student.id)[path]) }) { journeyId = it }
             else content.journeys.forEach { j ->
                 val mastered = j.items.count { (levels[it.id]?.level ?: Mastery.INTRODUCED) >= Mastery.MASTERED }
                 Card(Modifier.fillMaxWidth().clickable { journeyId = j.id }) {
@@ -266,10 +268,7 @@ private fun LessonScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
-                Confetti(play = earned != null)
-                Text("🎉", fontSize = 64.sp)
-            }
+            PrizeScene { Confetti(play = earned != null) }
             Text("${item.name} lesson done!", style = MaterialTheme.typography.headlineMedium)
             StarRow(Stars.forLesson(attempt.answers.map { it.correct }, attempt.hinted.size))
             earned?.let { e ->

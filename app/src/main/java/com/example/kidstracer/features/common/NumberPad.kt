@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.common
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable

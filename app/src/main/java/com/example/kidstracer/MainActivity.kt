@@ -1,5 +1,6 @@
 package com.example.kidstracer
 
+import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.art.SubjectArt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -18,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.ui.KidsColors
+import com.example.kidstracer.ui.art.Light
 import com.example.kidstracer.ui.art.Owl
 import com.example.kidstracer.ui.art.SceneBox
 import com.example.kidstracer.ui.art.Scenery
@@ -143,10 +146,13 @@ private fun Home(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        SceneBox(Scenery.Place.HOME, 230.dp, clouds = false) {
+        // The app follows the clock: in the evening the sun goes down, and at night the lamps are on.
+        val light = remember { Light.at(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) }
+        val title = if (light.dark) Color.White else KidsColors.slate
+        SceneBox(Scenery.Place.HOME, 230.dp, clouds = false, light = light) {
             Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium)
+                Text("Kids Tracer", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = title)
+                Text("Learn. Trace. Explore. Grow.", style = MaterialTheme.typography.titleMedium, color = title)
             }
             TutuOwl(Owl.Mood.HAPPY, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).size(118.dp))
         }

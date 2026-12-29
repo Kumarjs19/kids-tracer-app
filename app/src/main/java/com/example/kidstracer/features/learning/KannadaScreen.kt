@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.TextPainter
 import androidx.compose.ui.text.TextLayoutResult
@@ -45,6 +46,7 @@ import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.LessonStageIndicator
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
+import com.example.kidstracer.ui.art.PrizeScene
 import com.example.kidstracer.ui.enters
 import kotlin.random.Random
 
@@ -136,8 +138,8 @@ private fun KannadaLesson(id: String, title: String, pages: List<KnPage>, voice:
             if (step >= pages.size) {
                 val r = result(); val hard = r.filter { !it.second }.map { it.first }.distinct()
                 LaunchedEffect(id) { voice.say("Well done!") }
-                Confetti(true)
-                MascotFeedback("$title: done!", cheer = true)
+                PrizeScene { Confetti(true) }
+                Text("$title: done!", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 if (r.isNotEmpty()) Text("${r.count { it.second }} of ${r.size} right at the first try")
                 if (hard.isNotEmpty()) Text("We will practise these again: " + hard.joinToString("   ") { h -> pages.first { it.item.id == h }.item.symbol }, textAlign = TextAlign.Center)
                 PrimaryActionButton("Back to the lessons", onBack, Modifier.fillMaxWidth())

@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import android.Manifest
 import android.annotation.SuppressLint

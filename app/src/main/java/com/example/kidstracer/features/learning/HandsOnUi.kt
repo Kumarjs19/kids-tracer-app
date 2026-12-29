@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,7 +139,7 @@ internal fun MeetTeams(teams: List<LetterTeam>, title: String, voice: LessonVoic
             ) {
                 Text(t.letters, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = LINE)
                 Text(t.example.emoji, fontSize = 36.sp)
-                Text(buildAnnotatedString {
+                androidx.compose.material3.Text(buildAnnotatedString {
                     t.example.parts.forEach { p -> if (p == t.letters) withStyle(SpanStyle(color = LINE, fontWeight = FontWeight.Bold)) { append(p) } else append(p) }
                 }, fontSize = 36.sp)
             }

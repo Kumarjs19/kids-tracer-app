@@ -350,14 +350,15 @@ class LessonFlowTest {
         }
     }
 
-    /** Small pictures of the real screens, written to the device log, so that the look can be checked without a phone. */
+    /** Leaves a picture of the screen in the log of the test run, to look at afterwards. */
+    private fun picture(name: String) = app.onActivity { a ->
+        val v = a.window.decorView; val whole = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(whole))
+        val small = Bitmap.createScaledBitmap(whole, 360, 360 * v.height / v.width, true)
+        val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 70, out)
+        Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
+    }
+
     @Test fun picturesOfTheScreens() {
-        fun picture(name: String) = app.onActivity { a ->
-            val v = a.window.decorView; val whole = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(whole))
-            val small = Bitmap.createScaledBitmap(whole, 360, 360 * v.height / v.width, true)
-            val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 70, out)
-            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
-        }
         waitFor("Today's plan"); picture("home")
         ui.onNode(hasText("Geometry & algebra") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
         tap("Geometry & algebra"); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
@@ -366,7 +367,7 @@ class LessonFlowTest {
         tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
         val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
         val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
-        tap("Letters, words, stories"); picture("reading"); tap("Stories just for me"); picture("shelf")
+        tap("Letters, words, stories"); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")
         val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
         tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
         s.questions.forEach { q -> tap(q.right, exact = true); tap("Next", exact = true) }

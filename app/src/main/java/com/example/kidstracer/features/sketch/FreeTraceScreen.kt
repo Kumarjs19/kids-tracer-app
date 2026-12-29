@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.sketch
 
+import com.example.kidstracer.ui.Text
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult

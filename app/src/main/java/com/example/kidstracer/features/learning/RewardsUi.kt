@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,6 +28,9 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.rotate
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -37,15 +41,17 @@ private val confettiColours = listOf(Color(0xFFFF9570), Color(0xFFFFD54F), Color
 @Composable
 fun Confetti(play: Boolean, modifier: Modifier = Modifier) {
     val t = remember { Animatable(0f) }
-    LaunchedEffect(play) { if (play) { t.snapTo(0f); t.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing)) } }
-    val bits = remember { List(36) { Triple(Random.nextFloat() * 6.28f, 0.35f + Random.nextFloat() * 0.65f, confettiColours[it % confettiColours.size]) } }
+    LaunchedEffect(play) { if (play) { t.snapTo(0f); t.animateTo(1f, tween(2600, easing = LinearOutSlowInEasing)) } }
+    val bits = remember { List(64) { Triple(Random.nextFloat() * 6.28f, 0.35f + Random.nextFloat() * 0.65f, confettiColours[it % confettiColours.size]) } }
     if (!play || t.value >= 1f) return
     Canvas(modifier.fillMaxSize()) {
         val reach = size.minDimension * 1.1f
         bits.forEach { (angle, speed, colour) ->
             val d = reach * speed * t.value
             val c = Offset(center.x + cos(angle) * d * 1.4f, center.y + sin(angle) * d + 260f * t.value * t.value)
-            drawCircle(colour.copy(alpha = 1f - t.value), radius = 7f, center = c)
+            // Each piece of paper turns over while it falls, so it gets thin and wide again.
+            val w = 5.dp.toPx() * (.6f + speed); val h = w * 1.7f * (.15f + .85f * abs(cos(angle * 3 + t.value * 22f * speed)))
+            rotate(angle * 57f + 500f * t.value * speed, c) { drawRect(colour.copy(alpha = ((1f - t.value) * 2.5f).coerceAtMost(1f)), Offset(c.x - w / 2, c.y - h / 2), Size(w, h)) }
         }
     }
 }

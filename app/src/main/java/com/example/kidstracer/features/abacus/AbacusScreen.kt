@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.abacus
 
+import com.example.kidstracer.ui.Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
