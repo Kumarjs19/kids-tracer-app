@@ -10,11 +10,13 @@ import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 
 /**
  * Push-to-talk wrapper over SpeechRecognizer. Must be used from the main thread.
  * The microphone is open ONLY between listen() and a result/error/cancel.
  * Raw audio is never stored: SpeechRecognizer does not expose it to us.
+ * The phone's speech app, which may use the internet, listens only when a grown-up has allowed it ([OnlineVoice]). This holds for every screen.
  */
 class SpeechRecognizerManager(private val context: Context) {
     data class Heard(
@@ -30,7 +32,18 @@ class SpeechRecognizerManager(private val context: Context) {
     /** The time limit of a whole [listen]. Only its end or [cancel] clears it. */
     private val overall = Handler(Looper.getMainLooper())
 
-    fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
+    private val online = OnlineVoice(SharedPrefsStore(context))
+
+    /** True when a child can be heard here with what a grown-up has allowed. */
+    fun isAvailable(): Boolean = hasOwn() || (online.allowed && hasApp())
+
+    /** True when speaking would work here if a grown-up allowed the phone's speech app. */
+    fun waitsForGrownUp(): Boolean = !isAvailable() && hasApp()
+
+    /** True when [h] failed for want of that permission. */
+    fun needsGrownUp(h: Heard): Boolean = h.alternatives.isEmpty() && OnlineVoice.wouldHelp(online.allowed, h.errorCode) && hasApp()
+
+    private fun hasApp() = SpeechRecognizer.isRecognitionAvailable(context)
 
     /**
      * Listens in [lang]. If the recogniser answers "no match" (error 7) almost instantly, nothing
@@ -62,15 +75,14 @@ class SpeechRecognizerManager(private val context: Context) {
         overall.postDelayed({ finish(if (words.isNotBlank()) Heard(listOf(words), -1L, null) else Heard(emptyList(), -1L, missingNow(lang, preferOffline) ?: SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) }, if (reading) READING_MS else WHOLE_MS)
         val known = missingNow(lang, preferOffline)
         // Languages that this phone has just said it does not have are not asked for again.
-        fun ways(onDevice: Boolean, most: Int) = (listOf(lang.tag) + lang.fallbackTags).filter { !isMissing(it, preferOffline, onDevice) }.take(most).map { it to onDevice }
         // Asking for offline is only a wish that a phone's speech app may ignore. The recogniser on the phone itself never sends the voice away, so it comes first.
-        val tags = (if (preferOffline && hasOwn()) ways(true, 2) else emptyList()) + ways(false, MAX_RETRIES + 1)
-        if (tags.isEmpty()) { overall.post { finish(Heard(emptyList(), -1L, known)) }; return }
+        val tags = ListenWays.plan(listOf(lang.tag) + lang.fallbackTags, hasOwn(), online.allowed, preferOffline) { isMissing(it.tag, preferOffline, it.onDevice) }
+        if (tags.isEmpty()) { overall.post { finish(Heard(emptyList(), -1L, known ?: OnlineVoice.NOT_ALLOWED)) }; return }
         // A language that is missing is the real reason, also when a later try fails in another way.
         var missing: Int? = known
-        fun attempt(i: Int): Unit = listenOnce(tags[i].first, tags[i].second, preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }, reading) { heard ->
+        fun attempt(i: Int): Unit = listenOnce(tags[i].tag, tags[i].onDevice, preferOffline, { if (!done) onListening() }, expect, { if (!done) { words = it; onHearing(it) } }, reading) { heard ->
             val code = heard.errorCode
-            if (code != null && code in NO_LANGUAGE) { missing = missing ?: code; absent[key(tags[i].first, preferOffline, tags[i].second)] = code to SystemClock.elapsedRealtime() }
+            if (code != null && code in NO_LANGUAGE) { missing = missing ?: code; absent[key(tags[i].tag, preferOffline, tags[i].onDevice)] = code to SystemClock.elapsedRealtime() }
             val instantNoMatch = code == SpeechRecognizer.ERROR_NO_MATCH &&
                 heard.alternatives.isEmpty() && heard.latencyMs in -1L..INSTANT_MS
             // A phone without this kind of English may have another one. A busy microphone is free again a moment later.
@@ -104,7 +116,10 @@ class SpeechRecognizerManager(private val context: Context) {
         release()
         var soFar = ""
         var told = false
-        val r = if (onDevice && Build.VERSION.SDK_INT >= 31) runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrElse { SpeechRecognizer.createSpeechRecognizer(context) } else SpeechRecognizer.createSpeechRecognizer(context)
+        // When the phone's own recogniser cannot be made, the speech app must not take its place unasked: it is a try of its own, or not in the list.
+        val r = if (!onDevice) SpeechRecognizer.createSpeechRecognizer(context)
+            else (if (Build.VERSION.SDK_INT >= 31) runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull() else null)
+                ?: run { main.post { onResult(Heard(emptyList(), -1L, NOT_HERE)) }; return }
         recognizer = r
         endOfSpeechAt = 0L
 
@@ -171,7 +186,8 @@ class SpeechRecognizerManager(private val context: Context) {
 
     private companion object {
         const val INSTANT_MS = 600L
-        const val MAX_RETRIES = 2
+        /** ERROR_LANGUAGE_UNAVAILABLE. */
+        const val NOT_HERE = 13
         /** ERROR_CLIENT, ERROR_RECOGNIZER_BUSY, ERROR_SERVER_DISCONNECTED, ERROR_LANGUAGE_NOT_SUPPORTED and ERROR_LANGUAGE_UNAVAILABLE. */
         val RETRY = setOf(5, 8, 11, 12, 13)
         val NO_LANGUAGE = setOf(12, 13)
