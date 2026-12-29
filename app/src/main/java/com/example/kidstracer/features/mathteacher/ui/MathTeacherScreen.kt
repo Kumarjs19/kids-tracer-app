@@ -54,7 +54,7 @@ fun MathTeacherScreen(onBack: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun Teacher(onBack: () -> Unit, onOff: () -> Unit, vm: MathTeacherViewModel = viewModel()) {
     val s by vm.ui.collectAsState()
@@ -151,8 +151,8 @@ private fun Teacher(onBack: () -> Unit, onOff: () -> Unit, vm: MathTeacherViewMo
             }
         }
 
-        // Replay / Stop / New topic
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Replay / Stop / New topic. On a narrow phone the last one goes to the next line.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             Button(onClick = vm::replay, enabled = s.answer != null || s.phase == TeacherPhase.ERROR) { Text("▶ Replay", fontSize = 18.sp) }
             OutlinedButton(onClick = vm::stopSpeaking, enabled = s.phase == TeacherPhase.SPEAKING) { Text("■ Stop", fontSize = 18.sp) }
             OutlinedButton(onClick = vm::newTopic) { Text("New", fontSize = 18.sp) }
