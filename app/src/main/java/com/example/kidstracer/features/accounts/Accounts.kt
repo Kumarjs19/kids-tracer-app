@@ -167,7 +167,7 @@ class ClassRepository(
     fun review(submissionId: String, comment: String, stars: Int, score: Int = -1) {
         store.putString(K_SUBS, encodeSubmissions(submissions().map {
             if (it.id == submissionId) it.copy(
-                reviewed = true, comment = comment.trim().take(300), teacherStars = stars.coerceIn(0, 3),
+                reviewed = true, comment = comment.trim().take(COMMENT_MAX), teacherStars = stars.coerceIn(0, 3),
                 teacherScore = if (score < 0) -1 else score.coerceAtMost(100), reviewedMs = now(),
             ) else it
         }))
@@ -184,6 +184,8 @@ class ClassRepository(
     companion object {
         const val MAX_ASSIGNMENTS = 100
         const val MAX_SUBMISSIONS = 120
+        /** Letters in one comment. The PDF shows all of them. */
+        const val COMMENT_MAX = 2000
         private const val K_ASSIGN = "class_assignments_v1"
         private const val K_SUBS = "class_submissions_v1"
 

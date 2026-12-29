@@ -34,6 +34,8 @@ import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import com.example.kidstracer.features.learning.CraftBook
+import com.example.kidstracer.features.learning.GrowthCheckScreen
+import com.example.kidstracer.features.learning.GrowthOfTheClass
 import com.example.kidstracer.features.learning.CraftReview
 import com.example.kidstracer.features.learning.craftsWaiting
 import com.example.kidstracer.features.learning.PlansTab
@@ -261,6 +263,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
     val students = remember(version) { progress.students() }
     val ctx = LocalContext.current
     var sharing by rememberSaveable { mutableStateOf<String?>(null) }
+    var growth by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (creating) {
         WorksheetScreen(onBack = { creating = false }, onAssign = { pendingSpec = it }, onShare = { spec, lib ->
@@ -294,6 +297,9 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
         )
         return
     }
+
+    val growing = growth?.let { id -> students.firstOrNull { it.id == id } }
+    if (growing != null) { key(growing.id) { GrowthCheckScreen(growing) { growth = null; version++ } }; return }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,7 +337,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             }
             3 -> StudentsTab(progress, classes, students) { version++ }
             4 -> PlansTab(students)
-            else -> InsightsTab(students, classes.assignments(), subs)
+            else -> InsightsTab(students, classes.assignments(), subs) { growth = it.id }
         }
     }
     toDelete?.let { a ->
@@ -459,7 +465,7 @@ private fun ReviewDetail(
             value = markText, onValueChange = { markText = it.filter(Char::isDigit).take(3) }, singleLine = true,
             label = { Text(if (sub.paper.isEmpty()) "Your mark out of 100 (leave empty to keep ${sub.score})" else "Your mark out of 100") }, modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(value = comment, onValueChange = { comment = it.take(300) }, label = { Text("Your comment for the student") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = comment, onValueChange = { comment = it.take(ClassRepository.COMMENT_MAX) }, label = { Text("Your comment for the student") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Your rating:")
             (1..3).forEach { n -> FilterChip(selected = given == n, onClick = { starsPicked = n }, label = { Text(stars(n)) }) }
@@ -565,7 +571,7 @@ private fun ProfileDialog(initial: Student?, onCancel: () -> Unit, onSave: (Stri
 
 /** Class overview and per-student analysis from submitted assignments. */
 @Composable
-private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignment>, subs: List<Submission>) {
+private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignment>, subs: List<Submission>, onGrowth: (Student) -> Unit) {
     var grade by remember { mutableStateOf("") }
     var detail by remember { mutableStateOf<Student?>(null) }
     val grades = remember(students) { students.map { it.grade }.filter { it.isNotBlank() }.distinct() }
@@ -576,6 +582,7 @@ private fun InsightsTab(students: List<Student>, assignments: List<ClassAssignme
         grades.forEach { g -> FilterChip(selected = grade == g, onClick = { grade = g }, label = { Text(g) }) }
     }
     ClassOverview(remember(assignments, subs, students, grade) { ClassBoard.of(students, assignments, subs, now, grade) })
+    GrowthOfTheClass(students.filter { grade.isEmpty() || it.grade == grade }, onGrowth)
     if (subs.isEmpty()) {
         Text("Insights appear after students submit assignments: who is doing well, which letters need practice, and whether scores are improving.")
         return

@@ -31,6 +31,9 @@ import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
 import android.graphics.pdf.PdfRenderer
 import com.example.kidstracer.features.accounts.WorkPdf
+import com.example.kidstracer.features.learning.Growth
+import com.example.kidstracer.features.learning.GrowthBook
+import com.example.kidstracer.features.learning.GrowthCheck
 import com.example.kidstracer.features.accounts.Papers
 import com.example.kidstracer.features.accounts.PaperPick
 import com.example.kidstracer.features.accounts.Paper
@@ -554,6 +557,16 @@ class LessonFlowTest {
             assertEquals("the work and the comment", 2, pdf.pageCount)
             for (i in 0 until 2) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("long$i", b) }
         }
+        // No length of comment loses a word: all of it is on the pages, and the pages are in the file.
+        for (n in listOf(1, 38, WorkPdf.COMMENT_LINES, WorkPdf.COMMENT_LINES + 1, 80, 150)) {
+            val said = (1..n).joinToString(" ") { "$it-" + "m".repeat(36) }; val parts = WorkPdf.commentPages(said)
+            assertEquals("$n lines", n, parts.sumOf { it.size }); assertEquals(said, parts.flatten().joinToString(" ")); assertTrue(parts.all { it.size <= WorkPdf.COMMENT_LINES })
+            val pages = PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "c$n.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), long.copy(comment = said)))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+                if (n == 80) for (i in 1 until pdf.pageCount) pdf.openPage(i).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("comment$i", b) }
+                pdf.pageCount
+            }
+            assertTrue("$n lines on $pages pages", if (n == 1) pages == 1 else pages in 1 + (n + WorkPdf.COMMENT_LINES - 1) / WorkPdf.COMMENT_LINES..2 + n / WorkPdf.COMMENT_LINES)
+        }
         // Before the teacher has checked it, no score is on it.
         PdfRenderer(ParcelFileDescriptor.open(WorkPdf.make(context, "new.pdf", set.spec, words, listOf(Paper(Papers.owner(asha), traced))), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
             pdf.openPage(0).use { p -> val b = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); log("unchecked", b) }
@@ -571,6 +584,38 @@ class LessonFlowTest {
         waitFor("Parent dashboard"); picture("bells"); tap("Parent dashboard"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
         waitFor("1 of 2 done"); waitFor("Given  ·  "); waitFor("“Letters a to e” is overdue."); picture("parent")
         runCatching { ui.onAllNodes(hasText("Checked by the teacher", substring = true))[0].performScrollTo() }; ui.waitForIdle(); picture("parent2"); back()
+    }
+
+    /** A grown-up does the check with a child, sees the result, and the teacher finds it in the class. */
+    @Test fun aGrowthCheckIsDoneAndCompared() {
+        val before = Growth(3, System.currentTimeMillis() - 30L * 86_400_000L, 9, 2, 0, 5, 3, 1)
+        GrowthBook(store, { before.atMs }).add(child(), 3, listOf(9, 2, 0, 5, 3), 1)
+        ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
+        tap("For grown-ups"); tap("Parent dashboard"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        waitFor("Letter sounds: 9 of 26"); picture("growth0"); tap("Check again"); waitFor("About 5 minutes"); picture("growth1"); tap("Start", exact = true)
+        val f = GrowthCheck.forms[0]
+        waitFor("1 of 5: Letter sounds"); waitFor(GrowthCheck.hint(f.letters[0])); picture("growth2")
+        repeat(16) { tap("✓ Right", exact = true) }; tap("Not yet", exact = true); waitFor("18/26"); tap("Too hard, go on")
+        repeat(10) { n -> waitFor(f.words[n]); tap(if (n < 7) "✓ Right" else "Not yet", exact = true) }
+        waitFor("not a real word"); tap("✓ Right", exact = true); tap("Too hard, go on")
+        waitFor("4 of 5: Reading aloud"); tap("Start", exact = true); ui.onAllNodes(hasText("fox") and hasClickAction())[0].performClick(); ui.waitForIdle(); picture("growth3"); tap("Read to the end")
+        waitFor("How many dots?"); picture("growth4"); repeat(8) { tap("✓ Right", exact = true) }
+        waitFor("Thank you, Student 1!"); waitFor("Letter sounds: 9 → 16 of 26"); waitFor("Reading words: 2 → 7 of 10"); waitFor("Numbers: 3 → 8 of 8"); picture("growth5")
+        val g = GrowthBook(store).all(child()).last(); assertEquals(0, g.form); assertEquals(1, g.madeUp); assertTrue("${g.perMinute}", g.perMinute > 40)
+        tap("Finish", exact = true); waitFor("Next check: from"); back()
+        tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        waitFor("Growth checks"); ui.onNode(hasText("Share the results as a table", substring = true)).performScrollTo(); ui.waitForIdle(); picture("growth6"); back()
+    }
+
+    /** Starting the app tidies up the PDFs that were shared more than a day ago, and leaves newer ones alone. */
+    @Test fun oldPapersGoWhenTheAppStarts() {
+        val day = 24 * 60 * 60 * 1000L; val now = System.currentTimeMillis()
+        fun paper(name: String, age: Long) = java.io.File(context.cacheDir, "papers/$name").also { d -> d.mkdirs(); java.io.File(d, "a.pdf").writeText("x"); assertTrue(d.setLastModified(now - age)) }
+        val old = paper("old", day + 60_000); val new = paper("new", day - 600_000)
+        app.close(); app = ActivityScenario.launch(MainActivity::class.java)
+        ui.waitUntil(10_000) { !old.exists() }; assertTrue("a paper of today stays", java.io.File(new, "a.pdf").exists())
+        // Turning the phone is not a start.
+        val again = paper("old", day + 60_000); app.recreate(); waitFor("Today's plan"); Thread.sleep(500); assertTrue(again.exists()); assertTrue(new.exists())
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {

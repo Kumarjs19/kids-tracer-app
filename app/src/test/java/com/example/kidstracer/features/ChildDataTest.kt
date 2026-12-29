@@ -14,6 +14,7 @@ import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.CheckQuestion
 import com.example.kidstracer.features.learning.CheckUpBook
 import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.GrowthBook
 import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.ReadingAnswer
 import com.example.kidstracer.features.learning.ReadingAsk
@@ -92,6 +93,7 @@ class ChildDataTest {
         CraftBook(store).made(id, "puppet", true, 5L)
         photos.file(id, "puppet").apply { parentFile!!.mkdirs() }.writeText("photo")
         CheckUpBook(store).finish(id, listOf(CheckQuestion(Skill.READING, "letter:A", Question(StepKind.READ, "", "", listOf("a", "b"), 0, "", ""))), listOf(false))
+        GrowthBook(store).add(id, 0, listOf(9, 3, 1, 12, 4), 2)
         LessonAttempts(store).open(id, "letter:A", false, listOf(StepKind.MEET, StepKind.FIND))
         SavedWork(store).savePaper(id, spec, listOf(listOf(SketchStroke(listOf(Pt(1f, 2f), Pt(3f, 4f)), 1L, 2f))))
         SavedWork(store).savePosition(id, spec, TracePosition(0, 1, 0))
@@ -138,7 +140,7 @@ class ChildDataTest {
         assertEquals(ShelfPlace(), ShelfBook(store).of(id)); assertEquals(LadderPlace(), LadderBook(store).of(id)); assertEquals(SentencePlace(), SentenceBook(store).of(id))
         assertEquals("a plan, a picture and a project are not history", Grade.ONE.journeys, PlanBook(store).of(id)!!.journeys)
         assertTrue(photos.file(id, "puppet").exists() && CraftBook(store).of(id).size == 1 && ColourBook(store).of(id, Colouring.PICTURES[0]).all { it == Crayon.BLUE })
-        assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty())
+        assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty() && GrowthBook(store).all(id).isEmpty())
         assertEquals(1, RewardBook(store).stickers(id).size); assertEquals(1, SavedWork(store).list(id).size)
     }
 

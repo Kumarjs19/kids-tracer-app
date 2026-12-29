@@ -73,13 +73,17 @@ object WorkPdf {
                         if (i == 0) p.sub?.let { words(c, it) }
                     }
                 }
-                // A comment that is too long for the foot of the page gets a page of its own, so that nothing the teacher wrote is lost.
+                // A comment that is too long for the foot of the page gets pages of its own, as many as it needs, so that nothing the teacher wrote is lost.
                 val said = p.sub?.let { lines(told(it)) }.orEmpty()
-                if (p.sub != null && said.size > FOOT_LINES) page { c ->
-                    renderer.drawHeader(c, spec, W, M, room, p.owner)
-                    drawStamps(c, stamps, W - 10f, STAMP_TOP)
-                    lines(told(p.sub), 12f).take(38).forEachIndexed { k, l -> c.drawText(l, M, 120f + k * 17f, green(12f)) }
-                    foot(c, "KidsTracer  •  the teacher's comment")
+                if (p.sub != null && said.size > FOOT_LINES) commentPages(told(p.sub)).let { all ->
+                    all.forEachIndexed { i, part ->
+                        page { c ->
+                            renderer.drawHeader(c, spec, W, M, room, p.owner)
+                            drawStamps(c, stamps, W - 10f, STAMP_TOP)
+                            part.forEachIndexed { k, l -> c.drawText(l, M, COMMENT_TOP + k * COMMENT_STEP, green(COMMENT_SIZE)) }
+                            foot(c, "KidsTracer  •  the teacher's comment" + if (all.size > 1) ", ${i + 1} of ${all.size}" else "")
+                        }
+                    }
                 }
             }
             file.outputStream().use { doc.writeTo(it) }
@@ -101,9 +105,17 @@ object WorkPdf {
 
     /** Deletes the copies that were made for sharing. All of them when a child is removed. */
     fun clear(ctx: Context, olderThanMs: Long = -1L) {
-        val now = System.currentTimeMillis()
-        File(ctx.cacheDir, DIR).listFiles()?.filter { olderThanMs < 0 || now - it.lastModified() > olderThanMs }?.forEach { it.deleteRecursively() }
+        Papers.clear(File(ctx.cacheDir, DIR), System.currentTimeMillis(), olderThanMs)
     }
+
+    private const val COMMENT_TOP = 120f
+    private const val COMMENT_STEP = 17f
+    private const val COMMENT_SIZE = 12f
+    /** The lines that fit between the top of the page and the line at its foot. */
+    internal val COMMENT_LINES = ((H - M - 4f - COMMENT_TOP) / COMMENT_STEP).toInt() + 1
+
+    /** A comment in lines, page by page. Every word is on one of them. */
+    internal fun commentPages(comment: String): List<List<String>> = lines(comment, COMMENT_SIZE).chunked(COMMENT_LINES)
 
     private fun ink(color: Int, width: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = color; strokeWidth = width; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
@@ -137,10 +149,10 @@ object WorkPdf {
         return out
     }
 
-    /** At the foot of the first page. A longer comment starts here and stands in full on a page of its own. */
+    /** At the foot of the first page. A longer comment starts here and stands in full on pages of its own. */
     private fun words(c: Canvas, s: Submission) {
         val all = lines(told(s))
-        val here = if (all.size <= FOOT_LINES) all else all.take(FOOT_LINES - 1) + "… The whole comment is on the last page of this work."
+        val here = if (all.size <= FOOT_LINES) all else all.take(FOOT_LINES - 1) + "… The whole comment is at the end of this work."
         here.forEachIndexed { k, l -> c.drawText(l, M, 790f + k * 11f, green(9f)) }
     }
 

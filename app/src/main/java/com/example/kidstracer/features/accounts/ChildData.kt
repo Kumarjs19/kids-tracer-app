@@ -6,6 +6,7 @@ import com.example.kidstracer.features.learning.ColourBook
 import com.example.kidstracer.features.learning.CraftBook
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.DayPlans
+import com.example.kidstracer.features.learning.GrowthBook
 import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.MasteryTracker
@@ -40,6 +41,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         DayPlans(store).forget(studentId)
         HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
+        GrowthBook(store).forget(studentId)
         ShelfBook(store).forget(studentId)
         LadderBook(store).forget(studentId)
         SentenceBook(store).forget(studentId)
@@ -61,6 +63,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         DayPlans(store).forget(studentId)
         HomeBook(store).forget(studentId)
         CheckUpBook(store).forget(studentId)
+        GrowthBook(store).forget(studentId)
         ShelfBook(store).forget(studentId)
         LadderBook(store).forget(studentId)
         SentenceBook(store).forget(studentId)

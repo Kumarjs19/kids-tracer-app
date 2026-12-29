@@ -1,0 +1,8 @@
+The clips in this folder say the letters and words of the app's Kannada lessons. They were made by a computer voice:
+indic-tiny-tts-kannada, female voice, by Sulabh Katiyar, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+That voice was trained on the Kannada female recordings of the LIMMITS 2024 challenge corpus, SYSPIN project, (c) Indian Institute of
+Science, Bangalore, SPIRE Lab, CC BY 4.0 (https://ee.iisc.ac.in/limmitsdataset/). The maker of the voice says that the source does not document
+the speaker's consent to a published computer voice. Vocoder: Vocos by Gemelo AI, MIT licence.
+Changes: silence cut off, loudness evened out, stored as Ogg Vorbis.
+A file is named after the letters of its word: two hexadecimal digits for the place of each in the Kannada block of Unicode (U+0C80).
+No teacher or native speaker has checked the clips yet.

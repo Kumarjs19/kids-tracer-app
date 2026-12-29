@@ -2,6 +2,7 @@ package com.example.kidstracer.features.accounts
 
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.worksheet.engine.SheetOwner
+import java.io.File
 
 /** Which papers of an assignment a teacher takes out to share. */
 enum class PaperPick(val label: String) {
@@ -15,6 +16,14 @@ enum class PaperPick(val label: String) {
 }
 
 object Papers {
+    /**
+     * Deletes the shared copies in [folder] that are older than [olderThanMs], or all of them when that is below 0. A copy that was just
+     * made, or is being made now, is newer and stays. So does one from "tomorrow", after the clock of the phone was put back.
+     */
+    fun clear(folder: File, nowMs: Long, olderThanMs: Long) {
+        folder.listFiles()?.filter { olderThanMs < 0 || nowMs - it.lastModified() > olderThanMs }?.forEach { it.deleteRecursively() }
+    }
+
     /** What stands at the top of a child's sheet. Whatever is missing in the profile stays an empty line to write on. */
     fun owner(s: Student, date: String = "") = SheetOwner(s.name, s.grade, s.school, date)
 

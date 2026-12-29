@@ -364,4 +364,12 @@ class ProfileAndLifecycleTest {
         assertEquals("Cursive words - Asha R.pdf", Papers.fileName("Cursive  words/", "Asha: R")); assertEquals("Worksheet.pdf", Papers.fileName("?", ""))
         assertEquals("ಕನ್ನಡ.pdf", Papers.fileName("ಕನ್ನಡ", "")); assertTrue(Papers.mail("Cat", Student("x", "Asha"), PaperPick.FIRST).contains("Asha"))
     }
+
+    @Test fun oldCopiesGoAndNewOnesStay() {
+        val dir = java.nio.file.Files.createTempDirectory("papers").toFile(); val day = 24 * 60 * 60 * 1000L; val now = 1_800_000_000_000L
+        fun copy(name: String, age: Long) = java.io.File(dir, name).also { it.mkdirs(); java.io.File(it, "a.pdf").writeText("x"); it.setLastModified(now - age) }
+        copy("older", day + 1000); copy("a day", day); copy("new", 1000); copy("clock put back", -day)
+        Papers.clear(dir, now, day); assertEquals(setOf("a day", "new", "clock put back"), dir.list()!!.toSet()); assertTrue(java.io.File(dir, "new/a.pdf").exists())
+        Papers.clear(dir, now, -1); assertEquals(0, dir.list()!!.size); dir.delete(); Papers.clear(dir, now, day)
+    }
 }

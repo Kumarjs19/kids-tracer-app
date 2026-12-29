@@ -36,6 +36,10 @@ import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.learning.RewardBook
 import com.example.kidstracer.features.learning.CheckUpBook
+import com.example.kidstracer.features.learning.Evidence
+import com.example.kidstracer.features.learning.GrowthCheckScreen
+import com.example.kidstracer.features.learning.GrowthSection
+import com.example.kidstracer.features.learning.SkillProgress
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonSummary
 import com.example.kidstracer.features.learning.LessonAttempts
@@ -176,6 +180,8 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
     val lessons = remember(version) {
         content?.let { LessonSummary.of(it, MasteryTracker(SharedPrefsStore(ctx)).all(student.id), System.currentTimeMillis()) }
     }
+    var growing by rememberSaveable { mutableStateOf(false) }
+    if (growing) { GrowthCheckScreen(student) { growing = false; version++ }; return }
     val opNames = mapOf("ADD" to "Addition  +", "SUB" to "Subtraction  −", "MUL" to "Multiplication  ×", "DIV" to "Division  ÷")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -189,7 +195,9 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         val now = System.currentTimeMillis()
         val board = remember(version) { ClassRepository(SharedPrefsStore(ctx)).let { WorkBoard.of(student, it.assignments(), it.submissions(), now) } }
         key(student.id) { NoticeList(NoticeBook.parent(student.id), Notices.forParent(student.name, board, now), phone = true); AssignmentsOverview(board) }
-        if (lessons != null && lessons.started) LessonsSection(lessons)
+        Section("Growth check")
+        key(version) { GrowthSection(student) { growing = true } }
+        if (lessons != null && lessons.started) LessonsSection(lessons, remember(version) { CheckUpBook(SharedPrefsStore(ctx)).all(student.id) })
         val last = remember(version) { if (content == null) emptyList() else LessonDetail.of(content, LessonAttempts(SharedPrefsStore(ctx)).all(student.id)) }
         if (last.isNotEmpty()) {
             Section("The last lessons, question by question")
@@ -226,6 +234,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             Text("Met ${inKannada.size} of ${kannada.items.size}, and knows ${inKannada.values.count { it.known }} of them. Known means right at the first try on two different days.")
             val hard = kannada.items.filter { i -> inKannada[i.id]?.let { it.missed > 0 && !it.known } == true }.sortedByDescending { inKannada.getValue(it.id).missed }.take(6)
             if (hard.isNotEmpty()) Text("To practise together: " + hard.joinToString("   ") { "${it.symbol} (${it.word}, ${it.english})" })
+            Text("The Kannada voice is made by a computer: Indic Tiny TTS by Sulabh Katiyar, from recordings of the SYSPIN project, IISc Bangalore (CC BY 4.0). A Kannada speaker has not checked it yet.", style = MaterialTheme.typography.bodySmall)
             Text("Writing is not marked, because the app has no checked stroke order for Kannada. Please show your child how you write each letter.", style = MaterialTheme.typography.bodySmall)
         }
         val starts = remember(version) { Placement(SharedPrefsStore(ctx)).all(student.id) }
@@ -356,7 +365,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
         }
     }
-    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records and lesson levels for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
+    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels and growth checks for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
         onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",
@@ -371,7 +380,7 @@ private fun ConfirmDialog(title: String, text: String, onYes: () -> Unit, onNo: 
 )
 
 @Composable
-private fun LessonsSection(l: LessonSummary) {
+private fun LessonsSection(l: LessonSummary, proved: Map<Skill, Evidence>) {
     Section("Guided lessons")
     l.journeys.filter { it.met > 0 }.forEach { j ->
         Column {
@@ -382,7 +391,8 @@ private fun LessonsSection(l: LessonSummary) {
     if (l.answered > 0) Text("Right first time: ${l.percent}%  (${l.correct}/${l.answered})  ·  hints used: ${l.hints}", style = MaterialTheme.typography.bodyMedium)
     if (l.skills.isNotEmpty()) {
         Section("By skill")
-        l.skills.forEach { Text("${it.skill.label}: ${it.known} of ${it.practised} known  ·  questions: ${it.how}", style = MaterialTheme.typography.bodyMedium) }
+        l.skills.forEach { SkillRow(it, proved[it.skill]) }
+        Text("Known means right alone on three separate occasions. New questions were never in a lesson, so they are the better sign.", style = MaterialTheme.typography.bodySmall)
         if (l.skills.any { it.skill == Skill.CALCULATING }) Text("Pictures and stories show whether your child understands what a sum means. Numbers only shows whether they can work it out.", style = MaterialTheme.typography.bodySmall)
         val listening = l.skills.any { it.skill == Skill.SOUNDS || it.skill == Skill.BLENDING }
         if (!listening) Text("Hearing and blending sounds appear here once the letter sounds are recorded.", style = MaterialTheme.typography.bodySmall)
@@ -394,6 +404,17 @@ private fun LessonsSection(l: LessonSummary) {
     }
     if (l.needsHelp.isNotEmpty()) Text("Practise together: ${l.needsHelp.joinToString("   ")}")
     if (l.dueNow > 0) Text("${l.dueNow} ready to revise now", style = MaterialTheme.typography.bodySmall)
+}
+
+/** One skill: how much of it is known, and what stands behind that. */
+@Composable
+private fun SkillRow(s: SkillProgress, proved: Evidence?) = Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(s.skill.label, Modifier.weight(1f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+        Text("${s.known} of ${s.practised} known", style = MaterialTheme.typography.bodyMedium)
+    }
+    LinearProgressIndicator(progress = s.known / s.practised.toFloat(), modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)), color = Color(0xFF2E7D32))
+    Text("In lessons: ${s.how}" + if (proved == null) "" else "\nOn new questions: ${proved.right} of ${proved.asked} right", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

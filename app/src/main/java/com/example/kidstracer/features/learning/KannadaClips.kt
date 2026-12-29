@@ -3,18 +3,9 @@ package com.example.kidstracer.features.learning
 import android.content.Context
 import android.media.MediaPlayer
 
-/** How a Kannada text is cut into clips and what each clip's file is called. */
-object KannadaClipNames {
-    /** One clip for each letter or word: "ಕ. ಕಪ್ಪೆ" is two. */
-    fun parts(text: String): List<String> = text.split('.', ' ', '?', '!', ',').filter { it.isNotBlank() }
-
-    /** The places of the letters in the Kannada block of Unicode, so that a file name is plain on every system. */
-    fun name(part: String): String = part.map { "%02x".format(it.code - 0x0C80) }.joinToString("")
-}
-
 /**
  * The app's own Kannada voice: one short clip for each letter and word of the Kannada lessons, so that every phone says them,
- * also without the internet and without a Kannada voice of its own. No clips are in the app yet: until a voice is chosen, the phone's own Kannada voice is used.
+ * also without the internet and without a Kannada voice of its own. Where the clips come from is written in assets/kannada_voice/NOTICE.txt.
  */
 class KannadaClips(private val context: Context) {
     private val here: Set<String> = runCatching { context.assets.list(DIR)?.filter { it.endsWith(END) }?.map { it.removeSuffix(END) }?.toSet() }.getOrNull() ?: emptySet()
