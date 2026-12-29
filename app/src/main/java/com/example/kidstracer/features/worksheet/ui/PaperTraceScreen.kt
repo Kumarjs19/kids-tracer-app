@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.example.kidstracer.features.worksheet.ui
 
@@ -95,20 +95,21 @@ fun PaperTraceScreen(
     val sketch = sketches[pageIdx]
     val inkOn = pen && !erasing
 
+    val tight = PaddingValues(horizontal = 12.dp)
     // Each control takes a Modifier so the same buttons serve the portrait row and the landscape side panel.
-    @Composable fun PenChip(m: Modifier) = FilterChip(selected = pen && !erasing, onClick = { pen = true; erasing = false }, label = { Text("✏ Pen") }, modifier = m)
-    @Composable fun RubChip(m: Modifier) = FilterChip(selected = pen && erasing, onClick = { pen = true; erasing = true }, label = { Text("⌫ Rub") }, modifier = m)
-    @Composable fun MoveChip(m: Modifier) = FilterChip(selected = !pen, onClick = { pen = false }, label = { Text("✋ Slide") }, modifier = m)
-    @Composable fun UndoBtn(m: Modifier) = Button(enabled = sketch.canUndo, onClick = { sketch.undo(); tick++; persist() }, modifier = m) { Text("↶ Undo") }
+    @Composable fun PenChip(m: Modifier) = FilterChip(selected = pen && !erasing, onClick = { pen = true; erasing = false }, label = { Text("✏ Pen", maxLines = 1, softWrap = false) }, modifier = m)
+    @Composable fun RubChip(m: Modifier) = FilterChip(selected = pen && erasing, onClick = { pen = true; erasing = true }, label = { Text("⌫ Rub", maxLines = 1, softWrap = false) }, modifier = m)
+    @Composable fun MoveChip(m: Modifier) = FilterChip(selected = !pen, onClick = { pen = false }, label = { Text("✋ Slide", maxLines = 1, softWrap = false) }, modifier = m)
+    @Composable fun UndoBtn(m: Modifier) = Button(enabled = sketch.canUndo, onClick = { sketch.undo(); tick++; persist() }, modifier = m, contentPadding = tight) { Text("↶ Undo", maxLines = 1, softWrap = false) }
     @Composable fun Dot(c: Long) = Box(
-        Modifier.size(40.dp).clip(CircleShape).background(Color(c))
+        Modifier.padding(vertical = 4.dp).size(40.dp).clip(CircleShape).background(Color(c))
             .border(if (c == color && inkOn) 4.dp else 1.dp, if (c == color && inkOn) Color.Black else Color.Gray, CircleShape)
             .clickable { color = c; pen = true; erasing = false },
     )
-    @Composable fun SaveBtn(m: Modifier) = OutlinedButton(onClick = { persist() }, modifier = m) { Text("💾 Save") }
-    @Composable fun ClearBtn(m: Modifier) = OutlinedButton(onClick = { sketch.clear(); tick++; persist() }, modifier = m) { Text("Clear") }
-    @Composable fun FitBtn(m: Modifier) = OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = m) { Text("Fit") }
-    @Composable fun FullBtn(m: Modifier) = OutlinedButton(onClick = { fullScreen = !fullScreen }, modifier = m) { Text(if (fullScreen) "⤡ Exit" else "⛶ Full") }
+    @Composable fun SaveBtn(m: Modifier) = OutlinedButton(onClick = { persist() }, modifier = m, contentPadding = tight) { Text("💾 Save", maxLines = 1, softWrap = false) }
+    @Composable fun ClearBtn(m: Modifier) = OutlinedButton(onClick = { sketch.clear(); tick++; persist() }, modifier = m, contentPadding = tight) { Text("Clear", maxLines = 1, softWrap = false) }
+    @Composable fun FitBtn(m: Modifier) = OutlinedButton(onClick = { vs = ViewState.FIT }, modifier = m, contentPadding = tight) { Text("Fit", maxLines = 1, softWrap = false) }
+    @Composable fun FullBtn(m: Modifier) = OutlinedButton(onClick = { fullScreen = !fullScreen }, modifier = m, contentPadding = tight) { Text(if (fullScreen) "⤡ Exit" else "⛶ Full", maxLines = 1, softWrap = false) }
 
     var asking by remember { mutableStateOf(false) }
     // Handed in, the page is finished: doing it again starts with an empty one.
@@ -213,20 +214,19 @@ fun PaperTraceScreen(
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (!fullScreen) Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { persist(); onBack() }) { Text("‹ Back") }
-                Text("Worksheet", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                TextButton(enabled = pageIdx > 0, onClick = { page = pageIdx - 1 }) { Text("‹") }
-                Text("Page ${pageIdx + 1}/${plan.pages.size}")
-                TextButton(enabled = pageIdx < plan.pages.size - 1, onClick = { page = pageIdx + 1 }) { Text("›") }
+                if (savedMsg.isNotEmpty()) Text(savedMsg, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32)) else Spacer(Modifier.weight(1f))
+                if (plan.pages.size > 1) {
+                    TextButton(enabled = pageIdx > 0, onClick = { page = pageIdx - 1 }) { Text("‹") }
+                    Text("Page ${pageIdx + 1}/${plan.pages.size}")
+                    TextButton(enabled = pageIdx < plan.pages.size - 1, onClick = { page = pageIdx + 1 }) { Text("›") }
+                }
             }
-            // Everything a child needs is on screen at once: nothing hides off to the side.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PenChip(Modifier.weight(1f)); RubChip(Modifier.weight(1f)); MoveChip(Modifier.weight(1f)); UndoBtn(Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            // Everything a child needs is on screen at once. What does not fit in a line moves to the next one, and words stay whole.
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PenChip(Modifier); RubChip(Modifier); MoveChip(Modifier)
                 PAPER_COLORS.forEach { Dot(it) }
-                SaveBtn(Modifier); ClearBtn(Modifier); FitBtn(Modifier); FullBtn(Modifier)
+                UndoBtn(Modifier); ClearBtn(Modifier); SaveBtn(Modifier); FitBtn(Modifier); FullBtn(Modifier)
             }
-            if (savedMsg.isNotEmpty() && !fullScreen) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
             PageArea(Modifier.weight(1f).fillMaxWidth())
             SendBtn(Modifier.fillMaxWidth())
             if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
