@@ -89,7 +89,7 @@ fun LessonTrail(stops: List<TrailStop>, place: Scenery.Place, onOpen: (String) -
                 val right = if (x == 0.5f) to < x else x < 0.5f
                 if (!large) PropPicture(props[n % props.size], Modifier.align(if (right) Alignment.TopEnd else Alignment.TopStart).padding(horizontal = 6.dp).size(92.dp))
                 // As wide as fits on both sides of the middle of this stop.
-                val wide = maxWidth * (2 * minOf(x, 1 - x))
+                val wide = maxWidth * (2 * minOf(x, 1 - x)) - 12.dp
                 Column(
                     Modifier.offset(x = maxWidth * x - wide / 2).width(wide).padding(bottom = 22.dp)
                         .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onOpen(s.journey.id) }.semantics { contentDescription = s.spoken },

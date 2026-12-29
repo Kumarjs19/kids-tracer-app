@@ -377,6 +377,9 @@ class LessonFlowTest {
         tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
         tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
         back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
+        back(); back(); openLesson("📚  First sentences", "The cat is on the bed."); tap("Next", exact = true); tap("🐱 🛏️", exact = true); tap("Next", exact = true)
+        ui.waitUntil(15_000) { shown(hasText("What is on the bed?")) || shown(hasText("Where is the cat?")) }
+        tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true); waitFor("lesson done!"); picture("done")
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {
