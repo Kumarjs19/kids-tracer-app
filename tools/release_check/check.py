@@ -20,6 +20,13 @@ def page_size_ok(data):
     return all(struct.unpack_from("<Q", data, at + i * size + 48)[0] >= 0x4000 for i in range(count) if struct.unpack_from("<I", data, at + i * size)[0] == 1)
 
 
+def start_ok(z, info):
+    """A library that is stored as it is has to begin at a multiple of 16 KB in the APK."""
+    if info.compress_type != zipfile.ZIP_STORED: return True
+    z.fp.seek(info.header_offset + 26); name, extra = struct.unpack("<HH", z.fp.read(4))
+    return (info.header_offset + 30 + name + extra) % 0x4000 == 0
+
+
 def look(apk, badging):
     found = {}
     get = lambda p: (re.search(p, badging) or [None, ""])[1]
@@ -32,7 +39,7 @@ def look(apk, badging):
     with zipfile.ZipFile(apk) as z:
         names = z.namelist()
         for n in names:
-            if re.match(r"lib/(arm64-v8a|x86_64)/.*\.so$", n) and not page_size_ok(z.read(n)): found["16kb " + os.path.basename(n)] = f"{n} is not made for phones with 16 KB memory pages."
+            if re.match(r"lib/(arm64-v8a|x86_64)/.*\.so$", n) and not (page_size_ok(z.read(n)) and start_ok(z, z.getinfo(n))): found["16kb " + os.path.basename(n)] = f"{n} is not made for phones with 16 KB memory pages."
         for d in CREDITED:
             if any(n.startswith(d) for n in names) and d + "NOTICE.txt" not in names: found["notice " + d] = f"{d} has no NOTICE.txt."
     mb = os.path.getsize(apk) / 1e6

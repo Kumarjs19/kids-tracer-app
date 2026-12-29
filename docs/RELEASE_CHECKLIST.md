@@ -18,7 +18,7 @@ A change is done when every line of the first list is true. A release needs both
 ## A release on Google Play
 - [ ] `tools/release_check/known.txt` is empty.
 - [ ] A final app ID and a release key that is kept safe. Neither can be changed later.
-- [ ] A privacy policy on a public page, the data safety form, and the Families questions.
+- [ ] A privacy policy on a public page, the data safety form, and the Families questions. Drafts: `docs/PRIVACY_POLICY.md` and `docs/DATA_SAFETY.md`.
 - [ ] A real server address, or no server features.
 - [ ] Tried on a small phone, a tablet, the oldest supported Android and the newest one.
 - [ ] A teacher has approved the lessons that are shown as approved.

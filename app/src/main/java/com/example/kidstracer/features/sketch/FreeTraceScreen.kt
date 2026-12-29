@@ -106,7 +106,7 @@ fun FreeTraceScreen(onBack: () -> Unit) {
     // The photo is only needed until it is on the screen, so it does not stay on the phone.
     val photoFile = remember { File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "trace_photo.jpg") } }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        if (!ok) return@rememberLauncherForActivityResult
+        if (!ok) { photoFile.delete(); return@rememberLauncherForActivityResult }
         busy = true; pdfUri = null; pdfPages = 0
         scope.launch { show(withContext(Dispatchers.IO) { BitmapLoader.loadPhotoFile(photoFile).also { photoFile.delete() } }, "The photo could not be opened.") }
     }
