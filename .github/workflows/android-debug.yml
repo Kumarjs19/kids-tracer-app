@@ -113,7 +113,7 @@ jobs:
           script: |
             adb logcat -G 16M
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
-            gradle --no-daemon :app:connectedDebugAndroidTest
+            gradle --no-daemon :app:connectedDebugAndroidTest || { cat /tmp/pictures.txt; exit 1; }
             cat /tmp/pictures.txt
       - name: Upload screen test reports
         if: always()

@@ -563,6 +563,7 @@ class LessonFlowTest {
         tap("Every try"); waitFor("3 papers"); back(); waitFor("New assignment")
 
         // Everybody sees who has sent what, and the news about it.
+        people.select(asha.id)
         classes.assign(AssignmentSpec(title = "Letters a to e", input = "abcde"), "Grade 1", emptyList(), "", dueMs = System.currentTimeMillis() - 1000)
         tap("Class", exact = true); waitFor("Not sent: Asha"); waitFor("⏰ Asha has not sent “Letters a to e”."); picture("class"); back()
         waitFor("Parent dashboard"); picture("bells"); tap("Parent dashboard"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")

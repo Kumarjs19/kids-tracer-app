@@ -189,10 +189,10 @@ fun MascotFeedback(message: String, modifier: Modifier = Modifier, cheer: Boolea
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MascotCard(message: String, modifier: Modifier, cheer: Boolean, thinking: Boolean, comeIntoView: Boolean) {
-    // What an answer brought is often below the edge of a small phone. It comes into view with the button under it.
+    // What an answer brought is often below the edge of a small phone. It comes into view with the two buttons under it.
     val self = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val below = with(LocalDensity.current) { (if (cheer) 96.dp else 8.dp).toPx() }
+    val below = with(LocalDensity.current) { 132.dp.toPx() }
     if (comeIntoView) LaunchedEffect(message, cheer) {
         // One moment for the page to grow, or there is nothing to scroll to yet.
         repeat(2) { withFrameNanos { } }
