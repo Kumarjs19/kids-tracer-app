@@ -183,8 +183,8 @@ data class Dots(val blue: Int, val orange: Int = 0, /** How many of the last blu
 
     /** For a screen reader: what is there, never the answer. */
     val spoken: String get() = buildList {
-        if (blue > 10 && crossed == 0 && orange == 0) add("ten dots, then ${blue - 10} dots") else add("$blue blue dots")
-        if (orange > 0) add("$orange orange dots")
+        if (blue > 10 && crossed == 0 && orange == 0) add("ten dots, then ${blue - 10} dots") else add(if (blue == 1) "1 blue dot" else "$blue blue dots")
+        if (orange > 0) add(if (orange == 1) "1 orange dot" else "$orange orange dots")
         if (crossed > 0) add("$crossed of them crossed out")
         if (boxes > 0) add("in $boxes boxes")
     }.joinToString(", ")

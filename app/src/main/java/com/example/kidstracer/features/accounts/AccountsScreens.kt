@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.example.kidstracer.features.accounts
 
@@ -348,13 +348,13 @@ private fun AssignDialog(
                 }
                 OutlinedTextField(value = note, onValueChange = { note = it.take(120) }, label = { Text("Note for students (optional)") })
                 Text("Due", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0 to "No date", 3 to "3 days", 7 to "1 week", 14 to "2 weeks").forEach { (d, label) ->
                         FilterChip(selected = dueDays == d, onClick = { dueDays = d }, label = { Text(label) })
                     }
                 }
                 Text("Student sees score and tips", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RevealMode.values().forEach { m -> FilterChip(selected = reveal == m, onClick = { reveal = m }, label = { Text(m.label) }) }
                 }
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)

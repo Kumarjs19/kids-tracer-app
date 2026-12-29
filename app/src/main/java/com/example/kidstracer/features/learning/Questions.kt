@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.counted
 import kotlin.random.Random
 
 /** Builds the questions of a lesson from content. Deterministic for a given [Random] seed, so it is testable. */
@@ -381,7 +382,7 @@ object QuestionFactory {
         val all = Question(kind, "", "", opts, ans, hint = "", explanation = inWords(f), praise = "Yes! ${inWords(f)}")
         return when (kind) {
             StepKind.SHOW -> when (f.kind) {
-                SumKind.ADD -> all.copy(prompt = "${f.a} blue dots and ${f.b} orange dots. How many altogether?", hint = "Start with the blue dots. Then count on through the orange ones.", dots = dotsFor(f))
+                SumKind.ADD -> all.copy(prompt = "${counted(f.a, "blue dot")} and ${counted(f.b, "orange dot")}. How many altogether?", hint = "Start with the blue dots. Then count on through the orange ones.", dots = dotsFor(f))
                 SumKind.TAKE_AWAY -> all.copy(prompt = "There were ${f.a} dots. ${f.b} are crossed out. How many are left?", hint = "Count only the dots that are not crossed out.", dots = dotsFor(f))
                 SumKind.PARTS -> all.copy(prompt = "Here are ${f.a} boxes. ${f.b} have a dot. How many more dots do we need?", hint = "Count the empty boxes.", dots = Dots(f.b, boxes = f.a))
             }

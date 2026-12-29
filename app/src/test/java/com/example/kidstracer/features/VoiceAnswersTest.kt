@@ -118,6 +118,15 @@ class VoiceAnswersTest {
         assertTrue("letters are too alike", VoiceAnswers.match(letters, listOf("dog")) is Result.NotSure)
     }
 
+    @Test fun lettersInsideAShortSentenceAreFound() {
+        val ab = q(listOf("A", "B", "I", "N"), 1)
+        for (said in listOf("it's a b", "a b", "i think b", "bb", "the letter b")) assertEquals(said, 1, picked(VoiceAnswers.match(ab, listOf(said))))
+        for ((said, i) in listOf("a" to 0, "a for apple" to 0, "the letter i" to 2)) assertEquals(said, i, picked(VoiceAnswers.match(ab, listOf(said))))
+        // "And" may be the letter N, so the child is asked.
+        assertEquals(Result.Maybe(3, "and"), VoiceAnswers.match(ab, listOf("and"))); assertEquals(Result.Maybe(0, "hey"), VoiceAnswers.match(ab, listOf("hey")))
+        assertTrue(VoiceAnswers.match(ab, listOf("he")) is Result.NotSure)
+    }
+
     @Test fun clockTimesAreUnderstoodAsPhonesWriteThem() {
         val times = q(listOf("3 o'clock", "half past 3", "quarter to 4"), 0)
         listOf("3:00" to 0, "three o'clock" to 0, "3 o'clock" to 0, "3:30" to 1, "half past three" to 1, "3:45" to 2, "quarter to four" to 2)

@@ -96,18 +96,30 @@ object VoiceAnswers {
             // "It is not an animal" does not pick the animal.
             return if ("not" in ws) found.filter { "not" in words(sayable(q)[it]) }.toSet() else found
         }
-        val joined = ws.joinToString(" ")
-        q.options.forEachIndexed { i, o ->
-            val names = (if (o.length == 1) letterNames[o[0].uppercaseChar()].orEmpty() else emptyList()) + o.lowercase()
-            if (names.any { n -> if (n.contains(' ')) joined.contains(n) else n in ws }) found += i
+        fun named(ws: List<String>): Set<Int> {
+            val joined = ws.joinToString(" ")
+            return q.options.indices.filter { i ->
+                val o = q.options[i]
+                val names = (if (o.length == 1) letterNames[o[0].uppercaseChar()].orEmpty() else emptyList()) + o.lowercase()
+                names.any { n -> if (n.contains(' ')) joined.contains(n) else n in ws }
+            }.toSet()
         }
-        return found
+        // A phone may write a long "b" as "bb".
+        val said = ws.map { w -> if (w.length > 1 && w.toSet().size == 1 && w != "ee") w.take(1) else w }
+        // In "it's a b" and "i think b" the first words are not the letters A and I.
+        return named(said).let { if (it.size > 1) named(said.dropWhile { w -> w in opening && w != said.last() }) else it }
     }
+
+    private val opening = setOf("it", "s", "is", "this", "that", "the", "letter", "i", "think", "say", "a", "an")
+
+    /** Words that phones write for a letter's name said alone. They are ordinary words too, so the child is asked. */
+    private val likeLetter = mapOf("hey" to 'A', "he" to 'E', "off" to 'F', "if" to 'F', "hi" to 'I', "all" to 'L', "am" to 'M', "and" to 'N', "in" to 'N', "yes" to 'S', "we" to 'V')
 
     /** The one answer that differs from a heard word by a letter or two. Letters and very short words are left alone: they are all alike. */
     private fun near(q: Question, alt: String): Int? {
         val ws = words(alt).filter { it.length >= 3 }
         if ("not" in ws) return null
+        if (q.said.isEmpty()) words(alt).singleOrNull()?.let { likeLetter[it] }?.let { l -> q.options.indexOfFirst { it.equals(l.toString(), ignoreCase = true) }.takeIf { it >= 0 }?.let { return it } }
         val far = sayable(q).map { o ->
             val name = words(o.toIntOrNull()?.let { NUMBERS.getOrNull(it) } ?: o).singleOrNull()?.takeIf { it.length >= 3 }
             if (name == null) 99 else ws.minOfOrNull { w -> apart(w, name).let { d -> if (d <= if (name.length >= 6) 2 else 1) d else 99 } } ?: 99

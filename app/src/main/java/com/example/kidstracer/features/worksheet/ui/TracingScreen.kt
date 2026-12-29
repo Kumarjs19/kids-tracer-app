@@ -78,7 +78,7 @@ internal class ComposePathSink(private val p: Path) : PathSink {
  */
 private val INK_COLORS = listOf(Color(0xFF1565C0), Color(0xFFD32F2F), Color(0xFF2E7D32), Color(0xFF6A1B9A))
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun TracingScreen(
     spec: AssignmentSpec,
