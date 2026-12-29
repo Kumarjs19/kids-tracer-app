@@ -75,10 +75,10 @@ internal fun FigureView(f: Figure) {
         if (f.lines.isNotEmpty() && f.plates == null) Column(horizontalAlignment = Alignment.CenterHorizontally) { f.lines.forEach { Text(it, fontSize = 40.sp, lineHeight = 52.sp, color = LINE) } }
         if (f.chart.isNotEmpty()) Column(Modifier.widthIn(max = 380.dp).background(Color.White, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) { f.chart.forEach { r ->
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text((if (f.tally) r.emoji + " " else "") + r.name, Modifier.width(116.dp), fontSize = 16.sp, maxLines = 1, color = LINE)
+                Text((if (f.tally) r.emoji + " " else "") + r.name, Modifier.width(if (f.tally) 136.dp else 92.dp), fontSize = 16.sp, maxLines = 1, color = LINE)
                 if (f.tally) Canvas(Modifier.weight(1f).height(32.dp)) { tally(r.count) }
                 // Every picture has its own box of the same width, so that the rows can be compared.
-                else Row(Modifier.weight(1f)) { repeat(6) { n -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (n < r.count) Text(r.emoji, fontSize = 24.sp, lineHeight = 30.sp) } } }
+                else Row(Modifier.weight(1f)) { repeat(6) { n -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (n < r.count) Text(r.emoji, fontSize = 22.sp, lineHeight = 30.sp) } } }
             }
         } }
         f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
