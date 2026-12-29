@@ -1679,11 +1679,126 @@
     "SHOW",
     "MISSING",
     "SUM",
-    "PROBLEM"
+    "PROBLEM",
+    "QUIZ"
    ],
    "trace_prefix": "",
    "review": "DRAFT",
    "items": [
+    {
+     "id": "pattern:next",
+     "symbol": "What comes next?",
+     "emoji": "🔁",
+     "quiz": {
+      "teach": "A pattern goes on in the same way. Say it aloud, and you hear what comes next.",
+      "hint": "Say it from the start. Which part comes again and again?",
+      "skill": "PATTERNS",
+      "show": [
+       {
+        "emoji": "🔴",
+        "text": "red, blue, red, blue"
+       },
+       {
+        "emoji": "👏",
+        "text": "clap, clap, stamp, clap, clap, stamp"
+       },
+       {
+        "emoji": "🔢",
+        "text": "1, 2, 1, 2"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🔴",
+        "ask": "What comes next?",
+        "right": "red",
+        "wrong": [
+         "blue",
+         "green"
+        ],
+        "because": "The part red, blue comes again and again.",
+        "text": "red, blue, red, blue, ___"
+       },
+       {
+        "emoji": "🍎",
+        "ask": "What comes next?",
+        "right": "banana",
+        "wrong": [
+         "apple",
+         "grape"
+        ],
+        "because": "The part apple, banana comes again and again.",
+        "text": "apple, banana, apple, ___"
+       },
+       {
+        "emoji": "👏",
+        "ask": "What comes next?",
+        "right": "stamp",
+        "wrong": [
+         "clap",
+         "jump"
+        ],
+        "because": "Two claps, then a stamp, again and again.",
+        "text": "clap, clap, stamp, clap, clap, ___"
+       },
+       {
+        "emoji": "🌙",
+        "ask": "What comes next?",
+        "right": "star",
+        "wrong": [
+         "moon",
+         "sun"
+        ],
+        "because": "The part sun, moon, star comes again and again.",
+        "text": "sun, moon, star, sun, moon, ___"
+       },
+       {
+        "emoji": "🐘",
+        "ask": "What comes next?",
+        "right": "small",
+        "wrong": [
+         "big",
+         "round"
+        ],
+        "because": "One big, two small, again and again.",
+        "text": "big, small, small, big, small, ___"
+       },
+       {
+        "emoji": "🥁",
+        "ask": "What comes next?",
+        "right": "loud",
+        "wrong": [
+         "soft",
+         "slow"
+        ],
+        "because": "Two soft beats, then a loud one.",
+        "text": "soft, soft, loud, soft, soft, ___"
+       },
+       {
+        "emoji": "⬆️",
+        "ask": "What comes next?",
+        "right": "down",
+        "wrong": [
+         "up",
+         "left"
+        ],
+        "because": "The part up, down comes again and again.",
+        "text": "up, down, up, down, up, ___"
+       },
+       {
+        "emoji": "🔢",
+        "ask": "Which number is missing?",
+        "right": "8",
+        "wrong": [
+         "7",
+         "9"
+        ],
+        "because": "We count in twos. 6 + 2 = 8.",
+        "text": "2, 4, 6, ___, 10"
+       }
+      ]
+     }
+    },
     {
      "id": "pattern:2",
      "symbol": "Count in 2s",
@@ -14222,7 +14337,8 @@
    "steps": [
     "MEET",
     "GROUPS",
-    "SIGNS"
+    "SIGNS",
+    "QUIZ"
    ],
    "review": "DRAFT",
    "items": [
@@ -14275,6 +14391,102 @@
       "hint": "Look at the wide side of the sign first. That is where the bigger number goes.",
       "shapes": "SIGN_FIT"
      }
+    },
+    {
+     "id": "zero:sums",
+     "symbol": "Zero in a sum",
+     "emoji": "🥚",
+     "quiz": {
+      "teach": "Add nothing, and the number stays the same. Take everything away, and zero is left.",
+      "hint": "Does anything come or go? If not, the number stays.",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "🥚",
+        "text": "4 eggs and 0 more: 4 + 0 = 4."
+       },
+       {
+        "emoji": "🍪",
+        "text": "4 biscuits, none eaten: 4 − 0 = 4."
+       },
+       {
+        "emoji": "🍽️",
+        "text": "4 biscuits, all eaten: 4 − 4 = 0."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🥚",
+        "ask": "6 + 0. What is the answer?",
+        "right": "6",
+        "wrong": [
+         "0",
+         "7"
+        ],
+        "because": "Nothing comes, so it stays 6. 6 + 0 = 6."
+       },
+       {
+        "emoji": "🎈",
+        "ask": "0 + 9. What is the answer?",
+        "right": "9",
+        "wrong": [
+         "0",
+         "10"
+        ],
+        "because": "We start with nothing and 9 come. 0 + 9 = 9."
+       },
+       {
+        "emoji": "🍪",
+        "ask": "5 − 5. What is the answer?",
+        "right": "0",
+        "wrong": [
+         "5",
+         "10"
+        ],
+        "because": "All of them are gone. 5 − 5 = 0."
+       },
+       {
+        "emoji": "🐟",
+        "ask": "8 − 0. What is the answer?",
+        "right": "8",
+        "wrong": [
+         "0",
+         "7"
+        ],
+        "because": "Nothing goes away. 8 − 0 = 8."
+       },
+       {
+        "emoji": "🚌",
+        "ask": "3 people are in the bus. All 3 get out, and 4 get in. How many are in it now?",
+        "right": "4",
+        "wrong": [
+         "7",
+         "1"
+        ],
+        "because": "First the bus is empty, then 4 get in. 3 − 3 = 0, then 0 + 4 = 4."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "Anu has 7 apples. She gives away none. How many has she?",
+        "right": "7",
+        "wrong": [
+         "0",
+         "6"
+        ],
+        "because": "None means zero. 7 − 0 = 7."
+       },
+       {
+        "emoji": "🪣",
+        "ask": "10 shells are in the bucket. They all fall out. How many are in it?",
+        "right": "0",
+        "wrong": [
+         "10",
+         "1"
+        ],
+        "because": "The bucket is empty. 10 − 10 = 0."
+       }
+      ]
+     }
     }
    ],
    "trace_prefix": ""
@@ -14286,7 +14498,8 @@
    "blurb": "Cutting and sharing into equal parts.",
    "steps": [
     "MEET",
-    "PARTS"
+    "PARTS",
+    "QUIZ"
    ],
    "review": "DRAFT",
    "items": [
@@ -14328,6 +14541,198 @@
       "teach": "One half of a heap is 4 dots. The other half has 4 dots too. So the whole heap has 8 dots.",
       "hint": "For a half, take the part twice. For a quarter, take it four times.",
       "shapes": "WHOLE"
+     }
+    },
+    {
+     "id": "part:number",
+     "symbol": "Half of a number",
+     "emoji": "🍇",
+     "quiz": {
+      "teach": "To find half of a number, share it by two. Both parts have to be the same.",
+      "hint": "Which number, taken twice, gives it?",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "🍇",
+        "text": "Half of 4 is 2, because 2 + 2 = 4."
+       },
+       {
+        "emoji": "🍇",
+        "text": "Half of 6 is 3, because 3 + 3 = 6."
+       },
+       {
+        "emoji": "🍇",
+        "text": "Half of 10 is 5, because 5 + 5 = 10."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍇",
+        "ask": "What is half of 8?",
+        "right": "4",
+        "wrong": [
+         "6",
+         "2"
+        ],
+        "because": "Two equal parts. 4 + 4 = 8."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "What is half of 12?",
+        "right": "6",
+        "wrong": [
+         "10",
+         "4"
+        ],
+        "because": "Two equal parts. 6 + 6 = 12."
+       },
+       {
+        "emoji": "🪙",
+        "ask": "What is half of 20 rupees?",
+        "right": "10 rupees",
+        "wrong": [
+         "18 rupees",
+         "5 rupees"
+        ],
+        "because": "Two equal parts. 10 + 10 = 20."
+       },
+       {
+        "emoji": "🎈",
+        "ask": "What is half of 14?",
+        "right": "7",
+        "wrong": [
+         "12",
+         "8"
+        ],
+        "because": "Two equal parts. 7 + 7 = 14."
+       },
+       {
+        "emoji": "🍓",
+        "ask": "What is half of 2?",
+        "right": "1",
+        "wrong": [
+         "0",
+         "4"
+        ],
+        "because": "Two equal parts. 1 + 1 = 2."
+       },
+       {
+        "emoji": "🌼",
+        "ask": "What is half of 16?",
+        "right": "8",
+        "wrong": [
+         "14",
+         "6"
+        ],
+        "because": "Two equal parts. 8 + 8 = 16."
+       },
+       {
+        "emoji": "🧱",
+        "ask": "What is half of 18?",
+        "right": "9",
+        "wrong": [
+         "16",
+         "8"
+        ],
+        "because": "Two equal parts. 9 + 9 = 18."
+       }
+      ]
+     }
+    },
+    {
+     "id": "part:around",
+     "symbol": "Halves around us",
+     "emoji": "⏰",
+     "quiz": {
+      "teach": "Halves and quarters are not only on a plate. We use them for time, for milk and for the way to school.",
+      "hint": "Two halves make a whole. Four quarters make a whole.",
+      "skill": "CALCULATING",
+      "show": [
+       {
+        "emoji": "⏰",
+        "text": "Half an hour"
+       },
+       {
+        "emoji": "🥛",
+        "text": "Half a litre of milk"
+       },
+       {
+        "emoji": "🍕",
+        "text": "A quarter of a pizza"
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🍕",
+        "ask": "You eat one half of a roti. How much is left?",
+        "right": "one half",
+        "wrong": [
+         "one quarter",
+         "nothing"
+        ],
+        "because": "Two halves make a whole one."
+       },
+       {
+        "emoji": "🍕",
+        "ask": "A pizza is cut into 4 equal pieces. What is one piece called?",
+        "right": "a quarter",
+        "wrong": [
+         "a half",
+         "a whole"
+        ],
+        "because": "Four quarters make a whole one."
+       },
+       {
+        "emoji": "🥛",
+        "ask": "How many half litres make one litre of milk?",
+        "right": "two",
+        "wrong": [
+         "four",
+         "three"
+        ],
+        "because": "Two halves make a whole."
+       },
+       {
+        "emoji": "⏰",
+        "ask": "One hour has 60 minutes. How long is half an hour?",
+        "right": "30 minutes",
+        "wrong": [
+         "15 minutes",
+         "50 minutes"
+        ],
+        "because": "Two equal parts. 30 + 30 = 60."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "An apple is cut into quarters. You eat one. How many quarters are left?",
+        "right": "three quarters",
+        "wrong": [
+         "two quarters",
+         "one quarter"
+        ],
+        "because": "There were four. 4 − 1 = 3."
+       },
+       {
+        "emoji": "📏",
+        "ask": "The way to school is 2 kilometres. You are half way. How far have you gone?",
+        "right": "1 kilometre",
+        "wrong": [
+         "4 kilometres",
+         "half a kilometre"
+        ],
+        "because": "Two equal parts. 1 + 1 = 2."
+       },
+       {
+        "emoji": "🍫",
+        "ask": "Which is more of the same bar of chocolate?",
+        "right": "half of it",
+        "wrong": [
+         "a quarter of it",
+         "none of it"
+        ],
+        "because": "In a half there are two quarters."
+       }
+      ]
      }
     }
    ],
@@ -14737,6 +15142,208 @@
        }
       ]
      }
+    },
+    {
+     "id": "made:change",
+     "symbol": "Hot, cold and changed",
+     "emoji": "🧊",
+     "quiz": {
+      "teach": "Heat and cold change things. Ice turns into water when it gets warm. Some things can change back, and some cannot.",
+      "hint": "What does the heat do? Can it go back?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🧊",
+        "text": "Ice melts when it is warm."
+       },
+       {
+        "emoji": "🍫",
+        "text": "Chocolate gets soft in the sun."
+       },
+       {
+        "emoji": "🥚",
+        "text": "A boiled egg stays hard."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🧊",
+        "ask": "An ice cube lies in the sun. What does it turn into?",
+        "right": "water",
+        "wrong": [
+         "sand",
+         "milk"
+        ],
+        "because": "Ice is water that is frozen."
+       },
+       {
+        "emoji": "❄️",
+        "ask": "You put water into the freezer. What does it turn into?",
+        "right": "ice",
+        "wrong": [
+         "steam",
+         "salt"
+        ],
+        "because": "When it is very cold, water gets hard."
+       },
+       {
+        "emoji": "🍫",
+        "ask": "Chocolate has melted in your bag. How does it get hard again?",
+        "right": "you cool it",
+        "wrong": [
+         "you shake it",
+         "you warm it more"
+        ],
+        "because": "Melted chocolate can go back."
+       },
+       {
+        "emoji": "🥚",
+        "ask": "An egg is boiled. Can it get runny again?",
+        "right": "no, it stays hard",
+        "wrong": [
+         "yes, when it cools",
+         "yes, in the night"
+        ],
+        "because": "Some changes cannot go back."
+       },
+       {
+        "emoji": "🍞",
+        "ask": "Dough goes into the hot oven. What comes out?",
+        "right": "bread",
+        "wrong": [
+         "dough",
+         "flour"
+        ],
+        "because": "Baking changes the dough for good."
+       },
+       {
+        "emoji": "🕯️",
+        "ask": "A candle burns. What happens to it?",
+        "right": "it gets shorter",
+        "wrong": [
+         "it gets longer",
+         "it gets wet"
+        ],
+        "because": "The wax melts and is used up by the flame."
+       },
+       {
+        "emoji": "🍲",
+        "ask": "Soup is boiling. What goes up from the pot?",
+        "right": "steam",
+        "wrong": [
+         "smoke from a car",
+         "snow"
+        ],
+        "because": "Very hot water turns into steam. Keep your hands away."
+       }
+      ]
+     }
+    },
+    {
+     "id": "made:magnet",
+     "symbol": "Does a magnet pull it?",
+     "emoji": "🧲",
+     "quiz": {
+      "teach": "A magnet pulls things made of iron, and most things made of steel. It does not pull wood, paper or plastic.",
+      "hint": "What is it made of? Is there iron in it?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "📎",
+        "text": "A paper clip jumps to the magnet."
+       },
+       {
+        "emoji": "✏️",
+        "text": "A wooden pencil stays where it is."
+       },
+       {
+        "emoji": "🧲",
+        "text": "Two magnets can pull or push each other."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "📎",
+        "ask": "What will a magnet pull?",
+        "right": "a steel paper clip",
+        "wrong": [
+         "a paper boat",
+         "a leaf"
+        ],
+        "because": "There is iron in steel."
+       },
+       {
+        "emoji": "✏️",
+        "ask": "A magnet is near a wooden pencil. What happens?",
+        "right": "nothing",
+        "wrong": [
+         "the pencil jumps to it",
+         "the pencil melts"
+        ],
+        "because": "A magnet does not pull wood."
+       },
+       {
+        "emoji": "🧸",
+        "ask": "Which of these does a magnet not pull?",
+        "right": "a rubber ball",
+        "wrong": [
+         "an iron nail",
+         "a steel pin"
+        ],
+        "because": "There is no iron in rubber."
+       },
+       {
+        "emoji": "🔨",
+        "ask": "Iron nails have fallen into the sand. What helps you to find them?",
+        "right": "a magnet",
+        "wrong": [
+         "a spoon of water",
+         "a feather"
+        ],
+        "because": "The magnet pulls the iron out of the sand."
+       },
+       {
+        "emoji": "🧲",
+        "ask": "What is a magnet on the fridge good for?",
+        "right": "it holds a note",
+        "wrong": [
+         "it cools the milk",
+         "it cooks rice"
+        ],
+        "because": "The magnet sticks to the steel door and the paper is held between them."
+       },
+       {
+        "emoji": "🧭",
+        "ask": "A compass has a small magnet inside. What does it show?",
+        "right": "where north is",
+        "wrong": [
+         "what time it is",
+         "how heavy you are"
+        ],
+        "because": "The needle turns until it points north and south."
+       },
+       {
+        "emoji": "📱",
+        "ask": "Why do we keep strong magnets away from a phone or a bank card?",
+        "right": "they can harm it",
+        "wrong": [
+         "they make it dirty",
+         "they make it sing"
+        ],
+        "because": "Some parts work with tiny magnets."
+       },
+       {
+        "emoji": "🦷",
+        "ask": "May you put a small magnet into your mouth?",
+        "right": "no, never",
+        "wrong": [
+         "yes, if it is clean",
+         "only a red one"
+        ],
+        "because": "Swallowed magnets are very dangerous. Tell a grown-up at once."
+       }
+      ]
+     }
     }
    ]
   },
@@ -15141,6 +15748,198 @@
          "butter"
         ],
         "because": "Tamarind makes food sour too."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:animals",
+     "symbol": "Animals of our country",
+     "emoji": "🐘",
+     "quiz": {
+      "teach": "Many wild animals live in India. Some live in the forest, some in the desert, some in the snow.",
+      "hint": "Think of where it lives.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐘",
+        "text": "Elephants live in the forests of Karnataka."
+       },
+       {
+        "emoji": "🦁",
+        "text": "Lions live in Gujarat."
+       },
+       {
+        "emoji": "🐪",
+        "text": "Camels live in Rajasthan."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🦁",
+        "ask": "In which state do wild lions live in India?",
+        "right": "Gujarat",
+        "wrong": [
+         "Kerala",
+         "Goa"
+        ],
+        "because": "They live in and around the Gir forest."
+       },
+       {
+        "emoji": "🐘",
+        "ask": "Where can you see wild elephants in Karnataka?",
+        "right": "in the forest",
+        "wrong": [
+         "in the desert",
+         "in the snow"
+        ],
+        "because": "Bandipur and Nagarahole are forests with many elephants."
+       },
+       {
+        "emoji": "🐪",
+        "ask": "Which animal carries people in the desert of Rajasthan?",
+        "right": "a camel",
+        "wrong": [
+         "a tiger",
+         "a duck"
+        ],
+        "because": "Its wide feet do not sink into the sand."
+       },
+       {
+        "emoji": "🐅",
+        "ask": "What does a tiger eat?",
+        "right": "meat",
+        "wrong": [
+         "grass",
+         "honey"
+        ],
+        "because": "A tiger hunts deer and other animals."
+       },
+       {
+        "emoji": "🐊",
+        "ask": "Where does the long, thin-nosed gharial live?",
+        "right": "in rivers",
+        "wrong": [
+         "in trees",
+         "in the snow"
+        ],
+        "because": "The gharial catches fish with its thin nose."
+       },
+       {
+        "emoji": "🐍",
+        "ask": "The king cobra is a very long snake. What do you do when you see a snake?",
+        "right": "keep still and move away slowly",
+        "wrong": [
+         "touch it",
+         "throw a stone"
+        ],
+        "because": "Leave a snake alone and tell a grown-up."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "Why are there parks where nobody may hunt?",
+        "right": "to keep wild animals safe",
+        "wrong": [
+         "to grow rice",
+         "to park cars"
+        ],
+        "because": "There the animals have food, water and rest."
+       }
+      ]
+     }
+    },
+    {
+     "id": "india:play",
+     "symbol": "Games, music and dance",
+     "emoji": "🏏",
+     "quiz": {
+      "teach": "In India people play, sing and dance in many ways. Some games are very old.",
+      "hint": "Think of the game or the sound.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🏏",
+        "text": "Cricket is played with a bat and a ball."
+       },
+       {
+        "emoji": "🥁",
+        "text": "The tabla is a pair of drums."
+       },
+       {
+        "emoji": "💃",
+        "text": "Yakshagana is a dance play from Karnataka."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🏏",
+        "ask": "What do you need for cricket?",
+        "right": "a bat and a ball",
+        "wrong": [
+         "a net and a fish",
+         "a rope and a bell"
+        ],
+        "because": "The batter hits the ball and runs."
+       },
+       {
+        "emoji": "🥁",
+        "ask": "What is a tabla?",
+        "right": "a pair of drums",
+        "wrong": [
+         "a sweet",
+         "a boat"
+        ],
+        "because": "It is played with fingers and hands."
+       },
+       {
+        "emoji": "🪁",
+        "ask": "What do many people fly in January, at Sankranti?",
+        "right": "kites",
+        "wrong": [
+         "aeroplanes",
+         "balloons"
+        ],
+        "because": "The sky over many towns is full of colours then."
+       },
+       {
+        "emoji": "💃",
+        "ask": "What do the dancers of Yakshagana wear?",
+        "right": "big, bright costumes",
+        "wrong": [
+         "raincoats",
+         "school bags"
+        ],
+        "because": "They tell old stories with dance, drums and words."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "In kabaddi a player runs to the other side. What does the player say all the time?",
+        "right": "kabaddi, kabaddi",
+        "wrong": [
+         "one, two, three",
+         "good night"
+        ],
+        "because": "It has to be said in one breath."
+       },
+       {
+        "emoji": "🎲",
+        "ask": "Snakes and ladders is an old game from India. What does a ladder do?",
+        "right": "it takes you up",
+        "wrong": [
+         "it takes you down",
+         "it ends the game"
+        ],
+        "because": "A snake takes you down."
+       },
+       {
+        "emoji": "🎵",
+        "ask": "What is a veena?",
+        "right": "an instrument with strings",
+        "wrong": [
+         "a drum",
+         "a hat"
+        ],
+        "because": "The player plucks the strings with the fingers."
        }
       ]
      }
