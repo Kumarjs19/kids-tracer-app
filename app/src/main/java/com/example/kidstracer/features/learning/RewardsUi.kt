@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.learning
 
+import com.example.kidstracer.ui.Comfort
 import com.example.kidstracer.ui.Text
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -45,6 +46,7 @@ private val confettiColours = listOf(Color(0xFFFF9570), Color(0xFFFFD54F), Color
 /** A short burst of paper pieces. Purely decorative, so it is hidden from screen readers by carrying no description. */
 @Composable
 fun Confetti(play: Boolean, modifier: Modifier = Modifier) {
+    if (Comfort.calm) return
     val t = remember { Animatable(0f) }
     LaunchedEffect(play) { if (play) { t.snapTo(0f); t.animateTo(1f, tween(2600, easing = LinearOutSlowInEasing)) } }
     val bits = remember { List(64) { Triple(Random.nextFloat() * 6.28f, 0.35f + Random.nextFloat() * 0.65f, confettiColours[it % confettiColours.size]) } }
@@ -92,9 +94,9 @@ fun DailyAdventure(done: Int, celebrate: Boolean = false, modifier: Modifier = M
 
 /** Home card: one clear next step plus today's progress, so a child never meets a menu first. */
 @Composable
-fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: () -> Unit, onStickers: () -> Unit, modifier: Modifier = Modifier) {
+fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val plan = remember(content) { content?.let { DayPlans(store).today(it, learner) }.orEmpty() }
@@ -103,18 +105,15 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
     val more = remember(content) { if (content == null || now != null) null else NextUp.pick(content, MasteryTracker(store).all(learner), System.currentTimeMillis(), Placement(store).all(learner), PlanBook(store).of(learner)?.journeys.orEmpty().toSet()) }
     // Offered while a child is new. Later it stays on the list of lessons.
     val isNew = remember { MasteryTracker(store).all(learner).size < 3 && Placement(store).all(learner).isEmpty() }
-    val rewards = remember { RewardBook(store) }
     Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (plan.isNotEmpty() && now == null) "Today's plan is done 🌟" else "Today's plan", style = MaterialTheme.typography.titleLarge)
-            plan.forEach { PlanRow(it, now = it == now) }
+            if (plan.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { plan.forEach { PlanStep(it, now = it == now, Modifier.weight(1f)) } }
             now?.pick?.let { pick ->
-                Text(pick.item.emoji, fontSize = 56.sp)
-                Text(
-                    if (pick.revision) "Let's remember ${pick.item.name}!" else "Next: ${pick.journey.title} – ${pick.item.name}",
-                    style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
-                )
-                if (pick.why.isNotEmpty()) Text(pick.why, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(pick.item.emoji, fontSize = 40.sp)
+                    Text(if (pick.revision) "Let's remember ${pick.item.name}!" else "Next: ${pick.journey.title} – ${pick.item.name}", Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                }
                 PrimaryActionButton("▶  Play", { onStart(pick) }, Modifier.fillMaxWidth())
             }
             if (plan.isNotEmpty() && now == null) {
@@ -124,23 +123,20 @@ fun NextUpCard(onStart: (NextUp.Pick) -> Unit, onCheck: () -> Unit, onCheckUp: (
             val checkUp = remember(content) { content != null && CheckUp.ready(content, MasteryTracker(store).all(learner), CheckUpBook(store).last(learner), System.currentTimeMillis()) }
             if (checkUp) OutlinedButton(onClick = onCheckUp, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🏅  Show what you know") }
             if (isNew) OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🧭  Find my starting place") }
-            val count = remember { rewards.stickers(learner).size }
-            OutlinedButton(onClick = onStickers, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("🌻  My garden and stickers ($count)") }
         }
     }
 }
 
 /** One lesson of today's plan: a tick when it is done, and a coloured background when it is next. */
 @Composable
-private fun PlanRow(step: DayStep, now: Boolean) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (now) Color(0xFFFFF3E0) else Color.Transparent).padding(horizontal = 12.dp, vertical = 8.dp)
+private fun PlanStep(step: DayStep, now: Boolean, modifier: Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(12.dp)).background(if (now) Color(0xFFFFF3E0) else Color.Transparent).padding(4.dp)
             .semantics(mergeDescendants = true) { stateDescription = if (step.done) "done" else if (now) "next" else "later" },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(if (step.done) "✅" else step.part.emoji, fontSize = 24.sp)
-        Text(step.part.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Text(step.pick.item.name, Modifier.widthIn(max = 110.dp), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
+        Text(step.part.label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -168,7 +164,7 @@ private fun GardenView(stickers: Int) {
 @Composable
 fun StickerBookScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val content = remember { runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val content = remember { LessonFiles.journeys(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val stickers = remember { RewardBook(store).stickers(learner) }

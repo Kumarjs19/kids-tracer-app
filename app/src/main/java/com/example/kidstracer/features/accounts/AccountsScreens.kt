@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.accounts
 
+import com.example.kidstracer.ui.LockAfterAway
 import com.example.kidstracer.ui.Text
 import com.example.kidstracer.ui.counted
 import androidx.activity.compose.BackHandler
@@ -250,6 +251,7 @@ fun MyAssignmentsScreen(onBack: () -> Unit) {
 fun TeacherDeskScreen(onBack: () -> Unit) {
     var unlocked by rememberSaveable { mutableStateOf(false) }
     if (!unlocked) { PinGate(onUnlocked = { unlocked = true }, onBack = onBack); return }
+    LockAfterAway { unlocked = false }
 
     val progress = rememberProgressRepository()
     val classes = rememberClassRepository()
@@ -315,11 +317,12 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             1 -> ReviewList(subs, students, classes.assignments(), pending, { waiting -> CraftReview(students, waiting, version) { version++ } }) { reviewing = it }
             2 -> {
                 Button(onClick = { creating = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("＋  New assignment") }
-                val all = classes.assignments()
+                val all = remember(version) { classes.assignments() }
+                val sentIn = remember(subs) { subs.map { it.assignmentId to it.studentId }.toSet() }
                 if (all.isEmpty()) Text("No assignments yet. Make one, then choose a grade or students.")
                 all.forEach { a ->
                     val targets = students.filter { a.appliesTo(it) }
-                    val done = targets.count { classes.status(a.id, it.id) != ReviewStatus.NOT_STARTED }
+                    val done = targets.count { (a.id to it.id) in sentIn }
                     OutlinedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(a.spec.title, style = MaterialTheme.typography.titleMedium)

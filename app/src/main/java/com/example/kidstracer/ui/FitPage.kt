@@ -1,5 +1,7 @@
 package com.example.kidstracer.ui
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,6 +15,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,7 +61,7 @@ fun InPage(content: @Composable () -> Unit) = CompositionLocalProvider(LocalFoot
 
 /**
  * A page that a child sees without scrolling, on every phone. The big button and what Tutu says stand at the bottom edge. The rest is
- * drawn a little smaller when it would not fit. Only a page that is much too long still scrolls, and its button stays in view.
+ * drawn a little smaller when it would not fit. On a phone held sideways they stand at the right edge instead, because height is what is missing there. Only a page that is much too long still scrolls, and its button stays in view.
  */
 @Composable
 fun FitPage(
@@ -69,10 +73,15 @@ fun FitPage(
     var scale by remember { mutableFloatStateOf(1f) }
     var room by remember { mutableIntStateOf(0) }
     val high = pageHeight()
-    Column(modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalFoot provides foot) {
+    val sideways = high < 480.dp && LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    // What is drawn smaller still answers to a finger as if it had its full size.
+    val touch = LocalViewConfiguration.current
+    val roomy = remember(touch, scale) { object : ViewConfiguration by touch { override val minimumTouchTargetSize get() = touch.minimumTouchTargetSize / scale } }
+
+    @Composable fun Rest(m: Modifier) {
+        CompositionLocalProvider(LocalFoot provides foot, LocalViewConfiguration provides roomy) {
             Column(
-                Modifier.weight(1f).fillMaxWidth()
+                m
                     .layout { m, c -> room = c.maxHeight; m.measure(c).let { p -> layout(p.width, p.height) { p.place(0, 0) } } }
                     .verticalScroll(scroll)
                     .layout { m, c ->
@@ -87,14 +96,23 @@ fun FitPage(
                 horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(gap), content = content,
             )
         }
+    }
+    @Composable fun Below(m: Modifier) {
         if (foot.said.isNotEmpty() || foot.buttons.isNotEmpty()) InPage {
-            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(m.background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp).padding(top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
                 // Long words of Tutu never push the button off the screen.
-                if (foot.said.isNotEmpty()) Column(Modifier.heightIn(max = high * 0.3f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { foot.said.forEach { it() } }
+                if (foot.said.isNotEmpty()) Column(Modifier.heightIn(max = high * if (sideways) 0.55f else if (high < 700.dp) 0.24f else 0.3f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) { foot.said.forEach { it() } }
                 foot.buttons.forEach { it() }
             }
         }
     }
+    if (sideways) CompositionLocalProvider(LocalLayoutDirection provides if (Comfort.leftHanded) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        // Only the two sides change places. Inside them everything still goes from left to right.
+        Row(modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Rest(Modifier.weight(1f).fillMaxHeight()); Below(Modifier.width(230.dp).fillMaxHeight()) }
+        }
+    }
+    else Column(modifier.fillMaxSize()) { Rest(Modifier.weight(1f).fillMaxWidth()); Below(Modifier.fillMaxWidth()) }
 }
 
 /** The answers of one question, next to each other when they are short. [button] draws answer number n. */

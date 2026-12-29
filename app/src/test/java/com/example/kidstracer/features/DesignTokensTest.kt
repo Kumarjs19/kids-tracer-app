@@ -35,6 +35,11 @@ class DesignTokensTest {
         assertEquals(0x000000, T.blend(0xFFFFFF, 0x000000, 0.0))
     }
 
+    @Test fun starsAndWarningsCanBeSeenOnEveryTile() {
+        for (bg in T.TILES + T.WHITE + T.IVORY) for (star in listOf(T.STAR, T.STAR_TO_COME)) assertTrue("star on #${bg.toString(16)} = ${T.contrast(star, bg)}", T.contrast(star, bg) >= if (star == T.STAR || bg != 0x81C784) 4.5 else 3.0)
+        assertTrue("warning", T.contrast(T.WARNING, 0xFFF3E0) >= 4.5)
+    }
+
     @Test fun touchTargetIsLargeEnoughForChildren() { assertTrue(T.MIN_TOUCH_DP >= 48) }
 
     @Test fun effortAlwaysEarnsAStarAndHelpedLessonsStillEarnMore() {

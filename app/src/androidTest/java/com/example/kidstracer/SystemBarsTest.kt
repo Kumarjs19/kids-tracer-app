@@ -48,8 +48,8 @@ class SystemBarsTest {
     @After fun stop() = app.close()
 
     private fun waitFor(m: SemanticsMatcher) = ui.waitUntil(20_000) { ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
-    private fun tap(text: String) {
-        val m = hasText(text, substring = true) and hasClickAction()
+    private fun tap(text: String, exact: Boolean = false) {
+        val m = hasText(text, substring = !exact) and hasClickAction()
         waitFor(m); runCatching { ui.onNode(m).performScrollTo() }; ui.onNode(m).performClick(); ui.waitForIdle()
     }
     private fun back() { app.onActivity { it.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
@@ -89,10 +89,12 @@ class SystemBarsTest {
         waitFor(hasText("Today's plan", substring = true)); clear("home")
         app.onActivity { a -> WindowCompat.getInsetsController(a.window, a.window.decorView).let { assertTrue("dark signs on the light bars", it.isAppearanceLightStatusBars && (Build.VERSION.SDK_INT < 26 || it.isAppearanceLightNavigationBars)) } }
         if (Build.VERSION.SDK_INT >= 35) assertTrue("this phone should draw behind the bars", insets(WindowInsetsCompat.Type.systemBars()).let { it.top > 0 && it.bottom > 0 })
-        for ((card, name) in listOf(
-            "Letters, words, stories" to "reading", "Numbers & sums" to "maths", "Letters, words, numbers" to "kannada", "Trace & practise" to "worksheets",
-            "Trace a picture" to "drawing", "Colouring" to "colouring", "Make something" to "crafts", "My assignments" to "assignments", "Maths quiz by voice" to "quiz", "Abacus" to "abacus",
-        )) { tap(card); clear(name); back(); waitFor(hasText("Today's plan", substring = true)) }
+        for (subject in listOf("Reading", "Maths", "Writing", "Shapes", "Science", "Kannada")) { tap(subject, exact = true); clear(subject.lowercase()); back(); waitFor(hasText("Today's plan", substring = true)) }
+        tap("Play and make"); clear("play")
+        for ((card, name) in listOf("trace a picture" to "drawing", "Colouring" to "colouring", "Make something" to "crafts", "Abacus" to "abacus", "Maths quiz by voice" to "quiz", "My assignments" to "assignments")) {
+            tap(card); clear(name); back(); waitFor(hasText("Play and make") and !hasClickAction())
+        }
+        back(); waitFor(hasText("Today's plan", substring = true))
         tap("For grown-ups"); tap("Ask the Maths Teacher"); clear("teacher"); back()
     }
 
@@ -104,7 +106,7 @@ class SystemBarsTest {
     }
 
     @Test fun theWritingPageUsesTheWholeScreenAndComesBack() {
-        tap("Trace & practise"); tap("Write on the full worksheet"); clear("page")
+        tap("Writing", exact = true); tap("Worksheets"); clear("worksheets"); tap("Write on the full worksheet"); clear("page")
         tap("Full"); SystemClock.sleep(1000); clear("page_full")
         tap("Exit"); SystemClock.sleep(1000); clear("page_after")
     }

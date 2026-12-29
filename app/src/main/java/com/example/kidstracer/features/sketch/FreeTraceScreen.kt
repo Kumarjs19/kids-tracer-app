@@ -103,6 +103,7 @@ fun FreeTraceScreen(onBack: () -> Unit) {
         }
     }
 
+    // The photo is only needed until it is on the screen, so it does not stay on the phone.
     val photoFile = remember { File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "trace_photo.jpg") } }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         if (!ok) { photoFile.delete(); return@rememberLauncherForActivityResult }

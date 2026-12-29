@@ -2,6 +2,7 @@
 
 package com.example.kidstracer.features.worksheet.ui
 
+import com.example.kidstracer.ui.Comfort
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.kidstracer.ui.Text
@@ -80,12 +81,12 @@ fun PaperTraceScreen(
     }
     var savedMsg by remember { mutableStateOf(if (saver.loadPaper(learner, spec) != null) "Continuing your saved work" else "") }
     fun persist() {
-        saver.savePaper(learner, spec, sketches.map { it.strokes })
+        saver.savePaperSoon(learner, spec, sketches.map { it.strokes })
         savedMsg = "Saved ✓"
     }
     BackHandler { persist(); onBack() }
     var sent by remember { mutableStateOf(false) }
-    DisposableEffect(plan) { onDispose { if (!sent) saver.savePaper(learner, spec, sketches.map { it.strokes }) } }
+    DisposableEffect(plan) { onDispose { if (!sent) saver.savePaperSoon(learner, spec, sketches.map { it.strokes }) } }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
     var pen by remember { mutableStateOf(true) }
@@ -196,7 +197,7 @@ fun PaperTraceScreen(
     if (landscape) {
         // Landscape: the page takes the whole height, the tools sit in a side panel.
         Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PageArea(Modifier.weight(1f).fillMaxHeight())
+            if (!Comfort.leftHanded) PageArea(Modifier.weight(1f).fillMaxHeight())
             Column(Modifier.width(190.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (!fullScreen) {
                     TextButton(onClick = { persist(); onBack() }) { Text("‹ Back") }
@@ -214,6 +215,7 @@ fun PaperTraceScreen(
                 if (savedMsg.isNotEmpty()) Text(savedMsg, style = MaterialTheme.typography.bodySmall, color = Color(0xFF2E7D32))
                 if (!fullScreen) Text(hint, style = MaterialTheme.typography.bodySmall)
             }
+            if (Comfort.leftHanded) PageArea(Modifier.weight(1f).fillMaxHeight())
         }
     } else {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

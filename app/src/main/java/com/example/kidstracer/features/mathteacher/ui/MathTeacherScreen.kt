@@ -1,5 +1,6 @@
 package com.example.kidstracer.features.mathteacher.ui
 
+import com.example.kidstracer.ui.KidsColors
 import com.example.kidstracer.ui.Text
 import android.Manifest
 import android.content.pm.PackageManager
@@ -151,6 +152,6 @@ private fun prettyExpression(e: String): String =
 @Composable
 private fun Notice(text: String) {
     Surface(color = Color(0xFFFFF3E0), shape = MaterialTheme.shapes.small) {
-        Text(text, Modifier.padding(12.dp), color = Color(0xFFE65100))
+        Text(text, Modifier.padding(12.dp), color = KidsColors.warning)
     }
 }

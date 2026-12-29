@@ -92,7 +92,7 @@ private fun daysUntil(ms: Long, now: Long): Int = (((ms - now) + MasteryTracker.
 @Composable
 private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
     val n = when (m) { null -> 0; Mastery.INTRODUCED, Mastery.PRACTISING -> 1; Mastery.DEVELOPING -> 2; Mastery.MASTERED, Mastery.RETAINED -> 3 }
-    Text("★★★".take(n) + "☆☆☆".take(3 - n), fontSize = size, color = if (n == 0) Color(0xFF9A8F7B) else Color(0xFFB26A00), modifier = Modifier.semantics { contentDescription = m?.label ?: "New" })
+    Text("★★★".take(n) + "☆☆☆".take(3 - n), fontSize = size, color = if (n == 0) KidsColors.starToCome else KidsColors.star, modifier = Modifier.semantics { contentDescription = m?.label ?: "New" })
 }
 
 /**
@@ -104,7 +104,7 @@ private fun LevelStars(m: Mastery?, size: TextUnit = 18.sp) {
 fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: String? = null, startRevision: Boolean = false, path: String? = null, onCheck: () -> Unit = {}, onShelf: () -> Unit = {}, onWords: () -> Unit = {}, onSentences: () -> Unit = {}) {
     val context = LocalContext.current
     val content = remember {
-        runCatching { Content.parse(context.assets.open("learning_journeys.json").bufferedReader().use { it.readText() }) }.getOrNull()
+        LessonFiles.journeys(context)
     }
     val progress = remember { ProgressRepository(SharedPrefsStore(context)) }
     val student = remember { progress.current() }
@@ -235,7 +235,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                             Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
                                 .background(levelColor(levels[it.id]?.level)).clickable { itemId = it.id; revision = false },
                             contentAlignment = Alignment.Center,
-                        ) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(it.symbol, fontSize = if (it.symbol.length > 2) 18.sp else 28.sp); LevelStars(levels[it.id]?.level, 10.sp) } }
+                        ) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(it.symbol, fontSize = if (it.symbol.length > 2) 18.sp else 28.sp); LevelStars(levels[it.id]?.level, 13.sp) } }
                     }
                     repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
                 }

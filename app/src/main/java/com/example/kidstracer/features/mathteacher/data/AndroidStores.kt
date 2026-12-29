@@ -39,3 +39,12 @@ object InstallId {
     fun get(store: KeyValueStore): String =
         store.getString("install_id") ?: UUID.randomUUID().toString().also { store.putString("install_id", it) }
 }
+
+/** The grown-ups' PIN on this phone. */
+fun parentPin(ctx: Context): ParentPin = ctx.applicationContext.let { app ->
+    ParentPin(
+        SharedPrefsStore(app), now = { System.currentTimeMillis() }, upMs = { android.os.SystemClock.elapsedRealtime() },
+        // Counted by Android 7 and newer. Before that only the clock is left.
+        start = { android.provider.Settings.Global.getInt(app.contentResolver, "boot_count", 0) },
+    )
+}

@@ -349,7 +349,7 @@ class ProfileAndLifecycleTest {
     @Test fun oneBrokenEntryDoesNotTakeTheOthersWithIt() {
         val st = AStore(); val w = SavedWork(st); val good = AssignmentSpec(title = "T", input = "cat"); val bad = AssignmentSpec(title = "T", input = "sun")
         w.savePosition("kid", good, TracePosition(0, 1, 2)); w.savePosition("kid", bad, TracePosition(0, 0, 1))
-        st.putString("saved_work_v1", st.getString("saved_work_v1")!!.replace("\"pos\":[0,0,1]", "\"pos\":\"?\""))
+        st.putString("saved_work_v1_kid", st.getString("saved_work_v1_kid")!!.replace("\"pos\":[0,0,1]", "\"pos\":\"?\""))
         assertEquals(TracePosition(0, 1, 2), w.loadPosition("kid", good)); assertEquals(null, w.loadPosition("kid", bad))
     }
 

@@ -104,6 +104,7 @@ import com.example.kidstracer.features.learning.PlanBook
 import com.example.kidstracer.features.learning.ShapeKind
 import com.example.kidstracer.features.mathteacher.data.ParentPin
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onRoot
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.After
@@ -172,6 +173,17 @@ class LessonFlowTest {
         tap("1", exact = true)                       // right this time, but the first answer stands
         assertEquals(StepKind.COUNT, saved().kind)
         assertEquals(listOf(false), saved().answers.map { it.correct })
+    }
+
+    @Test fun aCalmScreenAndButtonsForTheLeftHandAreKept() {
+        picture("home"); tap("For grown-ups"); tap("Calm screen"); tap("Left-handed"); picture("comfort")
+        com.example.kidstracer.ui.Comfort.run { assertTrue(calm && leftHanded); app.recreate(); assertTrue(calm && leftHanded) }
+        openLesson("Numbers to maths", "3")
+        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; ui.waitForIdle(); tap("Next", exact = true)
+        val answer = ui.onNode(hasText("3") and hasClickAction()); answer.performClick(); ui.waitForIdle(); picture("lefthand")
+        val next = ui.onNode(hasText("Next") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue("$next", next.right < ui.onRoot().fetchSemanticsNode().size.width / 2)
+        app.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }; ui.waitForIdle()
     }
 
     @Test fun backInTracingLeavesTheLessonAndSkipMovesOn() {
@@ -376,20 +388,20 @@ class LessonFlowTest {
     private fun back() { app.onActivity { it.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
 
     @Test fun backGoesOneStepAtATime() {
-        tap("Geometry & algebra"); tap("Geometry", exact = true); tap("Count the sides", exact = true); waitFor("A side is a straight line")
+        tap("Shapes", exact = true); tap("Geometry", exact = true); tap("Count the sides", exact = true); waitFor("A side is a straight line")
         back(); waitFor("Fold it in half"); waitFor("Sides, corners, folding and joining.")
         back(); waitFor("Algebra with shapes")
         back(); waitFor("Today's plan")
         tap("All lessons"); tap("Find my starting place"); waitFor("‹ Back"); back(); waitFor("What would you like to learn today?")
         back(); waitFor("Today's plan")
-        tap("From lines to sentences"); waitFor("Warm up your hand"); tap("Worksheets"); waitFor("Quick start"); back(); tap("Letters and numbers"); waitFor("c  o  a"); back(); waitFor("Warm up your hand"); back(); waitFor("Today's plan")
+        tap("Writing", exact = true); waitFor("Warm up your hand"); tap("Worksheets"); waitFor("Quick start"); back(); tap("Letters and numbers"); waitFor("c  o  a"); back(); waitFor("Warm up your hand"); back(); waitFor("Today's plan")
     }
 
     @Test fun shapesStandForNumbers() {
         val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("big_ideas")!!, c.journey("tens_and_ones")!!, c.journey("same_groups")!!) }
-        tap("Geometry & algebra")
+        tap("Shapes", exact = true)
         for (j in journeys) {
-            if (j.id == "tens_and_ones") { back(); tap("Numbers & sums") }
+            if (j.id == "tens_and_ones") { back(); tap("Maths", exact = true) }
             tap(j.title, exact = true)
             for (i in j.items) {
                 tap(i.symbol, exact = true); tap("Next", exact = true); waitFor("1 of 3")
@@ -417,14 +429,14 @@ class LessonFlowTest {
 
     @Test fun picturesOfTheScreens() {
         waitFor("Today's plan"); picture("home")
-        ui.onNode(hasText("Geometry & algebra") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
-        tap("Geometry & algebra"); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
+        ui.onNode(hasText("Shapes") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
+        tap("Shapes", exact = true); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
         tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); back()
         tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
         tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
         val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
         val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
-        tap("Letters, words, stories"); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")
+        tap("Reading", exact = true); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")
         val s = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace())!!
         tap("I read the story"); tap(s.questions[0].wrong[0], exact = true); picture("look")
         s.questions.forEachIndexed { i, q -> tap(q.right, exact = true); if (i > 0) prove(s, q, "prove"); tap("Next", exact = true) }
@@ -432,14 +444,14 @@ class LessonFlowTest {
         ShelfBook(store).save(child(), ShelfPlace(5)); tap("Another story"); val t = StoryShelf.parse(context.assets.open("story_shelf.json").bufferedReader().readText()).next(ShelfPlace(5))!!
         waitFor(t.title); tap("I read the story"); t.questions.forEach { q -> tap(q.right, exact = true); prove(t, q); tap("Next", exact = true) }; inOrder(t, "order")
         tap("Watch the story"); tap("What happens next?"); picture("storm"); back(); back()
-        tap("Letters, words, numbers"); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
+        tap("Kannada", exact = true); picture("kannada"); tap("Vowels 1"); picture("meet"); tap("Next", exact = true); picture("write")
         back(); tap("Vowel signs 2"); picture("sign"); back(); tap("Numbers 2"); picture("number")
         back(); back(); openLesson("📚  First sentences", "The cat is on the bed."); tap("Next", exact = true); tap("🐱 🛏️", exact = true); tap("Next", exact = true)
         ui.waitUntil(15_000) { shown(hasText("What is on the bed?")) || shown(hasText("Where is the cat?")) }
         tap(if (shown(hasText("Where is the cat?"))) "🛏️" else "🐱", exact = true); tap("Next", exact = true); waitFor("lesson done!"); picture("done")
         repeat(13) { RewardBook(store).lessonFinished(child(), "sticker$it", "attempt$it") }
         repeat(3) { if (!shown(hasText("Today's plan"))) back() }
-        tap("My garden and stickers"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
+        tap("My garden"); waitFor("makes your garden grow"); ui.mainClock.advanceTimeBy(2000); picture("garden")
     }
 
     /** One lesson played to the end with only right answers. */
@@ -468,7 +480,7 @@ class LessonFlowTest {
         for ((id, at) in listOf("animal_life" to listOf(0, 1), "fruits_and_seeds" to listOf(1), "word_meanings" to listOf(0, 1), "first_grammar" to listOf(3, 6), "days_and_months" to listOf(0, 1, 3, 4))) {
             val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
         }
-        back(); tap("Letters, words, numbers"); tap("Opposites 1"); picture("knopposite"); back()
+        back(); tap("Kannada", exact = true); tap("Opposites 1"); picture("knopposite"); back()
         tap("Months of the Kannada year 1"); picture("knmonth"); repeat(4) { tap("Next", exact = true) }; picture("knask")
     }
 
@@ -476,7 +488,7 @@ class LessonFlowTest {
         // The word game: the answers are tried one by one, because the words are different every time.
         val ladder = WordLadder.parse(context.assets.open("word_ladder.json").bufferedReader().readText())
         val tries = ladder.levels[0].words.flatMap { listOf(it.word, it.emoji) + it.parts }.distinct()
-        tap("Letters, words, stories"); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
+        tap("Reading", exact = true); tap("Easy, medium or hard"); waitFor("24 new words"); picture("words"); tap("Start", exact = true)
         for (n in 1..WordLadder.ROUND) {
             waitFor("$n of 6"); if (n in listOf(1, 2, 3)) picture("word$n")
             for (o in tries) { val m = hasText(o) and hasClickAction() and isEnabled(); if (!shown(hasText("Next", substring = true) and hasClickAction()) && shown(m)) press(m) }
@@ -488,14 +500,14 @@ class LessonFlowTest {
         }
         waitFor("You read 6 words!"); assertEquals(6, LadderBook(store).of(child()).words.size); picture("wordsend"); back(); back()
 
-        tap("Colouring"); waitFor("Pick a colour")
+        tap("Play and make"); tap("Colouring"); waitFor("Pick a colour")
         val page = ui.onNode(hasContentDescription("House to colour")).performScrollTo()
         page.performTouchInput { click(Offset(width * .4f, height * .22f)) }; ui.waitForIdle()
         assertEquals("the roof", listOf(ShapeKind.TRIANGLE), ColourBook(store).of(child(), Colouring.PICTURES[0]).withIndex().filter { it.value != null }.map { Colouring.PICTURES[0].regions[it.index].kind })
         picture("colour"); tap("By sum"); tap("Rocket"); picture("sums"); tap("House"); picture("sumhouse"); tap("Boat"); picture("sumboat"); tap("Robot"); picture("sumrobot"); back()
 
-        tap("Make something"); picture("crafts"); tap("Paper plate sun"); waitFor("You need"); picture("craft")
-        tap("1.  Colour the paper plate yellow."); assertEquals(setOf(0), CraftBook(store).ticks(child(), "sun_mask")); tap("I made it, without a photo"); waitFor("You made it on"); back(); back()
+        picture("more"); tap("Make something"); picture("crafts"); tap("Paper plate sun"); waitFor("You need"); picture("craft")
+        tap("1.  Colour the paper plate yellow."); assertEquals(setOf(0), CraftBook(store).ticks(child(), "sun_mask")); tap("I made it, without a photo"); waitFor("You made it on"); back(); back(); back()
 
         ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
         tap("For grown-ups"); tap("Teacher desk"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
@@ -507,7 +519,7 @@ class LessonFlowTest {
         tap("One square, four parts", exact = true); waitFor("Whole square: 5 × 5 = 25"); picture("square"); tap("Next", exact = true); picture("square1"); back()
         tap("How steep is it?", exact = true); picture("ramplab"); tap("Next", exact = true); picture("ramp"); back()
         tap("Measure with a shadow", exact = true); picture("shadow"); back(); back(); back()
-        tap("Numbers & sums"); tap("Tens and ones", exact = true)
+        tap("Maths", exact = true); tap("Tens and ones", exact = true)
         tap("Read big numbers", exact = true); picture("tens"); back(); tap("Add two big numbers", exact = true); tap("Next", exact = true); picture("bothtens"); back(); back()
         tap("Same groups", exact = true); tap("Plates with the same", exact = true); tap("Next", exact = true); picture("plates"); back(); tap("Share fairly", exact = true); tap("Next", exact = true); picture("share")
     }
@@ -534,7 +546,7 @@ class LessonFlowTest {
     @Test fun aLetterIsShownWrittenTakenBackAndItsDotIsATap() {
         ClassRepository(store).assign(AssignmentSpec(title = "The letter i", input = "i", repeats = 1), "", listOf(child()), "")
         val g = StrokeLibrary.parse(context.assets.open("kidstracer_stroke_data.json").bufferedReader().readText()).glyph('i')!!
-        tap("My assignments"); tap("Trace step by step"); waitFor("Show me")
+        app.recreate(); tap("My assignments"); tap("Trace step by step"); waitFor("Show me")
         ui.mainClock.autoAdvance = false
         ui.onNode(hasText("Show me", substring = true) and hasClickAction()).performClick(); ui.mainClock.advanceTimeBy(700); picture("showme")
         ui.mainClock.autoAdvance = true; ui.waitForIdle()
@@ -552,18 +564,18 @@ class LessonFlowTest {
         val day = 86_400_000L
         WritingBook(store, { System.currentTimeMillis() - day }).run { add(child(), 'g', 40, 0); add(child(), 'a', 60, 1); finish(child(), "words:cat sun hen") }
         fun write(from: Float) { ui.onNode(hasContentDescription("Lines to write on")).performTouchInput { swipe(Offset(width * from, height * .15f), Offset(width * (from + .1f), height * .3f)) }; ui.waitForIdle() }
-        tap("From lines to sentences"); waitFor("Practise again"); waitFor("g  a"); picture("writing")
+        tap("Writing", exact = true); waitFor("Practise again"); waitFor("g  a"); picture("writing")
         tap("Sentences"); picture("sentences"); tap("The cat sat.", exact = true); waitFor("Follow the grey letters"); picture("linetrace")
         tap("Skip tracing"); waitFor("Now write it yourself"); write(.1f); write(.3f); picture("linewrite"); tap("I'm done"); waitFor("Is there a space"); picture("linelook")
         tap("Yes, finished"); waitFor("Well done!"); picture("linedone"); back()
-        waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
+        back(); waitFor("1 of 6"); tap("On your own"); ui.onAllNodes(hasText("The word for", substring = true) and hasClickAction())[0].performClick(); ui.waitForIdle(); waitFor("Write the word for the picture"); write(.1f); picture("alone"); tap("I'm done"); picture("alonelook"); tap("Yes, finished"); waitFor("Well done!"); back(); back()
         tap("Practise again"); waitFor("Item 1 of 2"); picture("again"); back(); waitFor("Practise again")
     }
 
     @Test fun anAssignmentIsDoneOnThePageOrLetterByLetterAndSeenAgain() {
         val classes = ClassRepository(store)
         classes.assign(AssignmentSpec(title = "Joined words for Grade 1 on Monday", input = "#cursive-words:hen+dog", repeats = 1, dotted = true), "", listOf(child()), "")
-        tap("My assignments"); waitFor("hen dog"); picture("assignment")
+        app.recreate(); tap("My assignments"); waitFor("hen dog"); picture("assignment")
         tap("Write on the worksheet")
         ui.onNode(hasContentDescription("Worksheet page 1")).performTouchInput { swipe(Offset(width * .2f, height * .3f), Offset(width * .6f, height * .4f)) }
         ui.waitForIdle(); picture("paper")
@@ -662,7 +674,7 @@ class LessonFlowTest {
     }
 
     @Test fun aKannadaLetterMustReallyBeWritten() {
-        tap("Letters, words, numbers"); tap("Vowels 1"); tap("Next", exact = true)
+        tap("Kannada", exact = true); tap("Vowels 1"); tap("Next", exact = true)
         waitFor("Write over the letter")
         val paper = ui.onNode(hasContentDescription("Writing space", substring = true)).performScrollTo()
         paper.performTouchInput { swipe(Offset(width * 0.15f, height * 0.88f), Offset(width * 0.4f, height * 0.9f)) }
@@ -701,7 +713,7 @@ class LessonFlowTest {
 
     @Test fun aKannadaLessonIsMetWrittenAndAsked() {
         val kannada = Kannada.parse(context.assets.open("kannada.json").bufferedReader().readText()); val set = kannada.sets[0]
-        tap("Letters, words, numbers"); tap("Vowels 1")
+        tap("Kannada", exact = true); tap("Vowels 1")
         set.items.forEach { waitFor("${it.roman}  ·  ${it.english}"); tap("Next", exact = true); waitFor("Write over the letter"); tap("Skip writing") }
         // With a Kannada voice the letter is only heard, so the answers are tried one by one and the first try counts.
         // Without one the letter is shown, and finding it again counts for nothing.
@@ -753,7 +765,7 @@ class LessonFlowTest {
 
     @Test fun aSentenceIsBuiltFromTiles() {
         val all = SentenceBuilder.parse(context.assets.open("sentences.json").bufferedReader().readText()).levels[0]
-        tap("Letters, words, stories"); tap("Build a sentence")
+        tap("Reading", exact = true); tap("Build a sentence")
         repeat(SentenceBuilder.ROUND) { n ->
             waitFor("Tap the first word.")
             val s = all.first { l -> l.split(' ').all { w -> shown(hasText(w)) } }; val words = s.split(' ')
@@ -802,7 +814,7 @@ class LessonFlowTest {
             }
             inOrder(story); waitFor("You read \"${story.title}\"!")
         }
-        tap("Letters, words, stories"); tap("Stories just for me")
+        tap("Reading", exact = true); tap("Stories just for me")
         read(false); assertEquals(2, ShelfBook(store).of(child()).level)
         tap("Watch the story"); tap("What happens next?"); tap("Another story")
         read(true); assertTrue(ShelfBook(store).of(child()).hard); assertEquals(2, ShelfBook(store).of(child()).level)
@@ -811,7 +823,7 @@ class LessonFlowTest {
     }
 
     @Test fun shapesOpenFromTheHomeScreen() {
-        tap("Geometry & algebra"); tap("Shapes and measuring"); tap("How many corners?")
+        tap("Shapes", exact = true); tap("Shapes and measuring"); tap("How many corners?")
         waitFor("It is round all the way."); tap("Next", exact = true)
         assertEquals(StepKind.SORT, saved().kind)
     }
@@ -881,9 +893,9 @@ class LessonFlowTest {
     }
 
     @Test fun eachSubjectOnTheHomeScreenOpensItsOwnLessons() {
-        tap("Sort & try things"); waitFor("The world around us")
+        tap("Science", exact = true); waitFor("The world around us")
         assertFalse(shown(hasText("Numbers to maths", substring = true)))
-        tap("‹ Back"); tap("Numbers & sums"); waitFor("Numbers to maths")
+        tap("‹ Back"); tap("Maths", exact = true); waitFor("Numbers to maths")
         assertFalse(shown(hasText("The world around us", substring = true)))
         // The last stop is the one furthest down the trail.
         tap("Number patterns"); waitFor("Odd and even, up to 10")

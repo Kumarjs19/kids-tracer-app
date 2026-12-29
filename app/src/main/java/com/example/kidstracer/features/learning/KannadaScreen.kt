@@ -58,7 +58,7 @@ private const val PRACTICE = "practice"
 @Composable
 fun KannadaScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val kannada = remember { runCatching { Kannada.parse(context.assets.open("kannada.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val kannada = remember { LessonFiles.kannada(context) }
     val store = remember { SharedPrefsStore(context) }
     val learner = remember { ProgressRepository(store).current().id }
     val book = remember { KannadaBook(store) }
