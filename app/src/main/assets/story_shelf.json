@@ -607,14 +607,14 @@
     },
     {
      "kind": "THINK",
-     "ask": "Why did the dog want the mug?",
+     "ask": "Why could a drink help the dog?",
      "right": "He is hot.",
      "wrong": [
       "He is red.",
       "He is wet."
      ],
      "line": 1,
-     "because": "A hot dog wants something to drink."
+     "because": "A cool drink helps when you are hot."
     }
    ],
    "show": [
@@ -661,14 +661,14 @@
     },
     {
      "kind": "THINK",
-     "ask": "Who will drive the pig and the dog?",
+     "ask": "Who has the cab that they hop in?",
      "right": "the man",
      "wrong": [
       "the hen",
       "the cat"
      ],
      "line": 0,
-     "because": "They are in the cab, and the cab is the man's."
+     "because": "The first line says that the man has a cab."
     }
    ],
    "show": [
