@@ -26,6 +26,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import com.example.kidstracer.ui.AnswerButton
 import com.example.kidstracer.ui.MascotFeedback
 import com.example.kidstracer.ui.PrimaryActionButton
 import kotlin.math.cos
@@ -42,6 +52,8 @@ internal fun MeetHandsOn(h: HandsOn, title: String, voice: LessonVoice, onNext: 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         if (h.blocks != null) { LongLine(4, "A line that is 4 blocks long"); BlockRow(4) }
+        if (h.clock > 0) ClockFace(ClockTime(6), Modifier.size(180.dp))
+        if (h.prices != null) CoinRow(HandsOnTasks.COINS)
         if (h.turned) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(0, 40, 200).forEach { ShapeView(TurnedShape(ShapeKind.TRIANGLE, it, it % 3, 0.9f), Modifier.size(84.dp)) }
         }
@@ -79,8 +91,8 @@ internal fun MeasuredBars(bars: List<Int>) = Column(Modifier.fillMaxWidth(), ver
 /** Asks [count] things one after another. Each is counted on its own, by the first try. */
 @Composable
 private fun Parts(
-    id: String, count: Int, hint: String, voice: LessonVoice, onHint: () -> Unit, onResult: (part: Int, right: Boolean, helped: Boolean) -> Unit, onNext: () -> Unit,
-    ask: (Int) -> String, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
+    id: String, count: Int, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (part: Int, right: Boolean, helped: Boolean) -> Unit, onNext: () -> Unit,
+    ask: (Int) -> String, speak: (Int) -> String = ask, one: @Composable ColumnScope.(at: Int, solved: Boolean, right: (String) -> Unit, wrong: (String) -> Unit) -> Unit,
 ) {
     var at by rememberSaveable(id) { mutableIntStateOf(0) }
     var solved by rememberSaveable(id, at) { mutableStateOf(false) }
@@ -88,11 +100,11 @@ private fun Parts(
     var helped by rememberSaveable(id, at) { mutableStateOf(false) }
     var note by rememberSaveable(id, at) { mutableStateOf("") }
     val last = at == count - 1
-    LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(ask(at)) }
+    LaunchedEffect(id, at, voice.ready) { if (!solved) voice.say(speak(at)) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(ask(at), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text("${at + 1} of $count", style = MaterialTheme.typography.bodyMedium)
-        if (voice.ready) OutlinedButton(onClick = { voice.say(ask(at)) }) { Text("🔊 Hear it") }
+        if (voice.ready) OutlinedButton(onClick = { voice.say(speak(at)) }) { Text("🔊 Hear it") }
         key(id, at) {
             one(at, solved, { say -> if (!missed) onResult(at, true, helped); solved = true; note = say; voice.say("Yes! $say") },
                 { say -> if (!missed) onResult(at, false, helped); missed = true; note = say; voice.say("Good try! $say") })
@@ -103,15 +115,44 @@ private fun Parts(
         } else {
             if (note.isNotEmpty()) MascotFeedback("Good try! $note", thinking = true)
             TextButton(onClick = { if (!helped) { helped = true; onHint() } }) { Text("💡 Hint") }
-            if (helped) Text(hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            if (helped) Text(hint(at), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** Two letters that make one sound, each with a word. Tap a word to hear it. */
+@Composable
+internal fun MeetTeams(teams: List<LetterTeam>, title: String, voice: LessonVoice, onNext: () -> Unit) {
+    val told = "Sometimes two letters work together and make one sound."
+    fun speak(slow: Boolean = false) = voice.say("$told ${teams.joinToString(" ") { "Listen: ${it.example.word}." }}", slow)
+    LaunchedEffect(title, voice.ready) { speak() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Text(told, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        teams.forEach { t ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).clickable(onClickLabel = "Hear the word") { voice.say(t.example.word, slow = true) }.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(t.letters, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = LINE)
+                Text(t.example.emoji, fontSize = 36.sp)
+                Text(buildAnnotatedString {
+                    t.example.parts.forEach { p -> if (p == t.letters) withStyle(SpanStyle(color = LINE, fontWeight = FontWeight.Bold)) { append(p) } else append(p) }
+                }, fontSize = 36.sp)
+            }
+        }
+        if (voice.ready) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { speak() }) { Text("🔊 Hear it again") }
+            OutlinedButton(onClick = { speak(slow = true) }) { Text("🐢 Slowly") }
+        }
+        PrimaryActionButton("Next", onNext, Modifier.fillMaxWidth())
     }
 }
 
 /** The child lays blocks under a line until they are just as long. */
 @Composable
 internal fun LayBlocksCard(id: String, h: HandsOn, lengths: List<Int>, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
-    Parts(id, lengths.size, h.hint, voice, onHint, onResult, onNext, { "How long is the line? Put blocks under it." }) { at, solved, right, wrong ->
+    Parts(id, lengths.size, { h.hint }, voice, onHint, onResult, onNext, { "How long is the line? Put blocks under it." }) { at, solved, right, wrong ->
         val n = lengths[at]
         var laid by rememberSaveable { mutableIntStateOf(0) }
         // Says how far the blocks reach, which is what a child who sees it can tell.
@@ -133,7 +174,7 @@ internal fun LayBlocksCard(id: String, h: HandsOn, lengths: List<Int>, voice: Le
 /** The child taps things from first to last. A right one gets its number, a wrong one can be tried again. */
 @Composable
 internal fun OrderCard(id: String, h: HandsOn, tasks: List<OrderTask>, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
-    Parts(id, tasks.size, h.hint, voice, onHint, onResult, onNext, { tasks[it].ask }) { at, solved, right, wrong ->
+    Parts(id, tasks.size, { h.hint }, voice, onHint, onResult, onNext, { tasks[it].ask }) { at, solved, right, wrong ->
         val t = tasks[at]
         var done by rememberSaveable { mutableIntStateOf(0) }
         t.right.indices.forEach { i ->
@@ -159,7 +200,7 @@ internal fun OrderCard(id: String, h: HandsOn, tasks: List<OrderTask>, voice: Le
 /** The child marks every shape of one kind, whichever way it is turned. */
 @Composable
 internal fun TurnedCard(id: String, h: HandsOn, tasks: List<ShapeTask>, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
-    Parts(id, tasks.size, h.hint, voice, onHint, onResult, onNext, { tasks[it].ask }) { at, solved, right, wrong ->
+    Parts(id, tasks.size, { h.hint }, voice, onHint, onResult, onNext, { tasks[it].ask }) { at, solved, right, wrong ->
         val t = tasks[at]
         var picked by rememberSaveable { mutableStateOf(setOf<Int>()) }
         t.shapes.indices.chunked(3).forEach { row ->
@@ -200,3 +241,91 @@ private fun ShapeView(s: TurnedShape, modifier: Modifier) = Canvas(modifier) {
         drawPath(Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(c.x + p.x, c.y + p.y) else lineTo(c.x + p.x, c.y + p.y) }; close() }, LINE)
     }
 }
+
+/** Short questions one after another, each with a few answers. For clocks and for letters that work together. */
+@Composable
+internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> String, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
+    Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }) { at, solved, right, wrong ->
+        val q = tasks[at]
+        var missed by rememberSaveable { mutableStateOf(setOf<Int>()) }
+        q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
+        if (q.stimulus.isNotEmpty()) Text(q.stimulus, fontSize = 48.sp, lineHeight = 60.sp, textAlign = TextAlign.Center)
+        q.options.forEachIndexed { i, o ->
+            AnswerButton(o, { if (i == q.answerIndex) right(q.praise) else { missed = missed + i; wrong(q.explanation) } },
+                enabled = !solved && i !in missed, right = solved && i == q.answerIndex, wrong = i in missed)
+        }
+    }
+
+/** A clock with all twelve numbers. The short hand is thick and orange, the long hand thin and dark. */
+@OptIn(ExperimentalTextApi::class)
+@Composable
+private fun ClockFace(t: ClockTime, modifier: Modifier) {
+    val measurer = rememberTextMeasurer()
+    Canvas(modifier.semantics { contentDescription = "A clock. ${t.spoken}" }) {
+        val r = size.minDimension / 2; val c = center
+        fun at(degrees: Float, far: Float) = Math.toRadians(degrees.toDouble()).let { a -> Offset(c.x + (sin(a) * far).toFloat(), c.y - (cos(a) * far).toFloat()) }
+        drawCircle(Color.White, r); drawCircle(EDGE, r - 2.dp.toPx(), style = Stroke(4.dp.toPx()))
+        for (n in 1..12) {
+            val text = measurer.measure("$n", TextStyle(fontSize = (r * 0.2f).toSp(), color = EDGE, fontWeight = FontWeight.Bold))
+            val p = at(n * 30f, r * 0.78f)
+            drawText(text, topLeft = Offset(p.x - text.size.width / 2f, p.y - text.size.height / 2f))
+        }
+        drawLine(Color(0xFF37474F), c, at(t.longHand, r * 0.66f), 4.dp.toPx(), StrokeCap.Round)
+        drawLine(Color(0xFFE65100), c, at(t.shortHand, r * 0.42f), 8.dp.toPx(), StrokeCap.Round)
+        drawCircle(EDGE, 6.dp.toPx())
+    }
+}
+
+/** The child moves the hands. They turn together, as on a real clock. */
+@Composable
+internal fun SetClockCard(id: String, h: HandsOn, tasks: List<ClockTime>, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
+    Parts(id, tasks.size, { h.hint }, voice, onHint, onResult, onNext, { "Make the clock say ${tasks[it].label}." }) { at, solved, right, wrong ->
+        val want = tasks[at]
+        var now by rememberSaveable { mutableIntStateOf(0) }
+        ClockFace(ClockTime(now), Modifier.size(200.dp))
+        if (!solved) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { now = ClockTime(now).plus(2).halves }, Modifier.heightIn(min = 56.dp)) { Text("＋ 1 hour", fontSize = 18.sp) }
+                if (h.clock == 2) Button(onClick = { now = ClockTime(now).plus(1).halves }, Modifier.heightIn(min = 56.dp)) { Text("＋ half an hour", fontSize = 18.sp) }
+            }
+            TextButton(onClick = { now = 0 }) { Text("Start again at 12") }
+            PrimaryActionButton("Check", {
+                if (now == want.halves) right("${want.spoken} That is ${want.label}.") else wrong("Your clock says ${ClockTime(now).label}. Now make it say ${want.label}.")
+            }, Modifier.fillMaxWidth())
+        }
+    }
+
+@Composable
+private fun Coin(n: Int, onClick: (() -> Unit)? = null) = Box(
+    Modifier.size(if (n >= 5) 64.dp else 56.dp).clip(CircleShape).background(if (n == 10) Color(0xFFFFE082) else Color(0xFFCFD8DC)).border(3.dp, if (n == 10) Color(0xFFB0BEC5) else Color(0xFF90A4AE), CircleShape)
+        .then(if (onClick != null) Modifier.clickable(onClickLabel = "Pay with this coin", onClick = onClick) else Modifier).semantics { contentDescription = "$n rupee coin" },
+    contentAlignment = Alignment.Center,
+) { Text("₹$n", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF263238)) }
+
+@Composable
+private fun CoinRow(coins: List<Int>, onClick: ((Int) -> Unit)? = null) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    coins.forEach { n -> Coin(n, onClick?.let { { it(n) } }) }
+}
+
+/** The child pays with coins. The sum is not shown before Check, because counting it is the task. Any coins that fit are right. */
+@Composable
+internal fun PayCard(id: String, h: HandsOn, tasks: List<Price>, voice: LessonVoice, onHint: () -> Unit, onResult: (Int, Boolean, Boolean) -> Unit, onNext: () -> Unit) =
+    Parts(id, tasks.size, { h.hint }, voice, onHint, onResult, onNext, { tasks[it].ask }) { at, solved, right, wrong ->
+        val p = tasks[at]
+        var paid by rememberSaveable { mutableStateOf(listOf<Int>()) }
+        Text("${p.thing.emoji}  ₹${p.rupees}", fontSize = 48.sp)
+        Column(Modifier.fillMaxWidth().heightIn(min = 90.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFF8E1)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (paid.isEmpty()) "Your coins go here." else "You pay with:")
+            paid.chunked(4).forEach { CoinRow(it) }
+        }
+        if (!solved) {
+            Text("Tap a coin to pay with it.", style = MaterialTheme.typography.bodyMedium)
+            CoinRow(HandsOnTasks.COINS) { if (paid.size < 12) paid = paid + it }
+            TextButton(onClick = { paid = paid.dropLast(1) }, enabled = paid.isNotEmpty()) { Text("Take one back") }
+            PrimaryActionButton("Check", {
+                val sum = paid.sum()
+                if (sum == p.rupees) right(if (paid.size == 1) "One coin of $sum rupees is just right." else "${paid.joinToString(" + ")} = $sum. That is just right.")
+                else wrong(if (sum < p.rupees) "Count your coins again. That is not enough yet." else "Count your coins again. That is too much.")
+            }, Modifier.fillMaxWidth())
+        }
+    }

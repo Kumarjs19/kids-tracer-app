@@ -74,15 +74,16 @@ internal fun DecodeCard(id: String, tasks: List<Question>, words: List<LearningI
         Text("Read this new word. Which picture is it?", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text("Word ${at + 1} of ${tasks.size}", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            w.symbol.forEachIndexed { i, c ->
-                val sound = listOf(w.blend[i])
+            w.boxes.forEachIndexed { i, c ->
+                val sound = listOfNotNull(w.blend.getOrNull(i))
                 Box(
-                    Modifier.size(76.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3E0))
-                        .clickable(enabled = !solved && voice.canPlay(sound), onClickLabel = "Hear the sound") { help(); voice.perform(listOf(Say.Sound(sound[0]))) },
+                    Modifier.height(76.dp).widthIn(min = if (w.boxes.size > 3) 60.dp else 76.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3E0))
+                        .clickable(enabled = !solved && sound.isNotEmpty() && voice.canPlay(sound), onClickLabel = "Hear the sound") { help(); voice.perform(listOf(Say.Sound(sound[0]))) },
                     contentAlignment = Alignment.Center,
-                ) { Text("$c", fontSize = 44.sp, color = Color(0xFF3E2723)) }
+                ) { Text(c, fontSize = 44.sp, color = Color(0xFF3E2723), modifier = Modifier.padding(horizontal = 8.dp)) }
             }
         }
+        if (!solved && w.parts.isNotEmpty()) Text("Two letters in one box make one sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (!solved && w.blend.any { voice.canPlay(listOf(it)) }) Text("Stuck? Tap a letter to hear its sound.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         q.options.forEachIndexed { i, o ->
             key(id, at, i) { AnswerButton(o, { pick(i) }, enabled = !solved && i !in wrong, right = solved && i == q.answerIndex, wrong = i in wrong) }

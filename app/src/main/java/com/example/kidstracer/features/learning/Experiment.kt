@@ -5,7 +5,7 @@ import kotlin.random.Random
 /** Where something is in the picture: [x] and [y] from 0 to 1, [size] 1 is normal and 0 is not there, [turn] in degrees. */
 data class Pose(val x: Float, val y: Float, val size: Float, val turn: Float)
 
-/** One thing in the picture and where it is at each moment. Without an emoji it is drawn: a "shadow" or a "puddle". */
+/** One thing in the picture and where it is at each moment. Without an emoji it is drawn: a "shadow", a "puddle" or a "seesaw". */
 data class Actor(val name: String, val emoji: String, val at: List<Pose>)
 
 /** Three answers to one question. [whyNot] says, in the order of [wrong], why that answer does not hold. */
@@ -67,7 +67,7 @@ object Experiments {
         for (a in e.actors) {
             if (a.at.size != e.moments.size) add("$id: ${a.name} needs one place for each moment")
             if (a.at.any { it.x !in 0f..1f || it.y !in 0f..1f || it.size < 0f }) add("$id: ${a.name} leaves the picture")
-            if (a.emoji.isBlank() && a.name !in listOf("shadow", "puddle")) add("$id: ${a.name} needs a picture")
+            if (a.emoji.isBlank() && a.name !in listOf("shadow", "puddle", "seesaw")) add("$id: ${a.name} needs a picture")
         }
         if (e.actors.all { a -> a.at.toSet().size == 1 }) add("$id: nothing happens")
         for (c in listOf(e.guess, e.explain, e.apply)) {

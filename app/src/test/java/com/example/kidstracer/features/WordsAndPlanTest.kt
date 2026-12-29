@@ -187,6 +187,44 @@ class WordsAndPlanTest {
         }
     }
 
+    @Test fun theClockSaysOneTimeOnly() {
+        assertEquals(listOf("12 o'clock", "half past 12", "1 o'clock", "half past 11"), listOf(0, 1, 2, 23).map { ClockTime(it).label })
+        assertEquals("half way between 3 and 4", 105f, ClockTime(7).shortHand); assertEquals(180f, ClockTime(7).longHand); assertEquals(0, ClockTime(23).plus(1).halves)
+        assertEquals("The short hand points between 12 and 1. The long hand points to 6.", ClockTime(1).spoken)
+        for (kind in 1..2) for (seed in 1..60) {
+            val q = HandsOnTasks.readClock(kind, Random(seed)); assertEquals(3, q.map { it.clock }.toSet().size)
+            for (x in q) { assertEquals(x.clock!!.label, x.options[x.answerIndex]); assertEquals(3, x.options.toSet().size) }
+            val s = HandsOnTasks.setClock(kind, Random(seed)); assertTrue("never the time it starts at", s.none { it.halves == 0 })
+            if (kind == 1) assertTrue((s + q.map { it.clock!! }).none { it.isHalf }) else assertTrue(s.any { it.isHalf } && s.any { !it.isHalf })
+        }
+    }
+
+    @Test fun everyPriceCanBePaid() {
+        for (i in content.journey("clock_and_coins")!!.items.filter { it.hands!!.prices != null }) for (seed in 1..40) {
+            val p = HandsOnTasks.pay(i.hands!!.prices!!, Random(seed)); assertEquals(3, p.map { it.rupees }.toSet().size); assertEquals(3, p.map { it.thing }.toSet().size)
+            assertTrue(p.all { it.rupees in i.hands!!.prices!! })
+        }
+        assertEquals(Skill.TIME_MONEY, Skill.of(StepKind.PAY, hands.items[0], false))
+    }
+
+    @Test fun twoLettersThatMakeOneSound() {
+        val teams = content.journey("letter_teams")!!; assertEquals(3, teams.items.size)
+        for (i in teams.items) for (seed in 1L..60L) {
+            val all = i.teams.flatMap { it.words }
+            val h = LetterTeams.hear(i.teams, seed, Random(seed)); assertEquals("each team once", i.teams.map { it.letters }.toSet(), h.map { it.options[it.answerIndex] }.toSet())
+            for (q in h) {
+                val w = all.single { it.emoji == q.stimulus.substringBefore("\n") }
+                assertEquals(w.word, q.stimulus.substringAfter("\n").replace("__", q.options[q.answerIndex])); assertFalse("the hint does not name the word", " ${w.word}" in q.hint)
+            }
+            val r = LetterTeams.read(i.teams, seed, Random(seed)); val words = LetterTeams.toRead(i.teams, seed)
+            assertEquals(words.map { it.symbol }, r.map { it.stimulus }); assertTrue(r.size >= 2)
+            r.zip(words).forEach { (q, w) -> assertEquals(w.emoji, q.options[q.answerIndex]); assertEquals(3, q.options.toSet().size); assertEquals(w.symbol, w.boxes.joinToString("")) }
+            assertTrue("no word is said first and read later", words.none { w -> h.any { w.symbol in it.speak.split(" ", ".", "?") } || i.teams.any { it.example.word == w.symbol } })
+        }
+        assertEquals(listOf("c", "a", "t"), LearningItem("x", "cat", "", "🐱", emptyList(), 0).boxes)
+        assertTrue(LetterTeams.problems("x", teams.items[1].teams, setOf("d")).any { "has not been taught" in it })
+    }
+
     @Test fun aParentSeesTheLastLessonsQuestionByQuestion() {
         val k = StepKind.TRUTH; val i = content.journey("read_and_think")!!.items[0]
         val a = LessonAttempt("a", i.id, false, listOf(k), 7, 100).answer(k, Skill.NO_PICTURES, true, part = 0, helped = false)
@@ -197,7 +235,7 @@ class WordsAndPlanTest {
         val w = content.journey("new_words_alone")!!.items[0]
         val b = a.copy(itemId = w.id, steps = listOf(StepKind.DECODE), answers = listOf(StepAnswer(StepKind.DECODE, null, true, part = 1)))
         assertEquals("${w.fresh[1].symbol}: right alone", LessonDetail.of(content, listOf(b)).single().lines.single())
-        for (h in hands.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
+        for (h in hands.items + content.journey("clock_and_coins")!!.items) for (s in HandsOnTasks.steps(h.hands!!) - StepKind.DIFFER) {
             val line = LessonDetail.of(content, listOf(a.copy(itemId = h.id, steps = listOf(s), answers = listOf(StepAnswer(s, null, true, part = 2))))).single().lines.single()
             assertFalse("says what was asked", line.startsWith(s.label)); assertTrue(line.endsWith(": right alone"))
         }
@@ -209,7 +247,7 @@ class WordsAndPlanTest {
     private val truths = content.journey("read_and_think")!!
 
     @Test fun anExperimentIsGuessedWatchedAndExplained() {
-        assertEquals(6, tries.items.size)
+        assertEquals(9, tries.items.size)
         for (i in tries.items) {
             val e = i.experiment!!
             assertEquals(listOf(StepKind.MEET) + Experiments.steps, QuestionFactory.lessonSteps(tries, i))

@@ -12,7 +12,28 @@ data class HandsOn(
     val blocks: IntRange? = null,
     val orders: List<Order> = emptyList(),
     val turned: Boolean = false,
+    /** Reading and setting a clock: 1 for whole hours, 2 with half hours. 0 when it is not about time. */
+    val clock: Int = 0,
+    /** Prices in rupees to pay with coins. */
+    val prices: IntRange? = null,
 )
+
+/** A time on a clock face, counted in half hours from 12 o'clock. */
+data class ClockTime(val halves: Int) {
+    val hour: Int get() = (halves / 2 % 12).let { if (it == 0) 12 else it }
+    val isHalf: Boolean get() = halves % 2 == 1
+    val label: String get() = if (isHalf) "half past $hour" else "$hour o'clock"
+    /** In degrees from the top. At half past, the short hand is half way to the next number. */
+    val shortHand: Float get() = halves % 24 * 15f
+    val longHand: Float get() = if (isHalf) 180f else 0f
+    fun plus(n: Int) = ClockTime((halves + n) % 24)
+    /** For a screen reader: where the hands are, not the time. */
+    val spoken: String get() = "The short hand points ${if (isHalf) "between $hour and ${hour % 12 + 1}" else "to $hour"}. The long hand points to ${if (isHalf) 6 else 12}."
+}
+
+data class Price(val thing: Thing, val rupees: Int) {
+    val ask: String get() = "The ${thing.word} costs $rupees rupees. Pay for it."
+}
 
 enum class ShapeKind(val label: String, val plural: String, val sides: Int, val rule: String) {
     TRIANGLE("triangle", "triangles", 3, "A triangle has 3 straight sides."),
@@ -50,6 +71,8 @@ object HandsOnTasks {
     fun steps(h: HandsOn): List<StepKind> = when {
         h.blocks != null -> listOf(StepKind.LAY, StepKind.DIFFER)
         h.orders.isNotEmpty() -> listOf(StepKind.ORDER)
+        h.clock > 0 -> listOf(StepKind.CLOCK, StepKind.SET_CLOCK)
+        h.prices != null -> listOf(StepKind.PAY)
         else -> listOf(StepKind.TURNED)
     }
 
@@ -80,6 +103,26 @@ object HandsOnTasks {
         }
     }
 
+    private fun times(clock: Int, rnd: Random): List<ClockTime> =
+        (0 until 24).map(::ClockTime).filter { it.halves != 0 && (clock == 2 || !it.isHalf) }.shuffled(rnd).let { l ->
+            // With half hours there is always one of each kind.
+            if (clock == 1) l.take(PARTS) else listOf(l.first { it.isHalf }, l.first { !it.isHalf }).let { it + (l - it.toSet()).first() }.shuffled(rnd)
+        }
+
+    fun readClock(clock: Int, rnd: Random): List<Question> = times(clock, rnd).map { t ->
+        val near = listOf(t.plus(2), t.plus(22)) + if (clock == 2) listOf(t.plus(1), t.plus(23)) else listOf(t.plus(6))
+        val options = (near.shuffled(rnd).take(2) + t).shuffled(rnd).map { it.label }
+        Question(StepKind.CLOCK, "What time is it?", "", options, options.indexOf(t.label), hint = "", clock = t,
+            explanation = t.spoken + " It is ${t.label}.", praise = "${t.spoken} It is ${t.label}.", speak = "What time is it? ${options.joinToString(", ")}?")
+    }
+
+    fun setClock(clock: Int, rnd: Random): List<ClockTime> = times(clock, rnd)
+
+    val COINS = listOf(1, 2, 5, 10)
+    private val GOODS = listOf(Thing("banana", "🍌"), Thing("pencil", "✏️"), Thing("biscuit", "🍪"), Thing("balloon", "🎈"), Thing("sweet", "🍬"))
+
+    fun pay(prices: IntRange, rnd: Random): List<Price> = prices.shuffled(rnd).take(PARTS).zip(GOODS.shuffled(rnd)) { p, g -> Price(g, p) }
+
     fun shapes(rnd: Random): List<ShapeTask> = listOf(ShapeKind.TRIANGLE, ShapeKind.SQUARE, ShapeKind.RECTANGLE).shuffled(rnd).map { target ->
         val unlike = ShapeKind.values().filter { it != target && !(target == ShapeKind.RECTANGLE && it == ShapeKind.SQUARE) }
         val n = 2 + rnd.nextInt(2)
@@ -90,9 +133,10 @@ object HandsOnTasks {
     }
 
     fun problems(id: String, h: HandsOn): List<String> = buildList {
-        if (listOf(h.blocks != null, h.orders.isNotEmpty(), h.turned).count { it } != 1) add("$id: needs one thing to do")
+        if (listOf(h.blocks != null, h.orders.isNotEmpty(), h.turned, h.clock > 0, h.prices != null).count { it } != 1) add("$id: needs one thing to do")
         if (!h.teach.endsWith(".") || h.hint.last() !in ".?") add("$id: needs something to teach and a hint")
         h.blocks?.let { if (it.first < 1 || it.last > WIDE || it.count() < PARTS) add("$id: does not fit on the page") }
+        if (h.clock !in 0..2 || h.prices?.let { it.first < 2 || it.count() < PARTS } == true) add("$id: needs other times or prices")
         if (h.orders.isNotEmpty() && h.orders.size < PARTS) add("$id: needs $PARTS things to put in order")
         for (o in h.orders) if (o.ask.isBlank() || o.things.isNotEmpty() && (o.things.size < 3 || o.things.map { it.word }.toSet().size != o.things.size || o.things.map { it.emoji }.toSet().size != o.things.size)) add("$id: \"${o.ask}\" needs three different things")
     }

@@ -440,7 +440,8 @@ object QuestionFactory {
                 StepKind.CHANGE -> item.chain.isNotEmpty()
                 StepKind.GAP -> item.gap != null
                 StepKind.DECODE, StepKind.SPLIT -> item.fresh.isNotEmpty()
-                StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> item.hands?.let { h -> it in HandsOnTasks.steps(h) } == true
+                StepKind.TEAM, StepKind.TEAM_READ -> item.teams.isNotEmpty()
+                StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED, StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY -> item.hands?.let { h -> it in HandsOnTasks.steps(h) } == true
                 StepKind.TRUTH -> item.truths.isNotEmpty()
                 StepKind.PREDICT, StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> item.experiment != null
                 StepKind.SENTENCE -> item.sentence != null

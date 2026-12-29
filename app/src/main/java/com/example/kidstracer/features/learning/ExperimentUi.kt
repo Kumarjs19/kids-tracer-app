@@ -55,12 +55,13 @@ private fun BoxWithConstraintsScope.ActorView(a: Actor, moment: Int, w: Dp, h: D
     val size by animateFloatAsState(p.size, tween(MOVE_MS), label = "size")
     val turn by animateFloatAsState(p.turn, tween(MOVE_MS), label = "turn")
     val drawn = a.emoji.isEmpty()
-    val wide = if (drawn) 110.dp else 80.dp; val high = if (drawn) 26.dp else 80.dp
+    val beam = a.name == "seesaw"
+    val wide = if (beam) 230.dp else if (drawn) 110.dp else 80.dp; val high = if (beam) 12.dp else if (drawn) 26.dp else 80.dp
     Box(
         Modifier.offset(w * x - wide / 2, h * y - high / 2).size(wide, high).graphicsLayer { scaleX = size; scaleY = size; rotationZ = turn; alpha = if (size < 0.02f) 0f else 1f },
         contentAlignment = Alignment.Center,
     ) {
-        if (drawn) Box(Modifier.fillMaxSize().clip(CircleShape).background(if (a.name == "shadow") Color(0x88263238) else Color(0xFF4FC3F7)))
+        if (drawn) Box(Modifier.fillMaxSize().clip(CircleShape).background(if (beam) Color(0xFF8D6E63) else if (a.name == "shadow") Color(0x88263238) else Color(0xFF4FC3F7)))
         // Not larger with a large font setting, because the picture would no longer fit.
         else Text(a.emoji, fontSize = with(LocalDensity.current) { 52.dp.toSp() })
     }

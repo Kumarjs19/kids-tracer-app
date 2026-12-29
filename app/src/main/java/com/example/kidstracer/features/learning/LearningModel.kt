@@ -77,6 +77,13 @@ enum class StepKind(val label: String) {
     ORDER("In order"),
     /** Find every shape of one kind, whichever way it is turned. */
     TURNED("Find them all"),
+    /** Hear a word and find the two letters that are missing. */
+    TEAM("Letter team"),
+    /** Read words with two letters that make one sound. */
+    TEAM_READ("Read it alone"),
+    CLOCK("Read the clock"),
+    SET_CLOCK("Set the clock"),
+    PAY("Pay with coins"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */
@@ -219,7 +226,14 @@ data class LearningItem(
     val truths: List<Truth> = emptyList(),
     /** Set when the item is something to do with the hands, such as measuring. */
     val hands: HandsOn? = null,
+    /** Set when the item is about letters that work together, such as sh. */
+    val teams: List<LetterTeam> = emptyList(),
+    /** The word cut where its sounds change, when that is not after every letter: sh, i, p. */
+    val parts: List<String> = emptyList(),
 ) {
+    /** One box for each sound. */
+    val boxes: List<String> get() = parts.ifEmpty { symbol.map { it.toString() } }
+
     /** Every word the child has to read here, in lower case. */
     val words: List<String> get() = (story?.let { it.lines + symbol } ?: listOf(symbol))
         .flatMap { l -> l.lowercase().filter { it.isLetter() || it == ' ' }.split(" ") }.distinct()
@@ -228,7 +242,7 @@ data class LearningItem(
     val isText: Boolean get() = sentence != null || story != null
 
     /** Takes a whole line in a list. */
-    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty() || hands != null
+    val isWide: Boolean get() = isText || sums != null || idea != null || sorting != null || chain.isNotEmpty() || fresh.isNotEmpty() || experiment != null || truths.isNotEmpty() || hands != null || teams.isNotEmpty()
 
     /** Short enough for a button, and without giving a sentence away. */
     val name: String get() = sentence?.let { "${it.who} + ${it.where}" } ?: symbol
@@ -326,6 +340,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                     }
                 }
                 val little = journeys.takeWhile { it.id != j.id }.plus(j).flatMap { it.items }.filter { it.gap != null }.map { it.symbol }
+                if (i.teams.isNotEmpty()) addAll(LetterTeams.problems(i.id, i.teams, taught.keys))
                 i.hands?.let { addAll(HandsOnTasks.problems(i.id, it)) }
                 i.experiment?.let { addAll(Experiments.problems(i.id, it)) }
                 if (i.truths.isNotEmpty()) {
@@ -391,7 +406,7 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
         private fun hands(o: JSONObject) = HandsOn(o.getString("teach"), o.getString("hint"),
             o.optJSONArray("blocks")?.let { it.getInt(0)..it.getInt(1) },
             o.optJSONArray("orders")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Order(it.getString("ask"), it.optJSONArray("things")?.let(::things).orEmpty()) },
-            o.optBoolean("turned"))
+            o.optBoolean("turned"), o.optInt("clock"), o.optJSONArray("prices")?.let { it.getInt(0)..it.getInt(1) })
 
         private fun choice(o: JSONObject) = Choice(o.getString("ask"), o.getString("right"), o.words("wrong"), o.words("why_not"))
 
@@ -452,6 +467,10 @@ data class Content(val schemaVersion: String, val reviewStatus: String, val jour
                             },
                             sorting = o.optJSONObject("sorting")?.let(::sorting),
                             experiment = o.optJSONObject("experiment")?.let(::experiment),
+                            teams = o.optJSONArray("teams")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { t ->
+                                LetterTeam(t.getString("letters"), t.getJSONArray("words").let { a -> (0 until a.length()).map { a.getJSONArray(it) } }
+                                    .map { TeamWord(it.getString(0).split("-"), it.getString(1), it.optBoolean(2, true)) })
+                            },
                             hands = o.optJSONObject("hands")?.let(::hands),
                             truths = o.optJSONArray("truths")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty().map { Truth(it.getString("right"), it.words("wrong"), it.optString("text")) },
                             sums = o.optJSONObject("sums")?.let { s ->
@@ -529,6 +548,7 @@ data class Question(
     val line: NumberLine? = null,
     /** Lines measured with blocks, drawn one above the other. */
     val bars: List<Int> = emptyList(),
+    val clock: ClockTime? = null,
     /** What is true of each option, in the same order. Said after that option was picked by mistake. */
     val why: List<String> = emptyList(),
     /** For clapping games: the words to clap. They give the answer, so they are shown only with the hint or after a wrong answer. */

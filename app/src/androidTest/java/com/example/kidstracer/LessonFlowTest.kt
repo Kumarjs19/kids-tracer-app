@@ -26,6 +26,7 @@ import com.example.kidstracer.features.learning.DayPlans
 import com.example.kidstracer.features.learning.HandsOnTasks
 import com.example.kidstracer.features.learning.LessonAttempts
 import com.example.kidstracer.features.learning.LessonOutcome
+import com.example.kidstracer.features.learning.LetterTeams
 import com.example.kidstracer.features.learning.Mastery
 import com.example.kidstracer.features.learning.MasteryTracker
 import com.example.kidstracer.features.learning.NumberIdeas
@@ -255,6 +256,48 @@ class LessonFlowTest {
             t.right.forEach { ui.onNode(hasContentDescription("Shape ${it + 1}: ", substring = true)).performScrollTo().performClick() }
             tap("Check", exact = true); waitFor("Turning a shape does not change what it is.")
             if (n < 2) tap("Next one") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun lettersThatWorkTogetherAreFoundAndRead() {
+        val i = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("letter_teams")!!.items[0]
+        openLesson("Letters that work together", i.symbol)
+        waitFor("two letters work together"); tap("Next", exact = true)
+        val seed = saved().seed
+        val heard = LetterTeams.hear(i.teams, seed, Random(seed * 31 + StepKind.TEAM.ordinal))
+        heard.forEachIndexed { n, q -> waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); if (n < 2) tap("Next one") else tap("Next", exact = true) }
+        val words = LetterTeams.toRead(i.teams, seed)
+        words.forEachIndexed { n, w ->
+            waitFor("Word ${n + 1} of ${words.size}"); tap(w.emoji, exact = true); waitFor("You read ${w.symbol} on your own!")
+            if (n < words.lastIndex) tap("Next word") else tap("Next", exact = true)
+        }
+        waitFor("lesson done!"); assertEquals(List(3 + words.size) { true }, saved().answers.map { it.correct })
+    }
+
+    @Test fun theClockIsSetAndCoinsArePaid() {
+        val journey = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).journey("clock_and_coins")!!
+        fun rnd(k: StepKind) = Random(saved().seed * 31 + k.ordinal)
+        fun on(n: Int) { if (n < 2) tap("Next one") else tap("Next", exact = true) }
+        val half = journey.items[1]
+        openLesson("Clock and coins", half.symbol); tap("Next", exact = true); waitFor("What time is it?")
+        HandsOnTasks.readClock(2, rnd(StepKind.CLOCK)).forEachIndexed { n, q -> waitFor("${n + 1} of 3"); tap(q.options[q.answerIndex], exact = true); on(n) }
+        waitFor("Make the clock say"); tap("Check", exact = true); waitFor("Your clock says 12 o'clock.")
+        HandsOnTasks.setClock(2, rnd(StepKind.SET_CLOCK)).forEachIndexed { n, t ->
+            waitFor("${n + 1} of 3"); repeat(t.halves / 2) { tap("＋ 1 hour") }; if (t.isHalf) tap("＋ half an hour")
+            tap("Check", exact = true); waitFor("That is ${t.label}."); on(n)
+        }
+        waitFor("lesson done!"); assertEquals(listOf(true, true, true, false, true, true), saved().answers.map { it.correct })
+        tap("Back to the list")
+        val pay = journey.items[2]; tap(pay.symbol, exact = true); tap("Next", exact = true); waitFor("Tap a coin to pay with it.")
+        HandsOnTasks.pay(pay.hands!!.prices!!, rnd(StepKind.PAY)).forEachIndexed { n, p ->
+            waitFor(p.ask)
+            var left = p.rupees
+            while (left > 0) {
+                val c = HandsOnTasks.COINS.last { it <= left }; left -= c
+                ui.onNode(hasContentDescription("$c rupee coin") and hasClickAction()).performScrollTo().performClick(); ui.waitForIdle()
+            }
+            tap("Check", exact = true); waitFor("just right."); on(n)
         }
         waitFor("lesson done!"); assertEquals(List(3) { true }, saved().answers.map { it.correct })
     }

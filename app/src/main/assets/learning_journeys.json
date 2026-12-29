@@ -1,5 +1,5 @@
 {
- "schema_version": "1.18.0",
+ "schema_version": "1.19.0",
  "review_status": "draft - wording to be reviewed by an early-years educator before release",
  "phonemes": [
   {
@@ -224,7 +224,8 @@
     "read_and_think",
     "more_sentences",
     "more_stories",
-    "read_and_find_out"
+    "read_and_find_out",
+    "letter_teams"
    ]
   },
   {
@@ -237,7 +238,8 @@
     "number_line",
     "number_bonds",
     "adding_and_taking_away",
-    "number_patterns"
+    "number_patterns",
+    "clock_and_coins"
    ]
   },
   {
@@ -1754,6 +1756,68 @@
       "example": [
        12,
        13
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "clock_and_coins",
+   "title": "Clock and coins",
+   "emoji": "🕒",
+   "blurb": "Tell the time and pay with rupees.",
+   "steps": [
+    "MEET",
+    "CLOCK",
+    "SET_CLOCK",
+    "PAY"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "hands:hours",
+     "symbol": "Whole hours",
+     "emoji": "🕒",
+     "hands": {
+      "teach": "The short orange hand shows the hour. When the long hand points to 12, we say o'clock. This clock says 3 o'clock.",
+      "hint": "Look at the short orange hand first. Which number does it point to?",
+      "clock": 1
+     }
+    },
+    {
+     "id": "hands:halves",
+     "symbol": "Half past",
+     "emoji": "🕞",
+     "hands": {
+      "teach": "When the long hand points to 6, half an hour has gone by. The short hand is half way to the next number. We say half past.",
+      "hint": "Is the long hand at 12 or at 6? Then look which number the short hand has already passed.",
+      "clock": 2
+     }
+    },
+    {
+     "id": "hands:coins10",
+     "symbol": "Pay up to 10 rupees",
+     "emoji": "👛",
+     "hands": {
+      "teach": "These are coins of 1, 2, 5 and 10 rupees. Put coins together to pay. There can be more than one right way.",
+      "hint": "Begin with the biggest coin that is not too much. Then count on with smaller coins.",
+      "prices": [
+       3,
+       10
+      ]
+     }
+    },
+    {
+     "id": "hands:coins20",
+     "symbol": "Pay up to 20 rupees",
+     "emoji": "💰",
+     "hands": {
+      "teach": "You can pay a bigger price with more coins. 10 rupees and 5 rupees make 15 rupees.",
+      "hint": "Begin with 10 rupees. Then count on with smaller coins.",
+      "prices": [
+       11,
+       20
       ]
      }
     }
@@ -5163,6 +5227,208 @@
    ]
   },
   {
+   "id": "letter_teams",
+   "title": "Letters that work together",
+   "emoji": "🤝",
+   "blurb": "sh, ee, ck: two letters that make one sound.",
+   "steps": [
+    "MEET",
+    "TEAM",
+    "TEAM_READ"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "team:sh",
+     "symbol": "sh, ch and th",
+     "emoji": "🚢",
+     "teams": [
+      {
+       "letters": "sh",
+       "words": [
+        [
+         "sh-i-p",
+         "🚢"
+        ],
+        [
+         "f-i-sh",
+         "🐟"
+        ],
+        [
+         "sh-o-p",
+         "🏪"
+        ]
+       ]
+      },
+      {
+       "letters": "ch",
+       "words": [
+        [
+         "ch-a-t",
+         "💬"
+        ],
+        [
+         "ch-i-p-s",
+         "🍟"
+        ],
+        [
+         "ch-eese",
+         "🧀",
+         false
+        ],
+        [
+         "bea-ch",
+         "🏖️",
+         false
+        ]
+       ]
+      },
+      {
+       "letters": "th",
+       "words": [
+        [
+         "th-umb",
+         "👍",
+         false
+        ],
+        [
+         "ba-th",
+         "🛁",
+         false
+        ],
+        [
+         "th-ree",
+         "3️⃣",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:ck",
+     "symbol": "ck, ng and ll",
+     "emoji": "🦆",
+     "teams": [
+      {
+       "letters": "ck",
+       "words": [
+        [
+         "d-u-ck",
+         "🦆"
+        ],
+        [
+         "l-o-ck",
+         "🔒"
+        ],
+        [
+         "s-o-ck",
+         "🧦"
+        ]
+       ]
+      },
+      {
+       "letters": "ng",
+       "words": [
+        [
+         "r-i-ng",
+         "💍"
+        ],
+        [
+         "k-i-ng",
+         "👑"
+        ],
+        [
+         "s-i-ng",
+         "🎤"
+        ]
+       ]
+      },
+      {
+       "letters": "ll",
+       "words": [
+        [
+         "b-e-ll",
+         "🔔"
+        ],
+        [
+         "h-i-ll",
+         "⛰️"
+        ],
+        [
+         "sh-e-ll",
+         "🐚"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "team:ee",
+     "symbol": "ee, oo and ss",
+     "emoji": "🐝",
+     "teams": [
+      {
+       "letters": "ee",
+       "words": [
+        [
+         "b-ee",
+         "🐝"
+        ],
+        [
+         "f-ee-t",
+         "👣"
+        ],
+        [
+         "sh-ee-p",
+         "🐑"
+        ],
+        [
+         "t-r-ee",
+         "🌳"
+        ]
+       ]
+      },
+      {
+       "letters": "oo",
+       "words": [
+        [
+         "m-oo-n",
+         "🌙"
+        ],
+        [
+         "b-oo-t",
+         "👢"
+        ],
+        [
+         "s-p-oo-n",
+         "🥄"
+        ]
+       ]
+      },
+      {
+       "letters": "ss",
+       "words": [
+        [
+         "k-i-ss",
+         "💋"
+        ],
+        [
+         "d-r-e-ss",
+         "👗"
+        ],
+        [
+         "ch-e-ss",
+         "♟️"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "world_around_us",
    "title": "The world around us",
    "emoji": "🔬",
@@ -6751,6 +7017,362 @@
       },
       "applied": "A gentle push moves it only a little way.",
       "home": "Roll a toy car with a small push, then with a big push. Count your steps to see how far it went."
+     }
+    },
+    {
+     "id": "try:mix",
+     "symbol": "What happens to sugar in water?",
+     "emoji": "🍬",
+     "experiment": {
+      "setup": "We have a sweet made of sugar, a metal key and some water.",
+      "place": "water",
+      "actors": [
+       {
+        "name": "sweet",
+        "emoji": "🍬",
+        "at": [
+         [
+          0.3,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.3,
+          0.8,
+          0.9,
+          0
+         ],
+         [
+          0.3,
+          0.84,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "key",
+        "emoji": "🔑",
+        "at": [
+         [
+          0.7,
+          0.2,
+          1,
+          0
+         ],
+         [
+          0.7,
+          0.8,
+          1,
+          40
+         ],
+         [
+          0.7,
+          0.8,
+          1,
+          40
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold them over the water.",
+       "We drop them in.",
+       "We stir for a long time. Look closely!"
+      ],
+      "shows": [
+       "A sweet and a key are above the water.",
+       "Both are at the bottom of the water.",
+       "The key is still there. There is no sweet to be seen."
+      ],
+      "guess": {
+       "ask": "We drop them in and stir for a long time. What do you think will happen?",
+       "right": "The sweet gets smaller until we cannot see it",
+       "wrong": [
+        "The key gets smaller until we cannot see it",
+        "Both stay the same"
+       ]
+      },
+      "explain": {
+       "ask": "Where is the sugar now?",
+       "right": "Still in the water",
+       "wrong": [
+        "It is gone for ever",
+        "It went into the key"
+       ],
+       "why_not": [
+        "When the water dries up, the sugar is left behind.",
+        "A metal key cannot soak up sugar."
+       ]
+      },
+      "because": "The sugar broke into bits that are too small to see. They are still in the water.",
+      "apply": {
+       "ask": "What else breaks into tiny bits when you stir it into water?",
+       "right": "Salt",
+       "wrong": [
+        "A marble",
+        "A wooden spoon"
+       ],
+       "why_not": [
+        "Glass does not break up in water.",
+        "Wood does not break up in water."
+       ]
+      },
+      "applied": "Salt does the same as sugar. You cannot see it, but it is still there.",
+      "home": "With a grown-up, stir a spoon of sugar into one glass of water and a spoon of rice into another. Look which one you can still see."
+     }
+    },
+    {
+     "id": "try:rough",
+     "symbol": "Grass or smooth floor?",
+     "emoji": "⚽",
+     "experiment": {
+      "setup": "We have two balls that are just the same. One is on grass. One is on a smooth floor.",
+      "place": "floor",
+      "actors": [
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.3,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.3,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.55,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.55,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "grass",
+        "emoji": "🌿",
+        "at": [
+         [
+          0.8,
+          0.36,
+          0.6,
+          0
+         ],
+         [
+          0.8,
+          0.36,
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "ball on grass",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.13,
+          0.25,
+          0.8,
+          0
+         ],
+         [
+          0.42,
+          0.25,
+          0.8,
+          300
+         ]
+        ]
+       },
+       {
+        "name": "ball on the floor",
+        "emoji": "⚽",
+        "at": [
+         [
+          0.13,
+          0.72,
+          0.8,
+          0
+         ],
+         [
+          0.87,
+          0.72,
+          0.8,
+          900
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "Both balls wait on the left.",
+       "Both get the same push. Watch how far they roll!"
+      ],
+      "shows": [
+       "Two balls are on the left, one on grass and one on a smooth floor.",
+       "The ball on grass stopped before the middle. The ball on the floor is far away on the right."
+      ],
+      "guess": {
+       "ask": "Both balls get the same push. Which one do you think will roll further?",
+       "right": "The ball on the smooth floor",
+       "wrong": [
+        "The ball on the grass",
+        "Both roll just as far"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the other ball stop sooner?",
+       "right": "The grass slowed it down",
+       "wrong": [
+        "It was tired",
+        "It got a smaller push"
+       ],
+       "why_not": [
+        "A ball cannot get tired.",
+        "Both balls got the same push."
+       ]
+      },
+      "because": "Grass is rough. It rubs against the ball and slows it down.",
+      "apply": {
+       "ask": "Where is it hardest to slide in your socks?",
+       "right": "On a thick carpet",
+       "wrong": [
+        "On a shiny floor",
+        "On ice"
+       ],
+       "why_not": [
+        "A shiny floor is smooth, so you slide easily.",
+        "Ice is very smooth, so you slide easily."
+       ]
+      },
+      "applied": "A carpet is rough and rubs against your socks, just like the grass.",
+      "home": "Roll a ball with the same push on a carpet and on a smooth floor. Count the steps to where it stops."
+     }
+    },
+    {
+     "id": "try:seesaw",
+     "symbol": "Which side goes down?",
+     "emoji": "🐘",
+     "experiment": {
+      "setup": "An elephant and a mouse sit on a seesaw. We hold it level.",
+      "place": "outside",
+      "actors": [
+       {
+        "name": "seesaw",
+        "emoji": "",
+        "at": [
+         [
+          0.5,
+          0.62,
+          1,
+          0
+         ],
+         [
+          0.5,
+          0.62,
+          1,
+          -18
+         ]
+        ]
+       },
+       {
+        "name": "elephant",
+        "emoji": "🐘",
+        "at": [
+         [
+          0.25,
+          0.45,
+          1,
+          0
+         ],
+         [
+          0.25,
+          0.56,
+          1,
+          0
+         ]
+        ]
+       },
+       {
+        "name": "mouse",
+        "emoji": "🐭",
+        "at": [
+         [
+          0.75,
+          0.46,
+          0.8,
+          0
+         ],
+         [
+          0.75,
+          0.35,
+          0.8,
+          0
+         ]
+        ]
+       }
+      ],
+      "moments": [
+       "We hold the seesaw level.",
+       "We let go. Watch both sides!"
+      ],
+      "shows": [
+       "The elephant and the mouse are equally high.",
+       "The side with the elephant is down. The side with the mouse is up."
+      ],
+      "guess": {
+       "ask": "We let go. What do you think will happen?",
+       "right": "The elephant goes down",
+       "wrong": [
+        "The mouse goes down",
+        "It stays level"
+       ]
+      },
+      "explain": {
+       "ask": "Why did the elephant go down?",
+       "right": "The elephant is heavier",
+       "wrong": [
+        "The elephant is grey",
+        "The elephant sat down first"
+       ],
+       "why_not": [
+        "The colour of an animal does not make it heavy.",
+        "They sat down at the same time."
+       ]
+      },
+      "because": "The heavier side pushes down harder, so the lighter side goes up.",
+      "apply": {
+       "ask": "A big balloon and a small stone sit on a seesaw. Which one goes down?",
+       "right": "The stone",
+       "wrong": [
+        "The balloon",
+        "Neither of them"
+       ],
+       "why_not": [
+        "The balloon is big, but it is very light.",
+        "They do not weigh the same, so it cannot stay level."
+       ]
+      },
+      "applied": "The stone is small but heavier. Big things are not always heavy.",
+      "home": "Put a ruler across a pencil to make a seesaw. Put a coin on one end and a rubber on the other. Guess first."
      }
     }
    ]

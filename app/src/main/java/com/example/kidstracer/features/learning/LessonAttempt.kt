@@ -37,7 +37,10 @@ enum class Skill(val label: String) {
     SHAPES("Knows shapes and measures"),
     /** Only the first time, and only without a picture. Afterwards it is [SENTENCES]. */
     NO_PICTURES("Reads sentences without picture clues"),
-    EXPERIMENTS("Finds out and says why");
+    EXPERIMENTS("Finds out and says why"),
+    /** Whole words only, so not the same as [SOUNDS]. */
+    TEAMS("Reads two letters as one sound"),
+    TIME_MONEY("Tells the time and pays with coins");
 
     companion object {
         /**
@@ -58,6 +61,8 @@ enum class Skill(val label: String) {
             StepKind.DECODE -> NEW_WORDS
             StepKind.GAP -> LITTLE_WORDS
             StepKind.TRUTH -> NO_PICTURES
+            StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
+            StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES
             StepKind.WATCH, StepKind.EXPLAIN, StepKind.APPLY -> EXPERIMENTS
             StepKind.READ, StepKind.HEAR -> if (item.gap != null) LITTLE_WORDS else READING

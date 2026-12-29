@@ -85,6 +85,8 @@ object HomeActivities {
         Skill.NEW_WORDS -> "Silly words" to "Write three-letter words that mean nothing, such as mub. Your child sounds them out."
         Skill.SHAPES -> "Shape walk" to "Find circles, triangles and rectangles at home. Then compare two things: which is longer, and which is heavier?"
         Skill.NO_PICTURES -> "True or silly?" to "Write two short sentences, such as: A dog can run. A bed can run. Your child reads both and finds the true one."
+        Skill.TEAMS -> "Letter team hunt" to "Look for sh, ch, ee or oo in a book or on packets. Read the word together and say the sound that the two letters make."
+        Skill.TIME_MONEY -> "Shop and clock" to "Play shop with real coins: pay 7 rupees, then 12. During the day ask: where is the short hand now?"
         Skill.EXPERIMENTS -> "Guess, try, look" to "Before you do something at home, ask: what will happen? Look together, then ask why."
     }
 }
