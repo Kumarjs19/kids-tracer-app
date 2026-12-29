@@ -113,7 +113,7 @@ fun LessonTrail(stops: List<TrailStop>, place: Scenery.Place, onOpen: (String) -
                         if (s.next) TutuOwl(Owl.Mood.HAPPY, Modifier.offset(x = 20.dp).size(60.dp))
                         else if (s.finished) Text("⭐", fontSize = badge, modifier = Modifier.clearAndSetSemantics { })
                     }
-                    Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .94f)).padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .94f)).padding(horizontal = 6.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(s.journey.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = KidsColors.slate)
                         Text("${s.met} of ${s.journey.items.size} done", style = MaterialTheme.typography.bodySmall, color = KidsColors.slate)
                     }

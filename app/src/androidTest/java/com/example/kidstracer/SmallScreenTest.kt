@@ -49,7 +49,7 @@ class SmallScreenTest {
         ui.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 // A phone 320 dp wide with the lesson screen's 16 dp on both sides.
-                Box(Modifier.width(288.dp).verticalScroll(rememberScrollState())) { LessonTrail(stops) {} }
+                Box(Modifier.width(288.dp).verticalScroll(rememberScrollState())) { LessonTrail(place = com.example.kidstracer.ui.art.Scenery.Place.MATHS, stops = stops) {} }
             }
         }
         for (s in stops) {
