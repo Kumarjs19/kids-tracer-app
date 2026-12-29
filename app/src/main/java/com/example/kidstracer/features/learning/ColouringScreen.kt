@@ -72,6 +72,7 @@ fun ColouringScreen(onBack: () -> Unit) {
 
     fun tellKey() { key?.let { voice.say((if (game == ColourGame.SUMS) "Work out the sum, then find its colour. " else "Find the shape, then find its colour. ") + it.aloud) } }
     LaunchedEffect(key, voice.ready) { tellKey() }
+    LaunchedEffect(key) { if (key != null && key.lines.none { it.second == crayon }) crayon = key.lines.first().second }
 
     val tellAt = remember { BringIntoViewRequester() }
     LaunchedEffect(note, done) { if (note.isNotEmpty() || done) tellAt.bringIntoView() }
@@ -94,22 +95,28 @@ fun ColouringScreen(onBack: () -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ColourGame.values().forEach { g -> FilterChip(selected = g == game, onClick = { game = g; seed = System.currentTimeMillis() }, label = { Text(g.label, fontSize = 14.sp) }, modifier = Modifier.heightIn(min = 48.dp)) }
         }
-        if (key != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The list is the box of colours too, so that the colours that are needed are always in sight.
+        if (key != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             key.lines.forEach { (what, c) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(22.dp).clip(CircleShape).background(ink(c)))
+                val chosen = c == crayon
+                Row(
+                    Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (chosen) Color.White else Color.Transparent).border(if (chosen) 3.dp else 1.dp, KidsColors.slate, CircleShape)
+                        .selectable(chosen, role = Role.RadioButton) { crayon = c }.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(Modifier.size(24.dp).clip(CircleShape).background(ink(c)))
                     Text("$what: ${c.label}", fontSize = 18.sp)
                 }
             }
+            if (voice.ready) TextButton(onClick = ::tellKey, Modifier.heightIn(min = 48.dp)) { Text("🔊 Hear it") }
         }
-        if (key != null && voice.ready) OutlinedButton(onClick = ::tellKey) { Text("🔊 Hear it") }
         // Above the picture, where the child is looking. The space stays the same, so that the picture does not jump under the finger.
         Column(Modifier.fillMaxWidth().heightIn(min = if (key == null) 0.dp else 100.dp).bringIntoViewRequester(tellAt), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
             if (done) {
                 MascotFeedback("Everything has its colour. Well done!", cheer = true)
                 PrimaryActionButton("Next picture", { pictureNo = (pictureNo + 1) % Colouring.PICTURES.size; seed = System.currentTimeMillis() }, Modifier.fillMaxWidth())
             } else if (note.isNotEmpty()) MascotFeedback(note, thinking = true)
-            else Text(if (key == null) "Pick a colour, then tap a part. Tap it again to make it white." else "Find the colour in the list, then tap the part.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            else Text(if (key == null) "Pick a colour, then tap a part. Tap it again to make it white." else "Tap a colour in the list, then tap its part.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
         Canvas(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(Color.White)
@@ -135,7 +142,7 @@ fun ColouringScreen(onBack: () -> Unit) {
                 }
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (key == null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Crayon.values().forEach { c ->
                 Box(Modifier.size(52.dp).clip(CircleShape).background(ink(c)).border(if (c == crayon) 5.dp else 1.dp, KidsColors.slate, CircleShape).selectable(c == crayon, role = Role.RadioButton) { crayon = c }.semantics { contentDescription = c.label })
             }
