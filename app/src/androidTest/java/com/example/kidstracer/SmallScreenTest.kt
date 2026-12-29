@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -32,6 +34,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.abacus.AbacusScreen
+import com.example.kidstracer.features.arithmetic.ArithmeticQuizScreen
+import com.example.kidstracer.features.learning.ColouringScreen
 import com.example.kidstracer.features.learning.Content
 import com.example.kidstracer.features.learning.LessonTrail
 import com.example.kidstracer.features.learning.PhonemeSounds
@@ -128,6 +133,43 @@ class SmallScreenTest {
             }
             val box = ui.onNodeWithContentDescription("Tracing space").getUnclippedBoundsInRoot(); val k = (screen.right - screen.left) / p.wide.dp
             assertTrue("$name: only ${(box.bottom - box.top) / k} high", (box.bottom - box.top) / k >= (if (w.length > 4) 90.dp else 170.dp))
+        }
+    }
+
+    /** The abacus, the quiz and colouring: the picture and everything that has to be tapped, on phones of many sizes, upright and sideways. */
+    @Test fun thePagesToPlayOnFitOnEveryPhone() {
+        class Phone(val wide: Int, val high: Int)
+        var phone by mutableStateOf(Phone(360, 592)); var page by mutableStateOf("")
+        ui.setContent {
+            val real = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(real.density * .4f, 1f), LocalPageHeight provides phone.high.dp) {
+                Box(Modifier.requiredSize(phone.wide.dp, phone.high.dp).testTag("phone")) {
+                    key(phone, page) { when (page) { "abacus" -> AbacusScreen(onBack = {}); "quiz" -> ArithmeticQuizScreen(onBack = {}); "colouring" -> ColouringScreen(onBack = {}) } }
+                }
+            }
+        }
+        fun button(text: String) = ui.onNode(hasText(text) and hasClickAction())
+        for (p in listOf(Phone(360, 592), Phone(411, 850), Phone(640, 336), Phone(800, 360), Phone(800, 1200))) {
+            fun seen(what: String, node: SemanticsNodeInteraction) {
+                ui.waitForIdle()
+                val screen = ui.onNodeWithTag("phone").getUnclippedBoundsInRoot(); val at = node.getUnclippedBoundsInRoot(); val one = 1.dp
+                assertTrue("$page on ${p.wide} x ${p.high}: $what is cut off: $at of $screen", at.left >= screen.left - one && at.right <= screen.right + one && at.top >= screen.top - one && at.bottom <= screen.bottom + one)
+            }
+            phone = p
+            page = "abacus"; ui.waitForIdle()
+            for (kind in listOf("Counting frame", "Soroban")) {
+                button(kind).performClick(); button("3 rods").performClick()
+                button("Make the number").performClick(); seen("Check with $kind", button("Check"))
+                button("Read the number").performClick(); seen("OK with $kind", button("OK")); seen("Next with $kind", ui.onNode(hasText("Next number", substring = true) and hasClickAction()))
+            }
+            page = "colouring"; ui.waitForIdle()
+            seen("the house", ui.onNodeWithContentDescription("House to colour")); seen("the last crayon", ui.onNodeWithContentDescription("brown"))
+            button("By sum").performClick(); seen("the house with sums", ui.onNodeWithContentDescription("House to colour"))
+            page = "quiz"; ui.waitForIdle()
+            seen("Start", ui.onNode(hasText("Start quiz", substring = true) and hasClickAction()))
+            ui.onNode(hasText("Start quiz", substring = true) and hasClickAction()).performClick()
+            seen("OK", button("OK")); seen("Skip", ui.onNode(hasText("Skip", substring = true) and hasClickAction()))
+            ui.onNodeWithText("‹ Stop").performClick(); ui.waitForIdle()
         }
     }
 }

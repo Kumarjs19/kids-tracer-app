@@ -23,6 +23,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.ui.PlayPage
+import com.example.kidstracer.ui.pageHeight
 import androidx.compose.ui.unit.sp
 import com.example.kidstracer.features.common.NumberPad
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -71,91 +73,71 @@ fun AbacusScreen(onBack: () -> Unit) {
     }
     LaunchedEffect(kind, rods, mode, easy) { newChallenge() }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Back") }
-            Spacer(Modifier.weight(1f))
-        }
-        Text("Abacus", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            AbacusKind.values().forEach { k ->
-                FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) })
+    PlayPage(
+        head = {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹ Back") }
+                Text("Abacus", fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Rods:")
-            listOf(2, 3).forEach { n -> FilterChip(selected = rods == n, onClick = { rods = n }, label = { Text("$n") }) }
-            Spacer(Modifier.width(8.dp))
-            Text(if (rods == 2) "tens · ones" else "hundreds · tens · ones", style = MaterialTheme.typography.bodySmall)
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            Mode.values().forEach { m ->
-                FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(m.label) })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                AbacusKind.values().forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) }) }
+                listOf(2, 3).forEach { n -> FilterChip(selected = rods == n, onClick = { rods = n }, label = { Text("$n rods") }) }
             }
-        }
-        if (mode != Mode.FREE) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Easy numbers (up to 20)", Modifier.weight(1f))
-                Switch(checked = easy, onCheckedChange = { easy = it })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                Mode.values().forEach { m -> FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(m.label) }) }
+                if (mode != Mode.FREE) FilterChip(selected = easy, onClick = { easy = !easy }, label = { Text("Up to 20") })
             }
-        }
-
-        // Value / task line
-        when (mode) {
-            Mode.FREE -> Text("Number: ${abacus.value.also { tick }}", fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            Mode.MAKE -> Text("Make  ${challenge?.target ?: ""}", fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            Mode.READ -> Text("What number is this?  ${if (typed.isEmpty()) "?" else typed}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        }
-
-        AbacusCanvas(abacus, tick, onChanged = { tick++ }, enabled = mode != Mode.READ)
-
-        if (kind == AbacusKind.COUNTING_FRAME) {
-            Text("Beads slid to the right count. 10 beads on the ones rod make 1 ten.", style = MaterialTheme.typography.bodySmall)
-        } else {
-            Text("Top bead = 5, each bottom bead = 1. Push beads to the middle bar to count them.", style = MaterialTheme.typography.bodySmall)
-        }
-
-        if (feedback.isNotEmpty()) Text(feedback, style = MaterialTheme.typography.titleMedium)
-
-        when (mode) {
-            Mode.FREE -> OutlinedButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
-            Mode.MAKE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    val c = challenge ?: return@Button
-                    val ok = c.isMade(abacus)
-                    progress.record(Activity.ABACUS, "MAKE", if (ok) 1 else 0, 1)
-                    if (ok) { feedback = "⭐ Yes! That is ${c.target}."; } else {
-                        feedback = "Not yet — you have ${abacus.value}. Try again!"
-                    }
-                }) { Text("Check") }
-                OutlinedButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
-                OutlinedButton(onClick = ::newChallenge) { Text("Next ›") }
+        },
+        picture = {
+            when (mode) {
+                Mode.FREE -> Text("Number: ${abacus.value.also { tick }}", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Mode.MAKE -> Text("Make  ${challenge?.target ?: ""}", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Mode.READ -> Text("What number is this?  ${if (typed.isEmpty()) "?" else typed}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
             }
-            Mode.READ -> {
-                NumberPad(
-                    onDigit = { if (typed.length < 3) typed += it },
-                    onBackspace = { typed = typed.dropLast(1) },
-                    onOk = {
-                        val c = challenge ?: return@NumberPad
-                        val ok = c.isReadCorrect(typed.toIntOrNull())
-                        progress.record(Activity.ABACUS, "READ", if (ok) 1 else 0, 1)
-                        if (ok) feedback = "⭐ Right! It is ${c.target}." else { feedback = "Look at the beads again."; typed = "" }
-                    },
-                )
-                OutlinedButton(onClick = ::newChallenge) { Text("Next number ›") }
+            AbacusCanvas(abacus, tick, onChanged = { tick++ }, enabled = mode != Mode.READ)
+            // One place for both, and always two lines high, so that the keys below never move away from a finger.
+            Text(
+                feedback.ifEmpty { if (kind == AbacusKind.COUNTING_FRAME) "Beads slid to the right count. 10 beads on the ones rod make 1 ten." else "Top bead = 5, each bottom bead = 1. Push beads to the middle bar to count them." },
+                style = if (feedback.isEmpty()) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minLines = 2,
+            )
+        },
+        rest = {
+            when (mode) {
+                Mode.FREE -> OutlinedButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
+                Mode.MAKE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        val c = challenge ?: return@Button
+                        val ok = c.isMade(abacus)
+                        progress.record(Activity.ABACUS, "MAKE", if (ok) 1 else 0, 1)
+                        if (ok) { feedback = "⭐ Yes! That is ${c.target}."; } else {
+                            feedback = "Not yet — you have ${abacus.value}. Try again!"
+                        }
+                    }) { Text("Check") }
+                    OutlinedButton(onClick = { abacus.clear(); tick++ }) { Text("Clear") }
+                    OutlinedButton(onClick = ::newChallenge) { Text("Next ›") }
+                }
+                Mode.READ -> {
+                    NumberPad(
+                        onDigit = { if (typed.length < 3) typed += it },
+                        onBackspace = { typed = typed.dropLast(1) },
+                        onOk = {
+                            val c = challenge ?: return@NumberPad
+                            val ok = c.isReadCorrect(typed.toIntOrNull())
+                            progress.record(Activity.ABACUS, "READ", if (ok) 1 else 0, 1)
+                            if (ok) feedback = "⭐ Right! It is ${c.target}." else { feedback = "Look at the beads again."; typed = "" }
+                        },
+                    )
+                    OutlinedButton(onClick = ::newChallenge) { Text("Next number ›") }
+                }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
 internal fun AbacusCanvas(abacus: Abacus, tick: Int, onChanged: () -> Unit, enabled: Boolean) {
-    val height = if (abacus.kind == AbacusKind.COUNTING_FRAME) (abacus.rods * 70).dp else 260.dp
+    // Lower on a low screen, so that what belongs to it is in view too.
+    val height = minOf(if (abacus.kind == AbacusKind.COUNTING_FRAME) (abacus.rods * 70).dp else 260.dp, pageHeight() * .4f)
     Column {
         Canvas(
             Modifier
