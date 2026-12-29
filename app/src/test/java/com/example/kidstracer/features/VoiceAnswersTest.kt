@@ -27,6 +27,14 @@ class VoiceAnswersTest {
         assertEquals(2, picked(VoiceAnswers.match(letters, listOf("pee"))))
     }
 
+    @Test fun aNumberCountsOnlyWhenItIsTheOneNumberSaid() {
+        for (said in listOf("not eight", "it is not 8", "five or eight", "5 8", "three four five", "ಎಂಟು ಅಲ್ಲ")) assertEquals("said '$said'", null, picked(VoiceAnswers.match(numbers, listOf(said))))
+        for (said in listOf("eight", "ate", "it is 8", "eight eight", "I want to say eight", "ಎಂಟು", "8.")) assertEquals("said '$said'", 1, picked(VoiceAnswers.match(numbers, listOf(said))))
+        val big = q(listOf("20", "21", "105"), 1)
+        assertEquals(1, picked(VoiceAnswers.match(big, listOf("twenty one")))); assertEquals(1, picked(VoiceAnswers.match(big, listOf("twenty-one"))))
+        assertEquals(2, picked(VoiceAnswers.match(big, listOf("one hundred and five")))); assertEquals(null, picked(VoiceAnswers.match(big, listOf("twenty or twenty one"))))
+    }
+
     @Test fun namingThePictureIsNotTheSameAsKnowingItsLetter() {
         assertTrue(VoiceAnswers.match(letters, listOf("ball")) is Result.NotSure)
     }

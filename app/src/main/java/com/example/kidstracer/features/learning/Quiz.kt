@@ -19,6 +19,9 @@ object Quizzes {
     const val PARTS = 4
     const val BLANK = "___"
 
+    /** "A apple" and "an dog". Words such as "hour" and "unicorn", where the letter is not the sound, are left alone. A letter with a dash or comma is a name of the letter. */
+    private val ARTICLE = Regex("\\b(?:a (?!is |in |one|uni|use|eu)[aeiou][a-z]+|an (?!hour|honest)[^aeiou\\W][a-z]+)", RegexOption.IGNORE_CASE)
+
     /** The sentence as it is said aloud. Where the answers sound the same the word is said, because only its spelling is asked. */
     private fun said(q: Quiz, c: QuizCard): String = c.text.replace(BLANK, if (q.sameSound) c.right else "... something ...")
 
@@ -43,6 +46,7 @@ object Quizzes {
         for (c in q.cards) {
             if (c.wrong.isEmpty() || (c.wrong + c.right).map { it.lowercase() }.toSet().size != c.wrong.size + 1) add("$id: \"${c.ask} ${c.text}\" needs different answers")
             if (c.because.isBlank() || c.emoji.isBlank()) add("$id: \"${c.ask} ${c.text}\" needs a reason and a picture")
+            for (s in listOf(c.ask, c.text, c.because)) ARTICLE.find(s)?.let { add("$id: \"${it.value}\" needs the other one of a and an") }
             if (c.text.isEmpty() && Regex("[a-z]+").findAll(c.ask.lowercase()).any { it.value == c.right.lowercase() }) add("$id: \"${c.ask}\" gives the answer away")
         }
     }

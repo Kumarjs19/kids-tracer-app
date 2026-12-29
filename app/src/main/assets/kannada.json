@@ -1158,7 +1158,7 @@
      "roman": "chaitra",
      "english": "the first month",
      "emoji": "📅",
-     "clue": "The first month of the year"
+     "clue": "The first month of the Kannada year. It starts in March or April"
     },
     {
      "id": "kn:months-1:ವೈಶಾಖ",
@@ -1513,7 +1513,7 @@
      "say": "ಗುಡ್ಡ",
      "word": "ಗುಡ್ಡ",
      "roman": "gudda",
-     "english": "hill (with it: hills and mountains)",
+     "english": "ಬೆಟ್ಟ ಗುಡ್ಡ: hills and mountains",
      "emoji": "⛰️",
      "clue": "ಬೆಟ್ಟ goes together with ..."
     },
@@ -1524,7 +1524,7 @@
      "say": "ಹಂಪಲು",
      "word": "ಹಂಪಲು",
      "roman": "hampalu",
-     "english": "with it: all kinds of fruit",
+     "english": "ಹಣ್ಣು ಹಂಪಲು: all kinds of fruit",
      "emoji": "🍇",
      "clue": "ಹಣ್ಣು goes together with ..."
     },
@@ -1535,7 +1535,7 @@
      "say": "ಬಳಗ",
      "word": "ಬಳಗ",
      "roman": "balaga",
-     "english": "with it: all the relatives",
+     "english": "ಬಂಧು ಬಳಗ: all the relatives",
      "emoji": "👵",
      "clue": "ಬಂಧು goes together with ..."
     },
@@ -1546,7 +1546,7 @@
      "say": "ಮರಿ",
      "word": "ಮರಿ",
      "roman": "mari",
-     "english": "with it: children and little ones",
+     "english": "ಮಕ್ಕಳು ಮರಿ: children and little ones",
      "emoji": "🧒",
      "clue": "ಮಕ್ಕಳು goes together with ..."
     }

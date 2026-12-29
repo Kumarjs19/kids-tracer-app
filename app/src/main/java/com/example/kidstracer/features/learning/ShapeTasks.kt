@@ -181,7 +181,8 @@ object ShapeTasks {
     private fun tensAndOnes(task: ShapeGoal, rnd: Random): List<Question> {
         fun ask(prompt: String, right: Int, wrong: List<Int>, figure: Figure?, explain: String, praise: String, sum: String = "", say: String = "") =
             numbers(StepKind.TENS_ONES, prompt, right, (wrong.filter { it != right && it in 1..100 }.distinct().take(2) + right).sorted(), figure, explain, praise, sum, say)
-        fun parts(n: Int) = "${n / 10} tens and ${n % 10} ones"
+        fun of(n: Int, what: String) = if (n == 1) "1 $what" else "$n ${what}s"
+        fun parts(n: Int) = "${of(n / 10, "ten")} and ${of(n % 10, "one")}"
         return when (task) {
             // The number turned round, 34 for 43, is the usual mistake.
             ShapeGoal.READ_TENS -> TWO_DIGITS.filter { it < 70 }.shuffled(rnd).take(PARTS).map { n -> ask("Which number do the blocks show?", n, listOf(turnedRound(n), n + 10), tens(n), "Count the long bars in tens: ${(1..n / 10).joinToString(", ") { "${it * 10}" }}. Then add the single ones.", "${parts(n)} make $n.") }
@@ -195,7 +196,7 @@ object ShapeTasks {
             }
             ShapeGoal.ADD_TENS -> TWO_DIGITS.filter { it < 60 }.shuffled(rnd).take(PARTS).map { n ->
                 val t = 1 + rnd.nextInt(3); val right = n + t * 10
-                ask("How many altogether?", right, listOf(n + t, right + 10), tens(n, t * 10), "Add the tens: ${n / 10} and $t more. The ones stay the same.", "${n / 10} tens and $t tens are ${n / 10 + t} tens. So it is $right.", "$n + ${t * 10} = ?", "$n and ${t * 10}.")
+                ask("How many altogether?", right, listOf(n + t, right + 10), tens(n, t * 10), "Add the tens: ${n / 10} and $t more. The ones stay the same.", "${of(n / 10, "ten")} and ${of(t, "ten")} are ${of(n / 10 + t, "ten")}. So it is $right.", "$n + ${t * 10} = ?", "$n and ${t * 10}.")
             }
             ShapeGoal.NEW_TEN -> (1..5).flatMap { t -> (5..9).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
                 val b = (11 - n % 10..9).random(rnd); val right = n + b; val full = (n / 10 + 1) * 10; val need = full - n
@@ -205,7 +206,7 @@ object ShapeTasks {
             ShapeGoal.OPEN_TEN -> (2..6).flatMap { t -> (1..5).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
                 val b = (n % 10 + 1..9).random(rnd); val right = n - b; val down = n / 10 * 10
                 // The smaller digit taken from the bigger one, 32 − 5 = 33, is the usual mistake.
-                ask("How many are left?", right, listOf(down + b - n % 10, right + 10, right - 1), tens(n), "First take away the ${n % 10} single ones. Then open one bar of ten and take away ${b - n % 10} more.", "$n take away ${n % 10} is $down. $down take away ${b - n % 10} is $right.", "$n − $b = ?", "$n take away $b.")
+                ask("How many are left?", right, listOf(down + b - n % 10, right + 10, right - 1), tens(n), "First take away the ${if (n % 10 == 1) "single one" else "${n % 10} single ones"}. Then open one bar of ten and take away ${b - n % 10} more.", "$n take away ${n % 10} is $down. $down take away ${b - n % 10} is $right.", "$n − $b = ?", "$n take away $b.")
             }
             else -> (1..4).flatMap { t -> (4..9).map { t * 10 + it } }.shuffled(rnd).take(PARTS).map { n ->
                 val b = 10 * (1 + rnd.nextInt(3)) + (11 - n % 10..9).random(rnd); val right = n + b; val ones = n % 10 + b % 10

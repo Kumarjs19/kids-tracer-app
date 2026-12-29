@@ -35,6 +35,8 @@ class QuizAndCalendarTest {
         assertTrue(opts.options[opts.answerIndex] in opts.speak)
         assertTrue(Quizzes.problems("x", sea.copy(cards = sea.cards + sea.cards[0])).any { "twice" in it })
         assertTrue(Quizzes.problems("x", sea.copy(cards = sea.cards + QuizCard("🐱", "What is a cat?", "", "cat", listOf("dog"), "."))).any { "gives the answer away" in it })
+        for ((ask, bad) in listOf("What does a avocado have?" to true, "Who has an dog?" to true, "What does an avocado have?" to false, "Who has a unicorn, an hour or a dog?" to false))
+            assertEquals(ask, bad, Quizzes.problems("x", sea.copy(cards = sea.cards + QuizCard("🐱", ask, "", "cat", listOf("cup"), "."))).any { "a and an" in it })
     }
 
     @Test fun daysAndMonthsAreRight() {

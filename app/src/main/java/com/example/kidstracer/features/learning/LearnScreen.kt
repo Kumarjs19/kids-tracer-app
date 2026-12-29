@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class, ExperimentalLayoutApi::class)
 
 package com.example.kidstracer.features.learning
 
@@ -156,7 +156,7 @@ fun LearnScreen(onBack: () -> Unit, startJourney: String? = null, startItem: Str
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("⏰ Time to remember!", style = MaterialTheme.typography.titleMedium)
                         Text("These are ready to practise again:", style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             dueItems.take(6).forEach { (j, due1) ->
                                 AssistChip(onClick = { journeyId = j.id; itemId = due1.id; revision = true }, label = { Text(due1.name, fontSize = 20.sp) })
                             }

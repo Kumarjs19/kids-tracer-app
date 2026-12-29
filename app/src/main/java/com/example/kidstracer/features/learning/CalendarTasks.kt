@@ -32,9 +32,9 @@ object CalendarTasks {
             val at = MONTHS.indices.shuffled(rnd)
             listOf(next(MONTHS, "month", 1, at[0], rnd), next(MONTHS, "month", -1, at[1], rnd), at[2].let { n ->
                 val long = LENGTHS[n]
-                choose(StepKind.CALENDAR, "How many days does ${MONTHS[n]} have?", "$long", listOf(if (long == 31) "30" else "31", if (long == 28) "30" else "28"),
+                choose(StepKind.CALENDAR, if (n == 1) "How many days does February have in most years?" else "How many days does ${MONTHS[n]} have?", "$long", listOf(if (long == 31) "30" else "31", if (long == 28) "30" else "28"),
                     if (n == 1) "It is the shortest month of all." else "April, June, September and November have 30. February is the shortest month. All the others have 31.",
-                    if (n == 1) "February has 28 days, and 29 in a leap year." else "${MONTHS[n]} has $long days.", rnd)
+                    if (n == 1) "In most years February has 28 days. Every fourth year it has 29. That is a leap year." else "${MONTHS[n]} has $long days.", rnd)
             })
         }
         ShapeGoal.TOMORROW -> listOf(1 to "tomorrow", -1 to "yesterday", 2 to "the day after tomorrow").zip(DAYS.indices.shuffled(rnd)) { (by, word), today ->

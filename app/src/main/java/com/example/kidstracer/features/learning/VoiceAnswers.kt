@@ -83,7 +83,8 @@ object VoiceAnswers {
         val ws = words(alt)
         if (q.options.all { it.toIntOrNull() != null }) {
             // "eight", "8", "it is eight" all work; NumberParser already copes with Kannada digits and number words.
-            val n = NumberParser.parse(if (sameSound) ws.joinToString(" ") { plain(it) } else alt.lowercase())
+            if (unclearNumber(alt)) return found
+            val n = NumberParser.parse(if (sameSound) ws.joinToString(" ") { plain(it) } else numberIn(alt))
             if (n != null) q.options.forEachIndexed { i, o -> if (o.toIntOrNull() == n) found += i }
             return found
         }
@@ -109,6 +110,20 @@ object VoiceAnswers {
         // In "it's a b" and "i think b" the first words are not the letters A and I.
         return named(said).let { if (it.size > 1) named(said.dropWhile { w -> w in opening && w != said.last() }) else it }
     }
+
+    /** "Not eight", "five or eight" and "one two three" name no one number, so the child is asked again. "Twenty one" and "eight eight" do. */
+    private fun unclearNumber(alt: String): Boolean {
+        val ws = alt.lowercase().split(Regex("[\\s,.!?\\-]+")).filter { it.isNotEmpty() }
+        if (ws.any { it in noOneNumber }) return true
+        val said = ws.filter { it !in ALSO_NUMBERS }.mapNotNull { NumberParser.parse(it) }.distinct()
+        return said.size > 1 && NumberParser.parse(numberIn(alt)).let { n -> n == null || n < 21 || said.any { it > n } }
+    }
+
+    /** "To" and "for" are only numbers when no real number was said: "I want to say five". */
+    private fun numberIn(alt: String): String = alt.lowercase().split(Regex("[\\s,.!?\\-]+")).filter { it !in ALSO_NUMBERS }.joinToString(" ").takeIf { NumberParser.parse(it) != null } ?: alt.lowercase()
+
+    private val ALSO_NUMBERS = setOf("to", "too", "for", "ate")
+    private val noOneNumber = setOf("not", "isn't", "isn’t", "or", "ಅಲ್ಲ", "ಅಥವಾ")
 
     private val opening = setOf("it", "s", "is", "this", "that", "the", "letter", "i", "think", "say", "a", "an")
 

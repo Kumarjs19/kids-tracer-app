@@ -8481,7 +8481,7 @@
          "it swallows it whole",
          "with a beak"
         ],
-        "because": "A cow has flat teeth at the back. It chews its food, and later it chews it again."
+        "because": "A cow has flat teeth at the back. It swallows the grass, brings it up again later, and chews it once more."
        },
        {
         "emoji": "🦒",
@@ -8581,23 +8581,23 @@
        },
        {
         "emoji": "🕷️",
-        "ask": "Where does a spider live?",
+        "ask": "Some spiders spin threads to catch flies. Where do they wait?",
         "right": "in a web",
         "wrong": [
          "in a burrow",
          "in a coop"
         ],
-        "because": "Many spiders make a web and wait in it."
+        "because": "Many spiders make a web and wait in it. Other spiders have no web and run after their food."
        },
        {
         "emoji": "🐦",
-        "ask": "Where does a bird sleep?",
+        "ask": "Where does a bird lay its eggs?",
         "right": "in a nest",
         "wrong": [
          "in a den",
          "in a kennel"
         ],
-        "because": "A bird builds a nest for its eggs and chicks."
+        "because": "Most birds build a nest for their eggs and chicks. Many birds sleep on a branch."
        },
        {
         "emoji": "🐰",
@@ -8720,7 +8720,7 @@
        },
        {
         "emoji": "🥑",
-        "ask": "What seeds does a avocado have?",
+        "ask": "What seeds does an avocado have?",
         "right": "one big seed",
         "wrong": [
          "many small seeds",
@@ -8766,7 +8766,7 @@
          "one big seed",
          "many small seeds"
         ],
-        "because": "The little dots on a strawberry hold its seeds."
+        "because": "Each little dot on the outside is a tiny fruit with a seed in it."
        },
        {
         "emoji": "🎃",
@@ -8812,7 +8812,7 @@
          "a pip",
          "a kernel"
         ],
-        "because": "The big, hard seed of a mango is called a stone."
+        "because": "A mango has a stone. Some people say pit."
        },
        {
         "emoji": "🍑",
@@ -8973,7 +8973,7 @@
        {
         "emoji": "🐿️",
         "ask": "A squirrel hides nuts in the ground and forgets one. What can happen?",
-        "right": "a new tree grows",
+        "right": "a new tree can grow",
         "wrong": [
          "the nut turns to gold",
          "the nut flies away"
@@ -9028,7 +9028,7 @@
       "cards": [
        {
         "emoji": "💧",
-        "ask": "What does a seed need first to start growing?",
+        "ask": "Which of these helps a seed to start growing?",
         "right": "water",
         "wrong": [
          "a blanket",
@@ -10708,7 +10708,7 @@
          "are",
          "am"
         ],
-        "because": "We do not count milk one by one, so we say is."
+        "because": "Milk is one thing here. We do not say one milk, two milks, so we say is."
        }
       ]
      }
@@ -10719,7 +10719,7 @@
      "emoji": "🍎",
      "quiz": {
       "teach": "We say an before a word that starts with the sound of a, e, i, o or u, as in apple. Before other words we say a.",
-      "hint": "Say the next word slowly. How does your mouth start: open, as in apple?",
+      "hint": "Say the next word slowly. Which sound comes first? Is it a sound like a, e, i, o or u?",
       "skill": "GRAMMAR",
       "show": [
        {
@@ -11004,7 +11004,7 @@
      "symbol": "Read a calendar",
      "emoji": "📅",
      "hands": {
-      "teach": "A calendar shows one month. Each row is a week. Look at the top to find the day.",
+      "teach": "A calendar shows one month. Each row is a week. Look at the top to find the day. These pages are for practice. The one on your wall can be different.",
       "hint": "Put a finger on the number. Go straight up to the name of the day.",
       "shapes": "PAGE"
      }
