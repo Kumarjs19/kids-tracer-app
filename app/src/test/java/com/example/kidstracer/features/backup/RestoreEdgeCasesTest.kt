@@ -29,6 +29,14 @@ class RestoreEdgeCasesTest {
         assertNull(plan.starter)
         assertEquals(listOf("Student 1"), plan.untouched)
         assertEquals(listOf("ರವಿ"), plan.added)
-        assertEquals("saved", phone["custom_phone-child"])
+
+        // What the phone holds once the plan is carried out.
+        val after = phone.toMutableMap<String, Any>()
+        plan.changes.forEach { (key, value) -> if (value == null) after.remove(key) else after[key] = value }
+        assertEquals("saved", after["custom_phone-child"])
+        assertEquals(
+            listOf("phone-child" to "Student 1", "backup-child" to "ರವಿ"),
+            ProgressRepository.decodeStudents(after[ProgressRepository.K_STUDENTS] as String).map { it.id to it.name },
+        )
     }
 }
