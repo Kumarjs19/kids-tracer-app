@@ -85,7 +85,7 @@ class LearningEdgeCasesTest {
         val rows = JSONArray(store.getString("mastery_v1_kid"))
         store.putString(
             "mastery_v1_kid",
-            JSONArray().put(JSONObject().put("id", "damaged")).put(rows.getJSONObject(0)).put(rows.getJSONObject(1)).toString(),
+            JSONArray().put(JSONObject().put("box", "damaged")).put(rows.getJSONObject(0)).put(rows.getJSONObject(1)).toString(),
         )
         now += 1L
         tracker.practiseNow("kid", setOf("letter:A"))
