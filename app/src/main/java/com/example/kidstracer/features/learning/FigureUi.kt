@@ -1,7 +1,24 @@
 package com.example.kidstracer.features.learning
 
 import com.example.kidstracer.ui.Text
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
+import com.example.kidstracer.ui.Comfort
+import kotlinx.coroutines.launch
+import kotlin.math.hypot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,10 +53,92 @@ private val DOT = Color(0xFFE65100)
 
 private fun path(points: List<Offset>) = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }; close() }
 
+/**
+ * Pieces that the child pushes together with a finger or a tap. When the question is answered they become one shape, a folded shape
+ * really folds, and a dot walks round a shape whose sides were counted. With the calm setting the end is shown at once.
+ */
+@Composable
+private fun MovingShapes(f: Figure, solved: Boolean) {
+    val go = rememberCoroutineScope(); val push = remember(f) { Animatable(0f) }; val show = remember(f) { Animatable(0f) }; val still = Comfort.calm
+    suspend fun Animatable<Float, AnimationVector1D>.to(end: Float, ms: Int) { if (still) snapTo(end) else animateTo(end, tween(ms)) }
+    LaunchedEffect(f, solved) { if (solved) { if (f.push != null) push.to(1f, 700); show.to(1f, if (f.push != null) 500 else if (f.fold != null) 1600 else 450 * f.shapes[0].size) } }
+    fun toggle() { go.launch { push.to(if (push.targetValue < .5f) 1f else 0f, 500) } }
+    val hands = if (f.push == null || solved) Modifier else Modifier
+        .pointerInput(f) { detectTapGestures { toggle() } }
+        .pointerInput(f) {
+            // Each piece goes where the finger pushes it, and the other one comes to meet it. Let go halfway, and they finish by themselves.
+            var way = 1f
+            detectDragGestures(
+                onDragStart = { at ->
+                    val (a, b) = f.shapes.map { s -> hypot(s.map { it.x }.average() - at.x / size.width, s.map { it.y }.average() - at.y / size.height) }
+                    way = if (a <= b) 1f else -1f
+                },
+                onDragEnd = { go.launch { push.to(if (push.value > .5f) 1f else 0f, 250) } }, onDragCancel = { go.launch { push.to(if (push.value > .5f) 1f else 0f, 250) } },
+            ) { change, by ->
+                change.consume()
+                val far = hypot(f.push.x, f.push.y); val along = (by.x * f.push.x + by.y * f.push.y) / far / size.width * way
+                go.launch { push.snapTo((push.value + along / (far * 3)).coerceIn(0f, 1f)) }
+            }
+        }
+    Canvas(Modifier.size(190.dp).then(hands).clearAndSetSemantics { contentDescription = f.spoken; if (f.push != null && !solved) onClick("Push the pieces together") { toggle(); true } }) {
+        val edge = Stroke(4.dp.toPx(), join = StrokeJoin.Round)
+        fun draw(s: List<Pt>, fill: Int, alpha: Float = 1f) { if (s.size > 2) { val p = path(s.map { Offset(it.x * size.width, it.y * size.height) }); drawPath(p, Brush.verticalGradient(FILLS[fill % 2]), alpha); drawPath(p, LINE, alpha, edge) } }
+        val fold = f.fold
+        when {
+            f.push != null -> {
+                f.shapes.indices.forEach { draw(ShapeMoves.pushed(f, it, push.value), it) }
+                if (show.value > 0f) draw(f.whole, 0, show.value)
+            }
+            fold != null -> {
+                val (stays, moves) = ShapeMoves.halves(f.shapes[0], fold.first, fold.second)
+                draw(f.shapes[0], 0, .25f); draw(stays, 0); draw(ShapeMoves.folded(moves, fold.first, fold.second, show.value), 1, .85f)
+            }
+            else -> {
+                f.shapes.forEachIndexed { i, s -> draw(s, i) }
+                if (f.shapes.size == 1) {
+                    val s = f.shapes[0]; val done = (show.value * s.size).toInt().coerceAtMost(s.size)
+                    fun at(p: Pt) = Offset(p.x * size.width, p.y * size.height)
+                    val now = at(ShapeMoves.walk(s, show.value))
+                    for (i in 0 until done) drawLine(DOT, at(s[i]), at(s[(i + 1) % s.size]), 6.dp.toPx(), StrokeCap.Round)
+                    if (done < s.size) drawLine(DOT, at(s[done]), now, 6.dp.toPx(), StrokeCap.Round)
+                    drawCircle(DOT, 8.dp.toPx(), now)
+                }
+            }
+        }
+    }
+}
+
+/** Goes from 0 to 1 once the question is answered. With the calm setting it is there at once. */
+@Composable
+private fun shown(f: Figure, solved: Boolean, ms: Int): Float {
+    val a = remember(f) { Animatable(0f) }; val still = Comfort.calm
+    LaunchedEffect(f, solved) { if (solved) { if (still) a.snapTo(1f) else a.animateTo(1f, tween(ms, easing = LinearEasing)) } }
+    return a.value
+}
+
+/** Loose dots above empty plates. When the answer is found they are dealt out one by one, and what is left over stays. */
+@Composable
+private fun Sharing(f: Figure, p: Plates, solved: Boolean) {
+    val heap = (((p.loose - 1) / LOOSE + 1) * 26).dp; val at = shown(f, solved, minOf(p.loose * 250, 3500)); val goes = remember(p) { ShapeMoves.deal(p) }
+    Canvas(Modifier.size(300.dp, heap + 12.dp + if (p.count > 3) 196.dp else 96.dp)) {
+        val top = (heap + 12.dp).toPx(); val d = (if (p.loose / p.count < 5) 13 else 20).dp.toPx()
+        translate(top = top) { plates(p) }
+        goes.forEachIndexed { i, place ->
+            val from = looseAt(p, i, 260.dp.toPx()) + Offset(20.dp.toPx(), 0f)
+            val to = place?.let { (n, xy) -> plateAt(p, n) + Offset(xy.first * d, top + xy.second * d) } ?: from
+            dot(lerp(from, to, (at * p.loose - i).coerceIn(0f, 1f)))
+        }
+    }
+}
+
+/** One short row stands in the middle. Longer heaps start at the left, so that the rows can be compared. */
+private fun DrawScope.looseAt(p: Plates, i: Int, wide: Float) = (if (p.loose < LOOSE) (LOOSE - p.loose) / 2f else 0f).let { left -> Offset((i % LOOSE + .5f + left) * wide / LOOSE, (i / LOOSE * 26 + 13).dp.toPx()) }
+
 /** The picture of a geometry or algebra question. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FigureView(f: Figure) {
+internal fun FigureView(f: Figure, /** The answer is found: now the picture may show it. */ solved: Boolean = false) {
+    if (f.shapes.isNotEmpty() && (f.push != null || solved)) { MovingShapes(f, solved); return }
     Box(Modifier.clearAndSetSemantics { contentDescription = f.spoken }, contentAlignment = Alignment.Center) {
         if (f.shapes.isNotEmpty()) Canvas(Modifier.size(190.dp)) {
             f.shapes.forEachIndexed { i, s ->
@@ -54,12 +153,10 @@ internal fun FigureView(f: Figure) {
         f.shadows?.let { s -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { shadows(s) } }
         // Side by side, so that the answers and what is said about them fit on the page.
         if (f.tens.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { f.tens.forEachIndexed { i, n -> Canvas(Modifier.size(((n / 10) * 20 + 60).dp, 122.dp)) { tens(n, i) } } }
-        f.plates?.let { p -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        f.plates?.let { p -> if (p.count > 0 && p.loose > 0 && p.each == 0 && p.loose / p.count in 1..9 && f.lines.isEmpty()) Sharing(f, p, solved) else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (p.loose > 0) Canvas(Modifier.size(260.dp, (((p.loose - 1) / LOOSE + 1) * 26).dp)) {
-                // One short row stands in the middle. Longer heaps start at the left, so that the rows can be compared.
-                val left = if (p.loose < LOOSE) (LOOSE - p.loose) / 2f else 0f
                 repeat(p.loose) { i ->
-                    val c = Offset((i % LOOSE + .5f + left) * size.width / LOOSE, (i / LOOSE * 26 + 13).dp.toPx()); val r = 11.dp.toPx()
+                    val c = looseAt(p, i, size.width); val r = 11.dp.toPx()
                     dot(c); if (p.gone) drawLine(LINE, Offset(c.x - r, c.y + r), Offset(c.x + r, c.y - r), 4.dp.toPx(), StrokeCap.Round)
                 }
             }
@@ -83,14 +180,17 @@ internal fun FigureView(f: Figure) {
         } }
         f.cut?.let { c -> Canvas(Modifier.size(if (c.round) 190.dp else 280.dp, if (c.round) 190.dp else 110.dp)) { cut(c) } }
         f.spot?.let { s -> Canvas(Modifier.size(260.dp, 190.dp)) { spot(s) } }
-        f.balance?.let { b -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b) } }
+        f.balance?.let { b -> val at = shown(f, solved, 1200); Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { scale(b, at) } }
         f.sticks?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (n in s.from until s.from + ShapeTasks.SHOWN) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Canvas(Modifier.width(220.dp).height(44.dp)) { sticks(s, n) }
                     Text("${s.count(n)}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Spacer(Modifier.width(220.dp)); Text("?", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = DOT) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { val next = s.from + ShapeTasks.SHOWN; val at = shown(f, solved, 1000)
+                    // The next picture is laid down when its number is found.
+                    Canvas(Modifier.width(220.dp).height(44.dp)) { if (at > 0f) clipRect(right = size.width * at) { sticks(s, next) } }
+                    Text(if (solved) "${s.count(next)}" else "?", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = DOT) }
             }
         }
     }
@@ -189,11 +289,15 @@ private fun DrawScope.tens(n: Int, row: Int) {
 }
 
 /** At most three plates in a row. */
+private fun DrawScope.plateAt(p: Plates, i: Int): Offset {
+    val rows = (p.count - 1) / 3 + 1; val inRow = if (i / 3 < rows - 1) 3 else p.count - (rows - 1) * 3
+    return Offset(size.width / 2 + (i % 3 - (inRow - 1) / 2f) * 100.dp.toPx(), 48.dp.toPx() + i / 3 * 100.dp.toPx())
+}
+
 private fun DrawScope.plates(p: Plates) {
-    val r = 44.dp.toPx(); val rows = (p.count - 1) / 3 + 1
+    val r = 44.dp.toPx()
     for (i in 0 until p.count) {
-        val inRow = if (i / 3 < rows - 1) 3 else p.count - (rows - 1) * 3
-        val c = Offset(size.width / 2 + (i % 3 - (inRow - 1) / 2f) * 100.dp.toPx(), 48.dp.toPx() + i / 3 * 100.dp.toPx())
+        val c = plateAt(p, i)
         drawCircle(Color.White, r, c); drawCircle(Color(0xFFB0BEC5), r, c, style = Stroke(3.dp.toPx())); drawCircle(Color(0xFFE3E8EC), r * .78f, c, style = Stroke(1.5.dp.toPx()))
         val d = (if (p.each < 5) 13 else 20).dp.toPx()
         plateDots(p.each).forEach { (x, y) -> dot(c + Offset(x * d, y * d)) }
@@ -212,12 +316,12 @@ private fun DrawScope.sign(s: Sign, c: Offset, r: Float) {
 /** Blocks stand in rows of [ROW] from the bottom, so that they can be counted. */
 private const val ROW = 4
 
-private fun DrawScope.blocks(n: Int, left: Float, floor: Float, unit: Float) = repeat(n) { i ->
-    val at = Offset(left + (i % ROW) * unit, floor - (i / ROW + 1) * unit); val box = Size(unit * .88f, unit * .88f)
-    drawRoundRect(Color(0xFFFFB74D), at, box, CornerRadius(4.dp.toPx())); drawRoundRect(LINE, at, box, CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()))
+private fun DrawScope.block(at: Offset, unit: Float, alpha: Float = 1f) = Size(unit * .88f, unit * .88f).let { box ->
+    drawRoundRect(Color(0xFFFFB74D), at, box, CornerRadius(4.dp.toPx()), alpha = alpha); drawRoundRect(LINE, at, box, CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()), alpha = alpha)
 }
 
-private fun DrawScope.scale(b: Balance) {
+/** After the answer, [at] goes to 1: the same blocks are lifted from both sides, and the sign shows its number. */
+private fun DrawScope.scale(b: Balance, at: Float) {
     val w = size.width; val floor = size.height * .66f; val unit = w * .4f / ROW / 1.15f
     // Foot and beam.
     val foot = path(listOf(Offset(w / 2, floor + 10.dp.toPx()), Offset(w * .6f, size.height), Offset(w * .4f, size.height)))
@@ -228,10 +332,13 @@ private fun DrawScope.scale(b: Balance) {
     val start = w * .25f - (signs + extra) / 2
     repeat(b.times) { sign(b.sign, Offset(start + r * 1.2f + it * r * 2.4f, floor - r), r) }
     repeat(b.extra) { i ->
-        val at = Offset(start + signs + unit * .3f + (i % 2) * unit, floor - (i / 2 + 1) * unit); val box = Size(unit * .88f, unit * .88f)
-        drawRoundRect(Color(0xFFFFB74D), at, box, CornerRadius(4.dp.toPx())); drawRoundRect(LINE, at, box, CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()))
+        block(Offset(start + signs + unit * .3f + (i % 2) * unit, floor - (i / 2 + 1) * unit - at * unit), unit, 1 - at)
     }
-    blocks(b.right, w * .75f - minOf(b.right, ROW) * unit / 2, floor, unit)
+    repeat(b.right) { i ->
+        val gone = i >= b.right - b.extra
+        block(Offset(w * .75f - minOf(b.right, ROW) * unit / 2 + (i % ROW) * unit, floor - (i / ROW + 1) * unit - if (gone) at * unit else 0f), unit, if (gone) 1 - at else 1f)
+    }
+    if (at == 1f) repeat(b.times) { write("${(b.right - b.extra) / b.times}", Offset(start + r * 1.2f + it * r * 2.4f, floor - r * .7f), r * 1.1f) }
 }
 
 private fun DrawScope.sticks(s: Sticks, n: Int) {

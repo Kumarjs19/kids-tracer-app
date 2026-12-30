@@ -90,8 +90,11 @@ object Restore {
         val current = phone.text(ProgressRepository.K_CURRENT)?.takeIf { it in known } ?: backup.values.text(ProgressRepository.K_CURRENT)?.takeIf { it in known } ?: students.first().id
         changes[ProgressRepository.K_CURRENT] = current
         changes[ProgressRepository.K_RECORDS] = ProgressRepository.encodeRecords((hereRecords.filter { it.studentId !in gone } + thereRecords).sortedBy { it.timestampMs }.takeLast(ProgressRepository.MAX_RECORDS))
-        val given = ClassRepository.decodeAssignments(phone.text(ClassRepository.K_ASSIGN))
-        val givenThere = ClassRepository.decodeAssignments(backup.values.text(ClassRepository.K_ASSIGN)).filter { a -> given.none { it.id == a.id } }.map { a -> a.copy(studentIds = a.studentIds.filter { it in known }) }
+        // Removing a child also takes the name off the assignments that stay. A child who comes back gets those assignments back.
+        val back = ids - here.map { it.id }.toSet(); val allThere = ClassRepository.decodeAssignments(backup.values.text(ClassRepository.K_ASSIGN))
+        val named = allThere.associate { a -> a.id to a.studentIds.filter { it in back } }
+        val given = ClassRepository.decodeAssignments(phone.text(ClassRepository.K_ASSIGN)).map { a -> a.copy(studentIds = (a.studentIds + named[a.id].orEmpty()).distinct()) }
+        val givenThere = allThere.filter { a -> given.none { it.id == a.id } }.map { a -> a.copy(studentIds = a.studentIds.filter { it in known }) }
         changes[ClassRepository.K_ASSIGN] = ClassRepository.encodeAssignments((given + givenThere).sortedBy { it.createdMs }.takeLast(ClassRepository.MAX_ASSIGNMENTS))
         val sentThere = ClassRepository.decodeSubmissions(backup.values.text(ClassRepository.K_SUBS)).filter { it.studentId in ids }
         changes[ClassRepository.K_SUBS] = ClassRepository.encodeSubmissions(ClassRepository.fit((hereSent.filter { it.studentId !in gone } + sentThere).sortedBy { it.submittedMs }))

@@ -436,13 +436,24 @@ class LessonFlowTest {
         Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("KTPIC", "$name $n $part") }
     }
 
+    /** Answers the first question of a shape lesson and waits until its picture has moved. */
+    private fun solveShape(goal: ShapeGoal, step: StepKind, name: String) {
+        val q = ShapeTasks.ask(goal, Random(saved().seed * 31 + step.ordinal))[0]
+        tap(q.options[q.answerIndex], exact = true); ui.waitForIdle(); picture(name)
+    }
+
     @Test fun picturesOfTheScreens() {
         waitFor("Today's plan"); picture("home")
         ui.onNode(hasText("Shapes") and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("home2")
         tap("Shapes", exact = true); picture("trail"); tap("Algebra with shapes", exact = true); picture("list")
-        tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); back()
-        tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); back(); back()
-        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join"); back()
+        tap("The hidden number", exact = true); picture("meet"); tap("Next", exact = true); picture("scale"); solveShape(ShapeGoal.HIDDEN, StepKind.ALGEBRA, "scaled"); back()
+        tap("Patterns that grow", exact = true); tap("Next", exact = true); picture("sticks"); solveShape(ShapeGoal.STICKS, StepKind.ALGEBRA, "sticked"); back(); back()
+        tap("Geometry", exact = true); tap("Join the pieces", exact = true); tap("Next", exact = true); picture("join")
+        ShapeTasks.ask(ShapeGoal.JOIN, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0].let { q ->
+            ui.onNode(hasContentDescription(q.figure!!.spoken)).performClick(); ui.waitForIdle(); picture("pushed")
+            tap(q.options[q.answerIndex], exact = true); ui.waitForIdle(); picture("joined")
+        }
+        back()
         val fold = "Fold it in half"; tap(fold, exact = true); tap("Next", exact = true); picture("fold")
         val task = ShapeTasks.ask(ShapeGoal.FOLD, Random(saved().seed * 31 + StepKind.GEOMETRY.ordinal))[0]; tap(task.options[task.answerIndex], exact = true); picture("right"); back(); back(); back()
         tap("Reading", exact = true); picture("reading"); ui.onNode(hasContentDescription("Little words,", substring = true) and hasClickAction()).performScrollTo(); ui.waitForIdle(); picture("road");  tap("Stories just for me"); picture("shelf")
@@ -530,7 +541,7 @@ class LessonFlowTest {
         tap("Measure with a shadow", exact = true); picture("shadow"); back(); back(); back()
         tap("Maths", exact = true); tap("Tens and ones", exact = true)
         tap("Read big numbers", exact = true); picture("tens"); back(); tap("Add two big numbers", exact = true); tap("Next", exact = true); picture("bothtens"); back(); back()
-        tap("Same groups", exact = true); tap("Plates with the same", exact = true); tap("Next", exact = true); picture("plates"); back(); tap("Share fairly", exact = true); tap("Next", exact = true); picture("share")
+        tap("Same groups", exact = true); tap("Plates with the same", exact = true); tap("Next", exact = true); picture("plates"); back(); tap("Share fairly", exact = true); tap("Next", exact = true); picture("share"); solveShape(ShapeGoal.SHARE_OUT, StepKind.GROUPS, "shared")
     }
 
     /** Follows every line of [g] with the finger, a little beside it, as a child does. */

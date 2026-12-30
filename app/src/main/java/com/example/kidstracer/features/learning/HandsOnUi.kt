@@ -256,7 +256,7 @@ internal fun ChoiceParts(id: String, tasks: List<Question>, hint: (Int) -> Strin
     Parts(id, tasks.size, hint, voice, onHint, onResult, onNext, { tasks[it].prompt }, { tasks[it].speak.ifBlank { tasks[it].prompt } }, before) { at, solved, right, wrong ->
         val q = tasks[at]
         var missed by rememberSaveable { mutableStateOf(setOf<Int>()) }
-        q.figure?.let { FigureView(it) }
+        q.figure?.let { FigureView(it, solved) }
         q.clock?.let { ClockFace(it, Modifier.size(200.dp)) }
         // A sentence below its picture is read, so it is smaller than a picture or a sum.
         if (q.kind == StepKind.QUIZ) q.stimulus.split("\n").let { l ->

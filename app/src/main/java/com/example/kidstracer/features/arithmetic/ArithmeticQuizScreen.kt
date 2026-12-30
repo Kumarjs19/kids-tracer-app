@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.kidstracer.ui.PlayPage
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,32 +40,29 @@ fun ArithmeticQuizScreen(onBack: () -> Unit, vm: ArithmeticQuizViewModel = viewM
     }
 
     BackHandler(enabled = s.phase == QuizPhase.RUNNING) { vm.backToSetup() }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    val top = @Composable {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (s.phase == QuizPhase.RUNNING) vm.backToSetup() else onBack() }) {
                 Text(if (s.phase == QuizPhase.RUNNING) "‹ Stop" else "‹ Back")
             }
-            Spacer(Modifier.weight(1f))
+            Text("Maths Quiz", Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             if (s.studentName.isNotEmpty()) Text(s.studentName, style = MaterialTheme.typography.labelLarge)
         }
-        Text("Maths Quiz", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-
+    }
+    key(s.phase) {
         when (s.phase) {
-            QuizPhase.SETUP -> Setup(s, vm)
-            QuizPhase.RUNNING -> Running(s, vm, micGranted) {
-                if (micGranted) vm.startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
-            }
-            QuizPhase.DONE -> Done(s, vm, onBack)
+            QuizPhase.SETUP -> PlayPage(head = {}, picture = { top(); Sums(s, vm) }, rest = { Rounds(s, vm) })
+            QuizPhase.RUNNING -> PlayPage(
+                head = {}, picture = { top(); Running(s, vm) { if (micGranted) vm.startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO) } },
+                rest = { NumberPad(onDigit = vm::typeDigit, onBackspace = vm::backspace, onOk = vm::submitTyped) },
+            )
+            QuizPhase.DONE -> PlayPage(head = {}, picture = { top(); Done(s) }, rest = { AfterQuiz(vm, onBack) })
         }
     }
 }
 
 @Composable
-private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
+private fun Sums(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
     Text("Language", style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PilotLanguage.values().forEach { l ->
@@ -88,6 +86,10 @@ private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
             Level.L1 -> "1 to 3"; Level.L2 -> "2 to 5"; Level.L3 -> "2 to 10"
         }, style = MaterialTheme.typography.bodySmall)
     }
+}
+
+@Composable
+private fun Rounds(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
     Text("Questions", style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(5, 10, 20).forEach { n ->
@@ -102,7 +104,7 @@ private fun Setup(s: ArithmeticUi, vm: ArithmeticQuizViewModel) {
 }
 
 @Composable
-private fun Running(s: ArithmeticUi, vm: ArithmeticQuizViewModel, micGranted: Boolean, onMic: () -> Unit) {
+private fun Running(s: ArithmeticUi, vm: ArithmeticQuizViewModel, onMic: () -> Unit) {
     val q = s.question ?: return
     LinearProgressIndicator(progress = s.index.toFloat() / s.count, modifier = Modifier.fillMaxWidth())
     Text("Question ${s.index + 1} of ${s.count}", style = MaterialTheme.typography.bodySmall)
@@ -122,17 +124,20 @@ private fun Running(s: ArithmeticUi, vm: ArithmeticQuizViewModel, micGranted: Bo
         }
         OutlinedButton(onClick = vm::skip, modifier = Modifier.weight(1f).height(52.dp)) { Text("Skip ›") }
     }
-    NumberPad(onDigit = vm::typeDigit, onBackspace = vm::backspace, onOk = vm::submitTyped)
 }
 
 @Composable
-private fun Done(s: ArithmeticUi, vm: ArithmeticQuizViewModel, onBack: () -> Unit) {
+private fun Done(s: ArithmeticUi) {
     Text("★".repeat(s.stars) + "☆".repeat(3 - s.stars), fontSize = 44.sp)
     Text("Quiz finished!", style = MaterialTheme.typography.headlineSmall)
     s.scores.forEach {
         Text("${it.op.symbol} ${it.op.label}: ${it.correct} of ${it.total} right first time", style = MaterialTheme.typography.bodyLarge)
     }
     Text("Saved to the progress dashboard.", style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun AfterQuiz(vm: ArithmeticQuizViewModel, onBack: () -> Unit) {
     Button(onClick = vm::start, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Play again") }
     OutlinedButton(onClick = vm::backToSetup, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Change settings") }
     TextButton(onClick = onBack) { Text("Home") }

@@ -139,3 +139,19 @@ internal fun PageAndSide(page: @Composable BoxScope.() -> Unit, side: @Composabl
     Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center, content = page)
     if (!Comfort.leftHanded) buttons()
 }
+
+/**
+ * A page to play on, all of it on the screen. Upright the parts stand below each other. On a phone held sideways [picture] has one half
+ * and the rest the other. [picture] is told which of the two it is.
+ */
+@Composable
+fun PlayPage(head: @Composable ColumnScope.() -> Unit, picture: @Composable ColumnScope.(sideways: Boolean) -> Unit, rest: @Composable ColumnScope.() -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    if (maxWidth < maxHeight || pageHeight() >= 480.dp) FitPage(align = Alignment.CenterHorizontally) { head(); picture(false); rest() }
+    else Row(Modifier.fillMaxSize()) {
+        val half = Modifier.weight(1f)
+        val controls = @Composable { FitPage(half, align = Alignment.CenterHorizontally) { val page = this; InPage { page.head(); page.rest() } } }
+        if (Comfort.leftHanded) controls()
+        FitPage(half, align = Alignment.CenterHorizontally) { val page = this; InPage { page.picture(true) } }
+        if (!Comfort.leftHanded) controls()
+    }
+}

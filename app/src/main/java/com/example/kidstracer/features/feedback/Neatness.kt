@@ -16,7 +16,7 @@ object Neatness {
 
     /** Null when nothing was written. */
     fun of(glyph: Glyph, drags: List<List<Pt>>): String? {
-        val ink = drags.flatten(); val grey = glyph.strokes.flatMap { it.polyline }
+        val ink = drags.filter { it.size > 1 }.flatten(); val grey = glyph.strokes.flatMap { it.polyline }
         if (ink.size < 2 || grey.isEmpty()) return null
         fun high(p: List<Pt>) = p.maxOf { it.y } - p.minOf { it.y }
         fun wide(p: List<Pt>) = p.maxOf { it.x } - p.minOf { it.x }

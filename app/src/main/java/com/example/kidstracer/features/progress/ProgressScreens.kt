@@ -54,6 +54,7 @@ import com.example.kidstracer.features.learning.HomeActivities
 import com.example.kidstracer.features.learning.HomeBook
 import com.example.kidstracer.features.learning.Kannada
 import com.example.kidstracer.features.learning.KannadaBook
+import com.example.kidstracer.features.learning.KannadaFamilies
 import com.example.kidstracer.features.learning.SentenceBook
 import com.example.kidstracer.features.learning.SentenceBuilder
 import com.example.kidstracer.features.learning.ShelfBook
@@ -90,26 +91,32 @@ fun StudentChip(repo: ProgressRepository, onChanged: () -> Unit = {}) {
     if (open) {
         var students by remember { mutableStateOf(repo.students()) }
         var name by remember { mutableStateOf("") }
+        fun add() {
+            if (name.isNotBlank() && repo.addStudent(name) != null) { current = repo.current(); students = repo.students(); name = ""; onChanged() }
+        }
         AlertDialog(
             onDismissRequest = { open = false },
             confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
             title = { Text("Who is practising?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    students.forEach { s ->
-                        TextButton(onClick = {
-                            repo.select(s.id); current = repo.current(); open = false; onChanged()
-                        }) { Text(if (s.id == current.id) "✓  ${s.name}" else s.name) }
-                    }
-                    OutlinedTextField(
-                        value = name, onValueChange = { name = it.take(24) },
-                        label = { Text("Add a child") }, singleLine = true,
-                    )
-                    TextButton(enabled = name.isNotBlank(), onClick = {
-                        if (repo.addStudent(name) != null) {
-                            current = repo.current(); students = repo.students(); name = ""; onChanged()
+                    // Many children scroll here, so that the field below stays in view. "Add" stands next to it, and so does "Done" of the keyboard, which covers what is lower.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                        students.forEach { s ->
+                            TextButton(onClick = {
+                                repo.select(s.id); current = repo.current(); open = false; onChanged()
+                            }) { Text(if (s.id == current.id) "✓  ${s.name}" else s.name) }
                         }
-                    }) { Text("＋ Add") }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = name, onValueChange = { name = it.take(24) }, modifier = Modifier.weight(1f),
+                            label = { Text("Add a child") }, singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { add() }),
+                        )
+                        TextButton(enabled = name.isNotBlank(), onClick = ::add) { Text("＋ Add") }
+                    }
                 }
             },
         )
@@ -238,9 +245,13 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             sentences.due(SentenceBuilder.today()).size.let { if (it > 0) Text("${counted(it, "sentence")} from an earlier day to build again.") }
         }
         val kannada = remember { LessonFiles.kannada(ctx) }
-        val inKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
-        if (kannada != null && inKannada.isNotEmpty()) {
+        // The book also keeps the finished letter families, which are no items of a set.
+        val allKannada = remember(version) { KannadaBook(SharedPrefsStore(ctx)).of(student.id) }
+        val inKannada = allKannada.filterKeys { id -> kannada?.items?.any { it.id == id } == true }
+        if (kannada != null && allKannada.isNotEmpty()) {
             Section("Kannada")
+            val families = KannadaFamilies.letters.filter { KannadaFamilies.id(it) in allKannada }
+            if (families.isNotEmpty()) Text("Letter families put together: ${families.size} of ${KannadaFamilies.letters.size} (${families.joinToString("  ")})")
             Text("Met ${inKannada.size} of ${kannada.items.size}, and knows ${inKannada.values.count { it.known }} of them. Known means right at the first try on two different days.")
             val hard = kannada.items.filter { i -> inKannada[i.id]?.let { it.missed > 0 && !it.known } == true }.sortedByDescending { inKannada.getValue(it.id).missed }.take(6)
             if (hard.isNotEmpty()) Text("To practise together: " + hard.joinToString("   ") { "${it.symbol} (${it.word}, ${it.english})" })
@@ -377,7 +388,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Remove student") }
         }
     }
-    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels and growth checks for this child will be deleted. Stickers, saved writing and submitted assignments stay.",
+    if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels, writing scores and growth checks for this child will be deleted. Stickers, the child's own writing and submitted assignments stay.",
         onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",

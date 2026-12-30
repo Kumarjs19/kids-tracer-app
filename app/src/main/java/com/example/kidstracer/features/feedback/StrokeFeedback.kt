@@ -11,10 +11,10 @@ class AttemptRecorder(private val now: () -> Long = { System.currentTimeMillis()
     private val done = mutableListOf<Pair<Int, List<Pt>>>()
     private var cur: MutableList<Pt>? = null
     private var curStroke = 0
-    private var startedAt = 0L
+    private var startedAt: Long? = null
 
     /** [stroke] is the stroke of the letter that the child is at. */
-    fun begin(stroke: Int = 0) { end(); curStroke = stroke; cur = mutableListOf(); if (startedAt == 0L) startedAt = now() }
+    fun begin(stroke: Int = 0) { end(); curStroke = stroke; cur = mutableListOf(); if (startedAt == null) startedAt = now() }
     fun add(x: Float, y: Float) { cur?.add(Pt(x, y)) }
     fun end() { cur?.let { if (it.size >= 2) done += curStroke to it }; cur = null }
 
@@ -28,10 +28,10 @@ class AttemptRecorder(private val now: () -> Long = { System.currentTimeMillis()
     fun dropFrom(stroke: Int) { cur = null; done.removeAll { it.first >= stroke } }
 
     /** Forget everything (used by Erase). */
-    fun clear() { cur = null; done.clear(); startedAt = 0L }
+    fun clear() { cur = null; done.clear(); startedAt = null }
 
     fun drags(): List<List<Pt>> { end(); return done.map { it.second } }
-    fun elapsedMs(): Long = if (startedAt == 0L) 0L else now() - startedAt
+    fun elapsedMs(): Long = startedAt?.let { now() - it } ?: 0L
 }
 
 data class TraceAttempt(val ch: Char, val drags: List<List<Pt>>, val completed: Boolean, val durationMs: Long)

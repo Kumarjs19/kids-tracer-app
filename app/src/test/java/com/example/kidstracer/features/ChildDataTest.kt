@@ -144,6 +144,7 @@ class ChildDataTest {
         assertTrue(photos.file(id, "puppet").exists() && CraftBook(store).of(id).size == 1 && ColourBook(store).of(id, Colouring.PICTURES[0]).all { it == Crayon.BLUE })
         assertTrue(repo.records(id).isEmpty()); assertTrue(MasteryTracker(store).all(id).isEmpty()); assertTrue(Placement(store).all(id).isEmpty() && CheckUpBook(store).all(id).isEmpty() && GrowthBook(store).all(id).isEmpty())
         assertEquals(1, RewardBook(store).stickers(id).size); assertEquals(1, SavedWork(store).list(id).size)
+        assertEquals("the first own writing stays, the scores go", 1, WritingBook(store).ink(id, "alone:cat")!!.first.size); assertTrue(WritingBook(store).done(id).isEmpty() && WritingBook(store).letters(id).isEmpty())
     }
 
     @Test fun lessonsReachTheParentDashboardAndReport() {

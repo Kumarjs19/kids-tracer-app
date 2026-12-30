@@ -89,6 +89,8 @@ data class Figure(
     val lines: List<String> = emptyList(),
     /** A picture chart, or the same rows as counting marks. */
     val chart: List<ChartRow> = emptyList(), val tally: Boolean = false,
+    /** Pieces that the child pushes together: how far the first one goes, the second goes the other way, and what they make. See [ShapeMoves]. */
+    val push: Pt? = null, val whole: List<Pt> = emptyList(),
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -129,7 +131,7 @@ object ShapeTasks {
         ShapeGoal.JOIN -> JOINS.shuffled(rnd).take(PARTS).map { j ->
             val options = (j.wrong.shuffled(rnd).take(2) + j.right).shuffled(rnd)
             Question(StepKind.GEOMETRY, "Push the pieces together. What do you get?", "", options, options.indexOf(j.right), hint = "",
-                explanation = "Close the gap in your head. Then count the sides on the outside.", praise = "Together they make ${j.right}.", figure = Figure(j.pieces, spoken = j.spoken))
+                explanation = "Push the pieces with your finger. Then count the sides on the outside.", praise = "Together they make ${j.right}.", figure = Figure(j.pieces, spoken = j.spoken, push = j.push, whole = j.whole))
         }
         ShapeGoal.HIDDEN -> (1..6).shuffled(rnd).take(PARTS).zip(Sign.values().toList().shuffled(rnd)) { a, s ->
             val b = 1 + rnd.nextInt(4)
@@ -397,15 +399,15 @@ object ShapeTasks {
         Triple(HOUSE, Pt(.5f, .02f) to Pt(.5f, .98f), true), Triple(STEP, Pt(.5f, .04f) to Pt(.5f, .95f), false),
     )
 
-    private class Join(val pieces: List<List<Pt>>, val spoken: String, val right: String, val wrong: List<String>)
+    private class Join(val pieces: List<List<Pt>>, /** From the first piece halfway to the second. */ val push: Pt, val whole: List<Pt>, val spoken: String, val right: String, val wrong: List<String>)
 
     private const val FIVE = "a shape with 5 sides"
     /** Where the answer is a square, "a rectangle" is never offered, because a square is one. */
     private val JOINS = listOf(
-        Join(listOf(poly(.08, .3, .48, .3, .48, .7, .08, .7), poly(.52, .3, .92, .3, .92, .7, .52, .7)), "Two squares side by side", "a rectangle", listOf("a square", "a triangle", FIVE)),
-        Join(listOf(poly(.17, .2, .17, .83, .8, .83), poly(.23, .17, .86, .17, .86, .8)), "Two triangles with their longest sides together", "a square", listOf("a triangle", FIVE)),
-        Join(listOf(poly(.26, .46, .74, .46, .74, .94, .26, .94), poly(.26, .41, .74, .41, .5, .06)), "A triangle on top of a square", FIVE, listOf("a square", "a triangle", "a rectangle")),
-        Join(listOf(poly(.48, .15, .48, .8, .08, .8), poly(.52, .15, .52, .8, .92, .8)), "Two triangles back to back", "a triangle", listOf("a square", "a rectangle", FIVE)),
-        Join(listOf(poly(.2, .18, .8, .18, .8, .48, .2, .48), poly(.2, .52, .8, .52, .8, .82, .2, .82)), "Two rectangles, one above the other", "a square", listOf("a triangle", FIVE)),
+        Join(listOf(poly(.08, .3, .48, .3, .48, .7, .08, .7), poly(.52, .3, .92, .3, .92, .7, .52, .7)), Pt(.02f, 0f), poly(.1, .3, .9, .3, .9, .7, .1, .7), "Two squares side by side", "a rectangle", listOf("a square", "a triangle", FIVE)),
+        Join(listOf(poly(.17, .2, .17, .83, .8, .83), poly(.23, .17, .86, .17, .86, .8)), Pt(.03f, -.015f), poly(.2, .185, .83, .185, .83, .815, .2, .815), "Two triangles with their longest sides together", "a square", listOf("a triangle", FIVE)),
+        Join(listOf(poly(.26, .46, .74, .46, .74, .94, .26, .94), poly(.26, .41, .74, .41, .5, .06)), Pt(0f, -.025f), poly(.5, .085, .74, .435, .74, .915, .26, .915, .26, .435), "A triangle on top of a square", FIVE, listOf("a square", "a triangle", "a rectangle")),
+        Join(listOf(poly(.48, .15, .48, .8, .08, .8), poly(.52, .15, .52, .8, .92, .8)), Pt(.02f, 0f), poly(.5, .15, .9, .8, .1, .8), "Two triangles back to back", "a triangle", listOf("a square", "a rectangle", FIVE)),
+        Join(listOf(poly(.2, .18, .8, .18, .8, .48, .2, .48), poly(.2, .52, .8, .52, .8, .82, .2, .82)), Pt(0f, .02f), poly(.2, .2, .8, .2, .8, .8, .2, .8), "Two rectangles, one above the other", "a square", listOf("a triangle", FIVE)),
     )
 }

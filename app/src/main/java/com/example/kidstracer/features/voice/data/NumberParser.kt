@@ -82,9 +82,7 @@ object NumberParser {
                 append(if (i >= 0) ('0' + i) else ch)
             }
         }
-        Regex("\\d+").find(ascii)?.value?.let { run ->
-            if (run.length <= 4) return run.toInt()
-        }
+        Regex("\\d+").find(ascii)?.value?.toIntOrNull()?.takeIf { it <= 9999 }?.let { return it }
 
         val tokens = t.split(Regex("[\\s,.!?\\-]+")).filter { it.isNotEmpty() }
         englishRun(tokens)?.let { return it }
