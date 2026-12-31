@@ -5,6 +5,7 @@ import com.example.kidstracer.features.mathteacher.data.HeldChanges
 import com.example.kidstracer.features.mathteacher.data.KeyValueStore
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.progress.Student
+import com.example.kidstracer.features.worksheet.engine.AssignmentStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
@@ -159,6 +160,7 @@ class KeptStore(private val main: WholeStore, private val copy: WholeStore, val 
             ProgressRepository.K_RECORDS to { o -> reads { ProgressRepository.readRecord(o) } },
             ClassRepository.K_ASSIGN to { o -> reads { ClassRepository.assignment(o) } },
             ClassRepository.K_SUBS to { o -> reads { ClassRepository.submission(o) } },
+            AssignmentStore.KEY to { o -> reads { AssignmentStore.spec(o) } },
         )
 
         private fun reads(read: () -> Any) = runCatching(read).isSuccess

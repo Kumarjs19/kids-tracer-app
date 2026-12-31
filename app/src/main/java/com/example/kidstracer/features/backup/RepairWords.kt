@@ -2,6 +2,7 @@ package com.example.kidstracer.features.backup
 
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.features.worksheet.engine.AssignmentStore
 
 /** What a grown-up reads when saved data was damaged. Plain words, what is still there, and what to do. */
 object RepairWords {
@@ -12,6 +13,7 @@ object RepairWords {
         ClassRepository.K_SUBS -> "The work that was sent to the teacher"
         Restore.K_PAGES -> "The unfinished worksheets"
         Restore.K_WRITING -> "A child's writing journey"
+        AssignmentStore.KEY -> "The list of worksheets saved by name"
         KeptStore.FILE -> "Everything saved on this phone"
         else -> "A part of a child's lesson progress"
     }

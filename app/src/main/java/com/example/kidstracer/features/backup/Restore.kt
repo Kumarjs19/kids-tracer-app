@@ -111,6 +111,11 @@ object Restore {
         )
     }
 
+    /** What the grown-up reads after a restore. Nothing that could not be saved goes unsaid. */
+    fun done(names: String, photosMissing: Int, sheetsSaved: Boolean) = "Restored: $names." +
+        (if (photosMissing > 0) " $photosMissing photos could not be saved." else "") +
+        if (sheetsSaved) "" else " The worksheets saved by name could not be added. Is there room left on this phone?"
+
     /** A sentence for the grown-up when the phone has no room for all the children, or null. */
     fun problem(p: RestorePlan): String? = (p.replaced.size + p.added.size + p.untouched.size).let { n ->
         if (n > ProgressRepository.MAX_STUDENTS) "Together that would be $n children, and this phone holds up to ${ProgressRepository.MAX_STUDENTS}. Remove some first. Nothing was changed." else null

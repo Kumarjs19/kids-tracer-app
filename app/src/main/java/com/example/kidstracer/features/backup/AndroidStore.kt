@@ -39,6 +39,7 @@ class PrefsFile(private val context: Context, private val name: String) : WholeS
 }
 
 private var shared: KeptStore? = null
+private var sheets: KeptStore? = null
 private val lock = Any()
 
 /** The one store of the app. Two of them would not know what the other has already checked. */
@@ -53,4 +54,14 @@ fun keptStore(context: Context): KeptStore = synchronized(lock) {
             aside = SetAside(File(app.noBackupFilesDir, "set_aside")),
         )
     }.also { shared = it }
+}
+
+/**
+ * The worksheets saved by name, for all children together. They stay in the file that they always had, and get a second copy.
+ * A store of their own, because the one above must still notice when the file with the children in it is lost.
+ */
+fun sheetStore(context: Context): KeptStore = synchronized(lock) {
+    sheets ?: context.applicationContext.let { app ->
+        KeptStore(PrefsFile(app, "worksheet_assignments"), PrefsFile(app, "second_copy_sheets"), keptStore(app).aside)
+    }.also { sheets = it }
 }

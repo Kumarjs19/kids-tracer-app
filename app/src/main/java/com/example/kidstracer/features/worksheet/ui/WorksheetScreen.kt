@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.kidstracer.ui.KidsColors
+import com.example.kidstracer.features.backup.sheetStore
 import com.example.kidstracer.features.worksheet.engine.SavedWork
 import com.example.kidstracer.features.progress.ProgressRepository
 import com.example.kidstracer.features.mathteacher.data.SharedPrefsStore
@@ -97,7 +98,7 @@ fun rememberStrokeLibrary(): GlyphLibrary? {
 fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = null, onShare: ((AssignmentSpec, GlyphLibrary) -> Unit)? = null) {
     val context = LocalContext.current
     val library = rememberStrokeLibrary()
-    val store = remember { AssignmentStore(context) }
+    val store = remember { AssignmentStore(sheetStore(context)) }
     var saved by remember { mutableStateOf(store.all()) }
     var spec by rememberSaveable(stateSaver = SpecSaver) {
         mutableStateOf(AssignmentSpec(title = "Alphabet practice", input = "A-Z"))

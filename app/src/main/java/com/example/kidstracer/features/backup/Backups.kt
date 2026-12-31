@@ -5,13 +5,14 @@ import android.net.Uri
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.progress.ProgressRepository
+import com.example.kidstracer.features.worksheet.engine.AssignmentStore
 import java.io.File
 
 /** Saves and restores backup files. Everything here reads and writes files, so it must not run on the screen's thread. */
 class Backups(private val context: Context) {
     private val store = keptStore(context)
     private val photos: CraftPhotos = craftPhotos(context)
-    private val sheets = context.getSharedPreferences("worksheet_assignments", Context.MODE_PRIVATE)
+    private val sheets = sheetStore(context)
     private val folder = File(context.cacheDir, "backup")
 
     /** Writes the backup to [to], which the grown-up chose, and reads it again. Gives a sentence for the grown-up. */
@@ -21,7 +22,7 @@ class Backups(private val context: Context) {
             // Makes sure that the list of children is there and whole.
             val children = ProgressRepository(store).students()
             val pictures = children.flatMap { s -> folderOf(s.id).listFiles().orEmpty().filter { it.extension == "jpg" }.map { f -> BackupPhoto(f.parentFile!!.name, f.nameWithoutExtension) { f.inputStream() } } }
-            made.outputStream().use { BackupFile.write(it, BackupContent(System.currentTimeMillis(), store.all(), sheets.getString(SHEETS, null)), pictures) }
+            made.outputStream().use { BackupFile.write(it, BackupContent(System.currentTimeMillis(), store.all(), sheets.getString(AssignmentStore.KEY)), pictures) }
             if (BackupFile.check(made) !is BackupCheck.Good) return NOT_SAVED
             val out = runCatching { context.contentResolver.openOutputStream(to, "wt") }.getOrNull() ?: context.contentResolver.openOutputStream(to) ?: return NOT_SAVED
             out.use { o -> made.inputStream().use { it.copyTo(o) } }
@@ -54,7 +55,7 @@ class Backups(private val context: Context) {
 
     class Refused(message: String) : Exception(message)
 
-    private fun plan(c: BackupContent) = Restore.plan(store.all(), sheets.getString(SHEETS, null), c)
+    private fun plan(c: BackupContent) = Restore.plan(store.all(), sheets.getString(AssignmentStore.KEY), c)
 
     /** The same backup, compared with what the phone holds now: a child may have practised since the question was asked. */
     fun again(o: Opened) = Opened(o.file, o.content, o.photos, plan(o.content) ?: o.plan)
@@ -69,11 +70,11 @@ class Backups(private val context: Context) {
             runCatching { kept.forEach { p -> File(ready, "${p.child}/${p.name}.jpg").also { it.parentFile!!.mkdirs() }.outputStream().use { out -> p.open().use { it.copyTo(out) } } } }
                 .onFailure { return "There is not enough room on this phone for the photos in this backup. Nothing was changed." }
             if (!store.change(o.plan.changes, wait = true)) return "The phone could not save the restored data. Is there room left on it? Please try again."
-            o.plan.sheets?.let { sheets.edit().putString(SHEETS, it).commit() }
+            val sheetsSaved = o.plan.sheets?.let { sheets.change(mapOf(AssignmentStore.KEY to it), wait = true) } ?: true
             var missing = 0
             (o.plan.children + listOfNotNull(o.plan.starter)).forEach { photos.forget(it) }
             kept.forEach { p -> val to = photos.file(p.child, p.name); runCatching { File(ready, "${p.child}/${p.name}.jpg").copyTo(to, overwrite = true) }.onFailure { missing++ } }
-            return "Restored: ${names(ProgressRepository(store).students().filter { it.id in o.plan.children }.map { it.name })}." + if (missing > 0) " $missing photos could not be saved." else ""
+            return Restore.done(names(ProgressRepository(store).students().filter { it.id in o.plan.children }.map { it.name }), missing, sheetsSaved)
         } finally { ready.deleteRecursively(); close() }
     }
 
@@ -91,7 +92,6 @@ class Backups(private val context: Context) {
 
     companion object {
         private const val MOST = 300L * 1024 * 1024
-        private const val SHEETS = "assignments_v1"
         const val NOT_SAVED = "The backup could not be saved. Is there room left in the place you chose? Please try again."
         fun names(all: List<String>) = if (all.size <= 1) all.joinToString() else all.dropLast(1).joinToString(", ") + " and " + all.last()
     }
