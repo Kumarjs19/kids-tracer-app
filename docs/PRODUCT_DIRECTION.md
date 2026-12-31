@@ -1,6 +1,6 @@
 # Product direction (decision recorded 2026-12-28)
 
-**Decision (project owner): Option A, a general children's learning app** for ages 5 to 8, in English and Kannada. This is the broadest of the three options in the latest review (A general app, B handwriting and worksheet platform, C India-focused personalised platform). The review itself listed A as "not my first choice" because it competes head-on with Khan Academy Kids, Duolingo ABC and ABCmouse, which have thousands of activities. That risk is accepted, so the plan below is built to manage it. This document records the decision and does not change any code.
+**Decision (project owner): Option A, a general children's learning app** for ages 5 to 8 (4 to 8 since 2026-12-31), in English and Kannada. This is the broadest of the three options in the latest review (A general app, B handwriting and worksheet platform, C India-focused personalised platform). The review itself listed A as "not my first choice" because it competes head-on with Khan Academy Kids, Duolingo ABC and ABCmouse, which have thousands of activities. That risk is accepted, so the plan below is built to manage it. This document records the decision and does not change any code.
 
 ## What option A means for the plan
 1. **Content is the product.** Every review has named the same biggest gap: phonics, blending and reading; numeracy beyond 10; science and creativity; Kannada. Visual polish and more features cannot close it. Content work comes before further interface work.

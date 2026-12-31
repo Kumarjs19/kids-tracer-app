@@ -37,7 +37,7 @@ Why A is strict about voice:
 | Advertising ID, location, contacts, crash reports | The app has none of these | `AndroidManifest.xml`, `tools/release_check` |
 
 ## Target audience and Families
-- Age groups: 5 and under, and 6 to 8, if the lessons are meant for ages 5 to 8. The [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335) then applies.
+- Age groups: 5 and under, and 6 to 8, if the lessons are meant for ages 4 to 8. The [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335) then applies.
 - Ads: none. Purchases: none. The app has no advertising ID permission and no location permission, which that policy forbids for apps only for children.
 
 ## Open before release

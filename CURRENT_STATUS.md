@@ -3,7 +3,7 @@
 > Last handover baseline: 2026-12-30. This file is a concise handover based on the repository README; it is not a claim that every feature has been freshly built or tested.
 
 ## Product
-Android learning app for children aged 5–8, built with Kotlin and Jetpack Compose. English learning and initial Kannada content. Preserve the handwriting and tracing foundation.
+Android learning app for children aged 4–8, built with Kotlin and Jetpack Compose. English learning and initial Kannada content. Preserve the handwriting and tracing foundation.
 
 ## Reported capabilities (from README)
 - Writing journey with seven stages, stroke-direction guidance, demonstration and spaced review.

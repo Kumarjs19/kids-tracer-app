@@ -51,7 +51,7 @@ Taking a photo opens the phone's camera app. To open a picture or PDF, you choos
 - We hold no copy, so there is nothing for us to delete. [With a server: write to us about anything the AI Maths Teacher may hold.]
 
 ## Children and parents
-Kids Tracer is for children of about 5 to 8, with a parent or teacher. [How a parent gives consent before a child first uses the microphone: not built yet. See DATA_SAFETY.md.]
+Kids Tracer is for children of about 4 to 8, with a parent or teacher. [How a parent gives consent before a child first uses the microphone: not built yet. See DATA_SAFETY.md.]
 
 ## Changes
 A new version of this policy has a new date at the top. If the app starts to send anything more, we will say so in the app before it happens.
