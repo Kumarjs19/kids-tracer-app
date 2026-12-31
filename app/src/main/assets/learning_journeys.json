@@ -268,9 +268,11 @@
     "talk_and_team",
     "our_india",
     "fruits_and_seeds",
+    "plant_life",
     "weather_and_seasons",
     "made_of",
     "light_sound_air",
+    "solar_system",
     "step_by_step",
     "try_and_see"
    ]
@@ -285,6 +287,7 @@
     "measure_and_order",
     "geometry",
     "shape_algebra",
+    "area",
     "big_ideas"
    ]
   }
@@ -2872,6 +2875,71 @@
       "teach": "One triangle needs 3 sticks, two need 6 and three need 9. Each new picture needs 3 more sticks.",
       "hint": "How many more sticks does each picture have than the one before? Add that many again.",
       "shapes": "STICKS"
+     }
+    }
+   ]
+  },
+  {
+   "id": "area",
+   "title": "Area: how much it covers",
+   "emoji": "📐",
+   "blurb": "Cover shapes with squares, count them, and walk round the edge.",
+   "steps": [
+    "MEET",
+    "GEOMETRY",
+    "ALGEBRA"
+   ],
+   "trace_prefix": "",
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "area:cover",
+     "symbol": "Cover it with squares",
+     "emoji": "🟦",
+     "hands": {
+      "teach": "Area tells us how much a shape covers. We cover the shape with squares of the same size and count them. This shape has an area of 5 squares.",
+      "hint": "Touch each square once. Count row by row, so that you forget none.",
+      "shapes": "COVER"
+     }
+    },
+    {
+     "id": "area:more",
+     "symbol": "Which covers more?",
+     "emoji": "⚖️",
+     "hands": {
+      "teach": "A long shape does not always cover more. Count the squares in both shapes. Here both have an area of 4 squares.",
+      "hint": "Count the blue squares. Count the orange squares. Then compare the two numbers.",
+      "shapes": "COVER_MORE"
+     }
+    },
+    {
+     "id": "area:rows",
+     "symbol": "Rows make it quick",
+     "emoji": "🧱",
+     "hands": {
+      "teach": "A rectangle has rows that are all the same. Here are 3 rows with 4 squares in each. The area is 12 squares.",
+      "hint": "Count the squares in one row. Then add one row after the other.",
+      "shapes": "ROWS"
+     }
+    },
+    {
+     "id": "area:halves",
+     "symbol": "Two halves make one",
+     "emoji": "🔺",
+     "hands": {
+      "teach": "A square can be cut into two halves. Two halves together cover as much as one whole square. Here 2 whole squares and 2 halves make an area of 3 squares.",
+      "hint": "Count the whole squares first. Then put the halves together, two by two.",
+      "shapes": "HALVES"
+     }
+    },
+    {
+     "id": "area:edge",
+     "symbol": "Round the edge",
+     "emoji": "🐜",
+     "hands": {
+      "teach": "An ant walks round the edge of this rectangle. It passes 10 square sides. That is how long the edge is. The area is what lies inside: 6 squares.",
+      "hint": "Start at one corner. Count each square side on the outside until you are back.",
+      "shapes": "EDGE"
      }
     }
    ]
@@ -9639,6 +9707,394 @@
          "the part that holds it up"
         ],
         "because": "For a plant, a tomato is a fruit. In the kitchen we call it a vegetable."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "plant_life",
+   "title": "How a plant grows",
+   "emoji": "🌱",
+   "blurb": "From seed to flower, what a plant needs, and who helps it.",
+   "steps": [
+    "MEET",
+    "STAGES",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "plant:stages",
+     "symbol": "From seed to new seeds",
+     "emoji": "🌱",
+     "hands": {
+      "teach": "A seed gets a root. Then a green shoot comes up. It grows more leaves, and later a flower. The flower becomes a fruit with new seeds. Then it can all begin again.",
+      "hint": "Say it from the start: seed, root, shoot, leaves, flower, fruit with seeds.",
+      "shapes": "GROW"
+     }
+    },
+    {
+     "id": "plant:needs",
+     "symbol": "What does a plant need?",
+     "emoji": "💧",
+     "quiz": {
+      "teach": "A plant needs water, light and air. It also takes some food from the soil. It cannot walk to these things, so we help it.",
+      "hint": "Think of what a plant gets outside in a garden.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "💧",
+        "text": "Water keeps it firm."
+       },
+       {
+        "emoji": "☀️",
+        "text": "Light helps the leaves to make food."
+       },
+       {
+        "emoji": "💨",
+        "text": "A plant needs air too."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌷",
+        "ask": "The leaves of your plant hang down and the soil is dry. What does it need?",
+        "right": "water",
+        "wrong": [
+         "more paper",
+         "a haircut"
+        ],
+        "because": "Without water the leaves go soft and hang down."
+       },
+       {
+        "emoji": "🌿",
+        "ask": "A plant stood in a dark cupboard for weeks. It is pale and weak. What was missing?",
+        "right": "light",
+        "wrong": [
+         "noise",
+         "sugar"
+        ],
+        "because": "Green leaves need light to make food."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "A plant stands by the window. Where do its stems slowly bend?",
+        "right": "to the light",
+        "wrong": [
+         "to the door",
+         "to the wall"
+        ],
+        "because": "The plant grows towards the light, because it needs it."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "Your pot is full of water every day. What can happen to the roots?",
+        "right": "they rot",
+        "wrong": [
+         "they sing",
+         "they fly"
+        ],
+        "because": "Roots need air too. In too much water they rot."
+       },
+       {
+        "emoji": "🌧️",
+        "ask": "Who waters the plants in a forest?",
+        "right": "the rain",
+        "wrong": [
+         "the birds",
+         "the moon"
+        ],
+        "because": "Rain sinks into the ground, and the roots drink it."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "A farmer adds compost to the soil. What is it for?",
+        "right": "food for the plants",
+        "wrong": [
+         "a bed for the cat",
+         "a toy for the wind"
+        ],
+        "because": "Compost is made of old leaves and peels. It feeds the soil."
+       },
+       {
+        "emoji": "🌱",
+        "ask": "Many tiny plants stand very close together. Why is that hard for them?",
+        "right": "they share water and light",
+        "wrong": [
+         "they talk too much",
+         "they get too warm feet"
+        ],
+        "because": "Each plant needs its own place for roots and leaves."
+       }
+      ]
+     }
+    },
+    {
+     "id": "plant:bees",
+     "symbol": "Bees and flowers",
+     "emoji": "🐝",
+     "quiz": {
+      "teach": "Flowers have a fine dust called pollen. Bees carry it from flower to flower. After that, a flower can make seeds.",
+      "hint": "What does the bee want? What does the flower get?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🐝",
+        "text": "A bee drinks sweet nectar."
+       },
+       {
+        "emoji": "🌼",
+        "text": "Pollen sticks to its hair."
+       },
+       {
+        "emoji": "🍎",
+        "text": "Later a fruit can grow."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🐝",
+        "ask": "What does a bee carry from flower to flower?",
+        "right": "pollen",
+        "wrong": [
+         "stones",
+         "leaves"
+        ],
+        "because": "The yellow dust sticks to the hair of the bee."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "Why does a bee visit a flower?",
+        "right": "to get sweet nectar",
+        "wrong": [
+         "to sleep all winter",
+         "to cut the stem"
+        ],
+        "because": "Bees make honey from nectar."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "Grass and rice have no bright flowers. What carries their pollen?",
+        "right": "the wind",
+        "wrong": [
+         "a fish",
+         "a snail"
+        ],
+        "because": "Their pollen is very light, so the wind can take it."
+       },
+       {
+        "emoji": "🦋",
+        "ask": "Which other animal visits flowers?",
+        "right": "a butterfly",
+        "wrong": [
+         "a crocodile",
+         "a shark"
+        ],
+        "because": "Butterflies drink nectar with a long, thin tongue."
+       },
+       {
+        "emoji": "🌸",
+        "ask": "Why do many flowers have bright colours and a nice smell?",
+        "right": "so that insects find them",
+        "wrong": [
+         "so that nobody sees them",
+         "so that rain falls"
+        ],
+        "because": "The insects come, and they carry the pollen on."
+       },
+       {
+        "emoji": "🍎",
+        "ask": "No bee comes to the apple tree when it flowers. What may be missing later?",
+        "right": "the apples",
+        "wrong": [
+         "the roots",
+         "the soil"
+        ],
+        "because": "Most apples only grow when insects have brought pollen."
+       }
+      ]
+     }
+    },
+    {
+     "id": "plant:places",
+     "symbol": "Plants in different places",
+     "emoji": "🌵",
+     "quiz": {
+      "teach": "Plants live in hot deserts, in ponds and on cold hills. Each one is made for its own place.",
+      "hint": "Is the place wet or dry, hot or cold?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌵",
+        "text": "A cactus keeps water inside."
+       },
+       {
+        "emoji": "🪷",
+        "text": "A lotus grows in a pond."
+       },
+       {
+        "emoji": "🌴",
+        "text": "Coconut palms like warm beaches."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌵",
+        "ask": "It hardly rains in the desert. Where does a cactus keep its water?",
+        "right": "in its thick stem",
+        "wrong": [
+         "in a bottle",
+         "in its flowers"
+        ],
+        "because": "The stem is fat and holds water for a long time."
+       },
+       {
+        "emoji": "🪷",
+        "ask": "Which plant grows in a pond?",
+        "right": "a lotus",
+        "wrong": [
+         "a cactus",
+         "a mango tree"
+        ],
+        "because": "Its roots are in the mud, and its leaves lie on the water. The lotus is the national flower of India."
+       },
+       {
+        "emoji": "🌴",
+        "ask": "A coconut falls into the sea. What can it do?",
+        "right": "float to a new beach",
+        "wrong": [
+         "swim like a fish",
+         "melt in the water"
+        ],
+        "because": "It is light and has air inside. On a new beach it can grow."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "In the cold or dry season some trees stand without leaves. What did they do?",
+        "right": "they dropped them",
+        "wrong": [
+         "they ate them",
+         "they painted them"
+        ],
+        "because": "Without leaves the tree loses less water. New leaves come later."
+       },
+       {
+        "emoji": "🌿",
+        "ask": "A money plant has a thin stem. How does it get up to the light?",
+        "right": "it climbs",
+        "wrong": [
+         "it jumps",
+         "it swims"
+        ],
+        "because": "It holds on to a tree or a wall."
+       },
+       {
+        "emoji": "🌾",
+        "ask": "Which plant is often grown in fields full of water?",
+        "right": "rice",
+        "wrong": [
+         "cactus",
+         "wheat"
+        ],
+        "because": "Young rice stands in shallow water."
+       }
+      ]
+     }
+    },
+    {
+     "id": "plant:gifts",
+     "symbol": "What plants give us",
+     "emoji": "👕",
+     "quiz": {
+      "teach": "Plants give us more than food. We get wood, cotton, paper and medicine from them. They also give us oxygen, a part of the air that we breathe.",
+      "hint": "What was this thing before somebody made it?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "👕",
+        "text": "Cotton comes from a plant."
+       },
+       {
+        "emoji": "🪵",
+        "text": "Wood comes from trees."
+       },
+       {
+        "emoji": "📖",
+        "text": "Paper is made from wood."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "👕",
+        "ask": "Your cotton shirt began in a field. What did it come from?",
+        "right": "a plant",
+        "wrong": [
+         "a sheep",
+         "a stone"
+        ],
+        "because": "Round the seeds of the cotton plant there is soft, white fluff."
+       },
+       {
+        "emoji": "🪵",
+        "ask": "A table is made of wood. Where does wood come from?",
+        "right": "trees",
+        "wrong": [
+         "the sea",
+         "cows"
+        ],
+        "because": "Wood is the inside of the trunk."
+       },
+       {
+        "emoji": "📖",
+        "ask": "What is most paper made from?",
+        "right": "wood",
+        "wrong": [
+         "sand",
+         "milk"
+        ],
+        "because": "The wood is turned into a wet mash, pressed flat and dried."
+       },
+       {
+        "emoji": "💨",
+        "ask": "What do green leaves give to the air?",
+        "right": "oxygen",
+        "wrong": [
+         "salt",
+         "smoke"
+        ],
+        "because": "People and animals need oxygen to live."
+       },
+       {
+        "emoji": "🌿",
+        "ask": "Tulsi and neem are used in many homes. What are they?",
+        "right": "plants that can help us",
+        "wrong": [
+         "birds that can sing",
+         "toys that can roll"
+        ],
+        "because": "Some plants are used as medicine. Always ask a grown-up first."
+       },
+       {
+        "emoji": "🌳",
+        "ask": "It is hot at noon. What does a big tree give us?",
+        "right": "cool shade",
+        "wrong": [
+         "cold ice",
+         "loud music"
+        ],
+        "because": "Its leaves stop the sunlight."
+       },
+       {
+        "emoji": "🐦",
+        "ask": "What does a tree give to many birds?",
+        "right": "a place for a nest",
+        "wrong": [
+         "a pair of shoes",
+         "a school bag"
+        ],
+        "because": "When a tree is cut down, animals lose their home."
        }
       ]
      }
@@ -17234,6 +17690,460 @@
          "Egypt"
         ],
         "because": "It landed near the south pole of the Moon on 23 August 2023."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "solar_system",
+   "title": "The solar system",
+   "emoji": "🪐",
+   "blurb": "The Sun, eight planets, our Moon, and people in space.",
+   "steps": [
+    "MEET",
+    "STAGES",
+    "QUIZ"
+   ],
+   "review": "DRAFT",
+   "items": [
+    {
+     "id": "space:sun",
+     "symbol": "The Sun is a star",
+     "emoji": "🌞",
+     "quiz": {
+      "teach": "The Sun is a star. It is a huge ball of very hot, glowing gas. It gives us light and warmth. Never look straight at the Sun.",
+      "hint": "Think of how big and how hot the Sun is.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌞",
+        "text": "The Sun is a star."
+       },
+       {
+        "emoji": "🔥",
+        "text": "It is very, very hot."
+       },
+       {
+        "emoji": "🌍",
+        "text": "The Earth is tiny beside it."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌞",
+        "ask": "What is the Sun?",
+        "right": "a star",
+        "wrong": [
+         "a planet",
+         "a moon"
+        ],
+        "because": "It looks bigger than other stars because it is much nearer to us."
+       },
+       {
+        "emoji": "⭐",
+        "ask": "Why do other stars look so small?",
+        "right": "they are very far away",
+        "wrong": [
+         "they are toys",
+         "they are made of paper"
+        ],
+        "because": "Many of them are even bigger than the Sun."
+       },
+       {
+        "emoji": "🌍",
+        "ask": "Which one is bigger, the Sun or the Earth?",
+        "right": "the Sun",
+        "wrong": [
+         "the Earth",
+         "both are the same"
+        ],
+        "because": "More than a million Earths would fit inside the Sun."
+       },
+       {
+        "emoji": "🌻",
+        "ask": "What would happen to plants without the Sun?",
+        "right": "they could not grow",
+        "wrong": [
+         "they would run away",
+         "they would turn blue"
+        ],
+        "because": "Plants need the light. We need the plants."
+       },
+       {
+        "emoji": "🕶️",
+        "ask": "Why must we never look straight at the Sun?",
+        "right": "it hurts our eyes",
+        "wrong": [
+         "it makes the Sun shy",
+         "it brings rain"
+        ],
+        "because": "Sunglasses do not make it safe either."
+       },
+       {
+        "emoji": "⏳",
+        "ask": "Light is the fastest thing there is. How long does it take from the Sun to us?",
+        "right": "about eight minutes",
+        "wrong": [
+         "about eight years",
+         "no time at all"
+        ],
+        "because": "The Sun is about 150 million kilometres away."
+       }
+      ]
+     }
+    },
+    {
+     "id": "space:order",
+     "symbol": "The planets in order",
+     "emoji": "🪐",
+     "hands": {
+      "teach": "Eight planets go round the Sun. From the Sun outwards they are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. In the picture they are closer together than they really are.",
+      "hint": "Start at the Sun and say them in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.",
+      "shapes": "PLANETS"
+     }
+    },
+    {
+     "id": "space:kinds",
+     "symbol": "Rocky planets and giants",
+     "emoji": "🔴",
+     "quiz": {
+      "teach": "The four planets near the Sun are small and made of rock. The four far away are giants. You could not stand on a giant, because it has no hard ground.",
+      "hint": "Is it near the Sun or far away? Is it small or a giant?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌍",
+        "text": "Earth is made of rock."
+       },
+       {
+        "emoji": "🔴",
+        "text": "Mars is rock too."
+       },
+       {
+        "emoji": "🪐",
+        "text": "Saturn is a giant."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🪐",
+        "ask": "Which planet is the biggest of all?",
+        "right": "Jupiter",
+        "wrong": [
+         "Earth",
+         "Mercury"
+        ],
+        "because": "All the other planets together would fit inside Jupiter."
+       },
+       {
+        "emoji": "🌑",
+        "ask": "Which planet is the smallest?",
+        "right": "Mercury",
+        "wrong": [
+         "Saturn",
+         "Earth"
+        ],
+        "because": "Mercury is only a little bigger than our Moon."
+       },
+       {
+        "emoji": "🔥",
+        "ask": "Which planet is the hottest?",
+        "right": "Venus",
+        "wrong": [
+         "Neptune",
+         "Mars"
+        ],
+        "because": "Thick air round Venus keeps the heat in, like a blanket."
+       },
+       {
+        "emoji": "🔵",
+        "ask": "Which planet is the farthest from the Sun?",
+        "right": "Neptune",
+        "wrong": [
+         "Venus",
+         "Earth"
+        ],
+        "because": "It gets very little sunlight, so it is very cold there."
+       },
+       {
+        "emoji": "🌊",
+        "ask": "On which planet do we find seas, plants and animals?",
+        "right": "Earth",
+        "wrong": [
+         "Mars",
+         "Jupiter"
+        ],
+        "because": "Nobody has found living things on another planet yet."
+       },
+       {
+        "emoji": "💨",
+        "ask": "Jupiter has a big red spot. What is it?",
+        "right": "a giant storm",
+        "wrong": [
+         "a red sea",
+         "a forest fire"
+        ],
+        "because": "The storm is wider than the whole Earth."
+       }
+      ]
+     }
+    },
+    {
+     "id": "space:moon",
+     "symbol": "Our Moon",
+     "emoji": "🌙",
+     "quiz": {
+      "teach": "The Moon is a ball of rock that goes round the Earth. It has no air and no weather. We see it because the Sun shines on it.",
+      "hint": "What is it like on the Moon? Which part of it is lit?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌙",
+        "text": "Sometimes we see a thin moon."
+       },
+       {
+        "emoji": "🌓",
+        "text": "Sometimes we see half of it."
+       },
+       {
+        "emoji": "👣",
+        "text": "Footprints stay there for ages."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🌍",
+        "ask": "What does the Moon go round?",
+        "right": "the Earth",
+        "wrong": [
+         "Mars",
+         "Saturn"
+        ],
+        "because": "It needs about four weeks for one trip."
+       },
+       {
+        "emoji": "🌙",
+        "ask": "Why does the Moon seem to change its shape?",
+        "right": "we see its lit part change",
+        "wrong": [
+         "somebody bites into it",
+         "it melts and grows"
+        ],
+        "because": "The Moon stays a ball. The Sun lights one half, and we see more or less of that half."
+       },
+       {
+        "emoji": "👣",
+        "ask": "Why do footprints on the Moon stay so long?",
+        "right": "there is no wind or rain",
+        "wrong": [
+         "the ground is glue",
+         "someone draws them again"
+        ],
+        "because": "The Moon has no air, so nothing blows them away."
+       },
+       {
+        "emoji": "🪨",
+        "ask": "The Moon has many round holes. What made them?",
+        "right": "rocks that hit it",
+        "wrong": [
+         "big rabbits",
+         "rain"
+        ],
+        "because": "We call these holes craters."
+       },
+       {
+        "emoji": "🚀",
+        "ask": "How did the first people get to the Moon?",
+        "right": "in a rocket",
+        "wrong": [
+         "in a balloon",
+         "in a boat"
+        ],
+        "because": "Neil Armstrong was the first to walk there, in 1969."
+       },
+       {
+        "emoji": "🏃",
+        "ask": "You jump on the Moon. How high do you get?",
+        "right": "higher than on Earth",
+        "wrong": [
+         "lower than on Earth",
+         "not off the ground"
+        ],
+        "because": "The Moon pulls you down much less than the Earth does."
+       }
+      ]
+     }
+    },
+    {
+     "id": "space:year",
+     "symbol": "Spinning and going round",
+     "emoji": "🌍",
+     "quiz": {
+      "teach": "The Earth does two things at once. It spins like a top, and that makes day and night. It also goes round the Sun, and that takes a year.",
+      "hint": "Is it spinning on the spot, or going all the way round the Sun?",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🌍",
+        "text": "One spin is one day."
+       },
+       {
+        "emoji": "🌞",
+        "text": "One trip round the Sun is one year."
+       },
+       {
+        "emoji": "📅",
+        "text": "A year has 365 days."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "📅",
+        "ask": "About how many days does the Earth need to go round the Sun?",
+        "right": "365",
+        "wrong": [
+         "24",
+         "7"
+        ],
+        "because": "That is one year. Every fourth year gets one more day."
+       },
+       {
+        "emoji": "🌍",
+        "ask": "The Earth spins round once. How much time has gone by?",
+        "right": "one day",
+        "wrong": [
+         "one year",
+         "one month"
+        ],
+        "because": "One spin takes 24 hours."
+       },
+       {
+        "emoji": "🪐",
+        "ask": "Neptune is far from the Sun. Is its trip round the Sun long or short?",
+        "right": "very long",
+        "wrong": [
+         "very short",
+         "as long as ours"
+        ],
+        "because": "Neptune needs about 165 of our years for one trip."
+       },
+       {
+        "emoji": "🔴",
+        "ask": "Which planet goes round the Sun in the shortest time?",
+        "right": "Mercury",
+        "wrong": [
+         "Earth",
+         "Jupiter"
+        ],
+        "because": "It is nearest to the Sun and needs only 88 days."
+       },
+       {
+        "emoji": "🎂",
+        "ask": "You are six years old. How many times has the Earth taken you round the Sun?",
+        "right": "six times",
+        "wrong": [
+         "one time",
+         "sixty times"
+        ],
+        "because": "Each birthday is one more trip."
+       },
+       {
+        "emoji": "🏠",
+        "ask": "Why do we not feel that the Earth spins?",
+        "right": "we all spin with it",
+        "wrong": [
+         "it stops at night",
+         "it only spins at sea"
+        ],
+        "because": "The ground, the air and the houses all move along with us."
+       }
+      ]
+     }
+    },
+    {
+     "id": "space:people",
+     "symbol": "People in space",
+     "emoji": "🚀",
+     "quiz": {
+      "teach": "People who fly to space are called astronauts. In a space station they float. Outside they need a space suit with air inside.",
+      "hint": "There is no air outside, and things float.",
+      "skill": "SORTING",
+      "show": [
+       {
+        "emoji": "🚀",
+        "text": "A rocket takes them up."
+       },
+       {
+        "emoji": "🎈",
+        "text": "Inside, everything floats."
+       },
+       {
+        "emoji": "🌍",
+        "text": "They can see the whole Earth."
+       }
+      ],
+      "cards": [
+       {
+        "emoji": "🚀",
+        "ask": "What do we call a person who flies to space?",
+        "right": "an astronaut",
+        "wrong": [
+         "a farmer",
+         "a sailor"
+        ],
+        "because": "They train for years before they fly."
+       },
+       {
+        "emoji": "🛏️",
+        "ask": "Why do astronauts tie down their sleeping bags?",
+        "right": "or they would float away",
+        "wrong": [
+         "or they would get wet",
+         "or they would snore"
+        ],
+        "because": "In a space station nothing stays where you put it."
+       },
+       {
+        "emoji": "💨",
+        "ask": "What does a space suit bring along, because there is none in space?",
+        "right": "air to breathe",
+        "wrong": [
+         "sand to play",
+         "rain to drink"
+        ],
+        "because": "It also keeps the astronaut warm or cool."
+       },
+       {
+        "emoji": "🌍",
+        "ask": "Who was the first person from India in space?",
+        "right": "Rakesh Sharma",
+        "wrong": [
+         "Sachin Tendulkar",
+         "C. V. Raman"
+        ],
+        "because": "He flew in 1984. Asked how India looked from up there, he said: Saare jahan se achha."
+       },
+       {
+        "emoji": "🔭",
+        "ask": "Robots drive on another planet and send us pictures. Which planet is it?",
+        "right": "Mars",
+        "wrong": [
+         "the Sun",
+         "Neptune"
+        ],
+        "because": "They look at rocks and search for signs of old water."
+       },
+       {
+        "emoji": "🍽️",
+        "ask": "Why is food in space often in closed bags?",
+        "right": "crumbs would float about",
+        "wrong": [
+         "the food is shy",
+         "bags taste good"
+        ],
+        "because": "Crumbs could get into eyes or machines."
        }
       ]
      }

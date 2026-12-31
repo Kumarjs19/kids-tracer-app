@@ -60,6 +60,7 @@ private val PRESETS = listOf(
     "Shapes" to "#shapes",
     "Cursive capitals" to "#cursive-caps",
     "Cursive small" to "#cursive-small",
+    "Cursive Aa pairs" to "#cursive-caps",
     "Cursive words" to CursiveGlyphs.WORDS + "cat+sun+hen+dog+pin+bus",
 )
 
@@ -164,7 +165,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(PRESETS) { (label, input) ->
                 AssistChip(onClick = {
-                    val mode = if (label == "Aa pairs") CaseMode.PAIR else CaseMode.AS_TYPED
+                    val mode = if (label.endsWith("Aa pairs")) CaseMode.PAIR else CaseMode.AS_TYPED
                     spec = spec.copy(title = label.replace("–", "-"), input = input, caseMode = mode)
                 }, label = { Text(label) })
             }
@@ -178,7 +179,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
         var pickSmall by rememberSaveable { mutableStateOf("") }
         fun applyPick() {
             val parts = listOfNotNull(pickCaps.takeIf { it.isNotEmpty() }, pickSmall.takeIf { it.isNotEmpty() })
-            spec = spec.copy(title = "Cursive letters", input = parts.joinToString(" ") { "#cursive:$it" }, caseMode = CaseMode.AS_TYPED)
+            spec = spec.copy(title = "Cursive letters", input = parts.joinToString(" ") { "#cursive:$it" }, caseMode = if (spec.caseMode == CaseMode.PAIR) CaseMode.PAIR else CaseMode.AS_TYPED)
         }
         OutlinedButton(onClick = { showPicker = !showPicker }) { Text(if (showPicker) "🖋 Hide cursive" else "🖋 Cursive words and letters") }
         if (showPicker) {
@@ -194,6 +195,7 @@ fun WorksheetScreen(onBack: () -> Unit, onAssign: ((AssignmentSpec) -> Unit)? = 
                 modifier = Modifier.fillMaxWidth(),
             )
             Text("Or single letters: tap the ones you want. The sheet shows only those.", style = MaterialTheme.typography.bodySmall)
+            FilterChip(selected = spec.caseMode == CaseMode.PAIR, onClick = { spec = spec.copy(caseMode = if (spec.caseMode == CaseMode.PAIR) CaseMode.AS_TYPED else CaseMode.PAIR) }, label = { Text("Capital and small together: Aa") })
             Text("Capitals", style = MaterialTheme.typography.labelLarge)
             LetterGrid(('A'..'Z').toList(), pickCaps) { c -> pickCaps = toggled(pickCaps, c); applyPick() }
             Text("Small letters", style = MaterialTheme.typography.labelLarge)

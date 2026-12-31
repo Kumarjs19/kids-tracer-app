@@ -45,7 +45,7 @@ data class AssignmentSpec(
     val workId: String = "",
 ) {
     /** What there is to write, in plain words: the codes for cursive are only for the app. */
-    val readable: String get() = input.replace(CursiveGlyphs.WORDS, "").replace("#cursive:", "").replace("#cursive-", "cursive ").replace("#", "").replace('+', ' ')
+    val readable: String get() = input.replace(CursiveGlyphs.WORDS, "").replace("#cursive:", "").replace("#cursive-", "cursive ").replace("#", "").replace('+', ' ') + if (caseMode == CaseMode.PAIR && input.startsWith("#cursive")) ", each as Aa" else ""
 }
 
 enum class RowKind { MODEL, TRACE, BLANK }

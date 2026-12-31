@@ -227,8 +227,8 @@ class WordsAndPlanTest {
     }
 
     @Test fun shapeQuestionsHaveOneRightAnswer() {
-        // Days, months and places are checked in QuizAndCalendarTest.
-        for (task in ShapeGoal.values().filter { it.step !in listOf(StepKind.CALENDAR, StepKind.WHERE) }) for (seed in 1..80) {
+        // Days, months and places are checked in QuizAndCalendarTest, planets and plants in AreaAndStagesTest.
+        for (task in ShapeGoal.values().filter { it.step !in listOf(StepKind.CALENDAR, StepKind.WHERE, StepKind.STAGES) }) for (seed in 1..80) {
             val qs = ShapeTasks.ask(task, Random(seed)); assertEquals(3, qs.size)
             for (q in qs) {
                 assertEquals(q.options.size, q.options.toSet().size); assertTrue(q.answerIndex in q.options.indices); val said = q.options[q.answerIndex]
@@ -246,6 +246,9 @@ class WordsAndPlanTest {
                     ShapeGoal.JOIN -> if (said == "a square") assertFalse("a square is a rectangle too", "a rectangle" in q.options)
                     ShapeGoal.FOLD -> assertEquals(listOf("Yes", "No"), q.options)
                     ShapeGoal.ROWS, ShapeGoal.CUT -> assertEquals(q.figure!!.area!!.total, right)
+                    ShapeGoal.COVER, ShapeGoal.HALVES -> assertEquals(q.figure!!.patches.single().area, right)
+                    ShapeGoal.COVER_MORE -> q.figure!!.patches.map { it.area }.let { (a, b) -> assertEquals(if (a > b) "The blue shape" else if (a < b) "The orange shape" else "They are the same", said) }
+                    ShapeGoal.EDGE -> q.figure!!.patches.single().let { p -> assertEquals(p.edge, right); assertEquals(2 * (p.cols + p.rows), right); assertNotEquals(p.area, right); assertTrue("the area is the usual mistake", "${p.area}" in q.options) }
                     ShapeGoal.SQUARE -> q.figure!!.area!!.let { f ->
                         val (a, b) = f.cols; assertEquals(f.cols, f.rows); assertEquals("(a + b)² = a² + b² + 2ab", (a + b) * (a + b), a * a + b * b + 2 * a * b)
                         if ("whole big" in q.prompt) { assertEquals(f.total, right); assertTrue("a² + b² alone is the usual mistake", "${a * a + b * b}" in q.options) }

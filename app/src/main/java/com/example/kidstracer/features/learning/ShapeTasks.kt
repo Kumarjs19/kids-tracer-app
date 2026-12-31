@@ -27,6 +27,10 @@ enum class ShapeGoal(val step: StepKind) {
     DOUBLE(StepKind.GROUPS), TURN(StepKind.GROUPS), LEFT_OVER(StepKind.GROUPS),
     /** A number that is missing in a sum, and a number that fits a sign. */
     MISSING(StepKind.SIGNS), SIGN_FIT(StepKind.SIGNS),
+    /** Area: count squares, compare two shapes, put halves together, and tell the edge from the inside. See [AreaTasks]. */
+    COVER(StepKind.GEOMETRY), COVER_MORE(StepKind.GEOMETRY), HALVES(StepKind.GEOMETRY), EDGE(StepKind.GEOMETRY),
+    /** The planets from the Sun outwards, and a plant from seed to new seeds. See [StageTasks]. */
+    PLANETS(StepKind.STAGES), GROW(StepKind.STAGES),
 }
 
 /** A place in a picture that is 1 wide and 1 high. */
@@ -91,6 +95,9 @@ data class Figure(
     val chart: List<ChartRow> = emptyList(), val tally: Boolean = false,
     /** Pieces that the child pushes together: how far the first one goes, the second goes the other way, and what they make. See [ShapeMoves]. */
     val push: Pt? = null, val whole: List<Pt> = emptyList(),
+    /** Shapes on squared paper, and whether the edge is what counts. */
+    val patches: List<Patch> = emptyList(), val edge: Boolean = false,
+    val stages: Stages? = null,
     /** For a screen reader. Never gives the answer away. */
     val spoken: String,
 )
@@ -197,6 +204,8 @@ object ShapeTasks {
         ShapeGoal.READ_TENS, ShapeGoal.TEN_MORE, ShapeGoal.BIGGER, ShapeGoal.ADD_TENS, ShapeGoal.NEW_TEN, ShapeGoal.OPEN_TEN, ShapeGoal.ADD_BOTH -> tensAndOnes(task, rnd)
         ShapeGoal.PLATES, ShapeGoal.SHARE_OUT, ShapeGoal.TIMES -> groups(task, rnd)
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.ask(task, rnd)
+        ShapeGoal.COVER, ShapeGoal.COVER_MORE, ShapeGoal.HALVES, ShapeGoal.EDGE -> AreaTasks.ask(task, rnd)
+        ShapeGoal.PLANETS, ShapeGoal.GROW -> StageTasks.ask(task, rnd)
         ShapeGoal.ZERO -> (2..9).shuffled(rnd).take(PARTS).let { (a, b, c) ->
             // Zero for "plus nothing", or the number itself for "take all away", is the usual mistake.
             listOf(
@@ -377,6 +386,8 @@ object ShapeTasks {
         ShapeGoal.MISSING -> Figure(plates = Plates(0, 0, 3), lines = listOf("3 + ? = 5"), spoken = "3 dots. 3 and how many more make 5?")
         ShapeGoal.SIGN_FIT -> Figure(lines = listOf("? > 6"), spoken = "A gap, the sign for more than, and 6")
         ShapeGoal.DAYS, ShapeGoal.TOMORROW, ShapeGoal.MONTHS, ShapeGoal.PAGE, ShapeGoal.WHERE -> CalendarTasks.example(task)
+        ShapeGoal.COVER, ShapeGoal.COVER_MORE, ShapeGoal.HALVES, ShapeGoal.EDGE -> AreaTasks.example(task)
+        ShapeGoal.PLANETS, ShapeGoal.GROW -> StageTasks.example(task)
     }
 
     private fun area(a: Area) = Figure(area = a, spoken = "A rectangle of small squares with ${a.rows.sum()} rows and ${a.cols.sum()} in each row" + if (a.cols.size > 1) ", cut into parts that are ${a.cols.joinToString(" and ")} wide" else "")

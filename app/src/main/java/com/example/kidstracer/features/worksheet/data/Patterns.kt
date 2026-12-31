@@ -161,7 +161,13 @@ object CursiveGlyphs {
     }
 
     /** Cursive letters that belong together are written as one joined word. */
-    fun isWord(text: String): Boolean = text.length > 1 && text.all(::isCursive)
+    fun isWord(text: String): Boolean = text.length > 1 && text.all(::isCursive) && !isPair(text)
+
+    /** A capital and its own small letter side by side, "Aa". These stay two letters, each written and checked by itself. */
+    fun isPair(text: String): Boolean = text.length == 2 && text.all(::isCursive) && plain(text[0]).isUpperCase() && plain(text[1]) == plain(text[0]).lowercaseChar()
+
+    /** "Aa" for either of the two letters. */
+    fun pair(ch: Char): String = plain(ch).let { "${charFor(it.uppercaseChar())}${charFor(it.lowercaseChar())}" }
 
     /** The text as a person would type it: a cursive "cat" reads as "cat" again. */
     fun readable(text: String): String = text.map(::plain).joinToString("")

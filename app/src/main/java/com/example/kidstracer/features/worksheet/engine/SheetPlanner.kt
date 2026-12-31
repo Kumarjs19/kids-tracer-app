@@ -120,7 +120,7 @@ class SheetPlanner(private val library: GlyphLibrary) {
         if (CursiveGlyphs.isWord(item)) return CursiveGlyphs.readable(item)
         PatternGlyphs.labelFor(first)?.let { return "Trace: $it" }
         val letter = library.plain(first)
-        val isLetterItem = item.length == 1 || (item.length == 2 && item[0].uppercaseChar() == item[1].uppercaseChar())
+        val isLetterItem = item.length == 1 || CursiveGlyphs.isPair(item) || (item.length == 2 && item[0].uppercaseChar() == item[1].uppercaseChar())
         if (!isLetterItem || !letter.isLetter()) return null
         val cue = library.cueFor(first) ?: return null
         return "${letter.uppercaseChar()} for $cue"

@@ -407,7 +407,7 @@ class LessonFlowTest {
     }
 
     @Test fun shapesStandForNumbers() {
-        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("big_ideas")!!, c.journey("tens_and_ones")!!, c.journey("same_groups")!!) }
+        val journeys = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText()).let { c -> listOf(c.journey("geometry")!!, c.journey("shape_algebra")!!, c.journey("area")!!, c.journey("big_ideas")!!, c.journey("tens_and_ones")!!, c.journey("same_groups")!!) }
         tap("Shapes", exact = true)
         for (j in journeys) {
             if (j.id == "tens_and_ones") { back(); tap("Maths", exact = true) }
@@ -489,7 +489,7 @@ class LessonFlowTest {
     @Test fun storiesByEarTheBodyTheWeatherAndEqualParts() {
         val content = Content.parse(context.assets.open("learning_journeys.json").bufferedReader().readText())
         tap("All lessons")
-        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5), "light_sound_air" to listOf(5), "step_by_step" to listOf(1), "talk_and_team" to listOf(0), "good_sentences" to listOf(1), "charts_and_measures" to listOf(0, 1), "more_listening_stories" to listOf(1))) {
+        for ((id, at) in listOf("listening_stories" to listOf(1), "my_body" to listOf(1), "safe_and_well" to listOf(2), "weather_and_seasons" to listOf(4), "our_india" to listOf(1), "zero_and_signs" to listOf(0, 1, 3, 4), "halves_and_quarters" to listOf(0, 1, 3), "same_groups" to listOf(3, 4, 5), "story_sums" to listOf(0, 5), "number_patterns" to listOf(0), "made_of" to listOf(0, 5), "light_sound_air" to listOf(5), "solar_system" to listOf(1, 3), "plant_life" to listOf(0, 1), "area" to listOf(1, 3, 4), "step_by_step" to listOf(1), "talk_and_team" to listOf(0), "good_sentences" to listOf(1), "charts_and_measures" to listOf(0, 1), "more_listening_stories" to listOf(1))) {
             val j: Journey = content.journey(id)!!; tap(j.title); at.forEach { play(j.items[it], "$id$it") }; back()
         }
     }

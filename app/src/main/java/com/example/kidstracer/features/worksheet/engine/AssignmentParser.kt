@@ -102,7 +102,9 @@ object AssignmentParser {
             }
         }
         if (items.size >= MAX_ITEMS) warnings += "Only the first $MAX_ITEMS items are used."
-        return ParseResult(items.map { applyCase(it, caseMode) }, warnings)
+        val cased = items.map { applyCase(it, caseMode) }
+        // A capital and a small letter that were both chosen make the same cursive pair, which is needed only once.
+        return ParseResult(cased.filterIndexed { i, t -> !CursiveGlyphs.isPair(t) || cased.indexOf(t) == i }, warnings)
     }
 
     private const val QUOTES = "\"“”"
@@ -123,7 +125,7 @@ object AssignmentParser {
         CaseMode.UPPER -> item.uppercase()
         CaseMode.LOWER -> item.lowercase()
         CaseMode.TITLE -> title(item)
-        CaseMode.PAIR -> if (item.length == 1 && item[0].isLetter()) item.uppercase() + item.lowercase() else title(item)
+        CaseMode.PAIR -> if (item.length == 1 && CursiveGlyphs.isCursive(item[0])) CursiveGlyphs.pair(item[0]) else if (item.length == 1 && item[0].isLetter()) item.uppercase() + item.lowercase() else title(item)
     }
 
     private fun title(s: String) =

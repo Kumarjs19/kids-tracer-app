@@ -77,6 +77,7 @@ enum class Skill(val label: String) {
             StepKind.WHERE -> GRAMMAR
             StepKind.SIGNS -> COMPARING
             StepKind.PARTS -> FRACTIONS
+            StepKind.STAGES -> SORTING
             StepKind.TEAM, StepKind.TEAM_READ -> TEAMS
             StepKind.CLOCK, StepKind.SET_CLOCK, StepKind.PAY, StepKind.LATER -> TIME_MONEY
             StepKind.LAY, StepKind.DIFFER, StepKind.ORDER, StepKind.TURNED -> SHAPES
