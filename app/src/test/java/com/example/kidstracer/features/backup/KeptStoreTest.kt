@@ -69,7 +69,7 @@ class KeptStoreTest {
         val before = main.m.toMap()
         val store = start()
         assertEquals(listOf("Asha", "Ravi {\"x\": ["), ProgressRepository(store).students().map { it.name })
-        assertEquals(before, store.all()); assertEquals(before, main.m - KeptStore.MARK); assertEquals(main.m, copy.m)
+        assertEquals(before, store.all()); assertEquals(before, main.m - KeptStore.MARK - KeptStore.LOG); assertEquals(main.m, copy.m)
         assertTrue("nothing to tell", aside.notes().isEmpty())
     }
 
@@ -152,10 +152,10 @@ class KeptStoreTest {
         runCatching { repo.saveProfile(ids[0], "Asha K", "", "", "") }; runCatching { store.putString("new_key", "[1]") }; runCatching { MasteryTracker(store).forget(ids[1]) }
         main.stop = false
         val again = start()
-        assertEquals("the last save did not happen, and nothing else is lost", "Asha", ProgressRepository(again).students().first().name)
+        assertEquals("what reached the second copy is finished", "Asha K", ProgressRepository(again).students().first().name)
         assertEquals("[1]", again.getString("new_key"))
-        assertEquals(1, MasteryTracker(again).all(ids[1]).size)
-        assertTrue(aside.notes().isEmpty()); assertEquals(main.m.keys, copy.m.keys)
+        assertEquals("and what was removed stays away", 0, MasteryTracker(again).all(ids[1]).size); assertEquals(1, MasteryTracker(again).all(ids[0]).size)
+        assertTrue(aside.notes().isEmpty()); assertEquals(main.m, copy.m)
     }
 
     @Test fun aDeletedChildIsInNoCopyAndNoTextThatWasPutAside() {

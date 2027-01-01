@@ -16,6 +16,9 @@ interface KeyValueStore {
     /** Runs [block] on a store whose changes are all kept or, if the app stops half way, all lost. A plain store just runs it. */
     fun <T> together(block: (KeyValueStore) -> T): T = block(this)
 
+    /** Waits until all changes so far are on the phone. False when it has no room. A plain store does not know. */
+    fun settle(): Boolean = true
+
     /** Deletes unreadable data that was put aside when it has one of [words] in it, or all of it for null. A plain store has none. */
     fun forgetSetAside(words: List<String>?) {}
 }

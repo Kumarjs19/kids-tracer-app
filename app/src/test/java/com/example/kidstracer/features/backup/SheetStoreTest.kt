@@ -68,15 +68,40 @@ class SheetStoreTest {
         main.m[key] = "[{"; assertEquals(emptyList<String>(), AssignmentStore(kept()).titles())
     }
 
-    /** The second copy is written first. As long as the original can be read, it decides what the app shows. */
-    @Test fun aSaveThatStopsBeforeTheOriginalShowsTheOldListAndKeepsTheNewOneInTheSecondCopy() {
+    /** The second copy is written first. A save that reached it is finished at the next start. */
+    @Test fun aSaveThatStopsBeforeTheOriginalIsFinishedAtTheNextStart() {
         val sheets = AssignmentStore(kept()); sheets.save(three[0])
         main.stop = true; assertTrue(runCatching { sheets.save(three[1]) }.isFailure); main.stop = false
         assertEquals(three.take(1), AssignmentStore.decode(main.m[key] as String)); assertEquals(three.take(2), AssignmentStore.decode(copy.m[key] as String))
-        assertEquals("after a new start", three.take(1), AssignmentStore(kept()).all())
-        // Only when the original is damaged does the second copy take its place, and then the unfinished save is there after all.
-        main.m[key] = (main.m[key] as String).dropLast(3)
-        assertEquals(three.take(2), AssignmentStore(kept()).all())
+        repeat(2) { assertEquals("after a new start", three.take(2), AssignmentStore(kept()).all()); assertEquals(main.m, copy.m) }
+    }
+
+    @Test fun aDeletionThatStopsHalfwayNeverBringsTheWorksheetBackLater() {
+        val sheets = AssignmentStore(kept()); three.forEach(sheets::save)
+        main.stop = true; assertTrue(runCatching { sheets.delete("Week 1") }.isFailure); main.stop = false
+        assertEquals("the original still has it", three, AssignmentStore.decode(main.m[key] as String))
+        assertEquals(three.drop(1), AssignmentStore(kept()).all()); assertEquals(three.drop(1), AssignmentStore.decode(main.m[key] as String))
+        // Stopped before the second copy: the deletion never happened, in neither file, also when the original is damaged later.
+        copy.stop = true; assertTrue(runCatching { AssignmentStore(KeptStore(main, copy, aside)).delete("ವಾರ 3") }.isFailure); copy.stop = false
+        assertEquals(three.drop(1), AssignmentStore(kept()).all())
+        main.m[key] = "[{"; assertEquals(three.drop(1), AssignmentStore(kept()).all())
+    }
+
+    /** No room for the worksheets during a restore: the grown-up is told, and the list is the old one now and after a new start. */
+    @Test fun aRestoreWithoutRoomForTheWorksheetsChangesNoneOfThem() {
+        for (full in 0..1) {
+            val files = listOf(DiskStore(), DiskStore()); fun start() = KeptStore(files[0], files[1], aside) { clock++ }
+            val store = start(); AssignmentStore(store).save(three[0])
+            val children = mapOf<String, Any>(ProgressRepository.K_STUDENTS to ProgressRepository.encodeStudents(listOf(Student("aaaaaaaa", "Asha"))))
+            val plan = Restore.plan(children, store.getString(key), BackupContent(1L, children, AssignmentStore.encode(three)))!!
+            files[full].full = true
+            val saved = store.change(mapOf(key to plan.sheets), wait = true)
+            assertFalse("file $full is full", saved); assertTrue("could not be added" in Restore.done("Asha", 0, saved))
+            assertEquals(three.take(1), AssignmentStore(store).all())
+            files[full].full = false; files.forEach { it.startAgain() }
+            assertEquals("after a new start", three.take(1), AssignmentStore(start()).all())
+            assertTrue("a second try works", start().change(mapOf(key to plan.sheets), wait = true)); files.forEach { it.startAgain() }; assertEquals(three, AssignmentStore(start()).all())
+        }
     }
 
     @Test fun theVeryFirstSaveSurvivesWhenItStopsBeforeTheOriginal() {

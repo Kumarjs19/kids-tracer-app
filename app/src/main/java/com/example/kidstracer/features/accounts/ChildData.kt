@@ -29,13 +29,24 @@ import com.example.kidstracer.features.worksheet.engine.WritingBook
  */
 class ChildData(private val store: KeyValueStore, private val photos: CraftPhotos) {
 
-    /** Removes the child and every record about them. False when there is no such child. */
+    /**
+     * Removes the child and every record about them. False when there is no such child.
+     * It is one change, so that a stop half way never leaves a part of a deleted child behind.
+     */
     fun delete(studentId: String): Boolean {
         val all = ProgressRepository(store).students()
         val last = all.size == 1
-        if (!ProgressRepository(store).deleteStudent(studentId)) return false
-        if (last) VoiceAttemptLog(store).clear()
+        if (all.none { it.id == studentId }) return false
         store.forgetSetAside(if (last) null else listOf(studentId) + all.filter { it.id == studentId }.map { it.name })
+        store.together { deleteFrom(it, studentId, last) }
+        store.settle()
+        photos.forget(studentId)
+        return true
+    }
+
+    private fun deleteFrom(store: KeyValueStore, studentId: String, last: Boolean) {
+        ProgressRepository(store).deleteStudent(studentId)
+        if (last) VoiceAttemptLog(store).clear()
         LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
         NoticeBook(store).forget(studentId)
@@ -54,9 +65,7 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         WritingBook(store).forget(studentId)
         ColourBook(store).forget(studentId)
         CraftBook(store).forget(studentId)
-        photos.forget(studentId)
         PlanBook(store).forget(studentId)
-        return true
     }
 
     /** Clears practice history and lesson levels. Stickers, saved writing, pictures, projects, submitted assignments and the plan stay. */

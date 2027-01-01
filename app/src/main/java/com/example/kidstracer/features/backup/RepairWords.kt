@@ -18,7 +18,9 @@ object RepairWords {
         else -> "A part of a child's lesson progress"
     }
 
-    fun of(n: SetAsideNote): String = "${about(n.key)} was damaged. " + when (n.repair) {
+    fun of(n: SetAsideNote): String = if (n.key == KeptStore.FILE && n.repair == Repair.PART)
+        "The phone could not finish the latest saves. Everything saved before them is still here, but the newest work may be missing. Is there room left on the phone?"
+    else "${about(n.key)} was damaged. " + when (n.repair) {
         Repair.COPY -> "The second copy on this phone took its place, so nothing should be missing."
         Repair.PART ->
             if (n.key == ProgressRepository.K_STUDENTS) "The children and their work are still here, but a name may be missing. Please check the names in the Teacher desk, under Students."

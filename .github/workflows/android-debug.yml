@@ -161,6 +161,7 @@ jobs:
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
             gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; killall -9 crashpad_handler; exit 1; }
             cat /tmp/pictures.txt
+            if [ "${{ matrix.half }}" = 0 ]; then gradle --no-daemon :app:installDebug :app:installDebugAndroidTest && sh tools/kill_test.sh 15 || { killall -9 crashpad_handler; exit 1; }; fi
             # The emulator's crash reporter can outlive it, and then this step waits for ever.
             killall -9 crashpad_handler || true
       - name: Upload screen test reports
