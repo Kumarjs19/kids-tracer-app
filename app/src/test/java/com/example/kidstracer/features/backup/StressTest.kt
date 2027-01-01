@@ -1,6 +1,8 @@
 package com.example.kidstracer.features.backup
 
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removal
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.LessonOutcome
@@ -24,6 +26,7 @@ import java.io.File
 class StressTest {
     private val folder = java.nio.file.Files.createTempDirectory("stress").toFile()
     @After fun tidy() { folder.deleteRecursively() }
+    private val removals = Removals(java.io.File(folder, "removing"))
     private val aside = SetAside(File(folder, "aside")); private var clock = 1_000L
     private val photos = CraftPhotos(File(folder, "crafts"))
 
@@ -142,7 +145,7 @@ class StressTest {
     @Test fun aStopAtAnyWriteOfASave() = stopEverywhere("save", ::twoChildren) { it.change(mapOf("records_v1" to "[]", "saved_work_v1_aaaaaaaa" to null, "class_submissions_v1" to "[]", "n" to 5)) }
     @Test fun aStopAtAnyWriteOfAConfirmedSave() = stopEverywhere("confirmed save", ::twoChildren) { it.change(mapOf("records_v1" to "[]", "saved_work_v1_aaaaaaaa" to null, "class_submissions_v1" to "[]", "n" to 5), wait = true) }
 
-    @Test fun aStopAtAnyWriteOfDeletingAChild() = stopEverywhere("deleting a child", ::twoChildren) { assertTrue(ChildData(it, photos).delete("aaaaaaaa")) }
+    @Test fun aStopAtAnyWriteOfDeletingAChild() = stopEverywhere("deleting a child", ::twoChildren) { assertEquals(Removal.DONE, ChildData(it, photos, removals).delete("aaaaaaaa")) }
 
     @Test fun aStopAtAnyWriteOfARestore() {
         val old = MemoryStore(); clock = 1L; fill(old, "Asha", "aaaaaaaa"); fill(old, "Meena", "cccccccc"); val backup = BackupContent(1L, old.m, null)
@@ -158,7 +161,7 @@ class StressTest {
     }
 
     @Test fun aDeletedChildStaysAwayAlsoFromAFullPhoneLater() {
-        val (p, s) = twoChildren(); ChildData(s, photos).delete("aaaaaaaa")
+        val (p, s) = twoChildren(); ChildData(s, photos, removals).delete("aaaaaaaa")
         p.full = { true }; s.putInt("n", 1); p.full = { false }
         repeat(3) { val all = p.restart().all(); assertTrue(of(all, "aaaaaaaa").isEmpty()); assertEquals(listOf("Ravi"), ProgressRepository(p.restart()).students().map { it.name }) }
         for (f in p.files) assertTrue(of(f.all(), "aaaaaaaa").isEmpty())
@@ -167,9 +170,9 @@ class StressTest {
     /** A child is deleted, brought back from a backup, practises, and is deleted again. */
     @Test fun deletedRestoredAndDeletedAgain() {
         val (p, s) = twoChildren(); val backup = BackupContent(1L, s.all(), null); val asha = of(s.all(), "aaaaaaaa").keys - "current_student"; val ravi = s.all().filterKeys { "bbbbbbbb" in it }
-        ChildData(s, photos).delete("aaaaaaaa"); var now = p.restart(); assertTrue(of(now.all(), "aaaaaaaa").isEmpty())
+        ChildData(s, photos, removals).delete("aaaaaaaa"); var now = p.restart(); assertTrue(of(now.all(), "aaaaaaaa").isEmpty())
         assertTrue(now.change(Restore.plan(now.all(), null, backup)!!.changes, wait = true)); now = p.restart(); assertEquals(asha, of(now.all(), "aaaaaaaa").keys); assertEquals(2, ProgressRepository(now).records("aaaaaaaa").size)
-        ProgressRepository(now).record(Activity.LESSON, "letter:B", 1, 1, "aaaaaaaa"); ChildData(now, photos).delete("aaaaaaaa")
+        ProgressRepository(now).record(Activity.LESSON, "letter:B", 1, 1, "aaaaaaaa"); ChildData(now, photos, removals).delete("aaaaaaaa")
         now = p.restart(); assertTrue(of(now.all(), "aaaaaaaa").isEmpty()); assertEquals(ravi, now.all().filterKeys { "bbbbbbbb" in it }); assertNull(now.getString("mastery_v1_aaaaaaaa"))
     }
 }

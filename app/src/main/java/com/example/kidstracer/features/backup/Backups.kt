@@ -2,6 +2,7 @@ package com.example.kidstracer.features.backup
 
 import android.content.Context
 import android.net.Uri
+import com.example.kidstracer.features.accounts.removals
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.progress.ProgressRepository
@@ -62,6 +63,8 @@ class Backups(private val context: Context) {
 
     /** Does what the grown-up has read and agreed to. */
     fun restore(o: Opened): String {
+        // The backup may hold this child, who would then be deleted after all.
+        removals(context).all().firstOrNull()?.let { return "The phone has not finished deleting ${it.name}. Please free some space, open the app again and then restore. Nothing was changed." }
         val ready = File(folder, "photos")
         try {
             // The photos come out first: when there is no room for them, nothing has been changed yet.

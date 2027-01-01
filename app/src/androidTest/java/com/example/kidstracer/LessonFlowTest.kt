@@ -18,6 +18,7 @@ import com.example.kidstracer.features.worksheet.engine.WritingBook
 import com.example.kidstracer.features.worksheet.ui.glyphEdge
 import com.example.kidstracer.features.worksheet.ui.glyphOffsetX
 import com.example.kidstracer.features.worksheet.ui.glyphSpan
+import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.learning.Journey
 import com.example.kidstracer.features.learning.LearningItem
 import com.example.kidstracer.features.learning.Quizzes
@@ -32,6 +33,7 @@ import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
 import android.graphics.pdf.PdfRenderer
 import com.example.kidstracer.features.accounts.WorkPdf
+import com.example.kidstracer.features.accounts.removals
 import com.example.kidstracer.features.learning.Growth
 import com.example.kidstracer.features.learning.GrowthBook
 import com.example.kidstracer.features.learning.GrowthCheck
@@ -110,6 +112,7 @@ import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import java.io.File
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -1093,6 +1096,22 @@ class LessonFlowTest {
         assertNotEquals(before, child())
         assertEquals(1, ProgressRepository(store).students().size)
         ui.onNodeWithTextShown("Progress – Student 1")
+    }
+
+    /** The folder of the saved data is closed, which the app meets like a full phone. */
+    @Test fun aFullPhoneSaysThatTheChildIsNotDeletedAndFinishesLater() {
+        val before = child(); val folder = File(context.applicationInfo.dataDir, "shared_prefs")
+        val photo = craftPhotos(context).file(before, "puppet").apply { parentFile!!.mkdirs(); writeText("photo") }
+        ParentPin(store, now = { System.currentTimeMillis() }).set("2468")
+        tap("For grown-ups"); tap("Parent dashboard"); ui.onNode(hasSetTextAction()).performTextInput("2468"); tapInDialog("Unlock")
+        try {
+            assertTrue(folder.setWritable(false) && !folder.canWrite())
+            tap("Remove student"); tapInDialog("Delete"); waitFor("Student 1 is not deleted yet"); waitFor("All of Student 1's records and photos are still on this phone"); picture("notdeleted")
+            assertEquals(before, child()); assertTrue(photo.exists())
+            tapInDialog("OK"); waitFor("is not deleted yet"); tap("Try again"); tapInDialog("OK"); assertEquals(before, child()); assertTrue(photo.exists())
+        } finally { folder.setWritable(true) }
+        tap("Try again"); ui.waitUntil(15_000) { child() != before }
+        assertFalse(photo.exists()); assertTrue(removals(context).all().isEmpty()); ui.waitUntil(15_000) { !shown(hasText("is not deleted yet", substring = true)) }
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.onNodeWithTextShown(text: String) {

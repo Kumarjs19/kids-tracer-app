@@ -72,5 +72,6 @@ class CraftBook(private val store: KeyValueStore) {
 class CraftPhotos(private val folder: File) {
     private fun safe(s: String) = s.replace(Regex("[^A-Za-z0-9_-]"), "_")
     fun file(learner: String, craft: String): File = File(File(folder, safe(learner)), "${safe(craft)}.jpg")
-    fun forget(learner: String) { File(folder, safe(learner)).deleteRecursively() }
+    /** False when a photo could not be deleted. */
+    fun forget(learner: String): Boolean = File(folder, safe(learner)).deleteRecursively()
 }

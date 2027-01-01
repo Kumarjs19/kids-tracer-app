@@ -44,7 +44,6 @@ import com.example.kidstracer.features.learning.GrowthOfTheClass
 import com.example.kidstracer.features.learning.CraftReview
 import com.example.kidstracer.features.learning.craftsWaiting
 import com.example.kidstracer.features.learning.PlansTab
-import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.progress.PinGate
 import com.example.kidstracer.features.progress.Student
 import com.example.kidstracer.features.progress.StudentChip
@@ -269,7 +268,9 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
     var reviewing by rememberSaveable { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<ClassAssignment?>(null) }
     val students = remember(version) { progress.students() }
+    var notDeleted by remember { mutableStateOf<RemovalNews?>(null) }
     val ctx = LocalContext.current
+    fun remove(id: String, name: String) { notDeleted = RemovalNews.delete(ctx, id, name); version++ }
     var sharing by rememberSaveable { mutableStateOf<String?>(null) }
     var growth by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -315,6 +316,8 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
             Text("Teacher desk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
         DataNotes()
+        key(version) { RemovalNotes(onAgain = { remove(it.id, it.name) }, onKept = { version++ }) }
+        notDeleted?.let { n -> RemovalDialog(n, onAgain = { remove(n.id, n.name) }, onClose = { notDeleted = null }) }
         val pending = subs.count { !it.reviewed } + remember(version, students) { craftsWaiting(CraftBook(SharedPrefsStore(ctx)), students) }
         val tabs = listOf("Class", if (pending > 0) "Review ($pending)" else "Review", "Assign", "Students", "Plans")
         // All five fit side by side, unless the writing on this phone is set to large.
@@ -345,7 +348,7 @@ fun TeacherDeskScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            3 -> { StudentsTab(progress, classes, students) { version++ }; DeskPin() }
+            3 -> { StudentsTab(progress, classes, students, ::remove) { version++ }; DeskPin() }
             4 -> PlansTab(students)
             else -> InsightsTab(students, classes.assignments(), subs) { growth = it.id }
         }
@@ -526,7 +529,7 @@ private fun ReviewDetail(
 private fun noPdf(ctx: android.content.Context) = android.widget.Toast.makeText(ctx, "The PDF could not be made. Is there space left on this phone?", android.widget.Toast.LENGTH_LONG).show()
 
 @Composable
-private fun StudentsTab(progress: com.example.kidstracer.features.progress.ProgressRepository, classes: ClassRepository, students: List<Student>, onChanged: () -> Unit) {
+private fun StudentsTab(progress: com.example.kidstracer.features.progress.ProgressRepository, classes: ClassRepository, students: List<Student>, onRemove: (String, String) -> Unit, onChanged: () -> Unit) {
     var editing by remember { mutableStateOf<Student?>(null) }
     var creating by remember { mutableStateOf(false) }
     var remove by remember { mutableStateOf<Student?>(null) }
@@ -562,7 +565,7 @@ private fun StudentsTab(progress: com.example.kidstracer.features.progress.Progr
     remove?.let { s ->
         AlertDialog(
             onDismissRequest = { remove = null },
-            confirmButton = { TextButton(onClick = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(s.id); WorkPdf.clear(ctx); remove = null; onChanged() }) { Text("Remove") } },
+            confirmButton = { TextButton(onClick = { onRemove(s.id, s.name); remove = null }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { remove = null }) { Text("Cancel") } },
             title = { Text("Remove ${s.name}?") },
             text = { Text("Their practice history, lesson levels, stickers, saved writing and submitted work are deleted from this phone." + if (students.size == 1) " A new, empty profile takes their place." else "") },

@@ -4,11 +4,16 @@ import android.content.Context
 import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removal
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.backup.KeptStore
 import com.example.kidstracer.features.backup.PrefsFile
 import com.example.kidstracer.features.backup.SetAside
 import com.example.kidstracer.features.backup.SplitStore
 import com.example.kidstracer.features.backup.WholeStore
+import com.example.kidstracer.features.learning.CraftPhotos
+import com.example.kidstracer.features.progress.ProgressRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,13 +33,18 @@ class StorageOnPhoneTest {
     private val told = File(context.noBackupFilesDir, "storage_test_aside")
     private val role = InstrumentationRegistry.getArguments().getString("role")
     private var turn = 0
+    private val removing = File(context.noBackupFilesDir, "storage_test_removing")
+    private val crafts = File(context.noBackupFilesDir, "storage_test_crafts")
 
-    @Before fun start() { if (role == null) clean() }
+    /** Android remembers a preferences file for as long as the process lives, also a deleted one. So every test has files with new names. */
+    @Before fun start() { if (role == null) { clean(); turn = used; used += 1_000 } }
     @After fun stop() { if (role == null) clean() }
     private fun clean() {
         folder.setWritable(true); told.deleteRecursively(); confirmed.delete()
         folder.listFiles().orEmpty().filter { it.name.startsWith("storage_test") }.forEach { it.delete() }
+        removing.deleteRecursively(); crafts.deleteRecursively()
     }
+    private companion object { var used = 1_000 }
 
     /** One file whose next write can be the last thing that the app does. */
     private inner class Stopping(private val p: PrefsFile) : WholeStore by p {
@@ -90,6 +100,25 @@ class StorageOnPhoneTest {
         } finally { folder.setWritable(true) }
         assertEquals(1, store.getInt("later", 0)); assertTrue("with room again everything is written", store.settle())
         assertEquals(first + ("later" to 1), restart().all())
+    }
+
+    /** A child is deleted while nothing can be saved, then a photo cannot be deleted, and then the app starts again with room. */
+    @Test fun aChildStaysWholeUntilThePhoneCanSaveTheDeletion() {
+        val removals = Removals(removing); val photos = CraftPhotos(crafts)
+        var store = open(); val repo = ProgressRepository(store); val id = repo.saveProfile(repo.current().id, "ರವಿ", "", "", "").let { repo.current().id }; store.putString("mastery_v1_$id", "{}")
+        val photo = photos.file(id, "puppet").apply { parentFile!!.mkdirs(); writeText("photo") }
+        store.settle(); store = restart(); val before = store.all()
+        try {
+            assertTrue(folder.setWritable(false) && !folder.canWrite())
+            assertEquals(Removal.WAITING, ChildData(store, photos, removals).delete(id))
+            assertEquals(before, store.all()); assertTrue(photo.exists()); assertEquals("ರವಿ", removals.all().single().name)
+        } finally { folder.setWritable(true) }
+        store = restart(); assertEquals("the deletion did not reach the phone", before, store.all())
+        try {
+            assertTrue(photo.parentFile!!.setWritable(false)); assertEquals(Removal.UNFINISHED, ChildData(store, photos, removals).delete(id)); assertTrue(photo.exists())
+        } finally { photo.parentFile!!.setWritable(true) }
+        store = restart(); assertTrue(ProgressRepository(store).students().none { it.id == id }); ChildData(store, photos, removals).finish()
+        assertFalse(photo.exists()); assertTrue(removals.all().isEmpty()); assertTrue(restart().all().none { (k, v) -> id in k || id in "$v" })
     }
 
     @Test fun manyValuesAreSavedAndReadInReasonableTime() {

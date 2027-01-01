@@ -1,6 +1,7 @@
 package com.example.kidstracer.features.backup
 
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.MasteryTracker
@@ -24,6 +25,7 @@ import java.io.File
 class EarlierVersionsTest {
     private val folder = java.nio.file.Files.createTempDirectory("earlier").toFile()
     @After fun tidy() { folder.deleteRecursively() }
+    private val removals = Removals(java.io.File(folder, "removing"))
     private val aside = SetAside(File(folder, "aside")); private var clock = 1L
     private val versions = listOf("f01f03d", "f1eaeeb", "4f1e649", "4abbde5", "be62eb2", "0693bae", "d671267", "12d5937")
     private val a = "aaaaaaaa"; private val b = "bbbbbbbb"
@@ -68,7 +70,7 @@ class EarlierVersionsTest {
             // And the app goes on from there.
             ProgressRepository(p.start()).record(Activity.LESSON, "letter:B", 1, 1, a); assertEquals(at, 3, ProgressRepository(p.start()).records(a).size)
             p.main.change(mapOf("students_v1" to "[{")); assertEquals("$at: the new copy is used", listOf("Asha", "ರವಿ"), ProgressRepository(p.start()).students().map { it.name })
-            ChildData(p.start(), CraftPhotos(File(folder, "crafts"))).delete(a)
+            ChildData(p.start(), CraftPhotos(File(folder, "crafts")), removals).delete(a)
             assertEquals(at, listOf("ರವಿ"), ProgressRepository(p.start()).students().map { it.name }); assertTrue(at, p.start().all().none { (k, x) -> a in k || a in "$x" })
         }
     }

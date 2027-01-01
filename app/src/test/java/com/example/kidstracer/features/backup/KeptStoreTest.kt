@@ -1,6 +1,8 @@
 package com.example.kidstracer.features.backup
 
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removal
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.LessonOutcome
@@ -40,6 +42,7 @@ internal class MemoryStore(val m: MutableMap<String, Any> = linkedMapOf()) : Who
 class KeptStoreTest {
     private val folder = java.nio.file.Files.createTempDirectory("kept").toFile()
     @After fun tidy() { folder.deleteRecursively() }
+    private val removals = Removals(java.io.File(folder, "removing"))
     private val aside = SetAside(java.io.File(folder, "aside"))
     private val main = MemoryStore(); private val copy = MemoryStore()
     private var clock = 1000L
@@ -162,7 +165,7 @@ class KeptStoreTest {
         val store = start(); val (asha, ravi) = fill(store)
         main.m["records_v1"] = (main.m["records_v1"] as String).dropLast(3); start().getString("records_v1")
         assertEquals(1, aside.notes().size)
-        assertTrue(ChildData(store, CraftPhotos(java.io.File(folder, "crafts"))).delete(asha))
+        assertEquals(Removal.DONE, ChildData(store, CraftPhotos(java.io.File(folder, "crafts")), removals).delete(asha))
         for (s in listOf(main, copy)) assertTrue(s.m.none { (k, v) -> asha in k || asha in "$v" || "Asha" in "$v" })
         assertTrue(aside.notes().isEmpty())
         assertEquals(listOf(ravi), ProgressRepository(start()).students().map { it.id })

@@ -220,6 +220,8 @@ class KeptStore(
         return result
     }
 
+    override fun surely(block: (KeyValueStore) -> Unit): Boolean = HeldChanges(this).let { held -> block(held); change(held.changes, wait = true) }
+
     /**
      * Writes everything in one go; null removes a key. With [wait] the answer says whether it is really on the phone, in both files.
      * When one of them could not be written, both go back to what they had. If the phone refuses that in both, the next start still
