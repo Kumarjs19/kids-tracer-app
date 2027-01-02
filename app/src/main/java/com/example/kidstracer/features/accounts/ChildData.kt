@@ -27,15 +27,38 @@ import com.example.kidstracer.features.worksheet.engine.WritingBook
  * Anything new that is saved per child must be added here; ChildDataTest checks that no key or value keeps the id.
  * The voice log is shared by the whole phone and does not say which child spoke, so it is cleared only with the last child.
  */
-class ChildData(private val store: KeyValueStore, private val photos: CraftPhotos) {
-
-    /** Removes the child and every record about them. False when there is no such child. */
-    fun delete(studentId: String): Boolean {
+class ChildData(
+    private val store: KeyValueStore, private val photos: CraftPhotos, private val removals: Removals,
+    /** Throws away the copies of papers that were made to be sent. They have children's names on them. */
+    private val papers: () -> Unit = {},
+) {
+    /**
+     * Removes the child and every record about them, in this order: the wish is noted, the records go in one save, and only when that save is
+     * really on the phone do the photos and everything else go. So a stop or a full phone at any point leaves either the whole child, or
+     * a deletion that [finish] completes. Nothing is ever called deleted that could still come back.
+     */
+    fun delete(studentId: String): Removal {
         val all = ProgressRepository(store).students()
-        val last = all.size == 1
-        if (!ProgressRepository(store).deleteStudent(studentId)) return false
+        val child = all.firstOrNull { it.id == studentId }
+        val noted = removals.of(studentId)
+        val job = child?.let { RemovalJob(it.id, it.name, all.size == 1) } ?: noted ?: return Removal.NO_CHILD
+        if (child != null) {
+            if (!removals.add(job)) return if (noted != null) Removal.WAITING else Removal.FAILED
+            if (!store.surely { deleteFrom(it, studentId, job.last) }) return Removal.WAITING
+        } else if (!store.settle()) return Removal.UNFINISHED // gone here, but perhaps not on the phone yet
+        store.forgetSetAside(if (job.last) null else listOf(job.id, job.name))
+        papers()
+        if (!photos.forget(studentId)) return Removal.UNFINISHED
+        removals.end(studentId)
+        return Removal.DONE
+    }
+
+    /** Goes on with every deletion that the phone could not finish before. */
+    fun finish() { removals.all().forEach { delete(it.id) } }
+
+    private fun deleteFrom(store: KeyValueStore, studentId: String, last: Boolean) {
+        ProgressRepository(store).deleteStudent(studentId)
         if (last) VoiceAttemptLog(store).clear()
-        store.forgetSetAside(if (last) null else listOf(studentId) + all.filter { it.id == studentId }.map { it.name })
         LessonAttempts(store).forget(studentId)
         ClassRepository(store).removeStudent(studentId)
         NoticeBook(store).forget(studentId)
@@ -54,13 +77,13 @@ class ChildData(private val store: KeyValueStore, private val photos: CraftPhoto
         WritingBook(store).forget(studentId)
         ColourBook(store).forget(studentId)
         CraftBook(store).forget(studentId)
-        photos.forget(studentId)
         PlanBook(store).forget(studentId)
-        return true
     }
 
-    /** Clears practice history and lesson levels. Stickers, saved writing, pictures, projects, submitted assignments and the plan stay. */
-    fun clearHistory(studentId: String) {
+    /** Clears practice history and lesson levels. Stickers, saved writing, pictures, projects, submitted assignments and the plan stay. False when the phone could not save it; then nothing is gone. */
+    fun clearHistory(studentId: String): Boolean = store.surely { clearHistoryIn(it, studentId) }
+
+    private fun clearHistoryIn(store: KeyValueStore, studentId: String) {
         ProgressRepository(store).clearRecords(studentId)
         MasteryTracker(store).forget(studentId)
         Placement(store).forget(studentId)

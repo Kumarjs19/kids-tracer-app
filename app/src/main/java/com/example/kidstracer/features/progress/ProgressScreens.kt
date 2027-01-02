@@ -25,14 +25,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.RemovalDialog
+import com.example.kidstracer.features.accounts.RemovalNews
+import com.example.kidstracer.features.accounts.RemovalNotes
+import com.example.kidstracer.features.accounts.RemovalWords
+import com.example.kidstracer.features.accounts.childData
 import com.example.kidstracer.features.accounts.AssignmentsOverview
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.accounts.NoticeBook
 import com.example.kidstracer.features.accounts.NoticeList
 import com.example.kidstracer.features.accounts.Notices
 import com.example.kidstracer.features.accounts.WorkBoard
-import com.example.kidstracer.features.accounts.WorkPdf
 import com.example.kidstracer.features.arithmetic.VoiceAttemptLog
 import com.example.kidstracer.features.arithmetic.shareVoiceLog
 import com.example.kidstracer.features.learning.LessonFiles
@@ -61,7 +64,6 @@ import com.example.kidstracer.features.learning.ShelfBook
 import com.example.kidstracer.features.learning.LadderBook
 import com.example.kidstracer.features.learning.WordLadder
 import com.example.kidstracer.features.learning.PlanBook
-import com.example.kidstracer.features.learning.craftPhotos
 import com.example.kidstracer.features.learning.StoryShelf
 import com.example.kidstracer.features.learning.NextUp
 import androidx.compose.foundation.selection.toggleable
@@ -188,6 +190,8 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
     var restored by remember { mutableIntStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var notCleared by remember { mutableStateOf(false) }
+    var notDeleted by remember { mutableStateOf<RemovalNews?>(null) }
     val student = remember(version) { repo.current() }
     val summary = remember(version) {
         ProgressSummarizer.summarize(repo.records(student.id), System.currentTimeMillis()) { TimeZone.getDefault().getOffset(it) }
@@ -208,6 +212,7 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         }
         Text("Progress – ${student.name}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
         DataNotes()
+        key(version) { RemovalNotes(onAgain = { j -> notDeleted = RemovalNews.delete(ctx, j.id, j.name); version++ }, onKept = { version++ }) }
 
         val now = System.currentTimeMillis()
         val board = remember(version) { ClassRepository(SharedPrefsStore(ctx)).let { WorkBoard.of(student, it.assignments(), it.submissions(), now) } }
@@ -389,10 +394,12 @@ fun DashboardScreen(onBack: () -> Unit, onVoiceTest: () -> Unit = {}, onRecordSo
         }
     }
     if (confirmClear) ConfirmDialog("Clear ${student.name}'s history?", "Practice records, lesson levels, writing scores and growth checks for this child will be deleted. Stickers, the child's own writing and submitted assignments stay.",
-        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).clearHistory(student.id); version++; confirmClear = false }, onNo = { confirmClear = false })
+        onYes = { if (!childData(ctx).clearHistory(student.id)) notCleared = true; version++; confirmClear = false }, onNo = { confirmClear = false })
     if (confirmDelete) ConfirmDialog("Remove ${student.name}?", "The child is deleted with all their records: practice, lesson levels, stickers, saved writing and submitted assignments. " +
             if (repo.students().size == 1) "The voice log is cleared too, and a new, empty profile takes their place." else "The voice log is shared by everyone on this phone, so clear it separately.",
-        onYes = { ChildData(SharedPrefsStore(ctx), craftPhotos(ctx)).delete(student.id); WorkPdf.clear(ctx); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+        onYes = { notDeleted = RemovalNews.delete(ctx, student.id, student.name); version++; confirmDelete = false }, onNo = { confirmDelete = false })
+    notDeleted?.let { n -> RemovalDialog(n, onAgain = { notDeleted = RemovalNews.delete(ctx, n.id, n.name); version++ }, onClose = { notDeleted = null }) }
+    if (notCleared) AlertDialog(onDismissRequest = { notCleared = false }, title = { Text("The history was not cleared") }, text = { Text(RemovalWords.HISTORY) }, confirmButton = { TextButton(onClick = { notCleared = false }) { Text("OK") } })
 }
 
 @Composable

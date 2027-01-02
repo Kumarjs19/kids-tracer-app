@@ -1,0 +1,24 @@
+{
+ "sheets": "[{\"input\":\"A-C, cat\",\"repeats\":3,\"ruling\":\"FOUR_LINE\",\"trace\":2,\"cue\":true,\"blank\":1,\"name\":true,\"title\":\"Week 3\",\"case\":\"AS_TYPED\"},{\"input\":\"A-C, cat\",\"repeats\":3,\"ruling\":\"FOUR_LINE\",\"trace\":2,\"cue\":true,\"blank\":1,\"name\":true,\"title\":\"Names\",\"case\":\"AS_TYPED\"}]",
+ "values": {
+  "students_v1": "[{\"sc\":\"Test School\",\"g\":\"Grade 1\",\"name\":\"Asha\",\"em\":\"parent@example.com\",\"id\":\"aaaaaaaa\"},{\"sc\":\"\",\"g\":\"Grade 2\",\"name\":\"ರವಿ\",\"em\":\"\",\"id\":\"bbbbbbbb\"}]",
+  "stickers_v1_aaaaaaaa": "[{\"t\":1798766775883,\"id\":\"letter:A\"}]",
+  "rw_today_bbbbbbbb": 1,
+  "mastery_v1_aaaaaaaa": "[{\"st\":0,\"hi\":1,\"rv\":0,\"mk_answer\":1,\"ls\":1766900003000,\"lv\":\"PRACTISING\",\"cr\":0,\"du\":1766986403000,\"at\":3,\"la\":\"\",\"id\":\"letter:A\",\"ok\":2,\"tr\":true}]",
+  "records_v1": "[{\"a\":\"QUIZ\",\"s\":\"aaaaaaaa\",\"c\":3,\"t\":1766900001000,\"k\":\"ADD\",\"n\":4},{\"a\":\"TRACE\",\"s\":\"aaaaaaaa\",\"c\":1,\"t\":1766900002000,\"k\":\"A\",\"n\":1},{\"a\":\"QUIZ\",\"s\":\"bbbbbbbb\",\"c\":3,\"t\":1766900006000,\"k\":\"ADD\",\"n\":4},{\"a\":\"TRACE\",\"s\":\"bbbbbbbb\",\"c\":1,\"t\":1766900007000,\"k\":\"A\",\"n\":1}]",
+  "rw_day_bbbbbbbb": 20819,
+  "rw_last_bbbbbbbb": "x1",
+  "class_assignments_v1": "[{\"note\":\"well done\",\"t\":1766900011000,\"rv\":\"INSTANT\",\"due\":0,\"grade\":\"\",\"students\":[\"aaaaaaaa\",\"bbbbbbbb\"],\"id\":\"work0\",\"spec\":\"[{\\\"input\\\":\\\"A-C, cat\\\",\\\"repeats\\\":3,\\\"ruling\\\":\\\"FOUR_LINE\\\",\\\"trace\\\":2,\\\"cue\\\":true,\\\"blank\\\":1,\\\"name\\\":true,\\\"title\\\":\\\"Week 3\\\",\\\"case\\\":\\\"AS_TYPED\\\"}]\"},{\"note\":\"\",\"t\":1766900012000,\"rv\":\"INSTANT\",\"due\":0,\"grade\":\"Grade 1\",\"students\":[],\"id\":\"work1\",\"spec\":\"[{\\\"input\\\":\\\"A-C, cat\\\",\\\"repeats\\\":3,\\\"ruling\\\":\\\"FOUR_LINE\\\",\\\"trace\\\":2,\\\"cue\\\":true,\\\"blank\\\":1,\\\"name\\\":true,\\\"title\\\":\\\"Week 3\\\",\\\"case\\\":\\\"AS_TYPED\\\"}]\"}]",
+  "current_student": "aaaaaaaa",
+  "rw_days_bbbbbbbb": 1,
+  "rw_day_aaaaaaaa": 20819,
+  "saved_work_v1": "[{\"t\":1766900005000,\"paper\":[[[1,2,1,2,3,4]]],\"pos\":[1,0,0],\"key\":\"aaaaaaaa|A-C, cat|AS_TYPED|FOUR_LINE|2|1|3\",\"spec\":\"{\\\"input\\\":\\\"A-C, cat\\\",\\\"repeats\\\":3,\\\"ruling\\\":\\\"FOUR_LINE\\\",\\\"trace\\\":2,\\\"cue\\\":true,\\\"blank\\\":1,\\\"name\\\":true,\\\"title\\\":\\\"Week 3\\\",\\\"case\\\":\\\"AS_TYPED\\\"}\",\"who\":\"aaaaaaaa\"},{\"t\":1766900010000,\"paper\":[[[1,2,1,2,3,4]]],\"pos\":[1,0,0],\"key\":\"bbbbbbbb|A-C, cat|AS_TYPED|FOUR_LINE|2|1|3\",\"spec\":\"{\\\"input\\\":\\\"A-C, cat\\\",\\\"repeats\\\":3,\\\"ruling\\\":\\\"FOUR_LINE\\\",\\\"trace\\\":2,\\\"cue\\\":true,\\\"blank\\\":1,\\\"name\\\":true,\\\"title\\\":\\\"Week 3\\\",\\\"case\\\":\\\"AS_TYPED\\\"}\",\"who\":\"bbbbbbbb\"}]",
+  "mastery_v1_bbbbbbbb": "[{\"st\":0,\"hi\":1,\"rv\":0,\"mk_answer\":1,\"ls\":1766900008000,\"lv\":\"PRACTISING\",\"cr\":0,\"du\":1766986408000,\"at\":3,\"la\":\"\",\"id\":\"letter:A\",\"ok\":2,\"tr\":true}]",
+  "rw_last_aaaaaaaa": "x1",
+  "rw_today_aaaaaaaa": 1,
+  "trace_dotted": 1,
+  "rw_days_aaaaaaaa": 1,
+  "class_submissions_v1": "[{\"a\":\"work0\",\"r\":true,\"s\":\"aaaaaaaa\",\"c\":\"Good\",\"t\":1766900013000,\"tm\":80,\"id\":\"work2\",\"items\":[{\"item\":\"A\",\"chars\":[{\"sc\":90,\"st\":[[10,20,30,40]],\"cv\":77,\"ch\":\"A\",\"ok\":true,\"ol\":88,\"tips\":[\"tip\"]}]}],\"ts\":3},{\"a\":\"work0\",\"r\":false,\"s\":\"bbbbbbbb\",\"c\":\"\",\"t\":1766900014000,\"tm\":-1,\"id\":\"work3\",\"items\":[],\"ts\":0}]",
+  "stickers_v1_bbbbbbbb": "[{\"t\":1798766775886,\"id\":\"letter:A\"}]"
+ }
+}

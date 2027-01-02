@@ -1,6 +1,8 @@
 package com.example.kidstracer.features.backup
 
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removal
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.learning.CraftPhotos
 import com.example.kidstracer.features.learning.LessonOutcome
@@ -40,6 +42,7 @@ internal class MemoryStore(val m: MutableMap<String, Any> = linkedMapOf()) : Who
 class KeptStoreTest {
     private val folder = java.nio.file.Files.createTempDirectory("kept").toFile()
     @After fun tidy() { folder.deleteRecursively() }
+    private val removals = Removals(java.io.File(folder, "removing"))
     private val aside = SetAside(java.io.File(folder, "aside"))
     private val main = MemoryStore(); private val copy = MemoryStore()
     private var clock = 1000L
@@ -69,7 +72,7 @@ class KeptStoreTest {
         val before = main.m.toMap()
         val store = start()
         assertEquals(listOf("Asha", "Ravi {\"x\": ["), ProgressRepository(store).students().map { it.name })
-        assertEquals(before, store.all()); assertEquals(before, main.m - KeptStore.MARK); assertEquals(main.m, copy.m)
+        assertEquals(before, store.all()); assertEquals(before, main.m - KeptStore.MARK - KeptStore.LOG); assertEquals(main.m, copy.m)
         assertTrue("nothing to tell", aside.notes().isEmpty())
     }
 
@@ -152,17 +155,17 @@ class KeptStoreTest {
         runCatching { repo.saveProfile(ids[0], "Asha K", "", "", "") }; runCatching { store.putString("new_key", "[1]") }; runCatching { MasteryTracker(store).forget(ids[1]) }
         main.stop = false
         val again = start()
-        assertEquals("the last save did not happen, and nothing else is lost", "Asha", ProgressRepository(again).students().first().name)
+        assertEquals("what reached the second copy is finished", "Asha K", ProgressRepository(again).students().first().name)
         assertEquals("[1]", again.getString("new_key"))
-        assertEquals(1, MasteryTracker(again).all(ids[1]).size)
-        assertTrue(aside.notes().isEmpty()); assertEquals(main.m.keys, copy.m.keys)
+        assertEquals("and what was removed stays away", 0, MasteryTracker(again).all(ids[1]).size); assertEquals(1, MasteryTracker(again).all(ids[0]).size)
+        assertTrue(aside.notes().isEmpty()); assertEquals(main.m, copy.m)
     }
 
     @Test fun aDeletedChildIsInNoCopyAndNoTextThatWasPutAside() {
         val store = start(); val (asha, ravi) = fill(store)
         main.m["records_v1"] = (main.m["records_v1"] as String).dropLast(3); start().getString("records_v1")
         assertEquals(1, aside.notes().size)
-        assertTrue(ChildData(store, CraftPhotos(java.io.File(folder, "crafts"))).delete(asha))
+        assertEquals(Removal.DONE, ChildData(store, CraftPhotos(java.io.File(folder, "crafts")), removals).delete(asha))
         for (s in listOf(main, copy)) assertTrue(s.m.none { (k, v) -> asha in k || asha in "$v" || "Asha" in "$v" })
         assertTrue(aside.notes().isEmpty())
         assertEquals(listOf(ravi), ProgressRepository(start()).students().map { it.id })

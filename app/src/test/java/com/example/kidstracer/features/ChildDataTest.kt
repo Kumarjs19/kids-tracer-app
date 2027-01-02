@@ -1,6 +1,8 @@
 package com.example.kidstracer.features
 
 import com.example.kidstracer.features.accounts.ChildData
+import com.example.kidstracer.features.accounts.Removal
+import com.example.kidstracer.features.accounts.Removals
 import com.example.kidstracer.features.accounts.ClassRepository
 import com.example.kidstracer.features.arithmetic.HeardStatus
 import com.example.kidstracer.features.arithmetic.VoiceAttempt
@@ -74,6 +76,7 @@ class ChildDataTest {
     private val repo = ProgressRepository(store)
     private val spec = AssignmentSpec(title = "A-Z", input = "A-Z")
     private val folder = java.nio.file.Files.createTempDirectory("crafts").toFile()
+    private val removals = Removals(java.io.File(folder, "removing"))
     private val photos = CraftPhotos(folder)
     @org.junit.After fun tidy() { folder.deleteRecursively() }
 
@@ -110,7 +113,7 @@ class ChildDataTest {
         val goes = repo.addStudent("Asha")!!.id
         fill(stays); fill(goes)
         val before = mentions(stays)
-        assertTrue(ChildData(store, photos).delete(goes))
+        assertEquals(Removal.DONE, ChildData(store, photos, removals).delete(goes))
         assertEquals("still stored about the deleted child", emptySet<String>(), mentions(goes))
         assertFalse(photos.file(goes, "puppet").exists()); assertFalse(photos.file(goes, "puppet").parentFile!!.exists()); assertTrue(photos.file(stays, "puppet").exists())
         assertEquals("the remaining child is now the one practising", before + "current_student", mentions(stays))
@@ -123,13 +126,13 @@ class ChildDataTest {
         val id = repo.current().id
         fill(id)
         VoiceAttemptLog(store).apply { enabled = true }.add(VoiceAttempt(1L, "d", "en-IN", "2 + 2", 4, "four", "four", 4, HeardStatus.MATCH, 1L, null))
-        assertTrue(ChildData(store, photos).delete(id))
+        assertEquals(Removal.DONE, ChildData(store, photos, removals).delete(id))
         assertEquals("still stored about the deleted child", emptySet<String>(), mentions(id))
         assertEquals("what they said is gone too", 0, VoiceAttemptLog(store).count())
         assertEquals(1, repo.students().size)
         val fresh = repo.current().id
         assertTrue(repo.records(fresh).isEmpty()); assertTrue(MasteryTracker(store).all(fresh).isEmpty())
-        assertFalse(ChildData(store, photos).delete("nobody"))
+        assertEquals(Removal.NO_CHILD, ChildData(store, photos, removals).delete("nobody"))
     }
 
     @Test fun clearingHistoryKeepsStickersAndSavedWork() {
@@ -137,7 +140,7 @@ class ChildDataTest {
         fill(id)
         assertEquals(ShelfPlace(2, true, mapOf("shelf:nut" to 5L), listOf(ReadingAnswer(ReadingAsk.FIND, true, 5L))), ShelfBook(store).of(id))
         assertEquals(mapOf("kn:vowels-1:ಅ" to KnMark(2, 9L, 1)), KannadaBook(store).of(id))
-        ChildData(store, photos).clearHistory(id)
+        ChildData(store, photos, removals).clearHistory(id)
         assertTrue(KannadaBook(store).of(id).isEmpty())
         assertEquals(ShelfPlace(), ShelfBook(store).of(id)); assertEquals(LadderPlace(), LadderBook(store).of(id)); assertEquals(SentencePlace(), SentenceBook(store).of(id))
         assertEquals("a plan, a picture and a project are not history", Grade.ONE.journeys, PlanBook(store).of(id)!!.journeys)

@@ -43,6 +43,7 @@ import com.example.kidstracer.features.accounts.Fresh
 import com.example.kidstracer.features.accounts.MyAssignmentsScreen
 import com.example.kidstracer.features.accounts.TeacherDeskScreen
 import com.example.kidstracer.features.accounts.WorkPdf
+import com.example.kidstracer.features.accounts.finishRemovals
 import com.example.kidstracer.features.learning.CheckUpScreen
 import com.example.kidstracer.features.learning.LearnScreen
 import com.example.kidstracer.features.learning.NextUp
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
         SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)).let { enableEdgeToEdge(it, it) }
         LessonFiles.warmUp(this)
         Comfort.load(this)
+        finishRemovals(this)
         // Copies of papers that were shared a day ago or longer.
         if (savedInstanceState == null) kotlin.concurrent.thread { runCatching { WorkPdf.clear(applicationContext, WorkPdf.KEEP_MS) } }
         setContent {

@@ -106,7 +106,7 @@ class BackupTest {
         phone.restore(good); assertEquals(setOf(hers.id, grade.id), seen(a))
     }
 
-    /** The battery runs out before the first, the second or the third file is written. The phone has the children from before or from after, and a second try brings all. */
+    /** The battery runs out before the first, the second or the third file is written. The phone has everything from before or everything from after, never a mix, and a second try brings all. */
     @Test fun aRestoreThatStopsHalfwayCanBeDoneAgain() {
         val old = MemoryStore(); val a = child(old, "Asha", "aaaaaaaa"); work(old, a, 2); val good = backup(old)
         for (stopAt in 0..2) {
@@ -118,8 +118,11 @@ class BackupTest {
             assertTrue("stops", runCatching { phone.change(Restore.plan(phone.all(), null, good.content)!!.changes, wait = true) }.isFailure)
             listOf(copy, pages, main).forEach { it.stop = false }
             val again = start()
-            assertEquals("stopped at $stopAt: the child on the phone is still there", listOf("Ravi"), ProgressRepository(again).students().map { it.name })
-            assertEquals(his.filterKeys { b in it }, again.all().filterKeys { b in it }); assertEquals(1, ClassRepository(again).submissions().size)
+            // Only the original was missing: the restore is finished. Before that it has not happened, and no page of it is left in any file.
+            val done = stopAt == 2
+            assertEquals("stopped at $stopAt: the child on the phone is still there", if (done) listOf("Ravi", "Asha") else listOf("Ravi"), ProgressRepository(again).students().map { it.name })
+            assertEquals(his.filterKeys { b in it }, again.all().filterKeys { b in it }); assertEquals(if (done) 2 else 1, ClassRepository(again).submissions().size)
+            if (!done) for (s in listOf(copy, pages, main)) assertTrue(s.m.keys.none { a in it })
             again.change(Restore.plan(again.all(), null, good.content)!!.changes, wait = true)
             assertEquals(listOf("Ravi", "Asha"), ProgressRepository(again).students().map { it.name })
             assertEquals(of(old, a), again.all().filterKeys { a in it }); assertEquals(his.filterKeys { b in it }, again.all().filterKeys { b in it })
