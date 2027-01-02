@@ -110,7 +110,7 @@ private fun MovingShapes(f: Figure, solved: Boolean) {
 
 /** Goes from 0 to 1 once the question is answered. With the calm setting it is there at once. */
 @Composable
-private fun shown(f: Figure, solved: Boolean, ms: Int): Float {
+internal fun shown(f: Figure, solved: Boolean, ms: Int): Float {
     val a = remember(f) { Animatable(0f) }; val still = Comfort.calm
     LaunchedEffect(f, solved) { if (solved) { if (still) a.snapTo(1f) else a.animateTo(1f, tween(ms, easing = LinearEasing)) } }
     return a.value
@@ -148,6 +148,8 @@ internal fun FigureView(f: Figure, /** The answer is found: now the picture may 
             f.fold?.let { (a, b) -> drawLine(DOT, Offset(a.x * size.width, a.y * size.height), Offset(b.x * size.width, b.y * size.height), 4.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 9.dp.toPx()))) }
             if (f.fold == null && f.shapes.size == 1) f.shapes[0][0].let { drawCircle(DOT, 8.dp.toPx(), Offset(it.x * size.width, it.y * size.height)) }
         }
+        if (f.patches.isNotEmpty()) PatchesView(f, solved)
+        f.stages?.let { StagesView(it, solved) }
         f.area?.let { a -> Canvas(Modifier.size(minOf(260, a.cols.sum() * 44).dp, (minOf(260, a.cols.sum() * 44) * a.rows.sum() / a.cols.sum()).dp)) { area(a) } }
         if (f.ramps.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { f.ramps.forEachIndexed { i, r -> Canvas(Modifier.size((r.along * 40).dp, (r.up * 40).dp)) { ramp(r, i) } } }
         f.shadows?.let { s -> Canvas(Modifier.widthIn(max = 340.dp).fillMaxWidth().height(170.dp)) { shadows(s) } }

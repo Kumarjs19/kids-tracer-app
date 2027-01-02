@@ -101,6 +101,8 @@ enum class StepKind(val label: String) {
     SIGNS("Which sign?"),
     /** Halves and quarters. */
     PARTS("Equal parts"),
+    /** Things that always come in the same order: the planets, or how a plant grows. */
+    STAGES("In the right order"),
 }
 
 /** Who has checked a piece of content. Only a named person can move it past DRAFT. */

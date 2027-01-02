@@ -8,6 +8,7 @@ import com.example.kidstracer.features.worksheet.data.StrokeLibrary
 import com.example.kidstracer.features.worksheet.data.StrokePath
 import com.example.kidstracer.features.worksheet.engine.AssignmentParser
 import com.example.kidstracer.features.worksheet.engine.AssignmentSpec
+import com.example.kidstracer.features.worksheet.engine.CaseMode
 import com.example.kidstracer.features.worksheet.engine.Ruling
 import com.example.kidstracer.features.worksheet.engine.SheetPlanner
 import com.example.kidstracer.features.worksheet.engine.StrokeProgress
@@ -131,5 +132,20 @@ class PatternsTest {
         assertTrue(plan.warnings.isEmpty())
         val caps = plan.pages.flatMap { it.rows }.mapNotNull { it.caption }
         assertTrue(caps.contains("A for Apple")); assertTrue(caps.contains("Z for Zebra"))
+    }
+
+    /** The capital and the small letter side by side in cursive, as in print. */
+    @Test fun cursivePairsAreTwoLettersAndNotAWord() {
+        val r = AssignmentParser.parse("#cursive-caps", CaseMode.PAIR); assertEquals(26, r.items.size); assertTrue(r.warnings.isEmpty())
+        assertEquals("Aa", CursiveGlyphs.readable(r.items[0])); assertEquals("Zz", CursiveGlyphs.readable(r.items[25]))
+        assertTrue(r.items.all { CursiveGlyphs.isPair(it) && !CursiveGlyphs.isWord(it) })
+        assertEquals("both letters are traced and checked one by one", listOf("cursive_capital_A", "cursive_small_a"), clib.shapes(r.items[0]).map { it.id })
+        assertEquals("the same from small letters, and never twice", r.items, AssignmentParser.parse("#cursive", CaseMode.PAIR).items)
+        assertEquals(listOf("Bb", "Aa"), AssignmentParser.parse("#cursive:bA #cursive:a", CaseMode.PAIR).items.map(CursiveGlyphs::readable))
+        assertEquals("other styles stay as they were", 52, AssignmentParser.parse("#cursive").items.size)
+        assertTrue("a short word is still joined", CursiveGlyphs.isWord(AssignmentParser.parse("#cursive-words:At").items[0]))
+        val plan = SheetPlanner(clib).plan(AssignmentSpec(input = "#cursive-caps", caseMode = CaseMode.PAIR))
+        assertEquals(26, plan.items.size); assertTrue(plan.warnings.isEmpty()); assertEquals("A for Apple", plan.pages[0].rows[0].caption)
+        assertEquals("cursive caps, each as Aa", plan.spec.readable)
     }
 }
