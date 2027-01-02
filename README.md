@@ -24,6 +24,7 @@ Not built yet: Kannada stroke data (waiting for a teacher to confirm stroke orde
 ## Build
 - Android Studio (current), JDK 17, Android SDK 36. The app runs on Android 7 (API 24) and later. Open the folder and run the `app` configuration.
 - Or let GitHub Actions build it: Actions -> latest run -> artifact `kids-tracer-debug-apk`.
+- Gradle 8.11.1 comes with the project through `./gradlew` (Windows: `gradlew.bat`).
 - Tests: `./gradlew :app:testDebugUnitTest`, screen tests on a device or emulator with `./gradlew :app:connectedDebugAndroidTest`, and, for the backend, `cd backend/math_teacher && pytest`.
 
 ## Layout

@@ -30,9 +30,9 @@ jobs:
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      # Also checks that gradle-wrapper.jar is an official one. The Gradle version is in gradle/wrapper/gradle-wrapper.properties;
+      # Android Gradle plugin 8.10 needs 8.11.1 or later.
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.11.1   # Android Gradle plugin 8.10 needs Gradle 8.11.1 or later
 
       # Android only installs an update signed with the same key. Without this every build has a new key,
       # and testers must uninstall, which deletes the child's progress. This is a test key, never a release key.
@@ -50,7 +50,7 @@ jobs:
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Unit tests and debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
       # Fails when a build brings in something that Google Play or our own rules refuse. What is already known is listed in tools/release_check/known.txt.
       - name: Release check
@@ -113,15 +113,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.11.1
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build before starting the emulator
-        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       # An emulator that has already started once. It holds no app and no test data.
       # Only the small image of Android 11: the other one would fill the space that GitHub gives for caches, which also holds the signing key.
       - name: Keep a started emulator between runs
@@ -159,7 +157,7 @@ jobs:
             adb logcat -G 16M
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || true
             nohup adb logcat -v raw -s KTPIC:I > /tmp/pictures.txt 2>&1 &
-            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; killall -9 crashpad_handler; exit 1; }
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.numShards=2 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.half }} || { cat /tmp/pictures.txt; killall -9 crashpad_handler; exit 1; }
             cat /tmp/pictures.txt
             # The emulator's crash reporter can outlive it, and then this step waits for ever.
             killall -9 crashpad_handler || true
