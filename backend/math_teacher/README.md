@@ -1,6 +1,6 @@
 # Kids Tracer maths teacher backend
 
-Maths-only voice teacher service for ages 5-8 (English and Kannada). The Android app sends the
+Maths-only voice teacher service for ages 4-8 (English and Kannada). The Android app sends the
 recognised question text; the server understands it, **computes the answer itself**, and returns
 a spoken explanation. AI keys live only here, never in the APK.
 

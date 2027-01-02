@@ -1,6 +1,6 @@
 # Kids Tracer
 
-An Android learning app for children aged 5-8 (Kotlin, Jetpack Compose; English, and first lessons in Kannada).
+An Android learning app for children aged 4-8 (Kotlin, Jetpack Compose; English, and first lessons in Kannada).
 
 ## What works today
 | Feature | Where | Notes |
